@@ -13,6 +13,10 @@
 - M9 compat: Curios, spell-моды, JEI/EMI/Jade
 - M10 client: HUD, тултипы, glint-suppress, индикатор угрозы, аура сета
 - M11 datagen: ru/en, JSON, рецепты
+- Dev-tools: датапак-валидатор (отчёт админу при /reload и /modulerpg rebuild, игрокам не виден)
+- Dev-tools: GameTest-стенд классификации (runGameTestServer, автотест Scanner/Classifier)
 ## [IDEA] / отдельные моды
-- Мод 2 Skills+Classes (колесо стихий); Мод 3 Upgrades; Мод 4 Quests; Боссы+биомные элиты;
-  свитки 10%/точный; аура сета
+- Мод 2 Skills+Classes (колесо стихий); свитки 10% reroll/точный; аура сета
+- Мод 3 Upgrades; 
+- Мод 4 Боссы+биомные элиты; 
+- Мод 5 Quests; 
