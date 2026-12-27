@@ -81,11 +81,10 @@
 ```text
 BaseAtLevel = BaseValue + GrowthPerLevel * max(0, ItemLevel - 1)
 RarityScaledBase = BaseAtLevel * RarityFactor
-PreConversion =
-    (RarityScaledBase + FlatBeforeConversion)
-    * (1 + Sum(Increased))
-    * Product(MoreFactors)
-    * NegativeStages
+IncreasedValue = RarityScaledBase * (1 + Sum(Increased))
+MoreValue = IncreasedValue * Product(MoreFactors)
+PreConversion = MoreValue + FlatPreConversion
+AfterPenalties = ApplyNegativeStages(PreConversion)
 DamagePacket = ApplyConversion(PreConversion, ConversionRules)
 FinalPacket = AddPostConversionFlats(DamagePacket)
 FinalPacket = ClampAndRound(FinalPacket)
@@ -95,7 +94,7 @@ FinalPacket = ClampAndRound(FinalPacket)
 - предмет первого уровня сохраняет исходный BaseValue;
 - редкость по умолчанию масштабирует базу и рост, но не все плоские бонусы автоматически;
 - аффиксы могут давать плоские, increased, more, reduced, less и условные модификаторы;
-- плоские бонусы явно помечаются как pre-conversion или post-conversion;
+- плоские бонусы явно помечаются как pre-conversion или post-conversion; default flat damage is added after the base increased/more stages, unless its profile explicitly places it earlier;
 - формула каждой характеристики может менять этот порядок через конфигурацию.
 
 ### 3.5 Стадии и объяснение
@@ -157,7 +156,7 @@ FinalPacket = ClampAndRound(FinalPacket)
 
 Существа должны использовать тот же Formula Engine и общие категории модификаторов, что и игрок, если конкретная механика явно не требует исключения. Это обеспечивает сопоставимость и explainability. При этом AI, телеграфы и тактическое поведение — отдельные факторы силы, которые нельзя свести к DPS.
 
-Ванильное существо без RPG-профиля продолжает работать по Minecraft. Его RPG-адаптация должна быть явной или получаться через проверяемую классификацию/профиль, а не через неявную замену всех существ.
+Ванильное существо без RPG-профиля продолжает работать по Minecraft. Его RPG-адаптация должна быть явной или получаться через проверяемую классификацию/профиль, а не через неявную замену всех существ. Сложность/элитность не должна сводиться к умножению только здоровья: профили могут настраивать урон, защиту, ресурсы, темп атак, набор механик и награды. Любое масштабирование должно проходить сценарные тесты.
 
 ## 7. Комплексный стенд баланса
 
