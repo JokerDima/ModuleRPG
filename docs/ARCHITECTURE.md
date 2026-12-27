@@ -25,12 +25,13 @@ Bootstrap/lifecycle; registry; scanner/classifier; модель предмета
 ## 3. Домены Core
 Логические границы, не утверждённая структура Java-пакетов: bootstrap, registry, classification, item, stats, effects, combat, elements, affix, rarity, rune, set, progression, loot, data, config, persistence, network, command, integration, client.
 
-## 4. Definitions и instances
-Разделять:
-- **Definition** — описание типа контента из registry/datapack/JSON (например, affix definition или set definition).
-- **Instance state** — состояние конкретного предмета/игрока (rolled modifiers, durability, mastery, identify/seal).
+## 4. Definitions, profiles и instances
+Разделять три сущности:
+- **Minecraft object:** исходная запись реестра, например minecraft:diamond_sword; Core не заменяет её идентичность.
+- **RPG profile/definition:** роли, базовые параметры, рост, требования, пулы модификаторов, прочность, сокеты и правила лута.
+- **Instance state:** данные конкретного предмета: уровень, редкость, roll seed, аффиксы/суффиксы, руны, идентификация, печать, повреждение, мастерство и пользовательские данные.
 
-Экземпляр хранит namespaced IDs и индивидуальные параметры/seed/rolls, необходимые для восстановления. Не копировать в каждый предмет полное изменяемое определение.
+Профиль поддерживает несколько независимых ролей (weapon + tool). Требования проверяются отдельным сервисом. Состояния экземпляра не заменяют его роли и идентичность. Если RPG-профиль отсутствует, предмет продолжает работать по vanilla правилам.
 
 ## 5. Идентификаторы, схемы и хранение
 Все расширяемые определения используют namespaced IDs namespace:path. Форматы данных имеют schema_version. Обновления схем сопровождаются миграциями или понятным отказом от некорректной записи.
