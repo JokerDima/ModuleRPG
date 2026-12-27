@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased] — 2026-12-27
+### Architecture decisions
+- Добавлена модель вычислений: base + level growth → rarity → word multiplier → flat bonuses.
+- Конверсия определена как перенос доли исходного пакета с сохранением общего объёма по умолчанию.
+- Описан baseline damage pipeline: attacker bonuses → penalties → conversion → target mitigation → block → shield → health.
+- Разделены item profile и item instance; описаны роли и требования.
+- Предложены generated/overrides/review data layers, namespace/category folders и merge priority.
+- Описаны explicit API registration, scanner upsert и типизированные события.
+- Предложен переносимый .mrpg character package с разделением character/world state.
+
 ### Documentation
 - Проведён аудит текущего каркаса.
 - Подтверждена цель: Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.
