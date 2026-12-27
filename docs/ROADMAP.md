@@ -164,3 +164,49 @@
 ## Вне ближайшего scope
 
 Полноценная система боссов/биомных элит, расширенные мутагены, сложные квестовые цепочки и дополнительные визуальные эффекты не должны блокировать Core. Core сначала предоставляет профили, API, события и точки интеграции.
+
+
+## Дополнение после уточнения модели сущностей
+
+### M0/M1 — обязательные контракты до runtime реализации
+- [ ] Зафиксировать Entity Model: definition/profile, instance state, derived snapshot.
+- [ ] Зафиксировать scope и apply policy глобальных настроек.
+- [ ] Зафиксировать сохранение persistent facts отдельно от пересчитываемых derived values.
+- [ ] Зафиксировать общие attack/damage contracts для игрока и монстра.
+- [ ] Зафиксировать единый источник конфигурации для GUI, текстового режима и команд.
+
+### M0.5 — Monster Scanner / Profile Resolution
+- [ ] Сканирование всех зарегистрированных EntityType.
+- [ ] Категории hostile/friendly/neutral/special/unknown.
+- [ ] Объяснение классификации и confidence.
+- [ ] Review list и ручные overrides.
+- [ ] Разделение rarity и traits.
+- [ ] Тесты на vanilla и фиктивных modded entity fixtures.
+
+### M1.5 — Formula Builder и authoring tools
+- [ ] Типизированные узлы формул и визуальная последовательность стадий.
+- [ ] Подсказки источника/назначения/единиц/ограничений.
+- [ ] Текстовое представление той же формулы.
+- [ ] Команды list/show/validate/diff/test/reload/rollback.
+- [ ] Draft revision, preview, atomic apply и rollback.
+- [ ] Права на серверную конфигурацию.
+
+### M2 — Entity persistence и item mutation
+- [ ] Character/entity/item persistent state и schema migrations.
+- [ ] Item Potential и Quality.
+- [ ] ItemMutation API и операции кузнеца/мутагенов.
+- [ ] Политики применения изменений глобальных формул.
+
+### Testing gate
+- [ ] Unit tests для formula/data model до M1 exit.
+- [ ] GameTestServer smoke test до M0 exit.
+- [ ] Scenario runner с фиксированными seed до принятия числового баланса.
+- [ ] CI build/test после подтверждения локальной сборки.
+
+## Критерии приёмки GUI/CLI
+
+- GUI и текстовый режим редактируют одинаковую модель.
+- Команды могут проверить, показать и сравнить формулу без GUI.
+- Ошибочная конфигурация не заменяет последнюю рабочую revision.
+- У каждого итогового параметра доступен источник и explain trace.
+- Серверные права одинаковы для GUI и команд.

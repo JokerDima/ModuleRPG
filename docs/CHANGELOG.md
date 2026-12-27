@@ -34,3 +34,14 @@
 - Не объявлять спецификацию frozen без подтверждения пользователя.
 - Разделять изменения документации, API и runtime.
 - Для breaking changes документировать миграции сохранений и схем datapack.
+
+
+## [Unreleased] — 2026-12-27 — Entity model and authoring workflow
+
+- Добавлена ENTITY_MODEL.md: самостоятельные сущности игрока, существа и предмета; definition/instance/derived snapshot; scopes и политика применения настроек.
+- Добавлена MONSTERS.md: автоматическая классификация, пять уровней раритета существ и независимые Boss/Elite/Enchanted/Chimera traits.
+- Добавлена CONFIGURATION_UX.md: графический Formula Builder, текстовое представление, команды, подсказки, validation, diff и rollback.
+- Добавлена TESTING.md: unit, GameTests, integration, scenario/regression tests и детерминированные seeds.
+- SPEC/DECISIONS/ROADMAP дополнены моделью сущностей, monster traits, Potential/Quality, post-hit effects, прогрессивными шкалами и единым GUI/CLI configuration model.
+- Уточнено, что игрок и монстр используют общий attack/damage pipeline, а различия поступают из профилей и instance data.
+- Изменения документационные; Java/Gradle не менялись, сборка не выполнялась.
