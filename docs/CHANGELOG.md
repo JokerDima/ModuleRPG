@@ -1,25 +1,29 @@
 # Changelog
 
 ## [Unreleased] — 2026-12-27
-### Architecture decisions
-- Добавлена модель вычислений: base + level growth → rarity → word multiplier → flat bonuses.
-- Конверсия определена как перенос доли исходного пакета с сохранением общего объёма по умолчанию.
-- Описан baseline damage pipeline: attacker bonuses → penalties → conversion → target mitigation → block → shield → health.
-- Разделены item profile и item instance; описаны роли и требования.
-- Предложены generated/overrides/review data layers, namespace/category folders и merge priority.
-- Описаны explicit API registration, scanner upsert и типизированные события.
-- Предложен переносимый .mrpg character package с разделением character/world state.
 
-### Documentation
-- Проведён аудит текущего каркаса.
-- Подтверждена цель: Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.
-- Подготовлены черновики SPEC.md, ARCHITECTURE.md, DECISIONS.md и обновлён ROADMAP.md.
-- Уточнено, что SPEC v1.0 не может считаться frozen: исходные SPEC.md и ARCHITECTURE.md на main пусты.
-- Подтверждённые решения отделены от исторических числовых предложений и открытых вопросов.
+### Project documentation
+- README переписан как входная точка в проект.
+- Добавлен PROJECT_GUIDE.md с обзором цели, архитектурных слоёв, игровых систем и фактического статуса.
+- Добавлен BALANCE.md с data-driven Formula Engine, профилями существ, комплексным сценарием тестирования и метриками.
+- Добавлен REVIEW_BRIEF.md для независимого ревью вторым агентом.
+- SPEC.md сверена с историческим планом: зафиксировано направление двух независимых шкал прогрессии предмета, лут по источникам, биомные веса, ветки сетов и принципы сложности.
+- ARCHITECTURE.md дополнена формульным движком, explain trace, entity profiles, сценарным стендом баланса и обновлённым vertical slice.
+- DECISIONS.md разделяет подтверждённые решения, рекомендуемый baseline и открытые вопросы.
+- ROADMAP.md перестроена: Formula Engine и балансировочный стенд идут до массовой реализации игровых систем.
+- AUDIT.md обновлён с точным разделением существующего bootstrap и ещё не реализованных RPG-систем.
+
+### Architecture baseline
+- Формулы предполагаются декларативными: именованные стадии, типизированные операции, коэффициенты и ограничения.
+- Произвольный исполняемый код из JSON не допускается; новые операции расширяются через API.
+- Баланс должен проверяться на сценариях «персонаж/билд против профиля существа», а не только сравнением отдельных предметов.
+- Для результатов вычислений предусмотрен explain trace.
 
 ### Implementation status
-- Репозиторий содержит начальный NeoForge bootstrap.
-- RPG-механики, Scanner/Classifier, data loader, боевой pipeline и прогрессия ещё не реализованы.
+- Изменения этого набора затрагивают только документацию.
+- Java-код и Gradle-конфигурация не менялись.
+- RPG runtime не реализован.
+- Сборка и запуск клиента/сервера не выполнялись.
 
 ## [0.4.0] — 2026-12-24 (historical entry; requires reconciliation)
 - Историческая запись о таксономии аффиксов, угрозе и целевой версии 26.4/26.4.1 сохранена.
