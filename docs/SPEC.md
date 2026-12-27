@@ -438,3 +438,4 @@ config/modulerpg/
 ## 17. Автоматическое тестирование
 
 Автоматические unit, GameTests, integration и scenario/regression tests — часть проектного контракта. Тесты баланса используют ту же production-логику, что и runtime. Сценарий включает персонажа, билд, предметы, монстра, сложность, условия и seed. См. TESTING.md.
+null
