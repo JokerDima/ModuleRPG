@@ -122,3 +122,4 @@
 - **D-059:** Core предоставляет универсальные прогрессивные шкалы и хранит заполнение/число завершённых циклов; внешний мод определяет награду за циклы.
 - **D-060:** Unit, GameTests, integration и scenario/regression tests являются частью архитектуры; runner использует production calculation logic.
 - **D-061:** GUI, текстовые файлы и команды используют единую конфигурационную модель; применение через draft, validation, diff/preview и rollback.
+null
