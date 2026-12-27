@@ -8,7 +8,8 @@
 - [x] Проверить основные файлы репозитория и Gradle-конфигурацию.
 - [x] Подтвердить целевую платформу.
 - [x] Сверить контекст с историческим планировочным файлом.
-- [ ] Согласовать SPEC, ARCHITECTURE и DECISIONS.
+- [x] Согласовать базовые направления вычислений, item profiles, data layers и portable character profile.
+- [ ] Утвердить числовые формулы и точные schema/edge cases.
 - [ ] Утвердить контракт M0.
 **Выход:** согласованный baseline и прозрачный список открытых вопросов.
 
@@ -23,6 +24,8 @@
 ## M0 — Bootstrap, data pipeline, диагностика
 - [ ] Зафиксировать lifecycle и common/client/server границы.
 - [ ] Namespaced IDs и модели definitions.
+- [ ] Generated / overrides / review folder layout.
+- [ ] Приоритеты источников и field-level merge.
 - [ ] Загрузчик данных, schema validation и отчёты.
 - [ ] Registry snapshot и Scanner/Classifier.
 - [ ] Ручные override и review-list.
@@ -31,10 +34,12 @@
 **Выход:** сканирование и классификация объектов, безопасная загрузка и диагностика.
 
 ## M1 — Модель предмета и сохранение
-- [ ] RPG item components и instance state.
+- [ ] RPG item profile vs per-stack instance state.
+- [ ] Многоролевые профили и требования.
 - [ ] Многоролевые профили предметов.
 - [ ] identify/seal/damaged.
 - [ ] Persistence, sync и миграции.
+- [ ] Character ID и переносимый .mrpg export/import.
 - [ ] Вертикальный тестовый предмет end-to-end.
 
 ## M2 — Характеристики и эффекты
@@ -45,7 +50,8 @@
 - [ ] Unit tests и cache invalidation.
 
 ## M3 — Бой, стихии и статусы
-- [ ] Утвердить damage pipeline ADR.
+- [ ] Закрепить baseline damage pipeline и проверить GameTests.
+- [ ] Утвердить числовые формулы mitigation/crit/Poise.
 - [ ] Физический/магический каналы и стихии.
 - [ ] Броня, сопротивления, конверсия, пробитие.
 - [ ] Блок, уклонение, Poise и оружейные профили.
