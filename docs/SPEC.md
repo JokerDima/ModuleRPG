@@ -105,7 +105,7 @@ ModuleRPG — универсальная RPG-платформа для Minecraft
 
 Требования предмета (уровень, характеристики, класс, мастерство и т.п.) проверяются отдельно от его фактических параметров. Нехватка уровня/характеристик должна давать настраиваемый прогрессивный штраф эффективности, а не автоматически запрещать надевание. Конкретная кривая и взаимодействие нескольких штрафов открыты.
 
-Уровень предмета и мастерство не должны зависеть от максимального уровня персонажа. Мутаген/апгрейд может менять уровень или требования только через явное правило и API.
+Мастерство предмета не зависит от максимального уровня персонажа: персонаж, достигший своего level cap, может продолжать развивать мастерство экипировки. Уровень предмета и мастерство не должны зависеть от максимального уровня персонажа. Мутаген/апгрейд может менять уровень или требования только через явное правило и API.
 
 ## 6. Характеристики и ресурсы
 
@@ -143,11 +143,10 @@ Core предоставляет единый детерминированный 
 ```text
 BaseAtLevel = BaseValue + GrowthPerLevel * max(0, ItemLevel - 1)
 RarityScaledBase = BaseAtLevel * RarityFactor
-PreConversionValue =
-    (RarityScaledBase + FlatBeforeConversion)
-    * (1 + Sum(Increased))
-    * Product(MoreFactors)
-    * NegativeStages
+IncreasedValue = RarityScaledBase * (1 + Sum(Increased))
+MoreValue = IncreasedValue * Product(MoreFactors)
+PreConversionValue = MoreValue + FlatPreConversion
+AfterPenalties = ApplyNegativeStages(PreConversionValue)
 ```
 
 - Предмет первого уровня сохраняет исходное BaseValue.
