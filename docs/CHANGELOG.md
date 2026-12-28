@@ -1,9 +1,10 @@
-## 2026-12-28 — PR #28 prepared: Item Instance State contract
+## 2026-12-28 — PR #28 merged: Item Instance State contract
 
 - Add `docs/ITEM_INSTANCE_STATE.md` with the proposed ItemStack state, identity, Data Components, stack lifecycle, schema/migration, validation and test contracts.
 - Record recommended baselines B-030–B-036; keep unique identity, final fields and unknown-schema recovery open.
 - Synchronize SPEC, ARCHITECTURE, ENTITY_MODEL, ROADMAP, README and INDEX.
 - Documentation only: no Java, Gradle, dependency, platform or runtime changes; no build/test claim.
+- Merged to `main` as `9cc2c3bf33d5d180fadc1af249f5bbb97fa44182`.
 
 ## 2026-12-28 — PR #26 merged: typed item definitions and validation
 

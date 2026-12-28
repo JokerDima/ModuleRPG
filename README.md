@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-28):** актуальная база — `main` SHA `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27 слит; локальная синхронизация подтверждена разработчиком). PR #26 добавил typed Item Definition/validation slice; `clean test` и `runGameTestServer` прошли, оба ModuleRPG GameTests PASSED. PR #27 синхронизировал документацию. Следующий этап — архитектурный контракт Item Instance State в `docs/ITEM_INSTANCE_STATE.md`; он пока является baseline для ревью, runtime не реализован. Dedicated `runServer`, CI и полный multi-source Data Pipeline не подтверждены.
+> **Текущее состояние (2026-12-28):** актуальная база — `main` SHA `9cc2c3bf33d5d180fadc1af249f5bbb97fa44182` (PR #28 слит; локальная синхронизация ожидает подтверждения разработчика). PR #26 добавил typed Item Definition/validation slice; `clean test` и `runGameTestServer` прошли, оба ModuleRPG GameTests PASSED. PR #28 зафиксировал Item Instance State contract как рекомендуемый baseline: ItemStack/Data Components, отсутствие обязательного UUID по умолчанию, stack lifecycle, schema/migration. Runtime не реализован. Следующий этап — exact-version Data Component/Codec prototype с тестами. Dedicated `runServer`, CI и полный multi-source Data Pipeline не подтверждены.
 
 ## Цель проекта
 
