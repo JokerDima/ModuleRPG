@@ -1,3 +1,28 @@
+## PR #37 — player lifecycle and dedicated-server disk persistence (verified on branch; PR open)
+
+**Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta, Java 25, Windows PowerShell.
+
+### Automated verification
+
+- Developer confirmed `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- Developer confirmed `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- Ten ModuleRPG GameTests passed; framework summary: `All 11 required tests passed` including the Minecraft default test.
+- Added tests cover a ticking survival GameTestPlayer inventory transaction and the real `Player.drop(..., Prediction.SERVER_ONLY)` → ItemEntity → normal pickup lifecycle.
+
+### Manual dedicated-server restart smoke
+
+- Dedicated server used `C:\\Users\\Admin\\Documents\\git\\ModuleRPG\\run` and world `world`.
+- Server saved at 22:55:11 and stopped cleanly at 22:55:23; logs include player, world and all-dimension chunk saving.
+- A new `runServer` process started at 22:58:27, loaded the same world and reached `Done` at 22:58:39.
+- After reconnect, chest `(0, 100, 0)` still contained 5 diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:37}`.
+- After the second restart, player inventory still contained 2 diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:23}`.
+
+**Conclusion:** the persistent Data Component was observed surviving a clean dedicated-server process stop and reopening of the same world on both a chest-held stack and a player-inventory stack.
+
+**Limits:** manual local smoke only; not an automated assertion, crash-recovery test, backup-restore test, migration test, arbitrary third-party container test or network synchronization test. The server startup emitted log rotation warnings while the client still held shared files under `run/logs`; the server nevertheless started and both post-restart queries succeeded. The user subsequently stopped both client and server. PR #37 is still open; do not attribute its changes to `main` before merge.
+
+---
+
 # ModuleRPG — техническая проверка локальной среды
 
 **Дата проверки:** 2026-12-28  
