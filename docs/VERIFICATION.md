@@ -322,3 +322,21 @@ The instance-state test covers attachment, copy, split, component-aware stack co
 GameTest проводит ItemStack через vanilla chest BlockEntity serialization/recreation с NeoForge BlockSnapshot, затем проверяет извлечение части стека, сохранение state у остатка и перенос в другой контейнер.
 
 **Evidence boundary:** это подтверждает сериализацию/восстановление BlockEntity и инвентаря контейнера внутри работающего GameTest world. Это **не** проверка записи chunk/world на диск, остановки процесса и повторного открытия мира. Disk-backed restart persistence, network sync, migration и gameplay semantics остаются вне объёма PR #31. PR ещё открыт и не слит в main.
+
+
+## PR #31 — Item Instance State container serialization (2026-12-28)
+
+**Merged:** PR #31, merge commit `30b86fc7561829571545fe89252dd3f5f4888d3e`; developer confirmed local `main` clean and synchronized to this SHA.
+
+**Commands confirmed by developer:**
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+Both completed `BUILD SUCCESSFUL`. Four ModuleRPG GameTests passed: `m0_item_instance_state_container_save_load`, `m0_item_instance_state_stack_lifecycle`, `m0_item_profile_datapack_reload_lifecycle`, and `m0_item_profile_initial_empty_catalog_publication`; Test Framework reported `All 5 required tests passed`. The `Expected GameTest collection failure` log is intentional LKG failure injection, and its parent GameTest passed.
+
+PR #31 also tightened integer decoding for `schema_version` and `item_level`: fractional and out-of-range values are rejected, integral numeric values accepted and encoded as integers. The chest GameTest exercises NeoForge BlockSnapshot BlockEntity serialization/recreation, in-world restoration, partial extraction, remainder retention and transfer to another container.
+
+**Not verified:** disk-backed chunk/world save, server process restart and world reopen; schema migration; network synchronization; gameplay effects; ordinary dedicated `runServer`; CI.
