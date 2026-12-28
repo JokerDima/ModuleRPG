@@ -1,7 +1,6 @@
 package dev.modulerpg.data.profile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -18,8 +17,8 @@ class ItemRpgProfileCodecTest {
                 .result()
                 .orElseThrow();
 
-        assertEquals(7.0, decoded.baseDamage());
-        assertEquals(1.6, decoded.attackSpeed());
+        assertEquals(7.0, decoded.baseDamage(), 0.0);
+        assertEquals(1.6, decoded.attackSpeed(), 0.0);
 
         JsonObject encoded = ItemRpgProfile.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
                 .result()
@@ -68,7 +67,7 @@ class ItemRpgProfileCodecTest {
                 profileJson(0.0, 1.6)
         ).result().orElseThrow();
 
-        assertEquals(0.0, decoded.baseDamage());
+        assertEquals(0.0, decoded.baseDamage(), 0.0);
     }
 
     @Test
