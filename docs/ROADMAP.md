@@ -40,6 +40,7 @@
 - [x] Зафиксировать дефект первого варианта: initial snapshot пропускался, пока `ServerLifecycleHooks.getCurrentServer()` был недоступен.
 - [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (пользовательский integrated-server smoke test; LKG failure path отдельно не проверен).
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
+- [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (текущая ветка; прогон тестов ожидает локальной проверки).
 - [ ] Namespaced IDs и schema versioning.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.

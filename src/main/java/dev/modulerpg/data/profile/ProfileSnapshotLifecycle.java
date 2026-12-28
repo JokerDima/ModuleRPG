@@ -62,9 +62,8 @@ public final class ProfileSnapshotLifecycle {
             return;
         }
 
-        long revision = ProfileSnapshotStore.nextRevision(server);
-        ItemProfileSnapshot snapshot = new ItemProfileSnapshot(revision, profiles);
-        ProfileSnapshotStore.publish(server, snapshot);
+        ItemProfileSnapshot snapshot = ProfileSnapshotStore.publishNext(server, profiles);
+        long revision = snapshot.revision();
 
         ModuleRPG.LOGGER.info(
                 "[ModuleRPG] Published M0 item-profile snapshot revision {} with {} item profiles",

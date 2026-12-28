@@ -376,3 +376,38 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 Ожидаемые демонстрационные значения:
 - `minecraft:diamond_sword`: `base_damage=7.0`, `attack_speed=1.6`;
 - `minecraft:iron_sword`: `base_damage=6.0`, `attack_speed=1.6`.
+
+
+## 19. Revisioned snapshot store — тестируемый контракт (текущая ветка)
+
+Цель среза — вынести revision allocation/publication из Minecraft-specific static store в обычный JVM-компонент и закрепить поведение автоматическими тестами.
+
+Реализация:
+- `RevisionedSnapshotStore<K, V>` не зависит от Minecraft/NeoForge и хранит snapshots отдельно по owner key;
+- `publishNext` вычисляет следующую revision и публикует новый snapshot внутри per-key atomic `ConcurrentHashMap.compute`;
+- первая публикация для owner получает revision 1; последующие публикации увеличивают revision через `Math.incrementExact`;
+- factory обязана вернуть ненулевой snapshot с ожидаемой revision; исключение или несоответствие revision не заменяет предыдущий snapshot;
+- `ProfileSnapshotStore` становится Minecraft-адаптером, используя `MinecraftServer` как owner key;
+- очистка owner удаляет snapshot, а следующая публикация начинает revision с 1.
+
+Автоматические JVM unit tests покрывают:
+- revision 1 при первой публикации и увеличение при следующих;
+- независимые последовательности разных owner keys;
+- clear/reset;
+- сохранение предыдущего snapshot при ошибке factory;
+- отклонение snapshot с неверной revision;
+- конкурентные публикации одного owner без повторяющихся revision;
+- defensive copy, immutable map и стабильный порядок `ItemProfileSnapshot`.
+
+Границы:
+- тесты добавлены, но пока не считаются пройденными до локального `clean test`;
+- generic store обеспечивает атомарность по одному owner key; сборка содержимого snapshot должна оставаться короткой и не выполнять рекурсивную публикацию того же owner;
+- это не filesystem atomicity, не persistence и не доказательство NeoForge event ordering;
+- LKG policy для пустого каталога/удаления всех profiles остаётся отдельным открытым контрактом;
+- dedicated server, GameTests, sync, Scanner, Generated, Overrides и Review не добавлены.
+
+Команды проверки:
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat clean build
+```
