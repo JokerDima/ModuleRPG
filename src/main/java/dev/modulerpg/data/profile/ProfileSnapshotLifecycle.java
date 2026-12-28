@@ -43,31 +43,38 @@ public final class ProfileSnapshotLifecycle {
     }
 
     private static void publishSnapshot(MinecraftServer server) {
-        Map<Identifier, ItemRpgProfile> profiles = new TreeMap<>(Comparator.comparing(Identifier::toString));
+        final ItemProfileSnapshot snapshot;
+        try {
+            Map<Identifier, ItemRpgProfile> profiles =
+                    new TreeMap<>(Comparator.comparing(Identifier::toString));
 
-        for (Item item : BuiltInRegistries.ITEM) {
-            Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
-            if (itemId == null) {
-                continue;
+            for (Item item : BuiltInRegistries.ITEM) {
+                Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+                if (itemId == null) {
+                    continue;
+                }
+
+                ItemRpgProfile profile = item.builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE);
+                if (profile != null) {
+                    profiles.put(itemId, profile);
+                }
             }
 
-            ItemRpgProfile profile = item.builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE);
-            if (profile != null) {
-                profiles.put(itemId, profile);
-            }
-        }
-
-        if (profiles.isEmpty()) {
-            ModuleRPG.LOGGER.warn("[ModuleRPG] No item RPG profiles found; keeping the previous snapshot");
+            // An empty map is a successful catalog result, not a build failure.
+            // publishNext is called only after collection has completed successfully.
+            snapshot = ProfileSnapshotStore.publishNext(server, profiles);
+        } catch (RuntimeException exception) {
+            ModuleRPG.LOGGER.error(
+                    "[ModuleRPG] Failed to build item-profile snapshot for server {}; retaining the last-known-good snapshot",
+                    server,
+                    exception
+            );
             return;
         }
 
-        ItemProfileSnapshot snapshot = ProfileSnapshotStore.publishNext(server, profiles);
-        long revision = snapshot.revision();
-
         ModuleRPG.LOGGER.info(
                 "[ModuleRPG] Published M0 item-profile snapshot revision {} with {} item profiles",
-                revision,
+                snapshot.revision(),
                 snapshot.itemProfiles().size()
         );
         snapshot.itemProfiles().forEach((itemId, profile) -> ModuleRPG.LOGGER.info(
