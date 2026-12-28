@@ -8,9 +8,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
@@ -147,14 +150,40 @@ final class ItemProfileDataMapGameTests {
                 .resolve("item")
                 .resolve("item_profile.json");
         Files.createDirectories(dataMapPath.getParent());
-        Files.writeString(packRoot.resolve("pack.mcmeta"), """
+        Files.writeString(packRoot.resolve("pack.mcmeta"), createPackMetadata());
+        Files.writeString(dataMapPath, dataMapJson);
+    }
+
+    private static String createPackMetadata() {
+        PackFormat currentFormat = SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA);
+        int lastPreMinorVersion = PackFormat.lastPreMinorVersion(PackType.SERVER_DATA);
+
+        if (currentFormat.major() > lastPreMinorVersion) {
+            return """
+                    {
+                      "pack": {
+                        "description": "ModuleRPG temporary GameTest item-profile fixture",
+                        "min_format": [%d, %d],
+                        "max_format": [%d, %d]
+                      }
+                    }
+                    """.formatted(
+                    currentFormat.major(),
+                    currentFormat.minor(),
+                    currentFormat.major(),
+                    currentFormat.minor()
+            );
+        }
+
+        return """
                 {
                   "pack": {
-                    "description": "ModuleRPG temporary GameTest item-profile fixture"
+                    "description": "ModuleRPG temporary GameTest item-profile fixture",
+                    "pack_format": %d,
+                    "supported_formats": [%d, %d]
                   }
                 }
-                """);
-        Files.writeString(dataMapPath, dataMapJson);
+                """.formatted(currentFormat.major(), currentFormat.major(), lastPreMinorVersion);
     }
 
     private static void reloadWorldDatapack(MinecraftServer server, PackRepository packRepository) {
