@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts, ItemRpgProfile Codec и publisher проходят. PR #20 GameTest для world-datapack reload, удаления entries, empty catalog и LKG failure injection подтверждён разработчиком на GameTestServer (`PASSED`). PR #24 добавляет отдельную проверку initial-publication entry point с успешным пустым collector; она не подменяет проверку настоящего fresh server boot с пустыми эффективными Data Maps.
+**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts, ItemRpgProfile Codec и publisher проходят. PR #20 GameTest для world-datapack reload, удаления entries, empty catalog и controlled LKG failure injection подтверждён разработчиком на GameTestServer (`PASSED`). PR #24 также проверен: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`; оба ModuleRPG GameTests получили `PASSED`. Initial-empty тест проверяет startup entry point после очистки store с пустым collector, но не настоящий fresh server boot с пустыми effective Data Maps.
 
 ## 1. Принцип
 
@@ -19,7 +19,7 @@
 
 ### GameTests / integration tests
 
-PR #24 adds m0_item_profile_initial_empty_catalog_publication. It clears the active GameTest server's per-server snapshot store, invokes the same package-private initial-publication entry point used by ServerStartedEvent with a successful empty collector, and asserts that an empty snapshot exists at revision 1. The original catalog is restored in finally.
+PR #24 adds and locally verifies `m0_item_profile_initial_empty_catalog_publication`. It clears the active GameTest server's per-server snapshot store, invokes the same package-private initial-publication entry point used by ServerStartedEvent with a successful empty collector, and asserts that an empty snapshot exists at revision 1. The original catalog is restored in finally.
 
 Boundary: this tests the initial-publication code path and empty-result handling after a store reset. It does not modify already-loaded Data Map resources and does not prove a fresh Minecraft server boot with an actually empty effective Data Map. That end-to-end startup fixture remains open.
 GameTest PR #19 `m0_item_profile_initial_effective_catalog` успешно проверен разработчиком на GameTestServer: diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`) присутствуют, apple без Data Map entry отсутствует.

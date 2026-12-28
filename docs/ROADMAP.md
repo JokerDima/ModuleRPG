@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус (2026-12-28):** PR #20 и docs-only PR #21 слиты в `main`; текущая база после PR #21 — `cf1967c8f79109e8f7283c584f809c6bab4b9542`. Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и GameTestServer для effective Item Profile catalog и world-datapack reload lifecycle. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime.
+**Статус (2026-12-28):** main SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59` после PR #24. Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и два ModuleRPG GameTests: effective catalog/datapack reload lifecycle и initial-publication path с пустым collector. Последний не подтверждает fresh server boot с реально пустым effective Data Map. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime.
 
 ## Принципы планирования
 
@@ -42,7 +42,7 @@
 - [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (integrated-server smoke test; последующие GameTests PR #19/#20 дополнительно проверили каталог и controlled LKG publication-boundary failure).
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
-- [ ] Зафиксировать и покрыть тестами минимальные ID/schema/value/validation/provenance contracts ([M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md)).
+- [ ] Реализовать существенный типизированный Definition/Profile/Instance slice с ID/value/validation/diagnostic contracts по [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) и [ENTITY_MODEL.md](ENTITY_MODEL.md); покрыть unit tests.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
 - [ ] Приоритеты источников и field-level merge.

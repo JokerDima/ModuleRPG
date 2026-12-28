@@ -439,13 +439,13 @@ Collection and publication are guarded against RuntimeException. If collection o
 Unit tests now cover empty snapshot immutability, non-empty-to-empty replacement/revision advance and failed initial build. NeoForge integration/GameTest behavior remains unverified until separately run.
 
 
-## 20. Текущее состояние M0 после PR #20 (2026-12-28)
+## 20. Текущее состояние M0 после PR #24 (2026-12-28)
 
-PR #20 слит в `main`, merge commit `ba5160ece67d4489e6350db1d88b08923cc85d72`. Локально разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`); `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`.
+PR #20 и PR #24 слиты в `main`; актуальная база PR #24 — `473638a81039c7d09dc498aa00b4ca67a4dcaf59`. Разработчик подтвердил `clean test` и `runGameTestServer` на PR #24 (`BUILD SUCCESSFUL`); `m0_item_profile_datapack_reload_lifecycle` и `m0_item_profile_initial_empty_catalog_publication` получили `PASSED`.
 
 Подтверждено: initial effective catalog; реальный world-datapack reload; override Item Profile; удаление одной записи; публикация пустого snapshot после удаления всех записей; controlled collector failure на production publication boundary с сохранением LKG object/revision; cleanup и восстановление встроенного каталога.
 
-Не следует расширять этот результат до утверждения о проверке полного отказа Minecraft resource reload, обычного dedicated `runServer`, CI или полного multi-source Data Pipeline. Следующий рекомендуемый срез — чистые schema/ID/value contracts и provenance/validation без Scanner и persistence до согласования merge semantics.
+Initial-empty publication-path test PR #24 очищает store и вызывает startup entry point с пустым collector; это не fresh-boot/effective-empty test. Не следует расширять результаты до утверждения о проверке полного отказа Minecraft resource reload, обычного dedicated `runServer`, CI или полного multi-source Data Pipeline. Следующий рекомендуемый срез — чистые schema/ID/value contracts и provenance/validation без Scanner и persistence до согласования merge semantics.
 
 
 ## 10. Следующий вертикальный срез: ID, schema, values и validation

@@ -1,0 +1,50 @@
+# ModuleRPG — журнал разработки и проверок
+
+Хронологический журнал событий между полными аудитами. Новые записи добавляются сверху; старые записи не удаляются и не переписываются. Если обнаружено уточнение, добавляется новая запись со ссылкой на исходную.
+
+## 2026-12-28 — Полный аудит PR #24
+
+- **База:** `main` SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59`; PR #24 merged; локальная рабочая копия чистая и синхронизирована.
+- **История после PR #20:** PR #21 docs sync, PR #22 M0 data contract baseline, PR #23 Codec tests, PR #24 initial empty publication-path GameTest.
+- **PR #23 verification:** `clean test` — BUILD SUCCESSFUL; production Codec constraints покрыты unit tests.
+- **PR #24 verification:** `clean test` — BUILD SUCCESSFUL; `runGameTestServer` — BUILD SUCCESSFUL; `m0_item_profile_datapack_reload_lifecycle` и `m0_item_profile_initial_empty_catalog_publication` — PASSED; framework сообщил `All 3 required tests passed`.
+- **Наблюдение:** в логе PR #24 ожидаемая `IllegalStateException: Expected GameTest collection failure` относится к намеренной LKG failure injection PR #20; тест прошёл.
+- **Точная граница:** PR #24 empty publication test очищает per-server store, вызывает production initial-publication entry point с пустым collector, проверяет revision 1 и восстанавливает исходный snapshot. Он не изменяет Data Map resources и не доказывает fresh server boot с реально пустым effective Data Map.
+- **Аудит:** код M0, Gradle/platform baseline, документация и GitHub PR history сверены. Не обнаружено открытых PR; CI workflow в текущем дереве не обнаружен. Dedicated `runServer`, CI, полный resource reload failure и полноценный Data Pipeline остаются непроверенными/нереализованными.
+- **Следующий этап:** типизированный Definition/Profile/Instance vertical slice с ID/value/validation/diagnostics и unit tests; Scanner, multi-source merge, persistence и GUI пока вне scope.
+
+## 2026-12-28 — PR #24 merged
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/24
+- **Merge commit:** `473638a81039c7d09dc498aa00b4ca67a4dcaf59`
+- **Локальная синхронизация:** `git switch main`, `git pull --ff-only origin main`; статус `main...origin/main`, чисто; HEAD совпал с merge commit.
+- **Изменения:** initial-publication entry point и GameTest empty collector publication; обновлены TESTING/M0 notes/CHANGELOG.
+
+## 2026-12-28 — PR #24 verification
+
+- **Ветка:** `test/m0-initial-empty-profile-publication-2026-12-28`.
+- **Команды:** `.\gradlew.bat clean test` и `.\gradlew.bat runGameTestServer`.
+- **Результат:** обе BUILD SUCCESSFUL; оба ModuleRPG GameTests PASSED; all 3 required framework tests passed.
+- **Существенное уточнение:** initial-empty test — проверка production publication path после очистки store, а не отдельный пустой effective Data Map boot fixture.
+
+## 2026-12-28 — PR #23 merged
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/23
+- **Merge commit:** `dc6cd45d3cedd53f2809c08c2bb13a29678ae8a7`.
+- **Изменения:** JVM tests production ItemRpgProfile Codec; `clean test` — BUILD SUCCESSFUL.
+
+## 2026-12-28 — PR #22 merged
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/22
+- **Merge commit:** `20865a0eebf60b9ec95911835f44e9d388e5d8b1`.
+- **Изменения:** документационный baseline registry/definition IDs, schema versioning, typed Codec, validation, stable diagnostics и provenance.
+
+## 2026-12-28 — PR #21 merged
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/21
+- **Merge commit:** `cf1967c8f79109e8f7283c584f809c6bab4b9542`.
+- **Изменения:** синхронизация документации после PR #20 и правило полного аудита каждые 10 merge.
+
+## Правило добавления записей
+
+После каждого существенного PR добавлять запись с branch/PR, merge SHA, изменёнными файлами/компонентами, командами и фактическими результатами, а также явными ограничениями теста. До merge можно фиксировать событие как pending, затем отдельной записью подтверждать merge и тесты. Не выдавать ожидаемую тестовую ошибку за сбой, если итоговый тест PASSED; одновременно не скрывать её назначение.
