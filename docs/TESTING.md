@@ -234,12 +234,15 @@ Developer confirmed ` .\gradlew.bat clean test` and ` .\gradlew.bat runGameTestS
 **Boundary:** this does not write chunk/world data to disk, stop the server process, or reopen a world. Disk-backed restart persistence remains unverified. Network synchronization, migration and gameplay mutation remain separate tasks.
 
 
-## PR #33 — controlled Item Instance State mutation (verification pending)
+## PR #33 — controlled Item Instance State mutation (verified)
 
-- Add a typed mutation result with explicit rejection reasons.
-- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
-- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
-- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
-- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
-- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
-- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
+Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- Five ModuleRPG GameTests PASSED: `m0_item_instance_state_mutation_lifecycle`, `m0_item_instance_state_container_save_load`, `m0_item_instance_state_stack_lifecycle`, `m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`.
+- Framework summary: `All 6 required tests passed` including one Minecraft default test.
+
+Mutation coverage includes multi-stack count=1 isolation, single-stack mutation, component compatibility, empty/missing-state/zero-delta/below-minimum/overflow rejections and failure atomicity. The logged `Expected GameTest collection failure` is intentional LKG injection in a different test; its parent test PASSED.
+
+**Boundary:** no inventory slot transaction or rollback is tested. Container test remains in-world BlockEntity serialization/recreation, not disk-backed world restart. Network sync, migration and gameplay integration are not covered.

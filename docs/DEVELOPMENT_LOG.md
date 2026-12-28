@@ -135,3 +135,20 @@ PR #31 — Item Instance State container serialization lifecycle
 - Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
 - **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
 - Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
+
+
+## 2026-12-28 — PR #33 merged: controlled Item Instance State mutation
+
+- PR: https://github.com/JokerDima/ModuleRPG/pull/33
+- Merge commit: `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874`; GitHub confirms `merged=true`. Developer fast-forwarded local main; `git status --short --branch` reported `## main...origin/main` and HEAD `9c3e2e4`.
+- Developer confirmed `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer`: both `BUILD SUCCESSFUL`.
+- Five ModuleRPG GameTests PASSED, including `m0_item_instance_state_mutation_lifecycle`; framework reported `All 6 required tests passed` including one Minecraft default test.
+- The LKG `Expected GameTest collection failure` is intentional injection in the Item Profile lifecycle test; the test itself PASSED.
+- Mutation service splits one item from multi-stack before changing state; rejection cases preserve source count/component. Caller still owns safe placement of changed stack and remainder.
+- **Evidence boundary:** no inventory transaction/rollback, disk-backed restart persistence, network sync, migration or gameplay integration is claimed.
+
+## 2026-12-28 — PR #34 full repository audit
+
+- Base: `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` (PR #33 merge). Full audit checkpoint established by PR #25 after PR #34 inclusive.
+- Reconciled M0 implementation and verification evidence through PR #33. See `AUDIT.md` for current implementation inventory, test matrix, evidence limits and next-step recommendation.
+- Documentation-only change; no runtime/build/platform changes and no new test run claimed.

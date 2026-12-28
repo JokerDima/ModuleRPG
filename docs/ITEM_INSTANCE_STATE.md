@@ -244,12 +244,19 @@ The container GameTest stores a state-bearing ItemStack in a vanilla chest, capt
 **Evidence boundary:** this confirms BlockEntity/container serialization and in-world restoration only. It does not confirm disk-backed chunk/world persistence across process restart. Migration, unknown-schema recovery, network sync, unique identity and gameplay mutation remain open.
 
 
-## PR #33 — controlled Item Instance State mutation (verification pending)
+## PR #33 — controlled Item Instance State mutation (merged and verified)
 
-- Add a typed mutation result with explicit rejection reasons.
-- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
-- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
-- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
-- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
-- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
-- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
+- Add typed mutation result with explicit rejection reasons.
+- Add `adjustItemLevel`. All validation and overflow checks occur before stack mutation.
+- A successful operation changes exactly one item. For a multi-item source, one item is split and receives the new state while the remainder retains its original state. For a single-item source, that stack is updated and remainder is empty.
+- Rejected operations leave source count and component unchanged. Covered cases: empty source, missing state, zero delta, level below minimum and integer overflow.
+- Developer confirmed `clean test` and `runGameTestServer`: both BUILD SUCCESSFUL; mutation GameTest and four existing ModuleRPG GameTests PASSED.
+- PR #33 merged to `main` as `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874`.
+
+**Boundary:** this is a low-level ItemStack mutation service, not an inventory transaction. Caller must invoke it in authoritative server context and safely place both returned stacks. No inventory slot replacement, preflight, rollback, network sync, migration or gameplay effect is implemented. Item level remains provisional.
+
+## Open lifecycle work after PR #33
+
+1. Define and test a safe inventory transaction boundary: preflight destination capacity or provide reliable rollback; preserve both changed item and remainder; handle full inventory, compatible stacks and count=1.
+2. Verify disk-backed chunk/world persistence across process stop and world reopen; current chest BlockSnapshot GameTest proves only BlockEntity serialization/recreation in the active GameTest world.
+3. Define network synchronization/client projection and schema migration policies before gameplay consumers depend on this component.

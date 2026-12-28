@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус (2026-12-28):** main SHA `fe982948fd0a4c64bcb4920ab7fe78992ac82354` после PR #26. Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и два ModuleRPG GameTests: effective catalog/datapack reload lifecycle и initial-publication path с пустым collector. Последний не подтверждает fresh server boot с реально пустым effective Data Map. PR #26 добавил и проверил первый самостоятельный typed Item Definition/validation slice. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline, Item Instance State и RPG runtime.
+**Статус (2026-12-28):** main SHA `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` после PR #33. Подтверждены typed Item Definition/validation, persistent Item Instance State Data Component schema v1, stack lifecycle, container BlockEntity serialization/recreation и controlled single-item mutation. Для PR #33 разработчик подтвердил `clean test` и `runGameTestServer` — обе команды BUILD SUCCESSFUL; пять ModuleRPG GameTests PASSED. Не подтверждены inventory transaction/rollback, disk-backed restart persistence, network sync, migration, dedicated `runServer`, CI и полный Data Pipeline.
 
 ## Принципы планирования
 
@@ -43,7 +43,7 @@
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
 - [x] Первый типизированный Item Definition/Profile validation slice: отдельные ID-типы, Codec model, pure validator, structured diagnostics и JVM tests (PR #26 merged; `clean test` и regression `runGameTestServer` прошли). Это не полный Data Pipeline и не Instance State.
-- [ ] Спроектировать и реализовать Item Instance State отдельно после согласования identity/persistence/migration contracts.
+- [x] Спроектировать и реализовать первый Item Instance State Data Component/Codec slice и controlled single-item mutation (PR #28–#33). Открыты transaction placement/rollback, disk-backed restart, network sync и migration.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
 - [ ] Приоритеты источников и field-level merge.
@@ -75,7 +75,7 @@
 - [ ] Многоролевые профили предметов.
 - [ ] Профили существ и назначение уровней.
 - [ ] Требования и прогрессивные штрафы.
-- [ ] Data Components для ItemStack state после exact API prototype; attachments для player/entity state по отдельной persistence/sync policy.
+- [x] Persistent Data Component для ItemStack state и exact-version Codec/stack/container/mutation GameTests (PR #30–#33); attachments для player/entity state остаются отдельной задачей.
 - [ ] Persistence, sync и миграции.
 - [ ] Неопознанный/запечатанный/повреждённый состояния.
 - [ ] Две независимые шкалы прогрессии предмета.
