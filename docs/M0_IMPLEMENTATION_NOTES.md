@@ -465,4 +465,4 @@ PR #20 слит в `main`, merge commit `ba5160ece67d4489e6350db1d88b08923cc85d7
 
 **Не включать в этот срез:** Scanner, Generated, Overrides, Review, универсальный cross-source merge, собственное storage, network sync и Formula Engine.
 
-Остающиеся M0 lifecycle follow-ups: GameTest начального пустого каталога на первом server load, реальный полный resource-reload failure, ordinary dedicated runServer и CI.
+Остающиеся M0 lifecycle follow-ups: fresh server boot с реально пустым effective Data Map, реальный полный resource-reload failure, ordinary dedicated runServer и CI. PR #24 добавляет более узкую проверку initial-publication entry point: после очистки per-server store GameTest подаёт успешный пустой collector, проверяет empty snapshot revision 1 и восстанавливает исходный каталог. Это не является fresh-boot/effective-Data-Map проверкой.
