@@ -141,3 +141,12 @@ NeoForge GameTests присутствуют для:
 Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; оба существующих ModuleRPG GameTests прошли. Это подтверждает JVM model/validation slice и регрессионную совместимость существующего Item Profile lifecycle.
 
 Это **не** означает завершение Definition/Profile/Instance системы или полного Data Pipeline: datapack registry/loader, multi-source merge, provenance pipeline, persistence, Item Instance State, migrations, network и gameplay consumer не реализованы. Ранее перечисленные ограничения dedicated `runServer`, CI, fresh empty effective Data Map boot и full resource reload failure остаются актуальными.
+
+
+## Post-audit documentation update — PR #27 and Item Instance State design
+
+The historical audit baseline above remains PR #24 and is not rewritten. Subsequent status:
+- PR #26 added typed Item Definition/validation model; developer confirmed `clean test` and `runGameTestServer` successful, with both ModuleRPG GameTests PASSED.
+- PR #27 documentation synchronization merged at `5e476150cc09abe9b79f5be46dca60b762c3b56d`; developer confirmed local clean `main...origin/main`.
+- PR #28 proposes the Item Instance State architecture contract. Its Data Components, no-default-UUID and stack isolation rules are baselines for review, not runtime implementation.
+- Item Instance State component registration, persistence, migration, unique-item registry and gameplay integration remain unimplemented.
