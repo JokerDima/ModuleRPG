@@ -82,7 +82,7 @@ Gradle выводил предупреждение о deprecated features, по�
 
 ## 7. Следующий этап
 
-Следующий технический шаг — продолжить M0 Data Pipeline: определить и протестировать schema/ID contracts, source provenance, validation и field-level merge. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. GameTestServer проверен; остаётся обычный dedicated `runServer` и CI.
+Следующий технический шаг — продолжить M0 Data Pipeline: определить и протестировать schema/ID contracts, source provenance, validation и field-level merge. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. GameTestServer проверен для текущего lifecycle; остаются начальный empty catalog при первом server load, полный resource-reload failure, обычный dedicated `runServer` и CI.
 
 После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
 
