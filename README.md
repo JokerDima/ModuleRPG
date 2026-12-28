@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние:** PR #19 слит в main (28.12.2026): подключён NeoForge Test Framework и добавлен первый GameTest начального effective item-profile catalog; разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`), тест обнаружен и получил `PASSED`. В отдельной ветке PR #20 подготовлен GameTest с временным world datapack для проверки реального reload, удаления одной/всех Data Map entries и LKG failure injection; локальная проверка PR #20 ожидается. Обычный dedicated `runServer`, расширенный reload GameTest и полный Data Pipeline/RPG runtime пока не подтверждены.
+> **Текущее состояние:** PR #19 слит в main (28.12.2026): подключён NeoForge Test Framework и добавлен первый GameTest начального effective item-profile catalog; разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`), тест обнаружен и получил `PASSED`. PR #20: расширенный GameTest с временным world datapack прошёл локальную проверку разработчика (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`; тест `m0_item_profile_datapack_reload_lifecycle` — `PASSED`). Обычный dedicated `runServer` и полный Data Pipeline/RPG runtime пока не подтверждены.
 
 ## Цель проекта
 
@@ -54,7 +54,7 @@
 - [x] Добавлен первый M0 Item Data Map → per-server snapshot source prototype; проверена предыдущая версия, включая чтение после `/reload` и изоляцию счётчика миров.
 - [x] Проверить исправленный initial lifecycle (`ServerStartedEvent`) и универсальный каталог двух Item Data Map profiles в integrated-server smoke test (PR #14 и #15 слиты); отдельный Gradle build output для PR #15 не предоставлен.
 - [x] Первый GameTest начального item-profile catalog обнаружен и прошёл на GameTestServer (PR #19 слит в main; `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`).
-- [ ] Проверить расширенный GameTest с временным datapack и реальными server resource reload (PR #20, ветка; выполнение ожидается).
+- [x] Проверен расширенный GameTest с временным datapack: реальный resource reload, изменение профиля, удаление одной/всех Data Map entries, empty snapshot и LKG failure injection (PR #20, локальный запуск разработчика; `PASSED`).
 - [ ] Проверка обычного dedicated `runServer`.
 - [ ] Реализация data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
