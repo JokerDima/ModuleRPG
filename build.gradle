@@ -70,6 +70,9 @@ sourceSets {
 }
 
 dependencies {
+    // NeoForge ships the Test Framework as a separate artifact; ModuleRPG uses it for registered GameTests.
+    implementation "net.neoforged:testframework:${project.neo_version}"
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

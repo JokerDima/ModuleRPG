@@ -3,12 +3,15 @@ package dev.modulerpg;
 import com.mojang.logging.LogUtils;
 import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import dev.modulerpg.data.profile.ProfileSnapshotLifecycle;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.testframework.conf.FrameworkConfiguration;
+import net.neoforged.testframework.impl.MutableTestFramework;
 import org.slf4j.Logger;
 
 @Mod(ModuleRPG.MODID)
@@ -17,6 +20,11 @@ public class ModuleRPG {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ModuleRPG(IEventBus modEventBus, ModContainer modContainer) {
+        final MutableTestFramework testFramework = FrameworkConfiguration.builder(
+                Identifier.fromNamespaceAndPath(MODID, "tests")
+        ).build().create();
+        testFramework.init(modEventBus, modContainer);
+
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ItemRpgDataMaps::register);
 

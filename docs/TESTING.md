@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter подключён; JVM unit tests для revisioned snapshot contracts добавлены и локально подтверждены на main (PR #16). Новые publisher tests из текущей ветки прошли локальный прогон (`clean test` — `BUILD SUCCESSFUL`). Полная сборка также прошла (`clean build` — `BUILD SUCCESSFUL`). GameTests/integration остаются отдельным уровнем.
+**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts и publisher проходят. Первый NeoForge GameTest начального item-profile catalog обнаружен и успешно выполнен на GameTestServer (2026-12-28); см. `VERIFICATION.md`. Остальные integration/scenario tests остаются отдельным уровнем.
 
 ## 1. Принцип
 
@@ -18,6 +18,10 @@
 Запуск локально: `./gradlew test` (Windows PowerShell: `./gradlew.bat clean test`). `RevisionedSnapshotStore` остаётся pure-JVM компонентом; тесты `ItemProfileSnapshot` используют Minecraft-типы, поэтому test source set явно наследует compile/runtime classpaths `main`, куда ModDevGradle подключает Minecraft/NeoForge. Эти тесты не запускают Minecraft client/server; они проверяют unit-контракты. Интеграционное поведение NeoForge проверяется отдельно.
 
 ### GameTests / integration tests
+Первый реализованный GameTest `m0_item_profile_initial_effective_catalog` проверяет snapshot активного GameTest server после начальной загрузки: diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`) присутствуют, apple без Data Map entry отсутствует. Разработчик подтвердил `clean test` и `runGameTestServer` с `BUILD SUCCESSFUL`; Framework обнаружил тест, он получил `PASSED`, сервер сообщил `All 2 required tests passed` (2026-12-28). Этот тест не проверяет reload и удаление Data Map entries.
+
+Следующий integration slice — контролируемый datapack fixture для `/reload`: удаление одной записи, публикация полного пустого каталога и подтверждение LKG при реальной ошибке сборки. Эти сценарии пока не реализованы в GameTest.
+
 Загрузка на целевом NeoForge; spawn и классификация vanilla entity; назначение RPG-профиля живой сущности; атака, уклонение, блок, броня, резисты, shield и post-hit effects; сохранение/загрузка игрока, существа и item instance; server/client sync и dedicated server без client-only классов.
 
 ### Scenario / balance tests
@@ -126,3 +130,30 @@ Unit coverage added:
 - existing failure-retention test verifies that a failed replacement keeps the exact previous snapshot.
 
 These are JVM unit tests. They do not prove the NeoForge Data Map loader's effective result or event ordering; that remains an integration/GameTest task.
+
+
+## M0 GameTest bootstrap — initial effective item-profile catalog
+
+A first NeoForge Test Framework integration has been added to the mod entrypoint. The framework collects annotation-based tests from the ModuleRPG ModContainer; the existing gameTestServer run configuration is used. The framework is added as a separate dependency matching the project's NeoForge version; no platform-version change is introduced.
+
+The first enabled GameTest, m0_item_profile_initial_effective_catalog, reads the published snapshot from the active GameTest server and checks:
+- the diamond sword and iron sword entries are present;
+- their expected base_damage / attack_speed values match the built-in Data Map fixture;
+- the apple, which has no effective profile in the fixture, is absent.
+
+The test does not call the publisher, mutate registries, or simulate a reload. It checks the runtime snapshot after the real initial server data load.
+
+**Status:** source added; compilation and GameTestServer execution are pending developer verification. This first slice does not yet test a changed datapack across /reload, removal of one entry, or transition to a fully empty effective Data Map. Those cases require a controlled reload fixture and remain open.
+
+Windows PowerShell commands from the repository root:
+
+```powershell
+git fetch origin
+git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
+
+**Dependency note:** NeoForge Test Framework is a separate artifact (`net.neoforged:testframework`) and is declared as an `implementation` dependency because the framework bootstrap and annotated GameTest currently live in the main source set.
