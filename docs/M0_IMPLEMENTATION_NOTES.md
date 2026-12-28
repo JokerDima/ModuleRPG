@@ -411,3 +411,20 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 .\gradlew.bat clean test
 .\gradlew.bat clean build
 ```
+
+
+## 2026-12-28 — Item Data Map empty-catalog and LKG contract
+
+Следующий узкий срез M0 фиксирует различие между корректным пустым результатом и ошибкой построения snapshot.
+
+Принятый рабочий контракт:
+- Успешная загрузка/сборка каталога с нулём профилей — валидное состояние. Публикуется пустой immutable snapshot с новой revision.
+- Если эффективный Data Map профиль предмета исчез, предмет отсутствует в следующем snapshot. Старый профиль не удерживается только потому, что новый каталог непустым не оказался.
+- Предмет без эффективного ITEM_PROFILE не включается в каталог; отсутствие профиля означает vanilla behavior.
+- Успешное пустое состояние заменяет предыдущий непустой snapshot. LKG сохраняется только при реальной ошибке сбора, декодирования, валидации или построения snapshot.
+- При ошибке существующий snapshot и его revision остаются без изменений. Если initial build завершился ошибкой, snapshot не появляется.
+- ModuleRPG читает итоговый Data Map после штатного применения NeoForge и не дублирует datapack merge/remove semantics.
+
+**Текущее расхождение реализации:** ProfileSnapshotLifecycle.publishSnapshot пока пропускает публикацию при profiles.isEmpty() и оставляет предыдущий snapshot. Это поведение не соответствует новому контракту и должно быть исправлено отдельным code PR. До этого момента empty-catalog/LKG behavior считается специфицированным, но не реализованным/не проверенным.
+
+План тестов: empty initial publish; non-empty → empty; removal одного из нескольких entries; объект без Data Map; failed build после валидного snapshot сохраняет ту же ссылку/revision; failed initial build не создаёт snapshot; последующий успешный reload восстанавливает публикацию. Проверки publisher unit-level отделить от NeoForge GameTest проверки фактического применения Data Maps.
