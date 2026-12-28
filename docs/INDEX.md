@@ -23,6 +23,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
 | [BALANCE.md](BALANCE.md) | Математика характеристик, конверсия, бой, профили монстров и сценарный баланс |
+| [FORMULA_ENGINE.md](FORMULA_ENGINE.md) | Согласованная архитектура Formula Engine/Builder, типы, выражения, расширения, безопасность и локализация |
 | [MONSTERS.md](MONSTERS.md) | Автоклассификация существ, раритеты, traits, бюджеты и магические профили |
 | [ENTITY_MODEL.md](ENTITY_MODEL.md) | Definition/Profile, Instance State, Derived Snapshot и хранение сущностей |
 | [CONFIGURATION_UX.md](CONFIGURATION_UX.md) | Formula Builder, GUI, текстовая конфигурация, команды и права |
