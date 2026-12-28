@@ -116,11 +116,15 @@ Gradle сообщил о deprecated features, которые могут быть
 
 После merge разработчик обновил локальную `main` fast-forward до `7bf5d96` и повторно выполнил `.gradlew.bat clean build` — `BUILD SUCCESSFUL`.
 
-## M0 empty item-profile snapshot publisher — PR #18 pending local verification
+## M0 empty item-profile snapshot publisher — PR #18 local JVM verification passed
 
 В ветке `fix/m0-empty-item-profile-snapshot-2026-12-28`:
 - publisher публикует пустой каталог после успешного сбора;
 - RuntimeException во время сбора/публикации диагностируется, предыдущий snapshot остаётся активным;
 - добавлены unit tests для пустого snapshot, перехода populated → empty и failed initial build.
 
-Проверки `clean test` и `clean build` ещё не подтверждены пользователем. Dedicated-server/GameTest проверка также остаётся открытой.
+Разработчик подтвердил на Windows 11 / PowerShell:
+- ` .\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- ` .\gradlew.bat clean build` — `BUILD SUCCESSFUL`.
+
+В `compileJava` осталось предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокирует сборку. Это JVM unit/build verification, не запуск игрового клиента или сервера. Dedicated-server/GameTest проверка также остаётся открытой.
