@@ -130,7 +130,7 @@ Gradle сообщил о deprecated features, которые могут быть
 В `compileJava` осталось предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокирует сборку. Это JVM unit/build verification, не запуск игрового клиента или сервера. Dedicated-server/GameTest проверка также остаётся открытой.
 
 
-## M0 NeoForge GameTest bootstrap — pending local verification
+## M0 NeoForge GameTest bootstrap — initial catalog test passed
 
 В отдельной ветке добавлены:
 - инициализация NeoForge Test Framework из ModuleRPG с использованием FrameworkConfiguration и текущего ModContainer;
@@ -146,11 +146,11 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 .\gradlew.bat runGameTestServer
 ```
 
-**Статус на момент создания ветки:** исходники и документация добавлены; clean test и runGameTestServer ещё не запускались. Не считать GameTest реализованным/прошедшим до подтверждённого отчёта о фактическом обнаружении и успешном выполнении теста.
+**Итоговая локальная проверка разработчиком (2026-12-28):** `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` завершились с `BUILD SUCCESSFUL`. GameTest Framework обнаружил `m0_item_profile_initial_effective_catalog`; сам тест получил статус `PASSED`, итоговая строка сервера — `All 2 required tests passed`. Summary записан в `run/logs/tests/modulerpg_tests/summary_20261228170848.md` (путь относительно GameTest run directory; в логе указан `logs\\tests\\modulerpg_tests\\summary_20261228170848.md`).
 
 Тест не меняет datapack во время работы и не проверяет /reload removal. Контролируемый datapack reload fixture для удаления одной записи и полного опустошения каталога остаётся следующим отдельным интеграционным шагом.
 
-После первой неудачной попытки проверки выяснилось, что Test Framework не входит в compile classpath автоматически. В `build.gradle` добавлена отдельная зависимость `net.neoforged:testframework:${project.neo_version}` как `implementation`. Повторная локальная проверка после этого исправления ещё не выполнена.
+Для Test Framework добавлена отдельная зависимость `net.neoforged:testframework:${project.neo_version}` как `implementation`. В ходе проверки также исправлен import аннотации на `net.neoforged.testframework.gametest.GameTest`. После этих исправлений компиляция и GameTestServer успешно прошли.
 
 
 ### Повторная попытка после добавления Test Framework dependency
@@ -159,4 +159,25 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 
 Причина установлена по исходнику NeoForge 26.4.x: используемая в этой версии аннотация находится в `net.neoforged.testframework.gametest.GameTest`. Импорт исправлен в рабочей ветке PR #19. Основание: NeoForge `tests/src/main/java/net/neoforged/neoforge/debug/item/ItemTests.java` использует `net.neoforged.testframework.gametest.GameTest` вместе с `@TestHolder` и `@EmptyTemplate`.
 
-**Статус:** исправление отправлено в ветку, но локальная компиляция и запуск GameTestServer после него ещё не проверены. PR #19 остаётся Draft.
+**Историческая причина:** первая попытка после добавления зависимости выявила неверный пакет `@GameTest`; import был исправлен, после чего последующая локальная проверка прошла. PR #19 остаётся Draft.
+
+
+### Подтверждённый результат GameTest (2026-12-28)
+
+Команды, выполненные разработчиком на Windows 11 / PowerShell 5.1, Java 25, Minecraft 26.4.1 и NeoForge 26.4.1.5-beta:
+
+```powershell
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+Результаты:
+- `clean test` — `BUILD SUCCESSFUL` (6 actionable tasks).
+- `runGameTestServer` — `BUILD SUCCESSFUL` (6 actionable tasks).
+- В списке модов присутствовали ModuleRPG 0.1.0, NeoForge 26.4.1.5-beta и Test Framework 26.4.1.5-beta.
+- Framework сообщил `Found 1 tests: m0_item_profile_initial_effective_catalog`.
+- GameTest server опубликовал начальный snapshot revision 1 с двумя item profiles.
+- `m0_item_profile_initial_effective_catalog` получил `status changed to [result=PASSED]`; summary отметил `Passed`.
+- Сервер сообщил `All 2 required tests passed` и штатно завершился.
+
+Это подтверждает компиляцию, JVM unit tests, запуск dedicated GameTestServer и успешное выполнение одного ModuleRPG GameTest для начального effective item-profile snapshot. Это не проверяет datapack `/reload` removal, пустой effective catalog через реальную замену datapack, LKG failure в серверном lifecycle, production dedicated-server run configuration, CI или RPG runtime.
