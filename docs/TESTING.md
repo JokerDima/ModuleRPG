@@ -138,25 +138,9 @@ These are JVM unit tests. They do not prove the NeoForge Data Map loader's effec
 
 A first NeoForge Test Framework integration has been added to the mod entrypoint. The framework collects annotation-based tests from the ModuleRPG ModContainer; the existing gameTestServer run configuration is used. The framework is added as a separate dependency matching the project's NeoForge version; no platform-version change is introduced.
 
-The first enabled GameTest, m0_item_profile_initial_effective_catalog, reads the published snapshot from the active GameTest server and checks:
-- the diamond sword and iron sword entries are present;
-- their expected base_damage / attack_speed values match the built-in Data Map fixture;
-- the apple, which has no effective profile in the fixture, is absent.
+The initial effective-catalog GameTest was added in PR #19 and successfully executed on GameTestServer on 2026-12-28. The developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; the framework discovered the test, reported `PASSED`, and the server reported `All 2 required tests passed`.
 
-The test does not call the publisher, mutate registries, or simulate a reload. It checks the runtime snapshot after the real initial server data load.
-
-**Status:** source added; compilation and GameTestServer execution are pending developer verification. This first slice does not yet test a changed datapack across /reload, removal of one entry, or transition to a fully empty effective Data Map. Those cases require a controlled reload fixture and remain open.
-
-Windows PowerShell commands from the repository root:
-
-```powershell
-git fetch origin
-git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
-.\gradlew.bat clean test
-.\gradlew.bat runGameTestServer
-```
-
-Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
+The test now lives inside the expanded PR #20 scenario `m0_item_profile_datapack_reload_lifecycle`, which also covers a controlled world-datapack reload, one-entry removal, full empty catalog publication, and LKG failure injection. PR #20 remains unverified until the developer runs the branch locally.
 
 **Dependency note:** NeoForge Test Framework is a separate artifact (`net.neoforged:testframework`) and is declared as an `implementation` dependency because the framework bootstrap and annotated GameTest currently live in the main source set.
 
