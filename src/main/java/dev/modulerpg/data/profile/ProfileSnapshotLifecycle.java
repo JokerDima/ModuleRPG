@@ -65,8 +65,8 @@ public final class ProfileSnapshotLifecycle {
             snapshot = ProfileSnapshotStore.publishNext(server, profiles);
         } catch (RuntimeException exception) {
             ModuleRPG.LOGGER.error(
-                    "[ModuleRPG] Failed to build item-profile snapshot for server {}; retaining the last-known-good snapshot",
-                    server,
+                    "[ModuleRPG] Failed to build item-profile snapshot for server " + server
+                            + "; retaining the last-known-good snapshot",
                     exception
             );
             return;
