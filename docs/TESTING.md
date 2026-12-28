@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter подключён; JVM unit tests для revisioned snapshot contracts добавлены и локально подтверждены на main (PR #16). Новые publisher tests из текущей ветки прошли локальный прогон (`clean test` — `BUILD SUCCESSFUL`). Полная сборка также прошла (`clean build` — `BUILD SUCCESSFUL`). GameTests/integration остаются отдельным уровнем.
+**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts и publisher проходят. Первый NeoForge GameTest начального item-profile catalog обнаружен и успешно выполнен на GameTestServer (2026-12-28); см. `VERIFICATION.md`. Остальные integration/scenario tests остаются отдельным уровнем.
 
 ## 1. Принцип
 
@@ -18,6 +18,10 @@
 Запуск локально: `./gradlew test` (Windows PowerShell: `./gradlew.bat clean test`). `RevisionedSnapshotStore` остаётся pure-JVM компонентом; тесты `ItemProfileSnapshot` используют Minecraft-типы, поэтому test source set явно наследует compile/runtime classpaths `main`, куда ModDevGradle подключает Minecraft/NeoForge. Эти тесты не запускают Minecraft client/server; они проверяют unit-контракты. Интеграционное поведение NeoForge проверяется отдельно.
 
 ### GameTests / integration tests
+Первый реализованный GameTest `m0_item_profile_initial_effective_catalog` проверяет snapshot активного GameTest server после начальной загрузки: diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`) присутствуют, apple без Data Map entry отсутствует. Разработчик подтвердил `clean test` и `runGameTestServer` с `BUILD SUCCESSFUL`; Framework обнаружил тест, он получил `PASSED`, сервер сообщил `All 2 required tests passed` (2026-12-28). Этот тест не проверяет reload и удаление Data Map entries.
+
+Следующий integration slice — контролируемый datapack fixture для `/reload`: удаление одной записи, публикация полного пустого каталога и подтверждение LKG при реальной ошибке сборки. Эти сценарии пока не реализованы в GameTest.
+
 Загрузка на целевом NeoForge; spawn и классификация vanilla entity; назначение RPG-профиля живой сущности; атака, уклонение, блок, броня, резисты, shield и post-hit effects; сохранение/загрузка игрока, существа и item instance; server/client sync и dedicated server без client-only классов.
 
 ### Scenario / balance tests
