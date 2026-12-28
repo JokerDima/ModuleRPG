@@ -336,18 +336,18 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 - `ServerAboutToStartEvent` вызывается до начала загрузки сервера и не подходит для Scanner, зависящего от datapack/tags/registry data.
 - `AddServerReloadListenersEvent` вызывается при загрузке и reload серверных ресурсов; retained listener регистрируется через `ListenerKey`.
 - `SimplePreparableReloadListener` наследует `ContextAwareReloadListener`; registry lookup и condition context доступны во время prepare/apply.
-- Зависимость от NeoForge Data Maps задаётся явно через `addDependency(NeoForgeReloadListeners.DATA_MAPS, ...)`; `DataMapsUpdatedEvent.SERVER_RELOAD` — событие apply-фазы, а не завершения всего reload.
+- Фактическое применение Data Maps происходит после resource reload внутри обработчика `TagsUpdatedEvent.ServerDataLoad`; для чтения полного набора после штатного применения использовать обработчик с `EventPriority.LOWEST`. `DataMapsUpdatedEvent.SERVER_RELOAD` вызывается per-registry и не означает завершения всех map updates.
 - `worldRegistry` загружается один раз при старте мира, `reloadableRegistry` — также при `/reload`. У reloadable registry нет встроенной registry sync; synced Data Maps для него запрещены.
 - `MinecraftServer#getDataStorage` и `ServerLevel#getDataStorage` дают разные scope; `SavedDataType` использует трёхаргументный constructor.
 - Custom payloads регистрируются через `RegisterPayloadHandlersEvent`; `OnDatapackSyncEvent` вызывается при join/reload. Payload сериализуется и на memory connection.
 - NeoForge 26.4 сохраняет code-first GameTest API через Test Framework (`@TestHolder`, `@GameTest`, `DynamicTest#onGameTest`).
 
-**Технический baseline M0:** Scanner/snapshot builder следует подключать к server reload listener, а не к `ServerAboutToStartEvent`. Если он зависит от Data Maps, зависимость от `NeoForgeReloadListeners.DATA_MAPS` должна быть явной. Клиенту отправляется компактная projection; server/world overrides остаются серверными.
+**Технический baseline M0:** собственные ресурсы ModuleRPG можно готовить через server reload listener, но окончательное объединение с Data Maps и публикацию snapshot следует выполнять после штатного `DataMapLoader.apply` — в `TagsUpdatedEvent.ServerDataLoad` с `EventPriority.LOWEST`. `ServerAboutToStartEvent` не подходит. Клиенту отправляется компактная projection; server/world overrides остаются серверными.
 
 **Ещё требуется проверить прототипом:**
 
 - compile-time сигнатуры в самом ModuleRPG;
-- точный порядок/потоки prepare/apply и атомарную публикацию snapshot;
+- точный порядок/потоки prepare/apply, порядок обработчиков `TagsUpdatedEvent.ServerDataLoad` и атомарную публикацию snapshot;
 - первый load, повторный `/reload`, tags, Data Maps и failure/LKG behavior;
 - storage/restart/two-world isolation на integrated и dedicated server;
 - payload registration/sync, custom limits и клиентскую очистку cache;
