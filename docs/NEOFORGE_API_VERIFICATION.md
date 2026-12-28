@@ -271,3 +271,23 @@ NeoForge test source для server session attachments указывает фай
 ## 10. Фактическое подтверждение GameTestServer и Item Profile reload (2026-12-28)
 
 Gradle task `runGameTestServer` существует и был запущен разработчиком. PR #19 подтвердил initial effective catalog; PR #20 подтвердил реальный world-datapack reload, изменение профиля, удаление одной и всех Data Map entries, empty snapshot publication, controlled LKG failure injection и cleanup. Подробные результаты и ограничения доказательства находятся в `docs/VERIFICATION.md`. Эти runtime tests подтверждают ModuleRPG integration на точной версии Minecraft 26.4.1 / NeoForge 26.4.1.5-beta, но не обычный dedicated `runServer` и не полный multi-source pipeline.
+
+
+## 11. ItemStack Data Components — exact-version source verification (2026-12-28)
+
+The target NeoForge branch `26.4.x` was inspected at upstream commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`. The following API path is present in that exact branch:
+
+- `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, modId)` creates a specialized Data Component deferred register.
+- `registerComponentType(name, builder -> builder.persistent(codec))` registers a typed persistent component.
+- The deferred register is attached to the mod event bus with `register(modBus)`.
+- NeoForge's own test fixture `EnergyTests.TestMod` uses the same registration path and adds `.networkSynchronized(ByteBufCodecs.VAR_INT)` when a network codec is desired.
+- `ItemStack.CODEC` is used by NeoForge's `AttachmentTests.dynamicDataContentSerialization`; the test constructs registry-aware serialization ops from `server.registryAccess().createSerializationContext(NbtOps.INSTANCE)`.
+- NeoForge source uses `ItemStack.isSameItemSameComponents` as the item+component compatibility predicate in transfer and inventory paths.
+
+Upstream source references (all at commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`):
+- [DeferredRegister.java — DataComponents and registerComponentType](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/registries/DeferredRegister.java)
+- [EnergyTests.java — persistent and optional network Codec](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/tests/src/junit/java/net/neoforged/neoforge/unittest/transfer/EnergyTests.java)
+- [AttachmentTests.java — ItemStack.CODEC with registry-aware NBT ops](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/tests/src/main/java/net/neoforged/neoforge/debug/attachment/AttachmentTests.java)
+- [ItemStack.java.patch — component comparison usage](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/item/ItemStack.java.patch)
+
+This confirms the upstream API shape, not ModuleRPG compilation or runtime behavior. The current ModuleRPG prototype registers a persistent Codec only and intentionally does not add a network codec because there is no client-side consumer yet. Local compile/GameTest verification remains pending.
