@@ -204,3 +204,24 @@ Expected owner commands after fetching the PR branch:
 ```
 
 **Status:** source and tests are committed to the PR branch, but no local build or GameTest result has been reported yet. The GameTest exercises ItemStack codec serialization, not a full process restart or disk-backed world save/load. Stack compatibility is checked through Minecraft's component comparison predicate; no custom inventory merge implementation is introduced.
+
+
+## M0 Item Instance State — container BlockEntity serialization (PR #31 pending)
+
+The branch extends the existing stack lifecycle GameTest with a vanilla chest integration scenario:
+
+- Attach RPG state to a diamond stack and store it in a chest inventory.
+- Capture the chest using NeoForge BlockSnapshot, which calls BlockEntity.saveWithFullMetadata.
+- Recreate the saved BlockEntity and restore the chest into the GameTest world, verifying item type, stack count and RPG component.
+- Extract part of the stack, verify the remainder, transfer the extracted stack to a second chest, and verify state/count again.
+- Store an ordinary diamond stack in another slot and confirm it does not gain RPG state.
+- JVM Codec tests also cover wrong field types, fractional item level, and Integer.MAX_VALUE.
+
+Run after fetching the branch:
+
+```powershell
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+**Important limit:** BlockEntity save/load serialization and restoration are exercised, but the test does not write/reopen a world across a server process restart. It must not be reported as disk-backed world persistence.
