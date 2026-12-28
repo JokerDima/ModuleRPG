@@ -265,9 +265,9 @@ The container GameTest stores a state-bearing ItemStack in a vanilla chest, capt
 
 ## Open lifecycle work after PR #33
 
-1. Define and test a safe inventory transaction boundary: preflight destination capacity or provide reliable rollback; preserve both changed item and remainder; handle full inventory, compatible stacks and count=1.
-2. Verify disk-backed chunk/world persistence across process stop and world reopen; current chest BlockSnapshot GameTest proves only BlockEntity serialization/recreation in the active GameTest world.
-3. Define network synchronization/client projection and schema migration policies before gameplay consumers depend on this component.
+1. Define and test a network Codec/client projection for the persistent Data Component, without allowing the client to become authoritative.
+2. Add an explicit server-authoritative entrypoint or guard around state mutation and inventory transactions; keep the low-level service contract clear.
+3. Design schema migration and unknown/future-version recovery before extending the persistent state schema. Do not invent a migration from a version that has never existed.
 
 
 ## Inventory transaction layer — PR #35
@@ -280,7 +280,7 @@ PR #35 adds a container-level operation above the low-level ItemStack mutation s
 - If a slot write fails during commit, the service attempts to restore snapshots of all touched slots and reports whether restoration succeeded.
 - The service does not itself enforce logical-server execution; the caller must invoke it from authoritative server-side gameplay code.
 
-**Verification status:** PR #35 GameTests cover empty-slot placement, compatible-stack merge, count-one replacement, full-container rejection and an injected commit failure/rollback. Local compile and GameTestServer verification remain pending until the developer runs the branch.
+**Verification status:** PR #35 GameTests cover empty-slot placement, compatible-stack merge, count-one replacement, full-container rejection and an injected commit failure/rollback. The developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all eight ModuleRPG GameTests passed (framework: `All 9 required tests passed`).
 
 **Limit:** generic `Container` implementations are expected to provide synchronous slot semantics. `ROLLBACK_FAILED` explicitly reports that restoration could not be confirmed; it must not be treated as an ordinary safe rejection. This layer does not implement player interaction/UI, network synchronization, migration or gameplay effects.
 
