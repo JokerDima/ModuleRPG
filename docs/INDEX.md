@@ -23,6 +23,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |
 | [DATA_PIPELINE.md](DATA_PIPELINE.md) | Архитектурный baseline M0: источники, scope, merge, Scanner, storage, snapshot, security и testing |
 | [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) | Минимальный следующий контракт M0: registry/definition IDs, schema versioning, typed values, validation, diagnostics и provenance |
+| [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Архитектурный контракт ItemStack RPG state: identity, Data Components, stack lifecycle, versioning и миграции |
 | [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) | Проверка исходников точной NeoForge 26.4.1.5-beta: reload lifecycle, registries, Data Maps, storage, networking и GameTests |
 | [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие заметки M0, результаты независимого ревью, риски и вопросы для проверки |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
@@ -57,6 +58,6 @@
 
 ## Текущее состояние
 
-На 2026-12-28 проверенная база `main` включает PR #20 и docs-only PR #21 (текущий merge commit `cf1967c8f79109e8f7283c584f809c6bab4b9542`). Подтверждены Java 25 / Gradle 9.2.1, clean build и runClient, integrated-server initial/reload lifecycle, per-server isolation, JVM unit contracts и NeoForge GameTestServer для world-datapack reload, изменения/удаления записей, empty snapshot publication и controlled LKG failure injection. Последний сценарий проверяет ошибку на publication boundary, а не полный отказ Minecraft resource reload. Обычный `runServer`, CI, полный multi-source Data Pipeline и RPG runtime не подтверждены. Следующий шаг M0 — контракт ID/schema/value/validation/provenance; Formula Engine согласован документально, но ещё не реализован.
+На 2026-12-28 локально синхронизированная база `main` — `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27). PR #26 добавил typed Item Definition/validation slice; `clean test` и regression `runGameTestServer` прошли, оба ModuleRPG GameTests PASSED. Следующий документационный этап — `ITEM_INSTANCE_STATE.md`, baseline для ревью; Item Instance State runtime, Data Component registration и persistence не реализованы. Обычный dedicated `runServer`, CI и полный multi-source Data Pipeline не подтверждены.
 
 Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.
