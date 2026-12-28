@@ -3,9 +3,9 @@
 ## [Unreleased] — 2026-12-28 — NeoForge 26.4.1.5-beta API source verification
 
 - Добавлен `docs/NEOFORGE_API_VERIFICATION.md` с результатами сверки исходников точной NeoForge 26.4.1.5-beta (commit `827c61c`).
-- Подтверждены server reload listener lifecycle, `ContextAwareReloadListener`, dependency ordering с Data Maps, различия `worldRegistry`/`reloadableRegistry`, ограничения registry/Data Map sync, SavedData scopes, payload lifecycle и code-first GameTest Framework.
+- Подтверждены server reload listener lifecycle, `ContextAwareReloadListener`, фактический порядок применения Data Maps через `TagsUpdatedEvent.ServerDataLoad`, различия `worldRegistry`/`reloadableRegistry`, ограничения registry/Data Map sync, SavedData scopes, payload lifecycle и code-first GameTest Framework.
 - Отклонено использование `ServerAboutToStartEvent` как точки запуска Scanner: событие наступает до загрузки серверных данных.
-- `DATA_PIPELINE.md` и `M0_IMPLEMENTATION_NOTES.md` синхронизированы с частично подтверждёнными API.
+- `DATA_PIPELINE.md` и `M0_IMPLEMENTATION_NOTES.md` синхронизированы с частично подтверждёнными API; отдельно уточнено, что dependency ordering reload listeners не означает, что Data Maps уже применены.
 - Это source-level verification, не компилируемый прототип: build, reload, dedicated server и GameTests не запускались; runtime не реализован.
 
 ## [Unreleased] — 2026-12-28 — M0 Data Pipeline architecture synthesis
