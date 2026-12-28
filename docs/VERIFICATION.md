@@ -53,3 +53,18 @@ java -version
 - RPG runtime: Formula Engine, Scanner/Classifier, характеристики, бой, лут, прогрессия, HUD и прочие системы — они не реализованы.
 
 Gradle сообщил о deprecated features, которые могут быть несовместимы с Gradle 10. Это предупреждение не блокировало текущую сборку; его источник пока отдельно не исследован.
+
+
+## M0 Item Data Map prototype — первый локальный smoke test
+
+**Результат предоставленного разработчиком latest.log (2026-12-28):**
+
+- Клиент успешно загрузил ModuleRPG и открыл singleplayer world.
+- При начальном открытии мира публикация snapshot была пропущена: `no active server is available`.
+- После `/reload` профиль `minecraft:diamond_sword` был прочитан: `base_damage=7.0`, `attack_speed=1.6`; snapshot опубликован с revision 1, повторный reload дал revision 2.
+- Во втором мире счётчик начинался с revision 1; при возврате в первый мир новый server instance также начинал с revision 1. Это подтверждает разделение runtime snapshot по экземплярам сервера в пределах выполненного сценария.
+- Следовательно, проверка подтвердила Data Map resource, чтение профиля после reload и per-server revision lifecycle, но выявила дефект initial publication.
+
+**Исправление после этого лога:** первоначальная публикация перенесена на `ServerStartedEvent` с использованием `event.getServer()`. Reload остаётся на `TagsUpdatedEvent.ServerDataLoad` с `EventPriority.LOWEST`. Исправленный вариант ещё не проверен локально; этот раздел не является подтверждением его успешной компиляции или runtime.
+
+**По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
