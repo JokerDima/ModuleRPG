@@ -74,9 +74,9 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 ## 9. Что реально реализовано сейчас
 
-Локально 2026-12-28 разработчик подтвердил успешные clean build и clean runClient на Java 25. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Это подтверждает базовую сборку и client smoke test, но не dedicated server, GameTestServer или RPG runtime.
+Локально 2026-12-28 разработчик подтвердил clean build и clean runClient на Java 25; позднее также подтверждены `clean test` и `runGameTestServer` для M0 GameTests PR #19/#20. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Обычный dedicated `runServer`, CI и RPG runtime не проверены.
 
-В исходниках остаётся минимальный NeoForge bootstrap плюс M0 source prototype: Item Data Map для алмазного меча публикуется в immutable per-server snapshot. Lifecycle initial publication и `/reload` подтверждён пользовательским integrated-server smoke test; каждый новый server instance начинал с revision 1, `/reload` повышал revision до 2. Текущий PR расширяет сборку до универсального каталога всех зарегистрированных предметов с явными профилями, добавляет iron sword и стабильный порядок по namespaced ID; эти изменения ожидают локальной проверки. Полный Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. docs/VERIFICATION.md.
+В исходниках остаётся минимальный NeoForge bootstrap плюс работающий M0 Item Profile catalog: Item Data Map profiles публикуются в immutable per-server snapshot с revision. Подтверждены initial publication, `/reload`, per-server isolation, world-datapack override/removal, empty catalog publication и controlled LKG failure injection через GameTestServer PR #19/#20. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. `docs/VERIFICATION.md`.
 
 ## 10. Приоритет дальнейшей работы
 
