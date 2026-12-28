@@ -29,7 +29,6 @@
 | [CONFIGURATION_UX.md](CONFIGURATION_UX.md) | Formula Builder, GUI, текстовая конфигурация, команды и права |
 | [TESTING.md](TESTING.md) | Unit, GameTests, интеграционные и сценарные/regression tests |
 | [ROADMAP.md](ROADMAP.md) | Этапы работ, зависимости и критерии готовности |
-| [REVIEW_BRIEF.md](REVIEW_BRIEF.md) | Задание независимому архитектурному/балансовому ревьюеру |
 | [AUDIT.md](AUDIT.md) | Фактически проверенное состояние кода, сборки и документов на дату аудита |
 | [CHANGELOG.md](CHANGELOG.md) | История документальных, архитектурных и runtime изменений |
 
