@@ -224,3 +224,12 @@ Diagnostic record использует стабильные code, severity, fiel
 **Открыто:** финальная production schema и semantics item_level, unique identity, stack-size policy для уникальных предметов, migration implementation, unknown/raw payload recovery, network synchronization и фактическое поведение на целевой версии после локального прогона.
 
 **Не реализовано:** gameplay integration, generation, migration между версиями, unique-item registry, anti-duplication и клиентский UI.
+
+
+## 9. Runtime prototype and persistence verification boundary
+
+PR #30 adds the schema-v1 persistent Data Component modulerpg:item_instance_state. The developer confirmed clean test and runGameTestServer on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta. The GameTest covers component attachment, copy, split, component-aware stack compatibility, registry-aware ItemStack Codec round-trip and vanilla-stack absence.
+
+PR #31 extends the integration test through a vanilla chest BlockEntity. The test stores a state-bearing ItemStack in a chest, captures the block through NeoForge BlockSnapshot, recreates the BlockEntity from its serialized tag, restores the block into the GameTest world, then extracts/transfers part of the stack to another container and verifies both state and counts.
+
+**Evidence boundary:** this exercises the actual BlockEntity full-metadata serialization/recreation path and the vanilla container inventory serialization path. It does **not** simulate writing a world to disk, stopping the server process, and reopening that world. Disk-backed restart persistence remains a separate required verification step. No migration, unique UUID, anti-duplication, client sync, or gameplay semantics are implied.

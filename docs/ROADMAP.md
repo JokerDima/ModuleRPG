@@ -172,7 +172,9 @@
 - [ ] Зафиксировать scope и apply policy глобальных настроек.
 - [x] Зафиксировать baseline ItemStack identity/storage/lifecycle и разделение persistent facts от derived values в ITEM_INSTANCE_STATE.md (контракт на ревью; не runtime).
 - [ ] Проверить copy/split/component compatibility/ItemStack Codec поведение прототипа PR #30 локально через JVM tests и GameTests.
-- [ ] Отдельно проверить disk-backed world save/load и определить network Codec/client projection до появления клиентского потребителя.
+- [ ] Проверить ItemStack state через vanilla container BlockEntity save/load serialization (PR #31 pending local verification); это промежуточный serialization boundary, не disk-backed restart.
+- [ ] Отдельно проверить disk-backed world/chunk save-load через сохранение, остановку и повторное открытие мира.
+- [ ] Определить network Codec/client projection до появления клиентского потребителя.
 - [ ] Утвердить минимальные поля, schema migration и unknown-data recovery до расширения Instance State.
 - [ ] Зафиксировать общие attack/damage contracts для игрока и монстра.
 - [ ] Зафиксировать единый источник конфигурации для GUI, текста и команд.

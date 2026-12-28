@@ -280,13 +280,45 @@ PR #24 слит в main merge commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59`;
 Эти результаты подтверждают typed Definition/validation JVM slice и отсутствие регрессии в существующих GameTests. Они **не** подтверждают datapack loader/registry для новых Definitions, multi-source merge, persistence, Item Instance State, dedicated `runServer`, CI или gameplay integration. GameTests здесь — regression coverage существующего Item Profile lifecycle, а не отдельные GameTests нового Definition validator.
 
 
-## PR #30 — Item Instance State Data Component prototype (pending local verification)
+## PR #30 — Item Instance State Data Component prototype (merged and locally verified)
 
-**Branch:** `feat/m0-item-instance-state-component-2026-12-28`.  
-**Base:** `27c4f2576b4498e320ce96b73d1e0dc7f523c90c`.
+**Branch:** feat/m0-item-instance-state-component-2026-12-28.  
+**Merge commit:** 7499a5daaaaf1b1990e6d17b1180e7edfb1c49d7.
 
-The branch adds a typed v1 Item Instance State, persistent `modulerpg:item_instance_state` Data Component, JUnit Codec tests, and one NeoForge GameTest for component attachment, copy, split, component compatibility, registry-aware ItemStack Codec round-trip, and vanilla absence behavior.
+Developer confirmed:
+- .\\gradlew.bat clean test — BUILD SUCCESSFUL.
+- .\\gradlew.bat runGameTestServer — BUILD SUCCESSFUL.
+- ModuleRPG tests m0_item_instance_state_stack_lifecycle, m0_item_profile_datapack_reload_lifecycle, and m0_item_profile_initial_empty_catalog_publication all PASSED; framework reported All 4 required tests passed.
 
-The registration and serialization API shape was checked against NeoForge `26.4.x` upstream commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`; details and source links are in `NEOFORGE_API_VERIFICATION.md`.
+The instance-state test covers attachment, copy, split, component-aware stack compatibility, registry-aware ItemStack Codec round-trip, and vanilla absence. The LKG injected collection failure is expected and its parent GameTest passed.
 
-**Not yet confirmed:** ModuleRPG compile, JVM tests, GameTest discovery/pass, disk-backed save/load, client synchronization, dedicated `runServer`, and actual gameplay integration. No result should be treated as passed until the developer reports the local commands.
+**Still not confirmed:** disk-backed world save/load across process restart, network sync, migration, dedicated runServer smoke test and gameplay integration.
+
+
+## PR #31 — Item Instance State container serialization lifecycle (locally verified; PR open)
+
+**PR:** https://github.com/JokerDima/ModuleRPG/pull/31  
+**Branch:** test/m0-item-instance-state-container-persistence-2026-12-28.  
+**Base:** 7499a5daaaaf1b1990e6d17b1180e7edfb1c49d7.  
+**Verified head:** e0091c413ef11a670a42d295f995f9602aec7161.
+
+Разработчик подтвердил на Windows / PowerShell 5.1, Java 25, Minecraft 26.4.1 и NeoForge 26.4.1.5-beta:
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+Обе команды завершились **BUILD SUCCESSFUL**. `clean test` успешно скомпилировал production/test код и выполнил JVM suite. `runGameTestServer` обнаружил и выполнил четыре ModuleRPG GameTests:
+- `m0_item_instance_state_container_save_load` — PASSED;
+- `m0_item_instance_state_stack_lifecycle` — PASSED;
+- `m0_item_profile_datapack_reload_lifecycle` — PASSED;
+- `m0_item_profile_initial_empty_catalog_publication` — PASSED.
+
+Итог Test Framework: `All 5 required tests passed` (включая framework test). Сообщение `Expected GameTest collection failure` — намеренная инъекция ошибки для проверки LKG retention в Item Profile lifecycle; соответствующий GameTest завершился PASSED.
+
+В ходе проверки обнаружилась и была исправлена строгость числового Codec: `Codec.intRange` принимал дробные JSON-числа через числовое преобразование. Поля `schema_version` и `item_level` теперь используют строгий 32-битный integer Codec: дробные и выходящие за диапазон значения отклоняются; целые числовые значения принимаются и кодируются как целые. Исправленная реализация компилируется и прошла локальный JVM suite.
+
+GameTest проводит ItemStack через vanilla chest BlockEntity serialization/recreation с NeoForge BlockSnapshot, затем проверяет извлечение части стека, сохранение state у остатка и перенос в другой контейнер.
+
+**Evidence boundary:** это подтверждает сериализацию/восстановление BlockEntity и инвентаря контейнера внутри работающего GameTest world. Это **не** проверка записи chunk/world на диск, остановки процесса и повторного открытия мира. Disk-backed restart persistence, network sync, migration и gameplay semantics остаются вне объёма PR #31. PR ещё открыт и не слит в main.

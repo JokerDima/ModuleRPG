@@ -1,10 +1,17 @@
-## [Unreleased] — 2026-12-28 — Item Instance State Data Component prototype (PR #30 pending verification)
+## [Unreleased] — 2026-12-28 — Item Instance State container serialization lifecycle (PR #31 pending verification)
+
+- Extend the Item Instance State GameTest through a vanilla chest BlockEntity and NeoForge BlockSnapshot.
+- Verify BlockEntity serialization/recreation, restoration into the GameTest world, inventory extraction, partial-stack remainder, transfer to a second container, counts, and component retention.
+- Expand JVM Codec boundary tests for wrong field types, fractional item levels, and the maximum supported positive integer.
+- This is BlockEntity/container serialization coverage, **not** a disk-backed world save, process restart, or world reopen test. Local verification is pending.
+
+## 2026-12-28 — PR #30 merged: Item Instance State Data Component prototype
 
 - Add typed schema-v1 `ItemRpgInstanceState` with provisional positive `item_level`.
 - Register persistent `modulerpg:item_instance_state` through the NeoForge Data Components deferred register.
 - Add JVM Codec and GameTest coverage for component attachment, copy/split, stack compatibility and ItemStack Codec round-trip.
 - Verify upstream API shape against NeoForge 26.4.x commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`.
-- Local compilation and GameTest execution remain pending; no disk-backed restart persistence or client synchronization is claimed.
+- Developer confirmed clean test and runGameTestServer — both BUILD SUCCESSFUL; all three ModuleRPG GameTests passed. No disk-backed restart persistence or client synchronization is claimed.
 
 ## 2026-12-28 — PR #28 merged: Item Instance State contract
 
