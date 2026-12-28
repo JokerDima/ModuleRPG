@@ -124,3 +124,14 @@ PR #31 — Item Instance State container serialization lifecycle
 ## Правило добавления записей
 
 После каждого существенного PR добавлять запись с branch/PR, merge SHA, изменёнными файлами/компонентами, командами и фактическими результатами, а также явными ограничениями теста. До merge можно фиксировать событие как pending, затем отдельной записью подтверждать merge и тесты. Не выдавать ожидаемую тестовую ошибку за сбой, если итоговый тест PASSED; одновременно не скрывать её назначение.
+
+
+## PR #33 — controlled Item Instance State mutation (verification pending)
+
+- Add a typed mutation result with explicit rejection reasons.
+- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
+- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
+- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
+- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
+- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
+- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
