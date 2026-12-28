@@ -1,6 +1,6 @@
 # ModuleRPG — обзор проекта и руководство по чтению
 
-**Актуальность:** 2026-12-28 — main `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` (PR #33 merged).  
+**Актуальность:** 2026-12-28 — `main` `d3ebe070c9b1e2294337ed839b237b072feb7a12` (PR #37 merged).  
 **Статус:** обзор концепции; нормативные правила и решения находятся в SPEC.md, DECISIONS.md и профильных документах.
 
 ## 1. Что строим
@@ -13,7 +13,15 @@ ModuleRPG — модульная Action-RPG-платформа для Minecraft.
 - **RPG Modules:** классы/навыки, профессии, улучшения, боссы, задания и дополнительный контент.
 - **Integrations:** необязательные адаптеры к сторонним модам.
 
-## 3. Модель предмета
+## 3. Серверная модель
+
+Игровые правила сервер-авторитетны. В одиночной игре их исполняет Integrated Server; в мультиплеере — Dedicated Server. Это две среды запуска одной серверной логики, а не две независимые реализации игровых механик.
+
+Клиент отвечает за ввод, интерфейс и отображение синхронизированного состояния. Он отправляет запрос на действие, но не присылает серверу готовый результат изменения предмета. Сервер проверяет запрос, применяет правила, выполняет транзакцию и публикует актуальное состояние.
+
+**Статус реализации:** принцип серверной авторитетности уже присутствует в проектных решениях, но явный runtime entrypoint/guard и network synchronization/client projection для Item Instance State ещё не реализованы.
+
+## 4. Модель предмета
 
 - Minecraft Item — зарегистрированный тип.
 - ItemStack — стек предметов и набор компонентов; не гарантирует уникальность физического экземпляра.
@@ -23,32 +31,40 @@ ModuleRPG — модульная Action-RPG-платформа для Minecraft.
 
 Для изменения состояния одного предмета из стака сначала выделяется count=1. UUID не назначается каждому ItemStack по умолчанию.
 
-## 4. Что реально реализовано на main
+## 5. Что реально реализовано на main
 
-На базе PR #33 присутствуют:
+На базе PR #26–#37 присутствуют:
+
 - Item Data Map → per-server immutable revisioned Item Profile snapshot и reload lifecycle;
 - typed Item Definition IDs/model, validation result и structured diagnostics;
-- persistent `modulerpg:item_instance_state` Data Component schema v1;
-- strict integer Codec;
-- GameTests для copy/split/compatibility, container BlockEntity serialization/recreation и controlled single-item mutation.
+- persistent `modulerpg:item_instance_state` Data Component schema v1 со строгим integer Codec;
+- controlled mutation одного предмета с проверкой отказов до изменения;
+- safe inventory transaction: preflight, component-aware placement, full-capacity rejection и rollback attempt;
+- GameTests для copy/split/compatibility, container BlockEntity serialization, player inventory transaction и drop/pickup;
+- ручной dedicated-server save/stop/restart smoke для chest stack и player inventory stack.
 
-Разработчик подтвердил для PR #33 `clean test` и `runGameTestServer`: обе команды завершились BUILD SUCCESSFUL; пять ModuleRPG GameTests получили PASSED. Точные границы доказательств приведены в `VERIFICATION.md` и `AUDIT.md`.
+Для PR #37 разработчик подтвердил `clean test` и `runGameTestServer`: обе команды завершились `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests получили PASSED. Framework сообщил `All 11 required tests passed`, включая один Minecraft default test.
 
-## 5. Что ещё не реализовано
+Подробные evidence boundaries находятся в `AUDIT.md`, `TESTING.md` и `VERIFICATION.md`.
 
-Нет безопасной inventory transaction orchestration для размещения изменённого предмета и остатка; disk-backed restart persistence, network sync, migration и unique identity также не подтверждены. Не реализованы полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, combat, loot, progression и UI. Обычный dedicated `runServer` и CI не подтверждены.
+## 6. Что ещё не реализовано
 
-Item level пока provisional test field и не влияет на gameplay/balance.
+- Network Codec/synchronization и client projection Item Instance State.
+- Runtime server-authority entrypoint/guard для mutation и inventory transaction; низкоуровневые сервисы полагаются на вызывающую сторону.
+- Schema migration и политика восстановления неизвестной будущей schema.
+- Полный multi-source Data Pipeline, loader, Scanner/Classifier, generated/overrides/review и merge.
+- Formula Engine и derived stats.
+- Combat, loot, progression, предметные улучшения и UI.
 
-## 6. Баланс и игровой цикл
-
-Баланс оценивается по полным сценариям: персонаж, билд, экипировка, способности, ресурсы, противник, сложность и окружение. Изолированная цифра оружия не является достаточным доказательством баланса. Подробные правила находятся в BALANCE.md и FORMULA_ENGINE.md.
+Item level пока provisional test field и не влияет на gameplay/balance. Ручной dedicated restart smoke не является автоматизированным disk-persistence test; CI и production multiplayer deployment не подтверждены.
 
 ## 7. Приоритет дальнейшей работы
 
-1. Закрыть безопасную транзакционную границу изменения Item Instance State и тесты rollback/placement.
-2. Отдельно проверить disk-backed world restart persistence и network synchronization.
-3. Завершить M0 data contracts/pipeline и лишь затем переходить к Formula Engine и комплексному балансировочному стенду.
-4. После этого наращивать модели сущностей, бой, лут, прогрессию и контент.
+1. Реализовать server-authoritative mutation entrypoint и network synchronization/client projection на exact NeoForge 26.4.1.5-beta API.
+2. Проверить один и тот же server-side path в Integrated Server и Dedicated Server.
+3. Определить unknown/future schema policy; migration реализовать вместе с первой реальной schema v2.
+4. Завершить M0 Data Pipeline и Entity Model.
+5. После стабилизации M0 переходить к Formula Engine и комплексному балансировочному стенду.
+6. Затем наращивать характеристики, бой, лут, прогрессию и контент.
 
 При расхождениях приоритет имеют последнее прямое решение пользователя, DECISIONS.md и соответствующие нормативные документы. Baseline не считается подтверждённым решением автоматически.
