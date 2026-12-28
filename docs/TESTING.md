@@ -126,3 +126,28 @@ Unit coverage added:
 - existing failure-retention test verifies that a failed replacement keeps the exact previous snapshot.
 
 These are JVM unit tests. They do not prove the NeoForge Data Map loader's effective result or event ordering; that remains an integration/GameTest task.
+
+
+## M0 GameTest bootstrap — initial effective item-profile catalog
+
+A first NeoForge Test Framework integration has been added to the mod entrypoint. The framework collects annotation-based tests from the ModuleRPG ModContainer; the existing gameTestServer run configuration is used, so no additional dependency or platform-version change is introduced.
+
+The first enabled GameTest, m0_item_profile_initial_effective_catalog, reads the published snapshot from the active GameTest server and checks:
+- the diamond sword and iron sword entries are present;
+- their expected base_damage / attack_speed values match the built-in Data Map fixture;
+- the apple, which has no effective profile in the fixture, is absent.
+
+The test does not call the publisher, mutate registries, or simulate a reload. It checks the runtime snapshot after the real initial server data load.
+
+**Status:** source added; compilation and GameTestServer execution are pending developer verification. This first slice does not yet test a changed datapack across /reload, removal of one entry, or transition to a fully empty effective Data Map. Those cases require a controlled reload fixture and remain open.
+
+Windows PowerShell commands from the repository root:
+
+```powershell
+git fetch origin
+git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
