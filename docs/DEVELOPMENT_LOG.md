@@ -1,3 +1,16 @@
+## 2026-12-28 — PR #35 merged: safe Item Instance State inventory transactions
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/35
+- **Branch:** `feat/m0-item-instance-state-inventory-transaction-2026-12-28`.
+- **Merge commit / main SHA:** `424d1774f5e1a7655f29f4ac0f3f37c7d7039c3e`; GitHub confirms `merged=true`. Developer fast-forwarded local `main` to `424d177`; `git status --short --branch` reported `## main...origin/main`.
+- **Developer verification:** `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both reported `BUILD SUCCESSFUL`.
+- **GameTests:** all eight ModuleRPG GameTests passed, including inventory transaction placement, capacity rejection and rollback; framework summary: `All 9 required tests passed` (eight ModuleRPG tests plus one Minecraft default test).
+- **Coverage:** multi-stack changed-item placement into an empty slot; merge into an item-and-component-compatible stack; count-one in-place replacement; full-container rejection without mutation; injected commit write failure with touched-slot restoration and `COMMIT_FAILED_ROLLED_BACK` result.
+- **Expected diagnostic:** the `Expected GameTest collection failure` log is intentional LKG failure injection in the Item Profile lifecycle test; that parent test passed. Existing deprecation note in `ProfileSnapshotLifecycle` is non-blocking.
+- **Boundaries:** transaction service relies on synchronous `Container#setItem` semantics and expects authoritative server-side invocation by its caller; it does not enforce logical-server context. `ROLLBACK_FAILED` remains a serious invariant failure if the container refuses restoration. No disk-backed world restart, dedicated `runServer`, network sync, migration, player UI or gameplay integration is established.
+
+---
+
 ## 2026-12-28 — PR #31 merged: Item Instance State container serialization lifecycle
 
 PR #31 — Item Instance State container serialization lifecycle
