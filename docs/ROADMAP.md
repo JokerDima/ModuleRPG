@@ -199,6 +199,7 @@
 - [x] Publish a successful empty item-profile catalog as an authoritative snapshot (JVM unit contract added; `clean test` and `clean build` passed locally).
 - [x] Remove stale item profiles when their effective Data Map entry disappears (PR #20 GameTest).
 - [x] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure (publisher catches RuntimeException before publication; failure-retention unit coverage exists).
+- [ ] Verify an initially empty effective Item Data Map catalog on first server load through NeoForge GameTest; PR #20 verifies populated → empty through reload, not the initially-empty startup case.
 - [ ] Test full Minecraft resource-reload failure; LKG publication-boundary failure is covered by controlled injection, while actual full reload failure remains unverified.
 - [x] Verify effective Data Map behavior on initial load and `/reload`, including single-entry removal and successful empty catalog, with NeoForge GameTests (PR #19/#20).
 
