@@ -1,11 +1,13 @@
-## [Unreleased] — PR #26: typed item definitions and validation
+## 2026-12-28 — PR #26 merged: typed item definitions and validation
 
 - Add distinct `RpgDefinitionId` and `RegistryObjectId` value types and codecs.
 - Add typed `ItemRpgDefinition` model that references an item registry object and the existing `ItemRpgProfile`.
 - Add stable diagnostic codes/severity, immutable validation result, and pure item-definition validator for duplicate definition IDs and unresolved registry references.
 - Enforce existing `ItemRpgProfile` finite/sign constraints in its constructor as well as its Codec.
 - Add JVM tests for ID/model codecs, required fields, validation diagnostics, deterministic ordering, defensive copies, and constructor invariants.
-- PR is pending local `clean test`; no runtime loader, persistence, Instance State, or gameplay behavior is added.
+- Developer confirmed `clean test` and `runGameTestServer` — both `BUILD SUCCESSFUL`; both existing ModuleRPG GameTests PASSED. See `VERIFICATION.md` for scope and limits.
+- Merged to `main` as `fe982948fd0a4c64bcb4920ab7fe78992ac82354`.
+- No runtime loader, persistence, Instance State, or gameplay behavior is added.
 
 ## 2026-12-28 — Full repository audit at PR #24 baseline
 
