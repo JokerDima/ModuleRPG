@@ -148,5 +148,5 @@ NeoForge GameTests присутствуют для:
 The historical audit baseline above remains PR #24 and is not rewritten. Subsequent status:
 - PR #26 added typed Item Definition/validation model; developer confirmed `clean test` and `runGameTestServer` successful, with both ModuleRPG GameTests PASSED.
 - PR #27 documentation synchronization merged at `5e476150cc09abe9b79f5be46dca60b762c3b56d`; developer confirmed local clean `main...origin/main`.
-- PR #28 proposes the Item Instance State architecture contract. Its Data Components, no-default-UUID and stack isolation rules are baselines for review, not runtime implementation.
+- PR #28 merged at `9cc2c3bf33d5d180fadc1af249f5bbb97fa44182`; it records the Item Instance State architecture contract. Its Data Components, no-default-UUID and stack isolation rules are documented baselines, not runtime implementation.
 - Item Instance State component registration, persistence, migration, unique-item registry and gameplay integration remain unimplemented.
