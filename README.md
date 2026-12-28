@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-28):** PR #20 и документационный PR #21 слиты в `main`; актуальный merge commit — `cf1967c8f79109e8f7283c584f809c6bab4b9542`. Реальный world-datapack reload, изменение/удаление Item Data Map entries, публикация пустого каталога и LKG retention при контролируемой ошибке publication boundary проверены GameTestServer. Обычный dedicated `runServer`, CI и полный Data Pipeline/RPG runtime пока не подтверждены. Следующий этап — уточнение M0 ID/schema/value/validation/provenance contracts; см. [M0_DATA_CONTRACT.md](docs/M0_DATA_CONTRACT.md).
+> **Текущее состояние (2026-12-28):** актуальная база — `main` SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59` (PR #24 слит). Подтверждены JVM unit tests для snapshot/Codec contracts и два ModuleRPG GameTests: реальный world-datapack reload lifecycle и initial-publication path с успешным пустым collector. Последний не доказывает fresh server boot с реально пустым effective Data Map. Dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime не подтверждены. Следующий этап — существенный типизированный Definition/Profile/Instance slice; см. `M0_DATA_CONTRACT.md`, `ENTITY_MODEL.md` и `ROADMAP.md`.
 
 ## Цель проекта
 
@@ -34,7 +34,7 @@
 6. [Техническая архитектура](docs/ARCHITECTURE.md)
 7. [Журнал решений](docs/DECISIONS.md)
 8. [Дорожная карта](docs/ROADMAP.md)
-9. [Актуальное состояние и аудит](docs/AUDIT.md) и [техническая проверка](docs/VERIFICATION.md)
+9. [Актуальное состояние и аудит](docs/AUDIT.md), [техническая проверка](docs/VERIFICATION.md) и [журнал разработки](docs/DEVELOPMENT_LOG.md)
 
 ## Статусы проектирования
 
@@ -54,7 +54,8 @@
 - [x] Добавлен первый M0 Item Data Map → per-server snapshot source prototype; проверена предыдущая версия, включая чтение после `/reload` и изоляцию счётчика миров.
 - [x] Проверить исправленный initial lifecycle (`ServerStartedEvent`) и универсальный каталог двух Item Data Map profiles в integrated-server smoke test (PR #14 и #15 слиты); отдельный Gradle build output для PR #15 не предоставлен.
 - [x] Первый GameTest начального item-profile catalog обнаружен и прошёл на GameTestServer (PR #19 слит в main; `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`).
-- [x] Проверен расширенный GameTest с временным datapack: реальный resource reload, изменение профиля, удаление одной/всех Data Map entries, empty snapshot и LKG failure injection (PR #20, локальный запуск разработчика; `PASSED`).
+- [x] Проверен GameTest с временным datapack: реальный resource reload, override/removal entries, empty snapshot и controlled LKG failure injection (PR #20; `PASSED`).
+- [x] Проверен initial-publication entry point с успешным пустым collector после очистки per-server store (PR #24; `PASSED`). Это не fresh-boot test с реально пустым effective Data Map.
 - [ ] Проверка обычного dedicated `runServer`.
 - [ ] Реализация data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
