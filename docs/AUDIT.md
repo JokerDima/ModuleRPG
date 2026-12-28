@@ -72,7 +72,7 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 **Не проверено:**
 - отдельный Gradle `BUILD SUCCESSFUL` именно для PR #15 (в предоставленном latest.log нет финального Gradle summary);
 - dedicated server / `runServer`;
-- GameTestServer и GameTests;
+- расширенный datapack reload GameTest PR #20 (исходный GameTest PR #19 уже подтверждён);
 - CI build/test;
 - совместимость с внешними модами;
 - производительность, миграции и сохранение runtime-состояний.
