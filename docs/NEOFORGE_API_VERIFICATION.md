@@ -182,14 +182,15 @@ NeoForge test source для server session attachments указывает фай
 Предварительная схема, которую следует проверить вертикальным прототипом:
 
 1. Зарегистрировать один Data Map для базового профиля одного предмета (например, `minecraft:diamond_sword`) либо выбрать custom reloadable registry, если тест покажет, что profile shape лучше ему соответствует.
-2. Зарегистрировать retained `SimplePreparableReloadListener` с `ListenerKey` через `AddServerReloadListenersEvent`.
-3. Если snapshot зависит от Data Maps, добавить dependency от `NeoForgeReloadListeners.DATA_MAPS` к ModuleRPG listener.
-4. Использовать переданный `HolderLookup.Provider`/tag context; не читать registry через глобальные singleton в произвольном lifecycle event.
-5. В prepare построить candidate snapshot и diagnostics; в apply безопасно опубликовать целый immutable snapshot.
-6. Хранить server/world Overrides и revision в server-save scope; отдельно проверить необходимость файлового каталога для Generated/Review.
-7. Для клиентского интерфейса использовать native synced Data Maps там, где они подходят, и custom payload projection для данных reloadable registry/Overrides.
-8. Синхронизировать projection при join и reload, проверять revision/hash, не считать клиент авторитетом.
-9. Добавить unit tests для pure core и GameTests для reload/persistence/sync, затем проверить dedicated server.
+2. Зарегистрировать retained `SimplePreparableReloadListener` с `ListenerKey` через `AddServerReloadListenersEvent`. Использовать его для загрузки собственных ModuleRPG resources, decode/validation и подготовки Scanner observations.
+3. Не читать уже применённые Data Maps из prepare/apply этого listener: `DataMapLoader.apply` вызывается позже, внутри обработки `TagsUpdatedEvent.ServerDataLoad`.
+4. Подписаться на `TagsUpdatedEvent.ServerDataLoad` с `EventPriority.LOWEST`. В этом обработчике получить prepared ModuleRPG inputs через `event.getServerResources().getListener(MODULE_RPG_LISTENER_KEY)`, а актуальные registry/tags/Data Maps — через `event.getRegistries()`. На этом этапе объединить источники и собрать final candidate snapshot.
+5. Проверить порядок обработчиков тестом: NeoForge `tagsUpdated` listener использует стандартный `NORMAL`, а `LOWEST` выполняется последним. Если сторонние моды также изменяют registry data в этом событии, определить и задокументировать совместимый порядок.
+6. Выполнить semantic validation и опубликовать целый immutable snapshot только после успешной сборки; при ошибке оставить LKG. Измерить стоимость финальной сборки в event handler. Тяжёлую независимую работу по возможности подготовить раньше.
+7. Хранить server/world Overrides и revision в server-save scope; отдельно проверить необходимость файлового каталога для Generated/Review.
+8. Для клиентского интерфейса использовать native synced Data Maps там, где они подходят, и custom payload projection для данных reloadable registry/Overrides.
+9. Синхронизировать projection при join и reload, проверять revision/hash, не считать клиент авторитетом.
+10. Добавить unit tests для pure core и GameTests для reload/persistence/sync, затем проверить dedicated server.
 
 ## 8. Что остаётся непроверенным
 
@@ -197,11 +198,12 @@ NeoForge test source для server session attachments указывает фай
 2. Реальное поведение первого server load и повторного `/reload` с несколькими datapacks, tags и ошибочной записью.
 3. Точный момент и поток публикации snapshot, включая rollback/LKG при исключении в prepare/apply.
 4. Сохранение/загрузка Override и Generated на двух разных мирах, restart и dedicated server.
-5. Клиентская регистрация payload handler, реальный sync join/reload и обработка несовместимого клиента.
-6. Выбор Data Map vs reloadable registry на конкретном profile schema.
-7. Безопасное файловое хранилище ModuleRPG: path traversal/symlink, atomic replace, crash recovery, disk-full.
-8. Точные hard limits для JSON/Codec и custom DTO.
-9. Запуск существующего `gameTestServer` run configuration и получение достоверного результата тестов.
+5. Проверка порядка `TagsUpdatedEvent.ServerDataLoad` при `EventPriority.LOWEST` в присутствии других модов, подписанных на тот же event.
+6. Клиентская регистрация payload handler, реальный sync join/reload и обработка несовместимого клиента.
+7. Выбор Data Map vs reloadable registry на конкретном profile schema.
+8. Безопасное файловое хранилище ModuleRPG: path traversal/symlink, atomic replace, crash recovery, disk-full.
+9. Точные hard limits для JSON/Codec и custom DTO.
+10. Запуск существующего `gameTestServer` run configuration и получение достоверного результата тестов.
 
 Эти пункты требуют небольшого компилируемого прототипа и тестов, а не дополнительных общих архитектурных заключений.
 
