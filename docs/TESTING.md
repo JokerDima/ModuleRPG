@@ -16,10 +16,9 @@ New GameTests:
 This is a manual stop/restart smoke test, separate from GameTests and the in-memory BlockSnapshot serialization test.
 
 1. The dedicated server ran from the project's `run` directory and loaded world `world`.
-2. Before shutdown, the chest at absolute coordinates `(0, 100, 0)` contained 5 diamonds with `schema_version: 1, item_level: 37`. The player inventory sample was recreated/confirmed as 2 diamonds with `schema_version: 1, item_level: 23`.
-3. The server received `save-all` at 22:55:11 and `stop` at 22:55:23. Logs show `Saving players`, `Saving worlds` and chunk saves for overworld, Nether and End, followed by normal Gradle task completion.
-4. A new `.\\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` world and reached `Done` at 22:58:39.
-5. After reconnect, `/data get block 0 100 0 Items` returned the chest stack with count 5 / level 37. After the second restart, `/data get entity @s Inventory` returned the player stack with count 2 / level 23.
+2. The chest at absolute coordinates `(0, 100, 0)` contained 5 diamonds with `schema_version: 1, item_level: 37`.
+3. **First restart cycle:** the server received `save-all` at 22:55:11 and `stop` at 22:55:23. Logs show `Saving players`, `Saving worlds` and chunk saves for overworld, Nether and End. After reconnecting at 22:56:12, `/data get block 0 100 0 Items` at 22:56:44 still returned count 5 / level 37.
+4. **Second restart cycle:** two diamonds with `schema_version: 1, item_level: 23` were issued to the player at 22:58:05. The world was saved at 22:58:12 and the server stopped at 22:58:16. A new `.\\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` and reached `Done` at 22:58:39. After reconnecting at 22:58:43, `/data get entity @s Inventory` at 22:58:48 returned count 2 / level 23.
 
 **Result:** persistent Item Instance State was observed on both a chest-held ItemStack and a player-inventory ItemStack after a clean dedicated-server process stop and reopening the same world.
 
