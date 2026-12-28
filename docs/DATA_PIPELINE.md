@@ -400,4 +400,4 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 9. Orphaned user data сохраняется.
 10. Provenance позволяет объяснить effective value.
 11. Destructive operation имеет preview/backup/recovery policy.
-12. API-контракты подтверждаются только после проверки exact target version.
+12. API-контракты сверяются по исходникам exact target version; compile/runtime поведение считается подтверждённым только после прототипа и тестов.
