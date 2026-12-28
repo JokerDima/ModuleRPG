@@ -188,3 +188,19 @@ These tests do not establish gameplay semantics for either field and do not add 
 - constructor-level finite/sign invariants `ItemRpgProfile`.
 
 Это pure-JVM validation slice; GameTest для нового validator не требуется, поскольку он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. Разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`. Дополнительно выполнен `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; оба существующих ModuleRPG lifecycle GameTests (`m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`) получили `PASSED`, framework сообщил `All 3 required tests passed`. Это regression coverage, а не GameTest нового validator. Подробности и ограничения — в `VERIFICATION.md`.
+
+
+## M0 Item Instance State Data Component prototype — PR #30 (verification pending)
+
+The feature branch adds:
+- JVM Codec tests for v1 round-trip, required fields, unsupported schema versions, positive item level, and direct-constructor invariants.
+- A NeoForge GameTest that attaches the registered persistent component to a diamond stack, checks copy and split preservation, checks component-aware stack compatibility for equal/different states, verifies ItemStack Codec encode/decode with registry-aware NBT ops, and confirms vanilla stacks receive no implicit state.
+
+Expected owner commands after fetching the PR branch:
+
+```powershell
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+**Status:** source and tests are committed to the PR branch, but no local build or GameTest result has been reported yet. The GameTest exercises ItemStack codec serialization, not a full process restart or disk-backed world save/load. Stack compatibility is checked through Minecraft's component comparison predicate; no custom inventory merge implementation is introduced.

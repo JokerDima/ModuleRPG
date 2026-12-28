@@ -219,6 +219,8 @@ Diagnostic record использует стабильные code, severity, fiel
 
 **Baseline:** Data Components как основное хранилище; state прикреплён к ItemStack; обязательный UUID не вводится до появления доказанной потребности; изменение одного элемента стака требует предварительного split/isolation; persistent facts отделены от derived values; сервер авторитетен.
 
-**Открыто:** финальная схема полей, unique identity, stack-size policy для уникальных предметов, точная Codec recovery strategy, exact API prototype, фактическое поведение copy/split/merge/save-load на целевой версии.
+**Прототип в PR #30:** добавлены persistent Data Component `modulerpg:item_instance_state`, типизированная схема v1 с provisional `item_level`, Codec и тесты round-trip, ItemStack serialization, copy/split и component compatibility. Это ещё не означает, что ветка скомпилирована или GameTests прошли: локальная проверка владельцем ожидается.
 
-**Не реализовано:** Item Instance State runtime, Data Component registration, persistence, migration, generation, unique-item registry и gameplay integration.
+**Открыто:** финальная production schema и semantics item_level, unique identity, stack-size policy для уникальных предметов, migration implementation, unknown/raw payload recovery, network synchronization и фактическое поведение на целевой версии после локального прогона.
+
+**Не реализовано:** gameplay integration, generation, migration между версиями, unique-item registry, anti-duplication и клиентский UI.

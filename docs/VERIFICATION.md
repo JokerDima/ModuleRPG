@@ -278,3 +278,15 @@ PR #24 слит в main merge commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59`;
 Компиляция выдала предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокировало сборку и не является новым провалом проверки.
 
 Эти результаты подтверждают typed Definition/validation JVM slice и отсутствие регрессии в существующих GameTests. Они **не** подтверждают datapack loader/registry для новых Definitions, multi-source merge, persistence, Item Instance State, dedicated `runServer`, CI или gameplay integration. GameTests здесь — regression coverage существующего Item Profile lifecycle, а не отдельные GameTests нового Definition validator.
+
+
+## PR #30 — Item Instance State Data Component prototype (pending local verification)
+
+**Branch:** `feat/m0-item-instance-state-component-2026-12-28`.  
+**Base:** `27c4f2576b4498e320ce96b73d1e0dc7f523c90c`.
+
+The branch adds a typed v1 Item Instance State, persistent `modulerpg:item_instance_state` Data Component, JUnit Codec tests, and one NeoForge GameTest for component attachment, copy, split, component compatibility, registry-aware ItemStack Codec round-trip, and vanilla absence behavior.
+
+The registration and serialization API shape was checked against NeoForge `26.4.x` upstream commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`; details and source links are in `NEOFORGE_API_VERIFICATION.md`.
+
+**Not yet confirmed:** ModuleRPG compile, JVM tests, GameTest discovery/pass, disk-backed save/load, client synchronization, dedicated `runServer`, and actual gameplay integration. No result should be treated as passed until the developer reports the local commands.
