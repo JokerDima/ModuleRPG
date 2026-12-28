@@ -147,3 +147,5 @@
 - Реальный datapack /reload с удалением одной/всех Data Map entries не входит в этот первый срез и остаётся отдельной задачей.
 
 - Исправлена конфигурация зависимостей: NeoForge Test Framework публикуется отдельным артефактом `net.neoforged:testframework` и добавлен как `implementation` для production source set, поскольку bootstrap и тест находятся в `main`.
+
+- Исправлен import `@GameTest`: в NeoForge 26.4.x используется `net.neoforged.testframework.gametest.GameTest`, а не удалённый `net.minecraft.gametest.framework.GameTest`. Это подтверждено исходником NeoForge 26.4.x `tests/.../ItemTests.java`. Повторная компиляция после исправления ещё не выполнена.
