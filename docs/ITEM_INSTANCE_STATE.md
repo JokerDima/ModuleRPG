@@ -233,3 +233,12 @@ PR #30 adds the schema-v1 persistent Data Component modulerpg:item_instance_stat
 PR #31 extends the integration test through a vanilla chest BlockEntity. The test stores a state-bearing ItemStack in a chest, captures the block through NeoForge BlockSnapshot, recreates the BlockEntity from its serialized tag, restores the block into the GameTest world, then extracts/transfers part of the stack to another container and verifies both state and counts.
 
 **Evidence boundary:** this exercises the actual BlockEntity full-metadata serialization/recreation path and the vanilla container inventory serialization path. It does **not** simulate writing a world to disk, stopping the server process, and reopening that world. Disk-backed restart persistence remains a separate required verification step. No migration, unique UUID, anti-duplication, client sync, or gameplay semantics are implied.
+
+
+## 13. PR #31 — container serialization verification
+
+PR #31 is merged to `main` (merge commit `30b86fc7561829571545fe89252dd3f5f4888d3e`). The developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all four ModuleRPG GameTests passed.
+
+The container GameTest stores a state-bearing ItemStack in a vanilla chest, captures the chest through NeoForge BlockSnapshot, recreates the BlockEntity from serialized data, restores it into the active GameTest world, and checks component/count through partial extraction and transfer to a second chest. JVM Codec coverage verifies strict integer semantics for schema version and item level, including fractional and overflow rejection.
+
+**Evidence boundary:** this confirms BlockEntity/container serialization and in-world restoration only. It does not confirm disk-backed chunk/world persistence across process restart. Migration, unknown-schema recovery, network sync, unique identity and gameplay mutation remain open.
