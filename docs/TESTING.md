@@ -1,3 +1,17 @@
+## PR #35 — Item Instance State inventory transaction (merged and locally verified)
+
+Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- Eight ModuleRPG GameTests PASSED; Test Framework summary: `All 9 required tests passed` (eight ModuleRPG tests and one Minecraft default test).
+- New scenarios verify multi-stack placement into an empty slot, merge into an item+component-compatible stack, count-one in-place replacement, full-container rejection with source/destination unchanged, and rollback after an injected slot-write failure.
+- The LKG `Expected GameTest collection failure` is intentional failure injection in the Item Profile lifecycle test; the parent test PASSED. The existing deprecation note in `ProfileSnapshotLifecycle` is non-blocking.
+
+**Evidence boundary:** this verifies the transaction behavior against GameTest containers, including successful placement and a recoverable injected commit failure. It does not establish disk-backed world save followed by process shutdown/reopen, dedicated `runServer`, arbitrary third-party Container semantics, network synchronization, migration or gameplay integration. The transaction expects synchronous `Container#setItem` semantics; authoritative server-side invocation remains the caller's responsibility. A `ROLLBACK_FAILED` result indicates a serious invariant failure, not a normal rejection.
+
+---
+
 # Testing Strategy — автоматическая проверка ModuleRPG
 
 **Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts, ItemRpgProfile Codec и publisher проходят. PR #20 GameTest для world-datapack reload, удаления entries, empty catalog и controlled LKG failure injection подтверждён разработчиком на GameTestServer (`PASSED`). PR #24 также проверен: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`; оба ModuleRPG GameTests получили `PASSED`. Initial-empty тест проверяет startup entry point после очистки store с пустым collector, но не настоящий fresh server boot с пустыми effective Data Maps.
