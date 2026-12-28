@@ -1,6 +1,6 @@
 # ModuleRPG — обзор проекта и руководство по чтению
 
-**Актуальность:** 2026-12-28 — main `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27)  
+**Актуальность:** 2026-12-28 — main `9cc2c3bf33d5d180fadc1af249f5bbb97fa44182` (PR #28)  
 **Статус:** обзор проекта; нормативные правила и решения находятся в SPEC.md, профильных документах и DECISIONS.md.
 
 ## 0. Как читать проектную документацию
@@ -76,7 +76,7 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 На подтверждённой базе PR #26 присутствуют typed Item Definition/validation model, Item Profile Data Map → immutable per-server snapshot lifecycle, JVM tests и два ModuleRPG GameTests. Разработчик подтвердил для PR #26 `clean test` и `runGameTestServer` — обе команды завершились BUILD SUCCESSFUL, оба ModuleRPG GameTests PASSED. PR #27 синхронизирован локально. Исторические результаты runClient/integrated-server smoke и точные ограничения приведены в `docs/VERIFICATION.md`.
 
-Item Instance State runtime пока отсутствует. Этот PR добавляет только архитектурный baseline: ItemStack/Data Components, идентичность без обязательного UUID по умолчанию, stack lifecycle, versioning и migration. Data Component registration, persistence, миграции, unique-item registry, полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. Обычный dedicated `runServer` и CI не подтверждены.
+Item Instance State runtime пока отсутствует. PR #28 добавил архитектурный baseline: ItemStack/Data Components, идентичность без обязательного UUID по умолчанию, stack lifecycle, versioning и migration. Data Component registration, persistence, миграции, unique-item registry, полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. Обычный dedicated `runServer` и CI не подтверждены.
 
 ## 10. Приоритет дальнейшей работы
 
