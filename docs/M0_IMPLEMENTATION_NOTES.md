@@ -344,7 +344,7 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 
 
 
-## 18. Универсальный каталог Item Profiles — PR #15
+## 18. Универсальный каталог Item Profiles — PR #15 (слит в main)
 
 Цель среза — устранить привязку publisher к одному `minecraft:diamond_sword`.
 
