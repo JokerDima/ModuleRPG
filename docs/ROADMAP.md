@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус:** M0 Item Data Map → per-server snapshot и универсальный каталог зарегистрированных предметов с явными профилями прошли пользовательский integrated-server smoke test (два профиля, initial revision 1, reload revision 2, изоляция миров). PR #15 ещё не слит в `main`; отдельный clean build, dedicated server, GameTests и полный Data Pipeline/RPG runtime не подтверждены.
+**Статус:** M0 Item Data Map → per-server snapshot и универсальный каталог зарегистрированных предметов с явными профилями слиты в `main` через PR #15 и прошли пользовательский integrated-server smoke test (два профиля, initial revision 1, reload revision 2, изоляция миров). Отдельный clean build, dedicated server, GameTests и полный Data Pipeline/RPG runtime не подтверждены.
 
 ## Принципы планирования
 
