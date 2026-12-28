@@ -1,10 +1,13 @@
 package dev.modulerpg.data.profile;
 
 import dev.modulerpg.ModuleRPG;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.TreeMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -14,8 +17,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * Builds the server-side profile snapshot after NeoForge has applied Data Maps.
  */
 public final class ProfileSnapshotLifecycle {
-    private static final Identifier DIAMOND_SWORD_ID = Identifier.fromNamespaceAndPath("minecraft", "diamond_sword");
-
     private ProfileSnapshotLifecycle() {}
 
     /**
@@ -42,29 +43,40 @@ public final class ProfileSnapshotLifecycle {
     }
 
     private static void publishSnapshot(MinecraftServer server) {
-        ItemRpgProfile diamondSwordProfile = Items.DIAMOND_SWORD.builtInRegistryHolder()
-                .getData(ItemRpgDataMaps.ITEM_PROFILE);
+        Map<Identifier, ItemRpgProfile> profiles = new TreeMap<>(Comparator.comparing(Identifier::toString));
 
-        if (diamondSwordProfile == null) {
-            ModuleRPG.LOGGER.warn("[ModuleRPG] No RPG profile found for {}; keeping the previous snapshot", DIAMOND_SWORD_ID);
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+            if (itemId == null) {
+                continue;
+            }
+
+            ItemRpgProfile profile = item.builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE);
+            if (profile != null) {
+                profiles.put(itemId, profile);
+            }
+        }
+
+        if (profiles.isEmpty()) {
+            ModuleRPG.LOGGER.warn("[ModuleRPG] No item RPG profiles found; keeping the previous snapshot");
             return;
         }
 
         long revision = ProfileSnapshotStore.nextRevision(server);
-        ItemProfileSnapshot snapshot = new ItemProfileSnapshot(
-                revision,
-                Map.of(DIAMOND_SWORD_ID, diamondSwordProfile)
-        );
-
+        ItemProfileSnapshot snapshot = new ItemProfileSnapshot(revision, profiles);
         ProfileSnapshotStore.publish(server, snapshot);
 
         ModuleRPG.LOGGER.info(
-                "[ModuleRPG] Published M0 item-profile snapshot revision {}: {} base_damage={}, attack_speed={}",
+                "[ModuleRPG] Published M0 item-profile snapshot revision {} with {} item profiles",
                 revision,
-                DIAMOND_SWORD_ID,
-                diamondSwordProfile.baseDamage(),
-                diamondSwordProfile.attackSpeed()
+                snapshot.itemProfiles().size()
         );
+        snapshot.itemProfiles().forEach((itemId, profile) -> ModuleRPG.LOGGER.info(
+                "[ModuleRPG] Item profile {} base_damage={}, attack_speed={}",
+                itemId,
+                profile.baseDamage(),
+                profile.attackSpeed()
+        ));
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
