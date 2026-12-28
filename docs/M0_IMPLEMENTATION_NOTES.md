@@ -425,7 +425,7 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - При ошибке существующий snapshot и его revision остаются без изменений. Если initial build завершился ошибкой, snapshot не появляется.
 - ModuleRPG читает итоговый Data Map после штатного применения NeoForge и не дублирует datapack merge/remove semantics.
 
-**Состояние baseline и текущего исправления:** в main на момент создания этого code PR publisher пропускал публикацию при profiles.isEmpty() и оставлял предыдущий snapshot. В PR #18 этот guard удалён: успешный пустой каталог публикуется, а RuntimeException до публикации диагностируется с сохранением LKG. Исправление и новые unit tests ожидают локального прогона; до его подтверждения поведение не считается проверенным.
+**Состояние baseline и текущего исправления:** в main на момент создания этого code PR publisher пропускал публикацию при profiles.isEmpty() и оставлял предыдущий snapshot. В PR #18 этот guard удалён: успешный пустой каталог публикуется, а RuntimeException до публикации диагностируется с сохранением LKG. Исправление и новые unit tests локально проверены разработчиком: `clean test` и `clean build` завершились с `BUILD SUCCESSFUL`. NeoForge integration/GameTest проверка остаётся отдельной задачей.
 
 План тестов: empty initial publish; non-empty → empty; removal одного из нескольких entries; объект без Data Map; failed build после валидного snapshot сохраняет ту же ссылку/revision; failed initial build не создаёт snapshot; последующий успешный reload восстанавливает публикацию. Проверки publisher unit-level отделить от NeoForge GameTest проверки фактического применения Data Maps.
 
