@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние:** в `main` есть первый M0-прототип Item Data Map → per-server snapshot с профилем алмазного меча; исправленный lifecycle прошёл пользовательский integrated-server smoke test (initial revision 1, reload revision 2, изоляция миров). Открытый PR расширяет его до универсального каталога всех зарегистрированных предметов с явными профилями и добавляет второй fixture; эти изменения ожидают локальной проверки. Полный Data Pipeline и RPG runtime ещё не реализованы.
+> **Текущее состояние:** открытый PR #15 расширяет M0-прототип до универсального каталога всех зарегистрированных предметов с явными Item Data Map profiles. Пользовательский integrated-server smoke test этого среза подтвердил два профиля, initial revision 1, reload revision 2 и независимость последовательностей revision для разных миров. PR ещё не слит в `main`; dedicated server, GameTests и полный Data Pipeline/RPG runtime не реализованы.
 
 ## Цель проекта
 
@@ -52,7 +52,7 @@
 - [x] Локальная команда clean build успешна (2026-12-28; подтверждено разработчиком).
 - [x] Локальный runClient успешен; NeoForge обнаружил мод и клиент загрузил мир (2026-12-28).
 - [x] Добавлен первый M0 Item Data Map → per-server snapshot source prototype; проверена предыдущая версия, включая чтение после `/reload` и изоляцию счётчика миров.
-- [ ] Повторно проверить исправленный initial lifecycle (`ServerStartedEvent`), затем подтвердить сборку и smoke test актуального кода.
+- [x] Проверить исправленный initial lifecycle (`ServerStartedEvent`) и универсальный каталог двух Item Data Map profiles в integrated-server smoke test; отдельный Gradle build output для PR #15 не предоставлен.
 - [ ] Проверка runServer и GameTestServer.
 - [ ] Реализация data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
