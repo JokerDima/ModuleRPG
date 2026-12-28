@@ -165,7 +165,7 @@ final class ItemProfileDataMapGameTests {
 
         List<String> selectedPacks = new ArrayList<>(packRepository.getSelectedIds());
         if (!selectedPacks.contains(RELOAD_PACK_ID)) {
-            selectedPacks.add(RELOAD_PACK_ID);
+            selectedPacks.add(0, RELOAD_PACK_ID);
         }
         packRepository.setSelected(selectedPacks);
         // This is the same server resource-reload pipeline used by /reload after
