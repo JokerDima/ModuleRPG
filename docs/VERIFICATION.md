@@ -111,7 +111,7 @@ Gradle сообщил о deprecated features, которые могут быть
 - тесты revision sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrent publication;
 - тесты `ItemProfileSnapshot` на defensive copy, immutability и deterministic key order.
 
-**Статус:** код и тесты добавлены в PR, но локальный `clean test` ещё не запускался. Нельзя считать unit tests passed до получения вывода `BUILD SUCCESSFUL`.
+**Статус проверки (2026-12-28):** первый запуск `clean test` под Java 27 завершился до конфигурации проекта с `Unsupported class file major version 71`. После переключения Launcher/Daemon JVM на Java 25.0.5.0.3 Gradle успешно сконфигурировал проект и выполнил `compileJava`, но `compileTestJava` выявил, что тестовый source set не видел Minecraft `Identifier`, подключённый ModDevGradle к main classpath. В PR добавлено явное наследование `main.compileClasspath` и `main.runtimeClasspath` для test source set. Исправление ожидает повторной локальной проверки; unit tests пока не считаются пройденными.
 
 Команды для проверки на Windows PowerShell:
 ```powershell
