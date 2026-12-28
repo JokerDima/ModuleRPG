@@ -1,3 +1,15 @@
+## 2026-12-28 — PR #37 merged and repository state reconciled
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/37
+- **Merge commit / main SHA:** `d3ebe070c9b1e2294337ed839b237b072feb7a12`; GitHub confirms `merged=true`. The developer fast-forwarded local `main` to this commit and reported a clean `main...origin/main` worktree.
+- **Runtime/test scope:** PR #37 adds the player inventory transaction GameTest and drop → ItemEntity → vanilla pickup GameTest. It does not change production runtime behavior, schema, dependencies, Minecraft/NeoForge versions or networking.
+- **Automated verification:** developer confirmed `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` as `BUILD SUCCESSFUL`; all 10 ModuleRPG GameTests passed (framework: `All 11 required tests passed`).
+- **Manual persistence evidence:** two clean dedicated-server stop/restart cycles on the same `run/world` preserved a chest stack (count 5 / level 37) and a player inventory stack (count 2 / level 23). This is manual local smoke evidence, not an automated disk test.
+- **Next technical focus:** server-authoritative Item Instance State mutation entrypoint and network synchronization/client projection. Integrated Server (singleplayer) and Dedicated Server (multiplayer) must execute the same server-side rules. Runtime guard and network path are not yet implemented.
+- **Audit:** full repository audit requested after PR #37; see `docs/AUDIT.md`. This is an early audit after the PR #34 checkpoint; scheduled next audit remains after PR #44.
+
+Historical PR #37 entries below that describe the PR as open/pending are retained as chronological records and superseded by this merge record.
+
 ## 2026-12-28 — PR #37 verification confirmed: player/item lifecycle and disk persistence
 
 - **PR:** https://github.com/JokerDima/ModuleRPG/pull/37
