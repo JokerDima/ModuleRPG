@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — 2026-12-28 — Universal item-profile catalog (pending local verification)
+
+- Удалена привязка snapshot publisher к `minecraft:diamond_sword`: теперь обходятся все зарегистрированные `BuiltInRegistries.ITEM`, и включаются только предметы с ModuleRPG Item Data Map profile.
+- Добавлен второй fixture `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`).
+- Snapshot сохраняет стабильный порядок по namespaced registry ID и остаётся immutable.
+- Startup/reload lifecycle, per-server isolation и Data Map schema не менялись.
+- Локальная сборка, runClient, dedicated server и GameTests для этого PR ещё не проверены.
+
 ## [Unreleased] — 2026-12-28 — M0 initial snapshot lifecycle correction
 
 - Исправлена первоначальная публикация item-profile snapshot: `ServerStartedEvent` передаёт конкретный `MinecraftServer` в общий `publishSnapshot`.
