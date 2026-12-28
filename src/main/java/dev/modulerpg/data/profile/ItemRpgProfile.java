@@ -11,6 +11,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * vanilla item attributes or combat behavior.</p>
  */
 public record ItemRpgProfile(double baseDamage, double attackSpeed) {
+    public ItemRpgProfile {
+        if (!Double.isFinite(baseDamage) || baseDamage < 0.0) {
+            throw new IllegalArgumentException("baseDamage must be finite and non-negative");
+        }
+        if (!Double.isFinite(attackSpeed) || attackSpeed <= 0.0) {
+            throw new IllegalArgumentException("attackSpeed must be finite and positive");
+        }
+    }
+
     private static final Codec<Double> NON_NEGATIVE_FINITE = Codec.DOUBLE.validate(value ->
             Double.isFinite(value) && value >= 0.0
                     ? DataResult.success(value)
