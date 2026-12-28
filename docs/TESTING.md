@@ -98,3 +98,18 @@ CI вводится после подтверждения локальной в�
 - локализации RU/EN, fallback и появления новых поддерживаемых игровых определений в Formula Builder.
 
 Обязательные safety constraints проверяются самим Core, а не только UI. Ошибочные результаты не должны попадать в persistent state или сохранения. Подробный контракт: [FORMULA_ENGINE.md](FORMULA_ENGINE.md).
+
+
+## M0 Item Data Map catalog publication — required next tests
+
+The next publisher slice must cover the distinction between a successful empty result and a failed build:
+
+1. Successful initial collection with zero profiles publishes revision 1 with an empty immutable map.
+2. A non-empty snapshot followed by a successful empty collection publishes the empty snapshot at the next revision; it does not retain stale entries.
+3. Removing one effective Data Map entry removes only that item from the next snapshot.
+4. An item without an effective ITEM_PROFILE entry is absent from the catalog.
+5. A collection/validation/snapshot factory failure after a valid publication preserves the exact previous snapshot and revision.
+6. A failed initial build leaves no snapshot; it is not converted into a successful empty result.
+7. A later successful collection can publish normally after a failure.
+
+Use pure unit tests for the publication policy and failure injection. Use NeoForge integration/GameTests separately to verify that the effective Data Map view after initial load and /reload matches the publisher input. An empty map is a valid success value and must never be used as a proxy for failure.
