@@ -1,6 +1,6 @@
 # Entity Model — игроки, существа и предметы
 
-**Статус:** Draft / baseline для ревью. Это проектный контракт, не реализованный runtime.
+**Статус:** Draft / baseline для ревью. Это проектный контракт; первый самостоятельный Item Definition model и pure validator реализуются в PR #26, но Instance State, loader и persistence остаются не реализованными.
 
 ## 1. Общий принцип
 
@@ -83,3 +83,12 @@ Core — универсальная система определения, хр�
 - Общая формула атаки одна; контекстные параметры передаются явно.
 - Отсутствие RPG profile не ломает vanilla поведение.
 - Неизвестные module payloads не удаляются при загрузке/миграции.
+
+
+## 9. Первый реализуемый срез Definition/Profile
+
+PR #26 добавляет минимальную типизированную модель `ItemRpgDefinition`: собственный `RpgDefinitionId`, ссылку `RegistryObjectId` на Minecraft item и вложенный `ItemRpgProfile`. Эти два ID имеют отдельные Java-типы, даже если их строковые значения совпадают.
+
+Валидация выполняется отдельно от декодирования и получает разрешение registry references как входную функцию. Это не связывает чистую доменную логику с глобальным registry и позволяет тестировать её на JVM. Диагностики содержат стабильный code, severity, definition ID и field path; локализованный текст не является частью машинного контракта.
+
+Это не означает реализацию Instance State. Его поля, persistent identity, storage и migration остаются открытыми и не включаются в PR #26. Также не добавляются datapack registry/loader, merge, provenance, persistence и игровые эффекты.
