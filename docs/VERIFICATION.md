@@ -211,3 +211,42 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 После merge PR #20 разработчик подтвердил локальную `main` чистой и синхронизированной с `origin/main`; локальный `HEAD` совпал с merge commit.
 
 **Остаётся не проверено:** обычный dedicated server через `runServer`, CI build/test, полный multi-source Data Pipeline и RPG runtime. GameTestServer/GameTests для описанного M0 lifecycle подтверждены.
+
+
+## Дополнительные M0 проверки — PR #23 и #24 (2026-12-28)
+
+### PR #23 — production ItemRpgProfile Codec
+
+Разработчик выполнил на ветке PR #23:
+
+```powershell
+.\gradlew.bat clean test
+```
+
+Результат: `BUILD SUCCESSFUL in 3s`. Тесты проверяют valid decode/encode round-trip, обязательность `base_damage` и `attack_speed`, неверные типы, конечность и знаковые ограничения; `base_damage=0` разрешён, `attack_speed=0` запрещён. PR #23 слит в main: `dc6cd45d3cedd53f2809c08c2bb13a29678ae8a7`.
+
+### PR #24 — initial empty publication path
+
+Разработчик выполнил на ветке PR #24:
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+Обе команды завершились `BUILD SUCCESSFUL` (соответственно 4s и 9s). GameTest Framework обнаружил:
+- `m0_item_profile_datapack_reload_lifecycle` — `PASSED`;
+- `m0_item_profile_initial_empty_catalog_publication` — `PASSED`.
+
+Итог: `All 3 required tests passed` (включая стандартный framework test). Empty-publication сценарий очищает per-server snapshot store, вызывает production initial-publication entry point с пустым collector, проверяет empty snapshot revision 1 и восстанавливает исходный snapshot. Он не меняет уже загруженные Data Map resources и не подтверждает fresh server boot с реально пустым effective Data Map.
+
+В логе присутствует ожидаемая `IllegalStateException: Expected GameTest collection failure` из controlled LKG failure injection PR #20; после неё соответствующий GameTest завершился PASSED.
+
+PR #24 слит в main merge commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59`; разработчик подтвердил чистую локальную `main...origin/main` и совпадающий HEAD.
+
+## Текущие непроверенные сценарии
+
+- Fresh dedicated/game test server boot с реально пустым effective Data Map.
+- Полный Minecraft resource reload failure и LKG при таком отказе.
+- Обычный dedicated `runServer`.
+- CI pipeline.
