@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — 2026-12-28 — M0 first item-profile code slice
+
+- Добавлен минимальный Item Data Map для `minecraft:diamond_sword` и Codec профиля с `base_damage`/`attack_speed`.
+- Добавлен обработчик `TagsUpdatedEvent.ServerDataLoad` на `EventPriority.LOWEST`, публикующий immutable snapshot отдельно для каждого экземпляра сервера.
+- Snapshot очищается при `ServerStoppedEvent`; отсутствие профиля сохраняет предыдущий snapshot.
+- Прототип не меняет vanilla combat, не реализует Scanner/Generated/Review/Overrides/persistence/network sync/GameTests. Build и runtime проверки не выполнялись.
+
 ## [Unreleased] — 2026-12-28 — NeoForge 26.4.1.5-beta API source verification
 
 - Добавлен `docs/NEOFORGE_API_VERIFICATION.md` с результатами сверки исходников точной NeoForge 26.4.1.5-beta (commit `827c61c`).

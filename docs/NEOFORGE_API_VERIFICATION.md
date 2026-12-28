@@ -238,3 +238,31 @@ NeoForge test source для server session attachments указывает фай
 ### ModuleRPG
 - [build.gradle on main](https://github.com/JokerDima/ModuleRPG/blob/main/build.gradle)
 - [DATA_PIPELINE.md](DATA_PIPELINE.md)
+
+## 10. Первый кодовый вертикальный срез
+
+В рабочей ветке добавлен минимальный source prototype для проверки цепочки:
+
+`ItemRpgProfile Codec → Item Data Map → TagsUpdatedEvent.ServerDataLoad (LOWEST) → immutable per-server snapshot`.
+
+Кодовые элементы:
+
+- `ItemRpgProfile` — минимальная структура `base_damage` / `attack_speed` с числовой Codec validation.
+- `ItemRpgDataMaps` — регистрация Data Map для `Registries.ITEM`.
+- `data/modulerpg/data_maps/item/item_profile.json` — встроенный профиль `minecraft:diamond_sword`.
+- `ProfileSnapshotLifecycle` — чтение Data Map после штатного применения и публикация snapshot.
+- `ProfileSnapshotStore` — immutable snapshot cache, разделённый по экземплярам MinecraftServer и очищаемый при `ServerStoppedEvent`.
+
+Это только загрузка/публикация данных. Прототип **не меняет** vanilla damage/attack speed, не реализует Scanner, Generated, Review, Overrides, SavedData persistence, network sync или GameTests. Source code ещё не компилировался и не запускался.
+
+### Локальная проверка владельцем
+
+После получения ветки PR:
+
+1. `.\gradlew.bat clean runClient`
+2. Создать/открыть singleplayer world.
+3. В latest.log найти сообщение `Published M0 item-profile snapshot revision 1: minecraft:diamond_sword base_damage=7.0, attack_speed=1.6`.
+4. Выполнить `/reload`; ожидать revision 2 с теми же значениями.
+5. Закрыть мир и открыть другой; для нового server instance revision должен начинаться с 1.
+
+Если профиль не загружается, snapshot не публикуется, а предыдущий корректный snapshot остаётся активным. Ни один из этих шагов пока не выполнен в целевой среде.
