@@ -294,23 +294,3 @@ Scanner должен быть read-only относительно реестро�
 10. Контракт синхронизации snapshot/диагностики клиенту без передачи лишних серверных данных.
 
 Эти вопросы не блокируют сбор независимого ревью. По каждому можно подготовить рекомендуемый вариант и принять решение на основании API, тестируемости и минимизации риска потери пользовательских данных.
-
-
-## 16. Первый M0 code slice — Item Data Map → server snapshot
-
-**Статус:** source prototype добавлен в отдельную ветку/PR; compile/runtime verification ожидает локального запуска.
-
-Состав:
-- один Data Map для `Registries.ITEM`;
-- один встроенный профиль `minecraft:diamond_sword` с `base_damage` и `attack_speed`;
-- чтение в `TagsUpdatedEvent.ServerDataLoad` после штатного применения Data Maps;
-- immutable snapshot, хранящийся отдельно для каждого экземпляра `MinecraftServer`;
-- очистка in-memory snapshot при `ServerStoppedEvent`.
-
-Ограничения среза:
-- vanilla combat и item attributes не изменяются;
-- Scanner, Generated, Review, Overrides, persistence, network sync и GameTests пока не реализованы;
-- отсутствие профиля не заменяет активный snapshot;
-- код не считается реализованным/проверенным до успешной сборки и запуска на целевой версии.
-
-Порядок ручной проверки: `clean runClient` → открыть мир → проверить startup log → выполнить `/reload` → проверить увеличение snapshot revision → открыть другой мир и проверить независимую revision.

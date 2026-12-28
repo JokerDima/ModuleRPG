@@ -1,14 +1,10 @@
 package dev.modulerpg;
 
 import com.mojang.logging.LogUtils;
-import dev.modulerpg.data.profile.ItemRpgDataMaps;
-import dev.modulerpg.data.profile.ProfileSnapshotLifecycle;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(ModuleRPG.MODID)
@@ -18,10 +14,6 @@ public class ModuleRPG {
 
     public ModuleRPG(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(ItemRpgDataMaps::register);
-
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
-        NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStopped);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

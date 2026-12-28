@@ -34,7 +34,7 @@
 **Выход:** локальная сборка и клиентский smoke test подтверждены; dedicated server/GameTests остаются отдельной проверкой.
 
 ## M0 — Bootstrap, data pipeline и диагностика
-- [x] Source-level проверить exact-version lifecycle и common/client/server API; см. `NEOFORGE_API_VERIFICATION.md`.\n- [x] Добавить первый source prototype Item Data Map → per-server snapshot (без gameplay effect).\n- [ ] Скомпилировать и вручную проверить первый prototype: startup load, `/reload`, LKG и два последовательных мира.
+- [ ] Зафиксировать lifecycle и common/client/server границы.
 - [ ] Namespaced IDs и schema versioning.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
