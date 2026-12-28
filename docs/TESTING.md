@@ -1,3 +1,43 @@
+## PR #37 — player inventory and item-entity lifecycle (verification pending)
+
+Added GameTest scenarios:
+
+- Run `ItemRpgInstanceStateInventoryTransactionService` against a ticking survival `GameTestPlayer` inventory, checking the old-state remainder in the source slot and the changed single item in a free player slot.
+- Drop a state-bearing stack through `Player.drop`, assert that the spawned `ItemEntity` carries the exact state, then wait for normal vanilla pickup and assert that the player inventory receives the state-bearing item.
+
+**Pending owner verification:** `.\gradlew.bat clean test` and `.\gradlew.bat runGameTestServer`.
+
+### Dedicated-server disk persistence smoke — manual procedure
+
+This procedure is separate from GameTests because an in-memory BlockSnapshot round-trip does not simulate a server process restart.
+
+1. Start the project's dedicated server run:
+   ```powershell
+   .\gradlew.bat runServer
+   ```
+2. Join that server with an operator account. In player chat, create a chest below the player and place a state-bearing stack into it:
+   ```mcfunction
+   /setblock ~ ~-1 ~ minecraft:chest
+   /item replace block ~ ~-1 ~ container.0 with minecraft:diamond[modulerpg:item_instance_state={schema_version:1,item_level:37}] 5
+   /give @s minecraft:diamond[modulerpg:item_instance_state={schema_version:1,item_level:23}] 2
+   /data get block ~ ~-1 ~ Items
+   /data get entity @s Inventory
+   ```
+3. Record the chest's absolute coordinates. Confirm both data queries show the `modulerpg:item_instance_state` component with the expected schema version and levels.
+4. Stop the dedicated server cleanly with `stop` in its server console. Do not kill the process.
+5. Start the same run again with `.\gradlew.bat runServer`, rejoin the same world, and query the chest and player inventory again:
+   ```mcfunction
+   /data get block <x> <y> <z> Items
+   /data get entity @s Inventory
+   ```
+6. Confirm the chest stack still has count 5 / level 37 and the player inventory stack still has count 2 / level 23. Optionally move one stack between the chest and player inventory and query both sides again.
+
+**Evidence to report:** exact server startup/shutdown logs, world identity, both pre-stop and post-reopen `/data get` outputs, and whether counts/components match. If the run configuration uses a different world directory or the player data is not persisted as expected, record that rather than treating a same-process reload as a restart test.
+
+**Status:** procedure added; it has not yet been executed. It is not a substitute for the GameTests and does not prove arbitrary modded inventory compatibility.
+
+---
+
 ## PR #35 — Item Instance State inventory transaction (merged and locally verified)
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
