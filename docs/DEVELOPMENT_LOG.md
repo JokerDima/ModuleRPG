@@ -1,3 +1,11 @@
+## 2026-12-28 — PR #38 prepared: full repository audit after PR #37
+
+- **Branch:** `docs/full-audit-after-pr37-2026-12-28`; base `main` `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
+- **Scope:** reconcile GitHub PR/merge history through #37; synchronize current status, M0 implementation inventory, test evidence, persistence boundaries and next steps across the project documentation.
+- **Architecture clarification:** expand confirmed D-005 to state that singleplayer Integrated Server and multiplayer Dedicated Server execute the same authoritative gameplay path; the client is not the source of truth.
+- **Next technical focus:** server-authoritative Item Instance State entrypoint and network synchronization/client projection; validate exact NeoForge 26.4.1.5-beta APIs and test both Integrated Server and Dedicated Server.
+- **Verification:** documentation consistency and GitHub diff review only. No Gradle tests/build rerun and no runtime changes are claimed.
+
 ## 2026-12-28 — PR #37 merged and repository state reconciled
 
 - **PR:** https://github.com/JokerDima/ModuleRPG/pull/37
