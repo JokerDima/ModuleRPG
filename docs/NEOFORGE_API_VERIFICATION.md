@@ -175,7 +175,7 @@ NeoForge test source для server session attachments указывает фай
 
 ### 6.2 ModuleRPG
 
-В текущем `build.gradle` уже объявлен ModDevGradle run configuration `gameTestServer` с `type = "gameTestServer"` и namespace ModuleRPG. Сам запуск не выполнялся. Точное имя сгенерированной Gradle task следует подтвердить командой `gradlew tasks` перед фиксацией инструкции запуска.
+В `build.gradle` объявлен ModDevGradle run configuration `gameTestServer` с `type = "gameTestServer"` и namespace ModuleRPG. Точное имя Gradle task подтверждено командой `gradlew tasks`: `runGameTestServer`. После добавления Test Framework запуск подтверждён разработчиком для PR #19 и #20; см. `VERIFICATION.md`.
 
 ## 7. Рекомендуемая техническая схема M0
 
@@ -253,7 +253,7 @@ NeoForge test source для server session attachments указывает фай
 - `ProfileSnapshotLifecycle` — чтение Data Map после штатного применения и публикация snapshot.
 - `ProfileSnapshotStore` — immutable snapshot cache, разделённый по экземплярам MinecraftServer и очищаемый при `ServerStoppedEvent`.
 
-Это только загрузка/публикация данных. Прототип **не меняет** vanilla damage/attack speed, не реализует Scanner, Generated, Review, Overrides, SavedData persistence, network sync или GameTests. Source code ещё не компилировался и не запускался.
+Это только загрузка/публикация данных. M0 prototype **не меняет** vanilla damage/attack speed и не реализует Scanner, Generated, Review, Overrides, SavedData persistence или network sync. Позднее source code был скомпилирован и запущен; NeoForge GameTestServer проверил initial catalog и datapack reload lifecycle в PR #19/#20. Это не означает, что весь Data Pipeline или RPG runtime реализован.
 
 ### Локальная проверка владельцем
 
@@ -266,3 +266,8 @@ NeoForge test source для server session attachments указывает фай
 5. Закрыть мир и открыть другой; для нового server instance revision должен начинаться с 1.
 
 Если профиль не загружается, snapshot не публикуется, а предыдущий корректный snapshot остаётся активным. Ни один из этих шагов пока не выполнен в целевой среде.
+
+
+## 10. Фактическое подтверждение GameTestServer и Item Profile reload (2026-12-28)
+
+Gradle task `runGameTestServer` существует и был запущен разработчиком. PR #19 подтвердил initial effective catalog; PR #20 подтвердил реальный world-datapack reload, изменение профиля, удаление одной и всех Data Map entries, empty snapshot publication, controlled LKG failure injection и cleanup. Подробные результаты и ограничения доказательства находятся в `docs/VERIFICATION.md`. Эти runtime tests подтверждают ModuleRPG integration на точной версии Minecraft 26.4.1 / NeoForge 26.4.1.5-beta, но не обычный dedicated `runServer` и не полный multi-source pipeline.
