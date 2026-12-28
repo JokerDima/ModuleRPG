@@ -1,0 +1,236 @@
+# ModuleRPG — NeoForge 26.4.1.5-beta API verification
+
+**Статус:** частичная проверка исходников точной целевой версии; не является компилируемым прототипом и не подтверждает runtime-поведение ModuleRPG.  
+**Дата проверки:** 2026-12-28  
+**Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.  
+**Исходный baseline NeoForge:** commit `827c61cfc12318b2618280233699b9c28a8983be` (merge PR #3814).  
+**Baseline ModuleRPG:** `main` на `f2ef3ef256c3f61e4f4e602a36112d3b6aac33db` (merge PR #9).
+
+Этот документ фиксирует то, что удалось подтвердить непосредственно по исходникам целевой версии NeoForge. Он уточняет техническую сторону [DATA_PIPELINE.md](DATA_PIPELINE.md), но не заменяет его архитектурные инварианты.
+
+## 1. Метод и границы проверки
+
+Официальный Maven changelog для `26.4.1.5-beta` указывает PR #3814 как изменение этой версии. PR #3814 в репозитории NeoForge объединён commit `827c61cfc12318b2618280233699b9c28a8983be`. Поэтому API-сверка выполнялась по исходникам именно этого commit, а не по текущей ветке `26.4.x` и не по Javadocs более поздних beta-сборок.
+
+Проверены исходники NeoForge, патчи Minecraft, документация Test Framework и текущий `build.gradle` ModuleRPG. Это source-level verification: API-контракты и lifecycle изучены, но отдельный прототип ещё не написан и не скомпилирован.
+
+**Не утверждается:** что runtime Data Pipeline уже существует, что dedicated server/GameTests прошли или что все нижеописанные решения уже подтверждены запуском игры.
+
+## 2. Server lifecycle и точка запуска Scanner
+
+### 2.1 События запуска сервера
+
+- `ServerAboutToStartEvent` вызывается **до начала загрузки чего-либо сервером**. Это не точка, в которой можно считать datapack registries, tags и серверные ресурсы готовыми. Использовать его как универсальную точку запуска Scanner нельзя.
+- `ServerStartedEvent` вызывается после `ServerStartingEvent`, когда сервер доступен и готов к игре. Он пригоден для действий, которым нужен уже запущенный сервер, но не заменяет reload pipeline и не является подходящим местом для построения данных, зависящих от каждой перезагрузки datapack.
+- Следовательно, предложение сканировать реестры в `ServerAboutToStartEvent` отклоняется. Для Scanner, зависящего от datapack/tags/data maps, предпочтителен server reload lifecycle.
+
+### 2.2 `AddServerReloadListenersEvent`
+
+Подтверждено в целевой версии:
+
+- Событие вызывается на NeoForge game event bus при создании серверных ресурсов, в том числе при каждом datapack reload.
+- В событие передаётся текущий `ReloadableServerResources`.
+- Listener добавляется через `addListener` либо `addRetainedListener(ListenerKey, listener)`.
+- Retained listener доступен через соответствующий `ReloadableServerResources#getListener(ListenerKey)` в рамках текущего поколения серверных ресурсов.
+- Для порядка выполнения существует граф зависимостей `addDependency(first, second)`. По умолчанию добавленный модом listener выполняется после vanilla listeners; для зависимости от другого mod listener порядок следует объявлять явно.
+- Цикл в графе зависимостей приводит к ошибке сортировки reload listeners.
+
+Это подходит для повторяемого построения нового snapshot при первом запуске мира и при `/reload`.
+
+### 2.3 Registry/tag context внутри reload listener
+
+NeoForge предоставляет `ContextAwareReloadListener`. В нём доступны:
+
+- `getRegistryLookup()` — `HolderLookup.Provider` текущего reload с обновлённым tag context;
+- `getContext()` — condition context текущей загрузки.
+
+`SimplePreparableReloadListener` в целевой версии расширяет `ContextAwareReloadListener`. Поэтому контекст доступен в обеих фазах — `prepare` и `apply`. После завершения reload NeoForge очищает context-aware listener context. Нельзя сохранять lookup/context как долгоживущий глобальный объект и использовать его после reload.
+
+Рекомендуемая граница:
+
+1. В `prepare` — читать/декодировать ресурсы, получать данные через предоставленный lookup и строить независимый подготовленный результат.
+2. Выполнять чистую валидацию и сборку immutable candidate snapshot.
+3. В `apply` — завершить операции, которым нужен безопасный game/server executor, и опубликовать результат только после успешной проверки.
+4. При ошибке не заменять активный snapshot; сохранить LKG.
+
+Точный поток публикации и поведение при исключениях необходимо подтвердить минимальным прототипом. Нельзя считать, что любое событие reload означает, что весь reload уже полностью завершён.
+
+### 2.4 Зависимость от NeoForge Data Maps
+
+NeoForge регистрирует собственный listener `DataMapLoader` с ключом `NeoForgeReloadListeners.DATA_MAPS`. Он читает Data Maps в reload pipeline и применяет их к реестрам в своей apply-фазе.
+
+Если ModuleRPG listener строит snapshot на основании Data Maps, он должен явно объявить зависимость:
+
+```java
+event.addDependency(
+    NeoForgeReloadListeners.DATA_MAPS,
+    ModuleRPGReloadListener.ID
+);
+```
+
+Это обеспечивает нужный порядок относительно Data Map loader, а не надежду на случайный порядок регистрации.
+
+Важное уточнение: `DataMapsUpdatedEvent` с причиной `SERVER_RELOAD` вызывается **во время apply-фазы DataMapLoader**, а не после завершения всего reload. Его можно использовать для локальной реакции на изменение Data Maps, но не следует трактовать как универсальное событие «все серверные данные готовы».
+
+`TagsUpdatedEvent.ServerDataLoad` сообщает об обновлении tags при загрузке серверных данных. Для собственного reload listener предпочтительно использовать актуальный lookup/context, переданный самим reload lifecycle, а не читать глобальные реестры в произвольной фазе.
+
+## 3. Datapack registries и Data Maps
+
+### 3.1 Два режима datapack registry
+
+В `NewDatapackRegistryEvent` целевая версия явно различает:
+
+| API | Загрузка | Подходит для |
+|---|---|---|
+| `worldRegistry(...)` | Один раз при запуске мира | Определений, которые не обязаны обновляться через `/reload` |
+| `reloadableRegistry(...)` | При запуске и при `/reload` | Определений, которые должны перезагружаться вместе с datapack |
+
+Это не одно и то же. Если ModuleRPG требует обновления профилей без перезапуска мира, нужно рассматривать `reloadableRegistry` или обычный reloadable resource/Data Map, а не world registry по умолчанию.
+
+### 3.2 Ограничения синхронизации datapack registries
+
+- `worldRegistry` может быть зарегистрирован с отдельным network Codec. В этом случае клиенты должны поддерживать этот registry, а данные доступны через клиентский registry access.
+- `worldRegistry` без network Codec не требует наличия такого registry у клиента и не синхронизирует его данные.
+- `reloadableRegistry` в этой версии не поддерживает встроенную синхронизацию registry.
+- `RegisterDataMapTypesEvent` явно запрещает synced Data Map для reloadable datapack registry, а также для world registry, который сам не синхронизируется.
+
+Следствие для ModuleRPG: серверные reloadable определения могут оставаться server-authoritative, а клиентский UI получает только отдельную компактную projection/DTO через custom payload. Не следует проектировать всю модель так, будто любой custom datapack registry автоматически появится на клиенте.
+
+### 3.3 Data Maps
+
+Подтверждено:
+
+- Data Map types регистрируются через `RegisterDataMapTypesEvent` на mod event bus.
+- Data Map описывает данные, прикреплённые к объектам конкретного registry.
+- Поддерживаются обычные built-in registries и datapack registries.
+- Формат ресурса поддерживает pack-level `replace`, значения для registry IDs/tags и явные `remove`.
+- Для синхронизации у Data Map задаётся отдельный network Codec через `synced(...)`; возможность sync ограничена типом registry, как указано выше.
+- Для сложной семантики объединения существует расширенный Data Map type/merger; это не означает, что ModuleRPG должен создавать универсальный merge engine поверх всей системы ресурсов.
+
+Рекомендуемое применение в M0:
+
+- Data Map — кандидат для базовых RPG-данных, прикреплённых к существующим Minecraft registry entries (например, базовый профиль предмета).
+- Отдельный reloadable datapack registry — кандидат для самостоятельных определений (например, наборов/аффиксов/рун), если им нужны registry identity, Codec и штатный reload.
+- Server/world Override остаётся отдельным пользовательским слоем ModuleRPG и не должен записываться в datapack ресурсы.
+
+Окончательный выбор между Data Map и custom registry нужно сделать на вертикальном срезе по реальному shape данных, ссылкам и требованиям синхронизации.
+
+## 4. Persistence и scope
+
+### 4.1 SavedData в целевой версии
+
+- `SavedDataType` имеет трёхаргументный конструктор `(Identifier, Supplier, Codec)`; NeoForge делает `DataFixTypes` nullable, поскольку моды не могут предоставить vanilla data-fixer type.
+- Изменение NeoForge 26.4.0.8 отдельно удалило прежний level context из `SavedData`. Не копировать старые примеры с четырёхаргументным конструктором или предположениями о старом контексте.
+- После изменения SavedData требуется корректно помечать dirty state через `setDirty()`, иначе изменения не будут сохранены.
+
+### 4.2 Server save vs dimension save
+
+Исходники NeoForge используют оба уровня:
+
+- `MinecraftServer#getDataStorage()` — хранилище уровня server save. Внутренний пример `ServerSessionData` использует его для серверных session attachments.
+- `ServerLevel#getDataStorage()` — хранилище конкретного уровня/dimension. Внутренний `LevelAttachmentsSavedData` использует его для level attachments.
+
+Для ModuleRPG данные, общие для всего мира/сервера и не привязанные к измерению, следует сначала рассматривать в server save scope. Dimension-specific data должна храниться в соответствующем `ServerLevel` scope. Это позволяет не привязывать общие RPG Overrides к Nether/End случайно.
+
+NeoForge test source для server session attachments указывает файл под `server.getWorldPath(LevelResource.DATA)`; это подтверждает связь server-level SavedData с каталогом активного save. Не следует вручную конструировать путь по догадке: использовать предоставленный Minecraft storage API.
+
+### 4.3 Выбор механизма
+
+- ItemStack instance state — vanilla Data Components.
+- Player/Entity/Chunk/BlockEntity state — подходящие NeoForge attachments с явно заданной persistence/sync policy.
+- Небольшие world/server metadata, revision и компактные настройки — SavedData.
+- Большие каталоги профилей/Generated/Review не помещать автоматически в один SavedData blob. Для них оценить отдельные файлы под world save data directory с безопасной записью, manifest/generation и backup.
+
+Путь, формат и атомарность собственного файлового хранилища ModuleRPG всё ещё требуют прототипа на Windows и dedicated server.
+
+## 5. Networking и синхронизация
+
+### 5.1 Payload registration
+
+- Custom payloads регистрируются на mod event bus через `RegisterPayloadHandlersEvent` и `PayloadRegistrar`.
+- Payload должен быть зарегистрирован до отправки и может передаваться только в protocol phase, для которой зарегистрирован.
+- По умолчанию handlers выполняются на main thread.
+- Payload всегда сериализуется, включая integrated/LAN memory connections. Singleplayer не позволяет игнорировать сериализацию и Codec.
+- `OnDatapackSyncEvent` вызывается при подключении игрока и при `/reload`, до отправки tags и recipes. Он предоставляет `getRelevantPlayers()`: одного входящего игрока или всех игроков при общей синхронизации.
+
+Рекомендуемая модель: сервер публикует snapshot; при join/reload отправляет клиенту только необходимую projection/DTO с revision/hash. Сервер не отправляет полный каталог файлов, private Overrides или диагностическую историю.
+
+### 5.2 Размеры пакетов
+
+Не подтверждены универсальные ограничения «клиент 1 MiB» или «сервер 32 KiB» как общий контракт NeoForge 26.4.1.5-beta.
+
+В целевой версии есть Generic Packet Splitter для oversized packets; его локальная конфигурация задаёт предел размера собранного split packet по умолчанию 128 MiB (диапазон настройки 1–2048 MiB). Это защитный механизм транспорта, а не рекомендуемый бюджет ModuleRPG. ModuleRPG всё равно обязан установить собственные намного меньшие лимиты для DTO, числа элементов, строк, вложенности и времени обработки.
+
+Конкретный payload budget определяется после замеров вертикального среза; значения не копировать из неподтверждённых экспертных ответов.
+
+## 6. GameTests и существующая конфигурация проекта
+
+### 6.1 Модель NeoForge 26.4.1.5-beta
+
+- `RegisterGameTestsEvent` вызывается на mod event bus при загрузке registry data, когда GameTests включены.
+- В Minecraft есть registries `test_environment` и `test_instance`; они участвуют в загрузке тестовых определений.
+- Это не означает, что поддерживается только ручное создание datapack JSON-тестов.
+- NeoForge Test Framework сохраняет code-first API: `@TestHolder`, `@GameTest`, `@EmptyTemplate`, `DynamicTest#onGameTest` и `ExtendedGameTestHelper`.
+- Документация `NEOGAMETESTS.md` целевой ветки содержит рабочий code-based путь регистрации/автоматизации тестов.
+
+Поэтому утверждение «старый `@GameTest` полностью заменён datapack test_instance/test_environment» некорректно. Registry model участвует в регистрации, но NeoForge Test Framework предоставляет актуальную аннотационную/code-first интеграцию.
+
+### 6.2 ModuleRPG
+
+В текущем `build.gradle` уже объявлен ModDevGradle run configuration `gameTestServer` с `type = "gameTestServer"` и namespace ModuleRPG. Сам запуск не выполнялся. Точное имя сгенерированной Gradle task следует подтвердить командой `gradlew tasks` перед фиксацией инструкции запуска.
+
+## 7. Рекомендуемая техническая схема M0
+
+Предварительная схема, которую следует проверить вертикальным прототипом:
+
+1. Зарегистрировать один Data Map для базового профиля одного предмета (например, `minecraft:diamond_sword`) либо выбрать custom reloadable registry, если тест покажет, что profile shape лучше ему соответствует.
+2. Зарегистрировать retained `SimplePreparableReloadListener` с `ListenerKey` через `AddServerReloadListenersEvent`.
+3. Если snapshot зависит от Data Maps, добавить dependency от `NeoForgeReloadListeners.DATA_MAPS` к ModuleRPG listener.
+4. Использовать переданный `HolderLookup.Provider`/tag context; не читать registry через глобальные singleton в произвольном lifecycle event.
+5. В prepare построить candidate snapshot и diagnostics; в apply безопасно опубликовать целый immutable snapshot.
+6. Хранить server/world Overrides и revision в server-save scope; отдельно проверить необходимость файлового каталога для Generated/Review.
+7. Для клиентского интерфейса использовать native synced Data Maps там, где они подходят, и custom payload projection для данных reloadable registry/Overrides.
+8. Синхронизировать projection при join и reload, проверять revision/hash, не считать клиент авторитетом.
+9. Добавить unit tests для pure core и GameTests для reload/persistence/sync, затем проверить dedicated server.
+
+## 8. Что остаётся непроверенным
+
+1. Компиляция минимального listener/Data Map/registry adapter непосредственно в ModuleRPG.
+2. Реальное поведение первого server load и повторного `/reload` с несколькими datapacks, tags и ошибочной записью.
+3. Точный момент и поток публикации snapshot, включая rollback/LKG при исключении в prepare/apply.
+4. Сохранение/загрузка Override и Generated на двух разных мирах, restart и dedicated server.
+5. Клиентская регистрация payload handler, реальный sync join/reload и обработка несовместимого клиента.
+6. Выбор Data Map vs reloadable registry на конкретном profile schema.
+7. Безопасное файловое хранилище ModuleRPG: path traversal/symlink, atomic replace, crash recovery, disk-full.
+8. Точные hard limits для JSON/Codec и custom DTO.
+9. Запуск существующего `gameTestServer` run configuration и получение достоверного результата тестов.
+
+Эти пункты требуют небольшого компилируемого прототипа и тестов, а не дополнительных общих архитектурных заключений.
+
+## 9. Источники и проверенные исходники
+
+### Точная версия и commit
+- [NeoForge 26.4.1.5-beta Maven directory/changelog](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/)
+- [NeoForge PR #3814 — merge commit 827c61c](https://github.com/neoforged/NeoForge/pull/3814)
+- [NeoForge exact source commit 827c61c](https://github.com/neoforged/NeoForge/tree/827c61cfc12318b2618280233699b9c28a8983be)
+
+### Ключевые файлы исходников на exact commit
+- [AddServerReloadListenersEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/event/AddServerReloadListenersEvent.java)
+- [ContextAwareReloadListener.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/resource/ContextAwareReloadListener.java)
+- [NeoForgeReloadListeners.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/resource/NeoForgeReloadListeners.java)
+- [DataMapLoader.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/registries/DataMapLoader.java)
+- [NewDatapackRegistryEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/registries/NewDatapackRegistryEvent.java)
+- [DataMapType.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/registries/datamaps/DataMapType.java)
+- [RegisterDataMapTypesEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/registries/datamaps/RegisterDataMapTypesEvent.java)
+- [ServerAboutToStartEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/event/server/ServerAboutToStartEvent.java)
+- [ServerStartedEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/event/server/ServerStartedEvent.java)
+- [OnDatapackSyncEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/event/OnDatapackSyncEvent.java)
+- [RegisterPayloadHandlersEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/network/event/RegisterPayloadHandlersEvent.java)
+- [ServerSessionData.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/attachment/ServerSessionData.java)
+- [LevelAttachmentsSavedData.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/attachment/LevelAttachmentsSavedData.java)
+- [RegisterGameTestsEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/event/RegisterGameTestsEvent.java)
+- [NeoForge Test Framework GameTest guide](https://github.com/neoforged/NeoForge/blob/26.4.x/docs/NEOGAMETESTS.md)
+
+### ModuleRPG
+- [build.gradle on main](https://github.com/JokerDima/ModuleRPG/blob/main/build.gradle)
+- [DATA_PIPELINE.md](DATA_PIPELINE.md)
