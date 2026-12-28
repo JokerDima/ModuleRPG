@@ -130,3 +130,14 @@ NeoForge GameTests присутствуют для:
 
 ---
 Этот документ фиксирует проверяемые факты на указанном commit. Проектные намерения и будущие механики описаны в SPEC и профильных документах; они не являются свидетельством реализации.
+
+
+## Post-audit update — PR #26 (2026-12-28)
+
+Этот раздел дополняет, но не переписывает историческую точку полного аудита выше (`473638a81039c7d09dc498aa00b4ca67a4dcaf59`). После неё PR #26 merged в `main` коммитом `fe982948fd0a4c64bcb4920ab7fe78992ac82354`.
+
+В коде теперь присутствует первый самостоятельный typed Item Definition/validation slice: `RpgDefinitionId`, `RegistryObjectId`, `ItemRpgDefinition` с Codec, structured diagnostics, immutable `ValidationResult`, pure validator для duplicate Definition IDs и unresolved item registry references. `ItemRpgProfile` дополнительно проверяет finite/sign invariants при прямом создании объекта.
+
+Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; оба существующих ModuleRPG GameTests прошли. Это подтверждает JVM model/validation slice и регрессионную совместимость существующего Item Profile lifecycle.
+
+Это **не** означает завершение Definition/Profile/Instance системы или полного Data Pipeline: datapack registry/loader, multi-source merge, provenance pipeline, persistence, Item Instance State, migrations, network и gameplay consumer не реализованы. Ранее перечисленные ограничения dedicated `runServer`, CI, fresh empty effective Data Map boot и full resource reload failure остаются актуальными.
