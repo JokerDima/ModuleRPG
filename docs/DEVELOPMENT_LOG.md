@@ -1,3 +1,18 @@
+## 2026-12-28 — PR #37 verification confirmed: player/item lifecycle and disk persistence
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/37
+- **Branch:** `test/m0-item-instance-player-drop-persistence-2026-12-28`; PR remains open pending merge. The initial tested head was `60cfc08cd5794343a5cbea3a7f36f8f5443b17f3`; documentation updates are being added to this branch afterward.
+- **Automated verification:** developer confirmed `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both finished with `BUILD SUCCESSFUL`. All 10 ModuleRPG GameTests passed; framework summary: `All 11 required tests passed` (10 ModuleRPG tests plus one Minecraft default test).
+- **New GameTests:** `m0_item_instance_state_player_inventory_transaction` exercises the production inventory transaction against a ticking survival GameTestPlayer; `m0_item_instance_state_drop_pickup` exercises `Player.drop(..., Prediction.SERVER_ONLY)`, verifies the ItemEntity component, then verifies vanilla pickup restores it to player inventory.
+- **Dedicated-server persistence smoke:** manually completed against the same `run/world` world. The server received `save-all` at 22:55:11 and `stop` at 22:55:23, saved players and all dimensions, then was restarted with `.\\gradlew.bat runServer` at 22:58:27 and reached `Done` at 22:58:39. After reconnect, chest at absolute coordinates `(0, 100, 0)` still contained 5 diamonds with `schema_version: 1, item_level: 37` (client query at 22:56:44); after the second restart, player inventory still contained 2 diamonds with `schema_version: 1, item_level: 23` (query at 22:58:48).
+- **Evidence boundary:** this is a manual same-world dedicated-server stop/restart observation, not an automated disk-persistence test. It verifies the observed chest and player inventory samples on this local dev setup; it does not prove every container/modded inventory, crash recovery, backup restore, migration, network sync, or production multiplayer deployment.
+- **Runtime scope:** PR #37 adds tests and documentation only; no production Java behavior, schema, dependencies, Minecraft/NeoForge version or gameplay behavior changes.
+- **Log note:** the later server startup reported inability to delete several shared `run/logs` files while the client process was still active. The server nevertheless started and the persistence queries succeeded. Both client and server were subsequently stopped; do not treat log rotation warnings as evidence of state loss.
+
+The earlier PR #37 entries that describe verification and disk persistence as pending are superseded by this record.
+
+---
+
 ## 2026-12-28 — PR #37 opened: player inventory and item-entity lifecycle coverage
 
 - **Branch:** `test/m0-item-instance-player-drop-persistence-2026-12-28`; base `main` `b68282dc938463321ae6b88af05dc17b4c650126`.
