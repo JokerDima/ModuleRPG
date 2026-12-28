@@ -47,6 +47,35 @@ class ItemRpgInstanceStateCodecTest {
     }
 
     @Test
+    void maximumIntegerItemLevelIsAccepted() {
+        ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(
+                JsonOps.INSTANCE,
+                stateJson(1, Integer.MAX_VALUE)
+        ).result().orElseThrow();
+
+        assertEquals(Integer.MAX_VALUE, decoded.itemLevel());
+    }
+
+    @Test
+    void wrongFieldTypesAreRejected() {
+        JsonObject wrongVersionType = new JsonObject();
+        wrongVersionType.addProperty("schema_version", "1");
+        wrongVersionType.addProperty("item_level", 7);
+
+        JsonObject wrongLevelType = new JsonObject();
+        wrongLevelType.addProperty("schema_version", 1);
+        wrongLevelType.addProperty("item_level", "7");
+
+        JsonObject fractionalLevel = new JsonObject();
+        fractionalLevel.addProperty("schema_version", 1);
+        fractionalLevel.addProperty("item_level", 7.5);
+
+        assertDecodeFails(wrongVersionType);
+        assertDecodeFails(wrongLevelType);
+        assertDecodeFails(fractionalLevel);
+    }
+
+    @Test
     void itemLevelMustBePositive() {
         assertDecodeFails(stateJson(1, 0));
         assertDecodeFails(stateJson(1, -1));
