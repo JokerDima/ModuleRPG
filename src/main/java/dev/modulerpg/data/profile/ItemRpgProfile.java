@@ -1,6 +1,7 @@
 package dev.modulerpg.data.profile;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
@@ -10,8 +11,18 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * vanilla item attributes or combat behavior.</p>
  */
 public record ItemRpgProfile(double baseDamage, double attackSpeed) {
+    private static final Codec<Double> NON_NEGATIVE_FINITE = Codec.DOUBLE.validate(value ->
+            Double.isFinite(value) && value >= 0.0
+                    ? DataResult.success(value)
+                    : DataResult.error(() -> "Expected a finite non-negative number"));
+
+    private static final Codec<Double> POSITIVE_FINITE = Codec.DOUBLE.validate(value ->
+            Double.isFinite(value) && value > 0.0
+                    ? DataResult.success(value)
+                    : DataResult.error(() -> "Expected a finite positive number"));
+
     public static final Codec<ItemRpgProfile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.DOUBLE.fieldOf("base_damage").forGetter(ItemRpgProfile::baseDamage),
-            Codec.DOUBLE.fieldOf("attack_speed").forGetter(ItemRpgProfile::attackSpeed)
+            NON_NEGATIVE_FINITE.fieldOf("base_damage").forGetter(ItemRpgProfile::baseDamage),
+            POSITIVE_FINITE.fieldOf("attack_speed").forGetter(ItemRpgProfile::attackSpeed)
     ).apply(instance, ItemRpgProfile::new));
 }
