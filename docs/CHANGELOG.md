@@ -4,8 +4,9 @@
 
 - Исправлена первоначальная публикация item-profile snapshot: `ServerStartedEvent` передаёт конкретный `MinecraftServer` в общий `publishSnapshot`.
 - Datapack reload по-прежнему обрабатывается через `TagsUpdatedEvent.ServerDataLoad` на `EventPriority.LOWEST`, после штатного применения Data Maps.
-- Smoke test предыдущей версии подтвердил чтение встроенного профиля после `/reload`, значения `7.0`/`1.6` и независимость revision между мирами, но выявил пропуск initial publication.
-- Исправленный lifecycle ожидает повторной локальной compile/runtime проверки; успешная проверка новой версии пока не заявляется.
+- Первый smoke test выявил пропуск initial publication; исправление через `ServerStartedEvent` прошло повторный пользовательский client/integrated-server smoke test.
+- latest.log подтвердил initial revision 1, revision 2 после `/reload`, ожидаемые значения `7.0`/`1.6`, повторный старт с revision 1 в разных мирах и отсутствие прежнего сообщения о пропущенном snapshot.
+- Dedicated server, GameTests, CI и полный RPG runtime по-прежнему не проверены; отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном логе отсутствует.
 
 ## [Unreleased] — 2026-12-28 — M0 first item-profile code slice
 
