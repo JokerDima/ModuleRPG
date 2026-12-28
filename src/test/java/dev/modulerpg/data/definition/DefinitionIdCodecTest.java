@@ -2,12 +2,20 @@ package dev.modulerpg.data.definition;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class DefinitionIdCodecTest {
+    @Test
+    void codecsRejectMalformedNamespacedIdentifiers() {
+        var malformed = JsonOps.INSTANCE.createString("not a valid id");
+        assertTrue(RpgDefinitionId.CODEC.parse(JsonOps.INSTANCE, malformed).error().isPresent());
+        assertTrue(RegistryObjectId.CODEC.parse(JsonOps.INSTANCE, malformed).error().isPresent());
+    }
+
     @Test
     void definitionAndRegistryIdsRoundTripIndependently() {
         Identifier value = Identifier.fromNamespaceAndPath("example", "long_sword");
