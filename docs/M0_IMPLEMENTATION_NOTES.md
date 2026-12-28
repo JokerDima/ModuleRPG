@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Часть API подтверждена по исходникам точной NeoForge 26.4.1.5-beta; предыдущая версия узкого Item Data Map prototype прошла частичный client smoke test, повторная compile/runtime проверка исправленного lifecycle и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Lifecycle узкого Item Data Map prototype прошёл пользовательский integrated-server smoke test; следующий срез расширяет сборку до универсального каталога всех зарегистрированных предметов с профилями. Dedicated server, GameTests, CI и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) и [VERIFICATION.md](VERIFICATION.md).
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -298,11 +298,13 @@ Scanner должен быть read-only относительно реестро�
 
 ## 16. Первый M0 code slice — Item Data Map → server snapshot
 
-**Статус:** source prototype добавлен в `main`. Предыдущая версия прошла частичный локальный smoke test; lifecycle correction добавлена в PR #14 и ожидает повторной проверки.
+**Статус:** базовый source prototype и исправленный lifecycle находятся в `main`; пользовательский integrated-server smoke test подтвердил initial publication, reload и per-server isolation. Универсальный каталог реализуется в текущем PR и ещё не прошёл локальную проверку.
 
 Состав:
 - один Data Map для `Registries.ITEM`;
-- один встроенный профиль `minecraft:diamond_sword` с `base_damage` и `attack_speed`;
+- Data Map содержит встроенные демонстрационные профили `minecraft:diamond_sword` и `minecraft:iron_sword` с `base_damage` и `attack_speed`;
+- publisher обходит зарегистрированный `BuiltInRegistries.ITEM` и включает только предметы, у которых реально есть ModuleRPG Item Data Map profile;
+- ключи каталога сортируются по строковому namespaced ID; snapshot сохраняет этот порядок и остаётся immutable;
 - initial publication через `ServerStartedEvent` с прямым `event.getServer()`;
 - datapack reload через `TagsUpdatedEvent.ServerDataLoad` на `EventPriority.LOWEST`, после штатного применения Data Maps;
 - общий publisher для startup/reload;
@@ -340,3 +342,34 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 
 Итог: исправленный lifecycle прошёл client/integrated-server runtime smoke test. Это не подтверждает dedicated-server behavior, GameTests, CI или полный RPG runtime. В предоставленном логе нет отдельного вывода Gradle `BUILD SUCCESSFUL`, поэтому отдельная чистая сборка не заявляется.
 
+
+
+## 18. Универсальный каталог Item Profiles — текущий PR
+
+Цель среза — устранить привязку publisher к одному `minecraft:diamond_sword`.
+
+Реализация:
+- перебираются зарегистрированные значения `BuiltInRegistries.ITEM`;
+- для каждого предмета читается `ItemRpgDataMaps.ITEM_PROFILE` из registry holder;
+- отсутствующие профили пропускаются, а не генерируются и не классифицируются;
+- snapshot упорядочивается по строковому namespaced ID и сохраняет порядок итерации;
+- публикация остаётся атомарной заменой immutable snapshot в per-server store;
+- в Data Map добавлен `minecraft:iron_sword` как второй fixture.
+
+Границы:
+- это каталог явных профилей, а не Scanner/Classifier;
+- предметы без профиля не попадают в snapshot и сохраняют vanilla behavior;
+- schema профиля не меняется;
+- storage, Generated, Overrides, Review, network sync и gameplay effects не добавляются;
+- автоматические GameTests в этом срезе не заявляются: требуется отдельная exact-version integration-проверка lifecycle и registry iteration.
+
+Проверка PR:
+1. `clean runClient`;
+2. открыть новый мир и убедиться, что initial snapshot revision 1 содержит оба профиля;
+3. выполнить `/reload` и убедиться, что revision 2 снова содержит оба профиля;
+4. открыть второй мир и подтвердить, что его первый snapshot начинается с revision 1;
+5. проверить, что в логе отсутствуют неизвестные/лишние предметы без Data Map.
+
+Ожидаемые демонстрационные значения:
+- `minecraft:diamond_sword`: `base_damage=7.0`, `attack_speed=1.6`;
+- `minecraft:iron_sword`: `base_damage=6.0`, `attack_speed=1.6`.
