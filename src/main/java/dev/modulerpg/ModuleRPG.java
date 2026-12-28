@@ -20,6 +20,7 @@ public class ModuleRPG {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ItemRpgDataMaps::register);
 
+        NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStarted);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStopped);
     }
