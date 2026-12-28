@@ -42,7 +42,7 @@
 - [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (integrated-server smoke test; последующие GameTests PR #19/#20 дополнительно проверили каталог и controlled LKG publication-boundary failure).
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
-- [ ] Реализовать существенный типизированный Definition/Profile/Instance slice с ID/value/validation/diagnostic contracts по [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) и [ENTITY_MODEL.md](ENTITY_MODEL.md); покрыть unit tests.
+- [ ] Завершить типизированный Definition/Profile validation slice (PR #26 открыт; ожидает локального `clean test` и merge). Instance State остаётся отдельной задачей после согласования identity/persistence contracts.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
 - [ ] Приоритеты источников и field-level merge.
