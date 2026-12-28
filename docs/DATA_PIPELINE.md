@@ -3,7 +3,7 @@
 **Статус:** архитектурный baseline M0; готов к проектированию вертикального среза. Не подтверждает реализованный runtime и не замораживает конкретные NeoForge API.
 **Дата:** 2026-12-28
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
-**Связанные документы:** [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
+**Связанные документы:** [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) — следующий минимальный контракт ID/schema/value/validation/provenance; [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
 
 Документ сводит четыре независимых экспертных заключения в единый рабочий контракт. Он отделяет устойчивые инварианты от решений, которые требуют проверки на точной версии платформы. Более позднее прямое решение пользователя имеет приоритет; затем синхронизируются спецификация и журнал решений.
 
@@ -407,8 +407,8 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 ## 18. Реализационный порядок
 
 1. Проверить exact-version lifecycle/API и подготовить минимальный NeoForge prototype.
-2. Зафиксировать canonical IDs, schema и DTO.
-3. Реализовать pure decode/validation.
+2. Зафиксировать минимальные ID/schema/value/diagnostic contracts для первого вертикального среза — см. [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md).
+3. Реализовать typed Codec decode и pure validation; не вводить универсальный JSON object model.
 4. Реализовать patch semantics и deterministic resolution.
 5. Реализовать references, provenance и semantic validation.
 6. Реализовать immutable snapshot, atomic publication и LKG.
