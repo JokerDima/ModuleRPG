@@ -45,6 +45,7 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
             assertStack(helper, chest.getItem(0), 3, 7, "Source remainder");
             assertStack(helper, chest.getItem(1), 1, 9, "Changed item in empty slot");
 
+            chest.setItem(1, ItemStack.EMPTY);
             chest.setItem(2, statefulDiamonds(3, 7));
             chest.setItem(3, statefulDiamonds(2, 9));
             ItemRpgInstanceStateInventoryTransactionResult merged =
