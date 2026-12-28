@@ -73,7 +73,7 @@ Core — универсальная система определения, хр�
 - item instance data в подходящем механизме NeoForge;
 - module-specific namespaced payloads.
 
-Физическое расположение и конкретные NeoForge API выбрать после проверки целевой версии. Данные имеют schema_version, стабильные IDs, миграции, безопасный fallback и атомарное сохранение там, где возможно.
+Для ItemStack RPG state рекомендуются vanilla Data Components с типизированным persistent Codec; exact registration/Codec API и load failure behavior требуют прототипа на Minecraft 26.4.1 / NeoForge 26.4.1.5-beta. Данные ModuleRPG-owned формата имеют schema_version, стабильные IDs и миграции. Неизвестная будущая версия не должна автоматически перезаписываться старой версией. Политика raw preservation/quarantine при Codec failure остаётся открытой до проверки реального ItemStack load path. Подробности — [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md).
 
 ## 8. Инварианты
 
@@ -82,7 +82,9 @@ Core — универсальная система определения, хр�
 - Серверные правила не принадлежат клиенту/игроку.
 - Общая формула атаки одна; контекстные параметры передаются явно.
 - Отсутствие RPG profile не ломает vanilla поведение.
-- Неизвестные module payloads не удаляются при загрузке/миграции.
+- Неизвестные module payloads не удаляются при загрузке/миграции, если используемый контейнер позволяет сохранить их без потери.
+- ItemStack не считается уникальным экземпляром только из-за наличия RPG state; UUID требует отдельного контракта уникальности.
+- Изменение одного предмета внутри стека требует предварительного выделения count=1.
 
 
 ## 9. Первый реализуемый срез Definition/Profile
@@ -91,4 +93,4 @@ PR #26 добавляет минимальную типизированную м
 
 Валидация выполняется отдельно от декодирования и получает разрешение registry references как входную функцию. Это не связывает чистую доменную логику с глобальным registry и позволяет тестировать её на JVM. Диагностики содержат стабильный code, severity, definition ID и field path; локализованный текст не является частью машинного контракта.
 
-Этот typed Definition/Profile slice реализован в PR #26 и merged в `main`; локальные `clean test` и regression `runGameTestServer` прошли. Это не означает реализацию Instance State. Его поля, persistent identity, storage и migration остаются открытыми и не включались в PR #26. Также не добавляются datapack registry/loader, merge, provenance, persistence и игровые эффекты.
+Этот typed Definition/Profile slice реализован в PR #26 и merged в `main`; локальные `clean test` и regression `runGameTestServer` прошли. Это не означает реализацию Instance State. Его поля и runtime остаются открытыми. Технический baseline для identity/storage/lifecycle зафиксирован в [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md); Data Component registration, persistence и migration не реализованы.

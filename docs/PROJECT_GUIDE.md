@@ -1,6 +1,6 @@
 # ModuleRPG — обзор проекта и руководство по чтению
 
-**Актуальность:** 2026-12-28 — main `473638a81039c7d09dc498aa00b4ca67a4dcaf59` (PR #24)  
+**Актуальность:** 2026-12-28 — main `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27)  
 **Статус:** обзор проекта; нормативные правила и решения находятся в SPEC.md, профильных документах и DECISIONS.md.
 
 ## 0. Как читать проектную документацию
@@ -45,7 +45,7 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 - Minecraft object — исходный registry ID и ванильная функциональность.
 - RPG definition/profile — роли, базовые значения, требования и правила.
-- RPG instance — конкретный экземпляр с уровнем, редкостью, роллами, состояниями, прогрессом и мастерством.
+- RPG instance state — типизированное состояние, прикреплённое к ItemStack; ItemStack не считается автоматически уникальным физическим экземпляром. Для изменения одного предмета внутри стака сначала выделяется count=1. Технический baseline identity/storage/lifecycle описан в [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md); Data Component runtime пока не реализован.
 
 Топор может одновременно оставаться инструментом и иметь боевую роль.
 
@@ -74,16 +74,16 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 ## 9. Что реально реализовано сейчас
 
-Локально 2026-12-28 разработчик подтвердил clean build и clean runClient на Java 25; позднее также подтверждены `clean test` и `runGameTestServer` для M0 GameTests PR #19/#20/#24. PR #24 проверяет initial-publication entry point с пустым collector, но не fresh server boot с реально пустым effective Data Map. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Обычный dedicated `runServer`, CI и RPG runtime не проверены.
+На подтверждённой базе PR #26 присутствуют typed Item Definition/validation model, Item Profile Data Map → immutable per-server snapshot lifecycle, JVM tests и два ModuleRPG GameTests. Разработчик подтвердил для PR #26 `clean test` и `runGameTestServer` — обе команды завершились BUILD SUCCESSFUL, оба ModuleRPG GameTests PASSED. PR #27 синхронизирован локально. Исторические результаты runClient/integrated-server smoke и точные ограничения приведены в `docs/VERIFICATION.md`.
 
-В исходниках остаётся минимальный NeoForge bootstrap плюс работающий M0 Item Profile catalog: Item Data Map profiles публикуются в immutable per-server snapshot с revision. Подтверждены initial publication, `/reload`, per-server isolation, world-datapack override/removal, empty catalog publication и controlled LKG failure injection через GameTestServer PR #19/#20; PR #24 добавляет initial-empty publication-path test. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. `docs/VERIFICATION.md`.
+Item Instance State runtime пока отсутствует. Этот PR добавляет только архитектурный baseline: ItemStack/Data Components, идентичность без обязательного UUID по умолчанию, stack lifecycle, versioning и migration. Data Component registration, persistence, миграции, unique-item registry, полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. Обычный dedicated `runServer` и CI не подтверждены.
 
 ## 10. Приоритет дальнейшей работы
 
-1. Реализовать типизированную модель Formula Engine по согласованной спецификации.
-2. Создать вычислительное дерево, операции, валидацию и explain trace с unit tests.
-3. Создать тестовый стенд комплексного баланса на том же production Formula Engine.
-4. Затем наращивать модели сущностей, предметы, бой, лут, прогрессию и контент.
+1. Провести ревью и утвердить контракт Item Instance State.
+2. Проверить exact NeoForge API и реализовать минимальный Data Component/Codec prototype с copy/split/merge/save-load tests.
+3. После стабилизации M0 data contracts перейти к Formula Engine и тестовому стенду комплексного баланса.
+4. Затем наращивать модели сущностей, бой, лут, прогрессию и контент.
 
 ## 11. Подтверждённое правило магических атак
 

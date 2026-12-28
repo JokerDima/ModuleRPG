@@ -1,3 +1,10 @@
+## 2026-12-28 — PR #28 подготовлен: Item Instance State contract
+
+- **Branch:** `docs/m0-item-instance-state-contract-2026-12-28`; base main `5e476150cc09abe9b79f5be46dca60b762c3b56d`.
+- **Изменения:** новый `docs/ITEM_INSTANCE_STATE.md`; согласование профильных документов по identity, ItemStack/Data Components, stack lifecycle, schema/migration и roadmap.
+- **Статус:** документационный PR, открыт для ревью; merge и локальная синхронизация не подтверждены.
+- **Границы:** Java, Gradle, зависимости, platform versions и runtime не менялись; сборка/GameTests не запускались и не требуются для docs-only изменения.
+
 # ModuleRPG — журнал разработки и проверок
 
 Хронологический журнал событий между полными аудитами. Новые записи добавляются сверху; старые записи не удаляются и не переписываются. Если обнаружено уточнение, добавляется новая запись со ссылкой на исходную.

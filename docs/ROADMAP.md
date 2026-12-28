@@ -75,7 +75,7 @@
 - [ ] Многоролевые профили предметов.
 - [ ] Профили существ и назначение уровней.
 - [ ] Требования и прогрессивные штрафы.
-- [ ] Data Components/attachments после проверки API NeoForge.
+- [ ] Data Components для ItemStack state после exact API prototype; attachments для player/entity state по отдельной persistence/sync policy.
 - [ ] Persistence, sync и миграции.
 - [ ] Неопознанный/запечатанный/повреждённый состояния.
 - [ ] Две независимые шкалы прогрессии предмета.
@@ -170,7 +170,9 @@
 ### M0/M1 — обязательные контракты до runtime реализации
 - [ ] Зафиксировать Entity Model: definition/profile, instance state, derived snapshot.
 - [ ] Зафиксировать scope и apply policy глобальных настроек.
-- [ ] Зафиксировать сохранение persistent facts отдельно от derived values.
+- [x] Зафиксировать baseline ItemStack identity/storage/lifecycle и разделение persistent facts от derived values в ITEM_INSTANCE_STATE.md (контракт на ревью; не runtime).
+- [ ] Проверить copy/split/merge/save-load поведение ItemStack через компилируемый NeoForge prototype и GameTests.
+- [ ] Утвердить минимальные поля, schema migration и unknown-data recovery до расширения Instance State.
 - [ ] Зафиксировать общие attack/damage contracts для игрока и монстра.
 - [ ] Зафиксировать единый источник конфигурации для GUI, текста и команд.
 
