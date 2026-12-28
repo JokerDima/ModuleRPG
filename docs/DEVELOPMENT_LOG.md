@@ -152,3 +152,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - Base: `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` (PR #33 merge). Full audit checkpoint established by PR #25 after PR #34 inclusive.
 - Reconciled M0 implementation and verification evidence through PR #33. See `AUDIT.md` for current implementation inventory, test matrix, evidence limits and next-step recommendation.
 - Documentation-only change; no runtime/build/platform changes and no new test run claimed.
+
+
+## 2026-12-28 — PR #35 opened: Item Instance State inventory transaction
+
+- **Branch:** `feat/m0-item-instance-state-inventory-transaction-2026-12-28`; base `main` `7e496b6e03c5eec8c2848b3b426b984e3832fedc`.
+- **Runtime:** added a container transaction service that plans the changed stack and destination on copies before writing live slots. A count-one source is replaced in place; a multi-item source keeps its old-state remainder and places the changed item into a compatible stack or empty slot.
+- **Failure handling:** no-capacity and slot-policy rejections occur before mutation. Commit exceptions trigger restoration of the touched slot snapshots; result distinguishes successful rollback from rollback failure.
+- **GameTests added:** empty-slot placement, compatible-stack merge, count-one replacement while other slots are occupied, full-inventory rejection with unchanged stacks, and injected source-slot commit failure with destination rollback.
+- **Verification:** pending developer run of `clean test` and `runGameTestServer`. No compile or runtime success is claimed yet.
+- **Boundary:** transaction relies on synchronous `Container#setItem` slot semantics and is intended for authoritative server-side callers. A reported `ROLLBACK_FAILED` means the container refused restoration; callers must treat that as a serious invariant failure. No player inventory UI, networking, migration, disk-backed restart persistence or gameplay effect is included.
