@@ -1,3 +1,9 @@
+## [Unreleased] — M0 initial empty publication-path GameTest
+
+- Added m0_item_profile_initial_empty_catalog_publication. After clearing the active GameTest server's per-server snapshot store, it invokes the same initial-publication entry point used by ServerStartedEvent with a successful empty collector and asserts an empty snapshot at revision 1.
+- The original snapshot is restored in finally so the test does not leave shared GameTest server state empty.
+- Explicit limitation: this does not change already-loaded Data Map resources and does not prove a fresh server boot with an actually empty effective Data Map. That end-to-end fixture remains open.
+
 ## [Unreleased] — M0 ItemRpgProfile Codec tests
 
 - Добавлен JVM test class `ItemRpgProfileCodecTest` для реального production Codec: valid round-trip, обязательность обоих полей, неверные типы, границы конечности и знака.
