@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — 2026-12-28 — M0 Data Pipeline architecture synthesis
+
+- Добавлен docs/DATA_PIPELINE.md: сводный архитектурный baseline после четырёх независимых экспертных заключений.
+- Разделены declarative sources, derived Scanner outputs, human decisions и client/server scopes.
+- Уточнено, что datapack priority остаётся штатной семантикой Minecraft; собственный field-level patch ограничен прежде всего границей базовый профиль → server/world Override.
+- Зафиксированы обязательные инварианты Scanner/Overrides/Review, world isolation, immutable snapshot, LKG, provenance, migrations, security и testing.
+- M0_IMPLEMENTATION_NOTES.md, ARCHITECTURE.md, DECISIONS.md и INDEX.md синхронизированы с новой профильной спецификацией.
+- Конкретные NeoForge API/lifecycle и физические пути storage остаются открытыми до проверки exact target version.
+- Документационные изменения: Java-код, Gradle, зависимости и runtime не менялись; сборка и GameTests этим PR не заявляются.
+
 ## [Unreleased] — 2026-12-28 — Documentation consistency cleanup
 
 - AUDIT.md синхронизирован с фактическим состоянием main и результатами локальной проверки; устаревшие заявления о несогласованной модели Formula Engine удалены.
