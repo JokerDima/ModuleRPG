@@ -1,16 +1,23 @@
-## [Unreleased] — M0 initial empty publication-path GameTest
+## 2026-12-28 — Full repository audit at PR #24 baseline
+
+- Audited main tree, source files, Gradle/platform configuration, PR history and local verification evidence at `473638a81039c7d09dc498aa00b4ca67a4dcaf59`.
+- Synchronized README, AUDIT, ROADMAP, TESTING, VERIFICATION, PROJECT_GUIDE and agent workflow rules with PRs #21–#24.
+- Added `DEVELOPMENT_LOG.md` for chronological traceability between full audits.
+- Confirmed PR #24 `clean test` and `runGameTestServer`; both ModuleRPG GameTests passed. The initial-empty test is a publication-path test, not a fresh-boot test with an empty effective Data Map.
+
+## 2026-12-28 — PR #24 merged: M0 initial empty publication-path GameTest
 
 - Added m0_item_profile_initial_empty_catalog_publication. After clearing the active GameTest server's per-server snapshot store, it invokes the same initial-publication entry point used by ServerStartedEvent with a successful empty collector and asserts an empty snapshot at revision 1.
 - The original snapshot is restored in finally so the test does not leave shared GameTest server state empty.
 - Explicit limitation: this does not change already-loaded Data Map resources and does not prove a fresh server boot with an actually empty effective Data Map. That end-to-end fixture remains open.
 
-## [Unreleased] — M0 ItemRpgProfile Codec tests
+## 2026-12-28 — PR #23 merged: M0 ItemRpgProfile Codec tests
 
 - Добавлен JVM test class `ItemRpgProfileCodecTest` для реального production Codec: valid round-trip, обязательность обоих полей, неверные типы, границы конечности и знака.
 - Проверяются NaN и ±Infinity для обоих числовых полей; нулевой `base_damage` разрешён, нулевой `attack_speed` запрещён.
 - Разработчик подтвердил `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
 
-## [Unreleased] — 2026-12-28 — M0 data contract baseline
+## 2026-12-28 — PR #22 merged: M0 data contract baseline
 
 - Добавлен docs/M0_DATA_CONTRACT.md: минимальный контракт registry/definition IDs, schema versioning, typed Codec values, validation, stable diagnostics и provenance для следующего M0 среза.
 - Разделены Minecraft registry ID и самостоятельный RPG Definition ID; текущий Item Data Map profile остаётся адресован registry ID предмета.
