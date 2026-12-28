@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус:** план реализации после согласования baseline; RPG-механики пока не реализованы.
+**Статус:** первый M0 source prototype добавлен; предыдущая версия прошла частичный client smoke test. Исправление первоначальной публикации snapshot ожидает повторной проверки. Полный Data Pipeline и RPG-механики пока не реализованы.
 
 ## Принципы планирования
 
@@ -34,7 +34,11 @@
 **Выход:** локальная сборка и клиентский smoke test подтверждены; dedicated server/GameTests остаются отдельной проверкой.
 
 ## M0 — Bootstrap, data pipeline и диагностика
-- [x] Source-level проверить exact-version lifecycle и common/client/server API; см. `NEOFORGE_API_VERIFICATION.md`.\n- [x] Добавить первый source prototype Item Data Map → per-server snapshot (без gameplay effect).\n- [ ] Скомпилировать и вручную проверить первый prototype: startup load, `/reload`, LKG и два последовательных мира.
+- [x] Source-level проверить exact-version lifecycle и common/client/server API; см. `NEOFORGE_API_VERIFICATION.md`.
+- [x] Добавить первый source prototype Item Data Map → per-server snapshot (без gameplay effect).
+- [x] Выполнить первый локальный smoke test: клиент и мир загрузились, профиль читался после `/reload`, revision и per-server isolation наблюдались.
+- [x] Зафиксировать дефект первого варианта: initial snapshot пропускался, пока `ServerLifecycleHooks.getCurrentServer()` был недоступен.
+- [ ] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload`, LKG и два последовательных мира.
 - [ ] Namespaced IDs и schema versioning.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
