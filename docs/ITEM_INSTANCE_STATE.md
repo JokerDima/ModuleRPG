@@ -260,3 +260,18 @@ The container GameTest stores a state-bearing ItemStack in a vanilla chest, capt
 1. Define and test a safe inventory transaction boundary: preflight destination capacity or provide reliable rollback; preserve both changed item and remainder; handle full inventory, compatible stacks and count=1.
 2. Verify disk-backed chunk/world persistence across process stop and world reopen; current chest BlockSnapshot GameTest proves only BlockEntity serialization/recreation in the active GameTest world.
 3. Define network synchronization/client projection and schema migration policies before gameplay consumers depend on this component.
+
+
+## Inventory transaction layer — PR #35
+
+PR #35 adds a container-level operation above the low-level ItemStack mutation service. It plans the changed stack and destination using copies before touching live slots.
+
+- A count-one source is replaced in its original slot and needs no spare capacity.
+- A multi-item source retains the old-state remainder in its original slot. The changed one-item stack is merged into an exactly item-and-component-compatible stack when capacity exists; otherwise it is placed into an eligible empty slot.
+- If no destination exists, the transaction rejects before modifying the container.
+- If a slot write fails during commit, the service attempts to restore snapshots of all touched slots and reports whether restoration succeeded.
+- The service does not itself enforce logical-server execution; the caller must invoke it from authoritative server-side gameplay code.
+
+**Verification status:** PR #35 GameTests cover empty-slot placement, compatible-stack merge, count-one replacement, full-container rejection and an injected commit failure/rollback. Local compile and GameTestServer verification remain pending until the developer runs the branch.
+
+**Limit:** generic `Container` implementations are expected to provide synchronous slot semantics. `ROLLBACK_FAILED` explicitly reports that restoration could not be confirmed; it must not be treated as an ordinary safe rejection. This layer does not implement player interaction/UI, network synchronization, migration or gameplay effects.
