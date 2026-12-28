@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +32,46 @@ final class ItemProfileDataMapGameTests {
     private static final String RELOAD_PACK_ID = "file/" + RELOAD_PACK_NAME;
 
     private ItemProfileDataMapGameTests() {}
+
+
+    @GameTest
+    @EmptyTemplate
+    @TestHolder(
+            value = "m0_item_profile_initial_empty_catalog_publication",
+            title = "M0 initial empty item profile catalog publication",
+            description = "Checks that the startup publication path publishes a successful empty collection as revision 1.",
+            enabledByDefault = true
+    )
+    static void initialEmptyCatalogPublication(DynamicTest test) {
+        test.onGameTest(helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            ItemProfileSnapshot original = ProfileSnapshotStore.get(server).orElseThrow(
+                    () -> new AssertionError("Initial item profile snapshot was not published")
+            );
+
+            try {
+                // Isolate the startup publication path on this active GameTest server.
+                // This injects an empty effective result; it does not alter the
+                // server's already-loaded Data Map resources or simulate a fresh boot.
+                ProfileSnapshotStore.clear(server);
+                ProfileSnapshotLifecycle.onServerStarted(server, Map::of);
+
+                ItemProfileSnapshot empty = ProfileSnapshotStore.get(server).orElseThrow(
+                        () -> new AssertionError("Empty initial snapshot was not published")
+                );
+                helper.assertValueEqual(empty.revision(), 1L,
+                        "Initial empty publication did not start at revision 1");
+                helper.assertTrue(empty.itemProfiles().isEmpty(),
+                        "Initial empty publication unexpectedly contains item profiles");
+            } finally {
+                // Restore the active server's original catalog for other GameTests.
+                ProfileSnapshotLifecycle.onServerStarted(server, original::itemProfiles);
+            }
+
+            test.pass();
+            helper.succeed();
+        });
+    }
 
     @GameTest
     @EmptyTemplate
