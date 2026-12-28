@@ -81,7 +81,7 @@ Gradle сообщил о deprecated features, которые могут быть
 
 ## Универсальный каталог Item Profiles — PR на проверке
 
-**Статус:** код добавлен в ветку `feat/universal-item-profile-catalog-2026-12-28`; локальный запуск пользователем ещё не выполнен.
+**Статус:** пользовательский client/integrated-server smoke test пройден 2026-12-28; результат зафиксирован по предоставленному latest.log.
 
 Изменения:
 - publisher обходит весь зарегистрированный `BuiltInRegistries.ITEM`;
@@ -90,11 +90,14 @@ Gradle сообщил о deprecated features, которые могут быть
 - snapshot сортирует namespaced IDs и предоставляет immutable map с детерминированным порядком;
 - startup/reload lifecycle и per-server store не менялись.
 
-**Не заявляется:** compile success, runtime success, dedicated-server support или GameTest pass для текущего PR. Использование registry iteration API должно быть подтверждено локальной сборкой целевой NeoForge 26.4.1.5-beta.
+**Фактически подтверждено latest.log:**
+- Initial publish в `Новый мир`: revision 1, 2 item profiles.
+- В snapshot присутствуют только два заданных fixture: `minecraft:diamond_sword` (`7.0 / 1.6`) и `minecraft:iron_sword` (`6.0 / 1.6`).
+- После `/reload`: revision 2 с теми же двумя профилями и значениями.
+- Во втором мире initial revision снова 1, после `/reload` — revision 2.
+- Повторное открытие первого и второго миров снова начинало с revision 1; последующий reload давал revision 2.
+- Интегрированный сервер штатно останавливался; в предоставленном фрагменте нет ошибок ModuleRPG.
 
-Сценарий проверки и ожидаемые строки:
-- initial publish: revision 1, 2 item profiles;
-- в логе есть записи для `minecraft:diamond_sword` и `minecraft:iron_sword` с ожидаемыми значениями;
-- после `/reload`: revision 2, 2 item profiles;
-- новый мир начинает с revision 1;
-- предметы без Data Map в snapshot не перечисляются.
+Это подтверждает registry iteration, Data Map lookup для нескольких предметов, initial/reload publication и per-server isolation в клиентском/integrated-server сценарии. Лог показывает запуск изменённого runtime-кода, но отдельный Gradle `BUILD SUCCESSFUL` в присланном фрагменте отсутствует — clean build отдельно не заявляется.
+
+**Не проверено:** dedicated server / `runServer`, GameTestServer/GameTests, CI, LKG failure path и полный RPG runtime. Предметы без Data Map не перечислены в данном fixture-наборе; общий принцип их пропуска следует из кода publisher.
