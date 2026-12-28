@@ -6,8 +6,19 @@
 
 - **Branch:** `feat/m0-item-definition-validation-2026-12-28`; base main `321bd06571d1358251e06c454cdb7693ae289247`.
 - **Состав:** отдельные ID value types, ItemRpgDefinition Codec model, structured diagnostics, pure validator для duplicate IDs/unresolved item references, constructor-level ItemRpgProfile invariants и JVM tests.
-- **Проверка:** ещё не запускалась разработчиком; PR должен оставаться открытым до `clean test` и анализа результата.
+- **Проверка (впоследствии подтверждена):** `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`; оба ModuleRPG GameTests прошли. Подробности и merge зафиксированы отдельной записью ниже.
 - **Границы:** нет loader, registry registration, persistence, Instance State, merge, provenance, network или gameplay effects.
+
+## 2026-12-28 — PR #26 merged: typed Item Definition and validation slice
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/26
+- **Branch:** `feat/m0-item-definition-validation-2026-12-28`; base `main` `321bd06571d1358251e06c454cdb7693ae289247`.
+- **Merge commit / main SHA:** `fe982948fd0a4c64bcb4920ab7fe78992ac82354`; GitHub подтвердил `merged=true`, локальный `main` fast-forwarded до того же SHA и чист (`main...origin/main`).
+- **Локальная проверка:** `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- **GameTests:** `m0_item_profile_datapack_reload_lifecycle` — PASSED; `m0_item_profile_initial_empty_catalog_publication` — PASSED; framework сообщил `All 3 required tests passed`.
+- **Ожидаемая диагностика:** `IllegalStateException: Expected GameTest collection failure` — намеренная failure injection для проверки LKG в lifecycle GameTest; сам тест завершился PASSED, предыдущий snapshot был сохранён.
+- **Состав:** `RpgDefinitionId`, `RegistryObjectId`, `ItemRpgDefinition` + Codec, structured diagnostics, immutable `ValidationResult`, pure validator для duplicate IDs/unresolved item references, constructor-level `ItemRpgProfile` invariants и JVM tests.
+- **Границы:** нет datapack registry/loader, registry registration, multi-source merge, persistence, Item Instance State, migration, network, localization UI или gameplay consumer. Существующий Item Data Map → per-server snapshot lifecycle не менялся.
 
 ## 2026-12-28 — PR #25 merged: полный аудит и журнал разработки
 

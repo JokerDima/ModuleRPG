@@ -91,4 +91,4 @@ PR #26 добавляет минимальную типизированную м
 
 Валидация выполняется отдельно от декодирования и получает разрешение registry references как входную функцию. Это не связывает чистую доменную логику с глобальным registry и позволяет тестировать её на JVM. Диагностики содержат стабильный code, severity, definition ID и field path; локализованный текст не является частью машинного контракта.
 
-Это не означает реализацию Instance State. Его поля, persistent identity, storage и migration остаются открытыми и не включаются в PR #26. Также не добавляются datapack registry/loader, merge, provenance, persistence и игровые эффекты.
+Этот typed Definition/Profile slice реализован в PR #26 и merged в `main`; локальные `clean test` и regression `runGameTestServer` прошли. Это не означает реализацию Instance State. Его поля, persistent identity, storage и migration остаются открытыми и не включались в PR #26. Также не добавляются datapack registry/loader, merge, provenance, persistence и игровые эффекты.

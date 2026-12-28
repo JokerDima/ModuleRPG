@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-28):** актуальная база — `main` SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59` (PR #24 слит). Подтверждены JVM unit tests для snapshot/Codec contracts и два ModuleRPG GameTests: реальный world-datapack reload lifecycle и initial-publication path с успешным пустым collector. Последний не доказывает fresh server boot с реально пустым effective Data Map. Dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime не подтверждены. Следующий этап — существенный типизированный Definition/Profile/Instance slice; см. `M0_DATA_CONTRACT.md`, `ENTITY_MODEL.md` и `ROADMAP.md`.
+> **Текущее состояние (2026-12-28):** актуальная база — `main` SHA `fe982948fd0a4c64bcb4920ab7fe78992ac82354` (PR #26 слит). Подтверждены JVM unit tests для snapshot/Codec contracts и нового typed Item Definition/validation slice; два ModuleRPG GameTests для Item Profile datapack reload lifecycle и initial-publication path с успешным пустым collector также прошли. Последний не доказывает fresh server boot с реально пустым effective Data Map. Dedicated `runServer`, CI, полный multi-source Data Pipeline, Item Instance State и RPG runtime не подтверждены. Следующий этап — отдельное проектирование identity/persistence/migration contracts для Item Instance State; см. `M0_DATA_CONTRACT.md`, `ENTITY_MODEL.md` и `ROADMAP.md`.
 
 ## Цель проекта
 
@@ -56,6 +56,7 @@
 - [x] Первый GameTest начального item-profile catalog обнаружен и прошёл на GameTestServer (PR #19 слит в main; `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`).
 - [x] Проверен GameTest с временным datapack: реальный resource reload, override/removal entries, empty snapshot и controlled LKG failure injection (PR #20; `PASSED`).
 - [x] Проверен initial-publication entry point с успешным пустым collector после очистки per-server store (PR #24; `PASSED`). Это не fresh-boot test с реально пустым effective Data Map.
+- [x] Добавлен первый typed Item Definition/validation slice с JVM tests; `clean test` и regression `runGameTestServer` прошли (PR #26 merged).
 - [ ] Проверка обычного dedicated `runServer`.
 - [ ] Реализация data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
