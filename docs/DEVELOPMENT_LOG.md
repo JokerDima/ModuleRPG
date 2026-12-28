@@ -1,3 +1,13 @@
+## 2026-12-28 — PR #37 opened: player inventory and item-entity lifecycle coverage
+
+- **Branch:** `test/m0-item-instance-player-drop-persistence-2026-12-28`; base `main` `b68282dc938463321ae6b88af05dc17b4c650126`.
+- **Scope:** add GameTests for the existing inventory transaction service against a ticking survival `GameTestPlayer` inventory, and for the state-bearing stack through `Player.drop` followed by vanilla item pickup.
+- **Persistence smoke:** document a separate dedicated `runServer` stop/restart procedure that checks both a chest-held stack and a player-inventory stack after reopening the same server world. This is a manual verification protocol, not an automated assertion and not yet executed.
+- **Verification:** pending developer run of `.\gradlew.bat clean test`, `.\gradlew.bat runGameTestServer`, and the documented dedicated-server restart smoke.
+- **Boundary:** GameTest coverage does not itself prove disk-backed restart persistence. No schema, runtime service, networking, migration or gameplay behavior is changed.
+
+---
+
 ## 2026-12-28 — PR #35 merged: safe Item Instance State inventory transactions
 
 - **PR:** https://github.com/JokerDima/ModuleRPG/pull/35
