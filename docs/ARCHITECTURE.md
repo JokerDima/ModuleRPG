@@ -102,6 +102,12 @@ Core должен работать без необязательных инте�
 
 Долгоживущие экземпляры хранят ссылки на namespaced definitions и собственные роллы/состояния. Нельзя полагаться только на display name или индекс массива.
 
+### 5.1 ItemStack instance state
+
+Для RPG-состояния предмета рекомендуются vanilla Data Components с типизированным persistent Codec и schema version. ItemStack не эквивалентен уникальному физическому предмету: обязательный UUID не вводится без функции уникальности и контракта copy/split/merge. Операция изменения одного элемента стека сначала изолирует ItemStack count=1. Derived values не сохраняются как источник истины; vanilla durability не дублируется в RPG state. Сервер авторитетен для изменения persistent state.
+
+Подробные правила lifecycle, неизвестных версий, миграций, recovery и тестов находятся в [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md). Это baseline для ревью; реализация и exact API prototype отсутствуют.
+
 ## 6. Scanner и Classifier
 
 1. Получить registry entries на корректной фазе lifecycle.
