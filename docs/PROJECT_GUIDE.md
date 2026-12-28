@@ -1,6 +1,6 @@
 # ModuleRPG — обзор проекта и руководство по чтению
 
-**Актуальность:** 2026-12-28  
+**Актуальность:** 2026-12-28 — main `473638a81039c7d09dc498aa00b4ca67a4dcaf59` (PR #24)  
 **Статус:** обзор проекта; нормативные правила и решения находятся в SPEC.md, профильных документах и DECISIONS.md.
 
 ## 0. Как читать проектную документацию
@@ -74,9 +74,9 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 ## 9. Что реально реализовано сейчас
 
-Локально 2026-12-28 разработчик подтвердил clean build и clean runClient на Java 25; позднее также подтверждены `clean test` и `runGameTestServer` для M0 GameTests PR #19/#20. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Обычный dedicated `runServer`, CI и RPG runtime не проверены.
+Локально 2026-12-28 разработчик подтвердил clean build и clean runClient на Java 25; позднее также подтверждены `clean test` и `runGameTestServer` для M0 GameTests PR #19/#20/#24. PR #24 проверяет initial-publication entry point с пустым collector, но не fresh server boot с реально пустым effective Data Map. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Обычный dedicated `runServer`, CI и RPG runtime не проверены.
 
-В исходниках остаётся минимальный NeoForge bootstrap плюс работающий M0 Item Profile catalog: Item Data Map profiles публикуются в immutable per-server snapshot с revision. Подтверждены initial publication, `/reload`, per-server isolation, world-datapack override/removal, empty catalog publication и controlled LKG failure injection через GameTestServer PR #19/#20. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. `docs/VERIFICATION.md`.
+В исходниках остаётся минимальный NeoForge bootstrap плюс работающий M0 Item Profile catalog: Item Data Map profiles публикуются в immutable per-server snapshot с revision. Подтверждены initial publication, `/reload`, per-server isolation, world-datapack override/removal, empty catalog publication и controlled LKG failure injection через GameTestServer PR #19/#20; PR #24 добавляет initial-empty publication-path test. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. `docs/VERIFICATION.md`.
 
 ## 10. Приоритет дальнейшей работы
 
