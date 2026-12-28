@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -19,11 +18,10 @@ import net.neoforged.testframework.DynamicTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.GameTest;
-import net.minecraft.SharedConstants;
 
 /**
- * Verifies the effective item Data Map view after initial load and a real
- * server resource reload backed by a temporary world datapack.
+ * Verifies the effective item Data Map view after initial load and real server
+ * resource reloads backed by a temporary world datapack.
  */
 final class ItemProfileDataMapGameTests {
     private static final String RELOAD_PACK_NAME = "modulerpg_gametest_item_profiles";
@@ -34,43 +32,9 @@ final class ItemProfileDataMapGameTests {
     @GameTest
     @EmptyTemplate
     @TestHolder(
-            value = "m0_item_profile_initial_effective_catalog",
-            title = "M0 item profile initial effective catalog",
-            description = "Checks that the initial server snapshot reflects the effective item Data Maps.",
-            enabledByDefault = true
-    )
-    static void initialEffectiveCatalog(DynamicTest test) {
-        test.onGameTest(helper -> {
-            ItemProfileSnapshot snapshot = ProfileSnapshotStore.get(helper.getLevel().getServer()).orElse(null);
-            helper.assertNotNull(snapshot, "Initial item profile snapshot was not published");
-
-            Identifier diamondSwordId = BuiltInRegistries.ITEM.getKey(Items.DIAMOND_SWORD);
-            Identifier ironSwordId = BuiltInRegistries.ITEM.getKey(Items.IRON_SWORD);
-            Identifier appleId = BuiltInRegistries.ITEM.getKey(Items.APPLE);
-
-            ItemRpgProfile diamondSword = snapshot.itemProfiles().get(diamondSwordId);
-            ItemRpgProfile ironSword = snapshot.itemProfiles().get(ironSwordId);
-
-            helper.assertNotNull(diamondSword, "Diamond sword profile is missing from the initial snapshot");
-            helper.assertNotNull(ironSword, "Iron sword profile is missing from the initial snapshot");
-            helper.assertValueEqual(diamondSword.baseDamage(), 7.0, "Unexpected diamond sword base damage");
-            helper.assertValueEqual(diamondSword.attackSpeed(), 1.6, "Unexpected diamond sword attack speed");
-            helper.assertValueEqual(ironSword.baseDamage(), 6.0, "Unexpected iron sword base damage");
-            helper.assertValueEqual(ironSword.attackSpeed(), 1.6, "Unexpected iron sword attack speed");
-            helper.assertTrue(!snapshot.itemProfiles().containsKey(appleId),
-                    "Apple unexpectedly has an item profile");
-
-            test.pass();
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    @EmptyTemplate
-    @TestHolder(
             value = "m0_item_profile_datapack_reload_lifecycle",
             title = "M0 item profile datapack reload lifecycle",
-            description = "Checks entry removal, successful empty publication, and last-known-good retention across server reloads.",
+            description = "Checks the initial catalog, entry removal, successful empty publication, and last-known-good retention.",
             enabledByDefault = true
     )
     static void datapackReloadLifecycle(DynamicTest test) {
@@ -86,6 +50,18 @@ final class ItemProfileDataMapGameTests {
 
             Identifier diamondSwordId = BuiltInRegistries.ITEM.getKey(Items.DIAMOND_SWORD);
             Identifier ironSwordId = BuiltInRegistries.ITEM.getKey(Items.IRON_SWORD);
+            Identifier appleId = BuiltInRegistries.ITEM.getKey(Items.APPLE);
+
+            ItemRpgProfile initialDiamondSword = initial.itemProfiles().get(diamondSwordId);
+            ItemRpgProfile initialIronSword = initial.itemProfiles().get(ironSwordId);
+            helper.assertNotNull(initialDiamondSword, "Diamond sword profile is missing from the initial snapshot");
+            helper.assertNotNull(initialIronSword, "Iron sword profile is missing from the initial snapshot");
+            helper.assertValueEqual(initialDiamondSword.baseDamage(), 7.0, "Unexpected initial diamond sword base damage");
+            helper.assertValueEqual(initialDiamondSword.attackSpeed(), 1.6, "Unexpected initial diamond sword attack speed");
+            helper.assertValueEqual(initialIronSword.baseDamage(), 6.0, "Unexpected initial iron sword base damage");
+            helper.assertValueEqual(initialIronSword.attackSpeed(), 1.6, "Unexpected initial iron sword attack speed");
+            helper.assertTrue(!initial.itemProfiles().containsKey(appleId),
+                    "Apple unexpectedly has an item profile");
 
             try {
                 writePack(packRoot, """
