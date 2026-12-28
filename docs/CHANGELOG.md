@@ -1,3 +1,11 @@
+## [Unreleased] — 2026-12-28 — Item Instance State Data Component prototype (PR #30 pending verification)
+
+- Add typed schema-v1 `ItemRpgInstanceState` with provisional positive `item_level`.
+- Register persistent `modulerpg:item_instance_state` through the NeoForge Data Components deferred register.
+- Add JVM Codec and GameTest coverage for component attachment, copy/split, stack compatibility and ItemStack Codec round-trip.
+- Verify upstream API shape against NeoForge 26.4.x commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d`.
+- Local compilation and GameTest execution remain pending; no disk-backed restart persistence or client synchronization is claimed.
+
 ## 2026-12-28 — PR #28 merged: Item Instance State contract
 
 - Add `docs/ITEM_INSTANCE_STATE.md` with the proposed ItemStack state, identity, Data Components, stack lifecycle, schema/migration, validation and test contracts.
