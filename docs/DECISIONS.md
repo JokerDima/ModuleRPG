@@ -173,11 +173,6 @@
 
 ## Дополнительный рекомендуемый baseline
 
-- **B-010:** Для M0 использовать exact-version server reload lifecycle: Scanner/snapshot builder подключается retained `SimplePreparableReloadListener` через `AddServerReloadListenersEvent`, получает registry/tag context из reload listener и объявляет dependency от `NeoForgeReloadListeners.DATA_MAPS`, если использует Data Maps. `ServerAboutToStartEvent` не является точкой готовности данных. Это технический baseline, подтверждённый source-level проверкой NeoForge 26.4.1.5-beta; compile/runtime prototype остаётся обязательным. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
-- **B-011:** Выбор между Data Maps и datapack registries зависит от формы данных и sync/reload требований: `worldRegistry` загружается один раз и может иметь network Codec; `reloadableRegistry` обновляется через `/reload`, но не поддерживает встроенную registry sync. Synced Data Maps для reloadable registry запрещены. Клиентская projection таких данных передаётся отдельным custom payload.
-- **B-012:** Для данных всего save использовать server-save scope (`MinecraftServer#getDataStorage`); `ServerLevel#getDataStorage` — для данных конкретного измерения. ItemStack instance state хранить в Data Components, entity/player/chunk/block-entity state — в подходящих attachments. Большие каталоги не помещать в SavedData без измерения объёма.
-- **B-013:** GameTest model 26.4 сохраняет code-first интеграцию NeoForge Test Framework (`@TestHolder`, `@GameTest`, `DynamicTest#onGameTest`); registry `test_instance`/`test_environment` не означает отказ от аннотационного API. Наличие run configuration `gameTestServer` в build.gradle ещё не означает, что тесты уже запускались.
-
 - **B-007:** Валидацию разделять на обязательные блокирующие проверки Core, семантические предупреждения и рекомендации баланса. Рекомендации не изменяют формулу и могут обновляться независимо.
 - **B-008:** Ограничивать глубину дерева, число узлов/ссылок и объём входных данных; не поддерживать пользовательские циклы/неограниченное исполнение. Использовать безопасные числовые операции и явную fallback-политику для runtime-ошибок.
 - **B-009:** Формировать полный explain trace по запросу автора/администратора; в runtime использовать оптимизированный путь и кэширование там, где оно не нарушает детерминизм.
