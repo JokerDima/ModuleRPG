@@ -1,4 +1,4 @@
-> **Работа после PR #36:** PR #37 `test/m0-item-instance-player-drop-persistence-2026-12-28` добавляет проверку транзакции на ticking player inventory и сценарий `Player.drop → ItemEntity → pickup`. На момент записи локальная компиляция и GameTests владельцем ещё не подтверждены; disk-backed restart остаётся отдельной ручной smoke-проверкой через dedicated `runServer`. Не считать эти проверки пройденными до получения фактических логов.
+> **Актуальный статус PR #37 (2026-12-28):** локальные `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` подтверждены как `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests прошли (framework: `All 11 required tests passed`). Дополнительно вручную подтверждён disk-backed persistence smoke на dedicated `runServer`: после штатных `save-all` / `stop` и повторного запуска того же `run/world` сундук сохранил 5 алмазов уровня 37, а инвентарь игрока после повторного запуска — 2 алмаза уровня 23. PR #37 остаётся открытым до merge. Детали и точные границы — ниже и в [TESTING.md](TESTING.md).
 
 ---
 
@@ -283,3 +283,13 @@ PR #35 adds a container-level operation above the low-level ItemStack mutation s
 **Verification status:** PR #35 GameTests cover empty-slot placement, compatible-stack merge, count-one replacement, full-container rejection and an injected commit failure/rollback. Local compile and GameTestServer verification remain pending until the developer runs the branch.
 
 **Limit:** generic `Container` implementations are expected to provide synchronous slot semantics. `ROLLBACK_FAILED` explicitly reports that restoration could not be confirmed; it must not be treated as an ordinary safe rejection. This layer does not implement player interaction/UI, network synchronization, migration or gameplay effects.
+
+
+## PR #37 — player inventory, drop/pickup and disk-backed restart smoke (verified; PR open)
+
+- The player-inventory GameTest runs the production inventory transaction service against a ticking survival `GameTestPlayer`, verifying the source remainder (count 3, level 7) and the changed single item (count 1, level 9) in the destination slot.
+- The drop/pickup GameTest uses the exact NeoForge 26.4.x `Player.drop(toDrop, true, Prediction.SERVER_ONLY)` path, checks the spawned `ItemEntity` component, and waits for normal pickup into the player inventory.
+- Developer confirmed `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer`: both `BUILD SUCCESSFUL`; all 10 ModuleRPG GameTests passed (framework: `All 11 required tests passed`).
+- Manual dedicated-server smoke used the same `run/world`: after clean `save-all` and `stop`, then a new `runServer` process, the chest at `(0, 100, 0)` retained count 5 / level 37 and the player inventory retained count 2 / level 23. The values were read with `/data get` after reconnecting to the restarted server.
+
+**Evidence boundary:** the restart check is a manual local smoke test, not an automated assertion or a guarantee for arbitrary modded containers, crash recovery, backup restoration, schema migration or multiplayer deployment. The PR does not add network synchronization or client projection. The item level remains a provisional test field and has no gameplay/balance effect.
