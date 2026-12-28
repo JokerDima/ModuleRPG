@@ -195,7 +195,7 @@
 
 ### M0 — Item Profile catalog publication follow-up (2026-12-28)
 
-- [x] Publish a successful empty item-profile catalog as an authoritative snapshot (JVM unit contract added; local run pending).
+- [x] Publish a successful empty item-profile catalog as an authoritative snapshot (JVM unit contract added; `clean test` and `clean build` passed locally).
 - [ ] Remove stale item profiles when their effective Data Map entry disappears.
 - [x] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure (publisher catches RuntimeException before publication; failure-retention unit coverage exists).
 - [ ] Test failed reload, empty initial load through NeoForge, and single-entry Data Map removal; unit coverage for empty replacement and failed initial build is added.
@@ -207,4 +207,4 @@
 - Убран запрет на публикацию пустого каталога: успешный сбор с нулём эффективных профилей публикует новый snapshot/revision.
 - Ошибка сбора или создания snapshot логируется; предыдущий snapshot остаётся активным, revision не увеличивается.
 - Добавлены unit tests для пустого immutable snapshot, перехода populated → empty и неуспешной initial factory.
-- Runtime и тесты требуют локального подтверждения на Java 25 / Gradle 9.2.1; NeoForge GameTest ещё не запускался.
+- Runtime unit tests и build локально подтверждены на Java 25 / Gradle 9.2.1 (`clean test`, `clean build` — `BUILD SUCCESSFUL`); NeoForge GameTest ещё не запускался.
