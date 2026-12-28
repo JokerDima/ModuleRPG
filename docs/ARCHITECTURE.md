@@ -127,32 +127,11 @@ Core должен работать без необязательных инте�
 - серверные настройки мира;
 - клиентские настройки отображения.
 
-Рекомендуемая структура:
-```text
-config/modulerpg/
-  generated/items/<namespace>/<category>/<path>.json
-  generated/items/_autodetect/<predicted-category>/<namespace>/<path>.json
-  generated/entities/<namespace>/<category>/<path>.json
-  generated/enchantments/<namespace>/<category>/<path>.json
-  overrides/items/<namespace>/<category>/<path>.json
-  overrides/entities/<namespace>/<category>/<path>.json
-  overrides/enchantments/<namespace>/<category>/<path>.json
-  review/...
-```
+Подробная архитектура источников, scope, precedence, patch semantics, Scanner, storage, provenance, lifecycle, snapshot publication, security и тестов описана в [DATA_PIPELINE.md](DATA_PIPELINE.md). Этот документ является профильным baseline M0.
 
-### 7.1 Приоритет источников и merge
+Не считать старую глобальную раскладку config/modulerpg/generated и config/modulerpg/overrides нормативной: изменяемые server/world данные должны быть изолированы по save/server scope. Точный физический путь и API storage выбираются после проверки целевой версии.
 
-Рекомендуемый приоритет от низшего к высшему:
-1. fallback классификатора;
-2. автоматически сгенерированный профиль;
-3. встроенный профиль ModuleRPG;
-4. явная регистрация/профиль мода-владельца объекта;
-5. datapack/профиль сборки;
-6. серверный override.
-
-Применяется merge по полям: верхний слой заменяет только явно заданные поля, остальные наследуются. Для массивов режим merge/replace задаётся явно. Операции remove/disable должны быть явными и валидируемыми. Конфликты одинакового приоритета приводят к диагностике, а не к случайному выбору.
-
-Reload pipeline: собрать источники → декодировать → проверить schema → разрешить ссылки/наследование → проверить циклы/дубликаты → собрать immutable snapshot → атомарно опубликовать → выдать отчёт. Ошибка отдельной записи не валит игру; при невозможности построить новый snapshot сохраняется предыдущий корректный.
+Ключевой контракт: штатная datapack priority остаётся за Minecraft; собственный field-level patch применяется прежде всего к server/world Overrides поверх базового профиля. Generated — производный результат Scanner, а Review — диагностическая очередь, не равноправные источники пользовательского намерения.
 
 ## 8. Formula Engine и Modifier Engine
 
