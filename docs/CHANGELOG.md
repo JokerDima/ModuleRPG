@@ -1,58 +1,44 @@
 # Changelog
 
-## [Unreleased] — 2026-12-27
+## [Unreleased] — 2026-12-28 — Verified local build and client launch
 
-### Project documentation
-- README переписан как входная точка в проект.
-- Добавлен PROJECT_GUIDE.md с обзором цели, архитектурных слоёв, игровых систем и фактического статуса.
-- Добавлен BALANCE.md с data-driven Formula Engine, профилями существ, комплексным сценарием тестирования и метриками.
-- Добавлен REVIEW_BRIEF.md для независимого ревью вторым агентом.
-- SPEC.md сверена с историческим планом: зафиксировано направление двух независимых шкал прогрессии предмета, лут по источникам, биомные веса, ветки сетов и принципы сложности.
-- ARCHITECTURE.md дополнена формульным движком, explain trace, entity profiles, сценарным стендом баланса и обновлённым vertical slice.
-- DECISIONS.md разделяет подтверждённые решения, рекомендуемый baseline и открытые вопросы.
-- ROADMAP.md перестроена: Formula Engine и балансировочный стенд идут до массовой реализации игровых систем.
-- AUDIT.md обновлён с точным разделением существующего bootstrap и ещё не реализованных RPG-систем.
+- В build.gradle каталог src/main/templates подключён к main resources.
+- processResources подставляет Gradle properties в META-INF/neoforge.mods.toml.
+- Разработчик подтвердил clean build и clean runClient на Java 25.
+- NeoForge обнаружил ModuleRPG 0.1.0, выполнил bootstrap; клиент загрузил мир и штатно завершился.
+- Проверены только build и клиентский smoke test. runServer, GameTestServer и RPG runtime не проверены/не реализованы.
+- Gradle сообщает о deprecated features, несовместимых с будущим Gradle 10; предупреждение не блокирует текущий запуск.
 
-### Architecture baseline
-- Формулы предполагаются декларативными: именованные стадии, типизированные операции, коэффициенты и ограничения.
-- Произвольный исполняемый код из JSON не допускается; новые операции расширяются через API.
-- Баланс должен проверяться на сценариях «персонаж/билд против профиля существа», а не только сравнением отдельных предметов.
-- Для результатов вычислений предусмотрен explain trace.
+## [Unreleased] — 2026-12-27 — Entity model and authoring workflow
 
-### Implementation status
-- Изменения этого набора затрагивают только документацию.
-- Java-код и Gradle-конфигурация не менялись.
-- RPG runtime не реализован.
-- Сборка и запуск клиента/сервера не выполнялись.
+- Добавлены ENTITY_MODEL.md, MONSTERS.md, CONFIGURATION_UX.md и TESTING.md.
+- SPEC/DECISIONS/ROADMAP дополнены моделью сущностей, monster traits, Potential/Quality, post-hit effects, прогрессивными шкалами и единым GUI/CLI configuration model.
+- Уточнён общий attack/damage pipeline для игрока и монстра.
+- Изменения документальные; Java/Gradle не менялись.
+
+## [Unreleased] — 2026-12-28 — Documentation consistency and creature mana rules
+
+- Синхронизированы MONSTERS, SPEC, BALANCE и DECISIONS по бюджетам характеристик существ и оплате маны.
+- Подтверждено единое mana-gating для игрока и существ: при нехватке полной стоимости магическая часть атаки не выполняется; частичного урона и списания маны нет; физическая часть сохраняется.
+- Сконвертированная в магию доля не возвращается в физический урон при неуспешной проверке ресурса.
+- Добавлены regression cases и исправлена нумерация SPEC.
+- Добавлены AGENTS.md и docs/INDEX.md.
+
+## [Unreleased] — 2026-12-27 — Project documentation
+
+- README и PROJECT_GUIDE оформлены как точки входа.
+- Добавлены BALANCE.md и REVIEW_BRIEF.md.
+- ARCHITECTURE.md дополнена Formula Engine, explain trace, entity profiles и стендом баланса.
+- DECISIONS.md разделяет подтверждённые решения, baseline и открытые вопросы.
+- ROADMAP.md ставит Formula Engine и балансировочный стенд до массовой реализации контента.
 
 ## [0.4.0] — 2026-12-24 (historical entry; requires reconciliation)
 - Историческая запись о таксономии аффиксов, угрозе и целевой версии 26.4/26.4.1 сохранена.
 - Старое заявление SPEC v1.0 FROZEN снято до восстановления и согласования содержательной спецификации.
 
 ## Changelog policy
+
 - Не обозначать проектную идею как реализованную.
 - Не объявлять спецификацию frozen без подтверждения пользователя.
 - Разделять изменения документации, API и runtime.
 - Для breaking changes документировать миграции сохранений и схем datapack.
-
-
-## [Unreleased] — 2026-12-27 — Entity model and authoring workflow
-
-- Добавлена ENTITY_MODEL.md: самостоятельные сущности игрока, существа и предмета; definition/instance/derived snapshot; scopes и политика применения настроек.
-- Добавлена MONSTERS.md: автоматическая классификация, пять уровней раритета существ и независимые Boss/Elite/Enchanted/Chimera traits.
-- Добавлена CONFIGURATION_UX.md: графический Formula Builder, текстовое представление, команды, подсказки, validation, diff и rollback.
-- Добавлена TESTING.md: unit, GameTests, integration, scenario/regression tests и детерминированные seeds.
-- SPEC/DECISIONS/ROADMAP дополнены моделью сущностей, monster traits, Potential/Quality, post-hit effects, прогрессивными шкалами и единым GUI/CLI configuration model.
-- Уточнено, что игрок и монстр используют общий attack/damage pipeline, а различия поступают из профилей и instance data.
-- Изменения документационные; Java/Gradle не менялись, сборка не выполнялась.
-
-
-## [Unreleased] — 2026-12-28 — Documentation consistency and creature mana rules
-
-- Синхронизированы MONSTERS, SPEC, BALANCE и DECISIONS: раритет существ увеличивает распределяемый бюджет характеристик, а не напрямую умножает здоровье/урон.
-- Подтверждено единое правило mana-gating для игрока и существ: при нехватке полной стоимости магическая часть атаки не выполняется; частичного урона и частичного списания маны нет; физическая часть сохраняется.
-- Уточнено взаимодействие конверсии и оплаты маны: сконвертированная доля не возвращается в физический урон при неуспешной проверке ресурса.
-- Добавлены regression cases для достаточной/недостаточной маны, смешанных атак, конверсии и общего pipeline.
-- Исправлена нумерация добавленных разделов SPEC; обновлены руководство, аудит и roadmap.
-- Добавлены AGENTS.md и docs/INDEX.md как точки входа для агентов, разработчиков и читателей.
-- Только документация; Java/Gradle/runtime не изменялись. Сборка и тесты не запускались.

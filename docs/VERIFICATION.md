@@ -1,0 +1,55 @@
+# ModuleRPG — техническая проверка локальной среды
+
+**Дата проверки:** 2026-12-28  
+**Подтверждение:** вывод PowerShell, предоставленный разработчиком.  
+**Цель:** зафиксировать фактическую проверку bootstrap; это не заявление о готовности RPG runtime.
+
+## Среда
+
+- Windows 11, PowerShell 5.1.
+- Java 25.0.5.0.3 (Oracle).
+- Gradle Wrapper 9.2.1; Launcher JVM и Daemon JVM — Java 25.
+- Minecraft 26.4.1.
+- NeoForge 26.4.1.5-beta.
+- ModDevGradle 2.0.151.
+- mod id modulerpg, version 0.1.0.
+
+## Проверенные команды
+
+PowerShell из корня репозитория:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.5.0.3"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+.\gradlew.bat --stop
+java -version
+.\gradlew.bat --version
+.\gradlew.bat clean build
+.\gradlew.bat clean runClient
+```
+
+Разработчик сообщил об успешном завершении clean build и clean runClient. В runClient NeoForge обнаружил ModuleRPG 0.1.0, выполнил bootstrap listener, клиент загрузил мир и штатно завершился.
+
+## Исправление конфигурации ресурсов
+
+Файл META-INF/neoforge.mods.toml находится в src/main/templates. Для dev run и упаковки он должен попадать в main resources и проходить expand с Gradle properties. В build.gradle добавлены:
+- src/main/templates как resource source для main;
+- обработка processResources с подстановкой mod_id, mod_name, mod_license, mod_version, neo_version и minecraft_version_range.
+
+До исправления NeoForge сообщал, что build/classes/java/main не является корректным mod file; после исправления шаблона и переключения Gradle JVM на Java 25 запуск прошёл успешно. Ошибка Unsupported class file major version 71 возникала при запуске Gradle под Java 27 и исчезла после переключения Gradle на Java 25.
+
+## Подтверждено
+
+- Gradle build.
+- Обнаружение ModuleRPG 0.1.0 загрузчиком NeoForge.
+- Выполнение минимального bootstrap.
+- Запуск клиента и загрузка мира.
+
+## Не проверено
+
+- runServer / dedicated server.
+- GameTestServer и GameTests.
+- CI pipeline.
+- RPG runtime: Formula Engine, Scanner/Classifier, характеристики, бой, лут, прогрессия, HUD и прочие системы — они не реализованы.
+
+Gradle сообщил о deprecated features, которые могут быть несовместимы с Gradle 10. Это предупреждение не блокировало текущую сборку; его источник пока отдельно не исследован.
