@@ -1,14 +1,14 @@
 # ModuleRPG — актуальное состояние проекта
 
 **Актуально на:** 2026-12-28  
-**Проверенная база:** `main` после merge PR #19 (`051d5291693bfbf8e3660e23badc248d947521c3`). PR #19 содержит первый NeoForge GameTest, локально скомпилированный и успешно выполненный разработчиком 2026-12-28. PR #20 в отдельной ветке прошёл локальную компиляцию и GameTestServer verification разработчиком 2026-12-28; PR ещё не слит в main.  
+**Проверенная база:** `main` после merge PR #20 (`ba5160ece67d4489e6350db1d88b08923cc85d72`). GitHub подтверждает `merged=true`; локальный `HEAD` разработчика совпал с merge commit, `main` чистая и синхронизирована с `origin/main`.  
 **Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
 
 ## 1. Краткий статус
 
 ModuleRPG находится на стадии **M0: подготовка и первый вертикальный срез безопасного data pipeline**. Технический bootstrap запускается; добавлен минимальный Item Data Map → per-server snapshot prototype. Архитектура Formula Engine согласована на уровне документации, но сам движок ещё не реализован.
 
-Пользовательские integrated-server smoke tests подтвердили исправленный initial publication lifecycle и универсальный каталог Item Profiles: два явных профиля, revision 1 при запуске мира, revision 2 после `/reload`, независимый счётчик для каждого нового server instance. PR #14 и PR #15 слиты в `main`. Это не подтверждает готовность полного Data Pipeline или RPG runtime.
+Пользовательские integrated-server smoke tests подтвердили initial publication, reload и per-server isolation. Дополнительно PR #19 и #20 добавили и подтвердили GameTestServer lifecycle: effective catalog, реальный world-datapack reload, изменение профиля, удаление одной/всех записей, empty snapshot publication и LKG retention при контролируемой ошибке publication boundary. Это не подтверждает готовность полного Data Pipeline или RPG runtime.
 
 ## 2. Техническая база
 
@@ -40,7 +40,7 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 
 - Подключён NeoForge Test Framework как отдельная зависимость и добавлен первый GameTest начального effective item-profile catalog; `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, тест обнаружен и получил `PASSED`.
 - PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`; локальная `main` подтверждена разработчиком чистой и синхронизированной.
-- В ветке PR #20 добавлен временный world-datapack reload fixture для удаления одной записи, полного empty catalog и LKG failure injection; локально проверен разработчиком: `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, `m0_item_profile_datapack_reload_lifecycle` — `PASSED`.
+- PR #20 слит в `main` (`ba5160ece67d4489e6350db1d88b08923cc85d72`): временный world-datapack reload fixture проверяет удаление одной записи, полный empty catalog, LKG failure injection и восстановление встроенного каталога. Локально подтверждены `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, `m0_item_profile_datapack_reload_lifecycle` — `PASSED`.
 
 ## 4. Что согласовано в документации, но ещё не реализовано
 
@@ -67,14 +67,12 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 
 ## 6. Проверки и ограничения достоверности
 
-**Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build и первоначальный clean runClient; latest.log ветки PR #14 подтвердил исправленный lifecycle; latest.log ветки PR #15 подтвердил универсальный каталог, чтение двух профилей, initial/reload publication и per-server isolation.
+**Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build, clean runClient, `clean test`, `clean build` для PR #18 и `runGameTestServer` для PR #19/#20. Integrated-server logs подтвердили initial/reload publication и per-server isolation; GameTestServer подтвердил effective catalog и расширенный datapack reload lifecycle.
 
 **Не проверено:**
-- отдельный Gradle `BUILD SUCCESSFUL` именно для PR #15 (в предоставленном latest.log нет финального Gradle summary);
-- dedicated server / `runServer`;
 - обычный dedicated server через `runServer`;
-- CI build/test и полный Data Pipeline/RPG runtime;
 - CI build/test;
+- полный Data Pipeline/RPG runtime;
 - совместимость с внешними модами;
 - производительность, миграции и сохранение runtime-состояний.
 
@@ -84,9 +82,14 @@ Gradle выводил предупреждение о deprecated features, по�
 
 ## 7. Следующий этап
 
-Следующий технический шаг — укрепить M0 Data Pipeline тестируемыми чистыми контрактами: registry/profile model, schema/version handling, source provenance, validation и атомарная публикация. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. Отдельно остаются проверки dedicated server и GameTestServer.
+Следующий технический шаг — продолжить M0 Data Pipeline: определить и протестировать schema/ID contracts, source provenance, validation и field-level merge. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. GameTestServer проверен для текущего lifecycle; остаются начальный empty catalog при первом server load, полный resource-reload failure, обычный dedicated `runServer` и CI.
 
 После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
 
 ---
 Этот документ фиксирует факты и проверяемый статус. Для правил проектирования используются SPEC и профильные документы; для принятых решений — DECISIONS. Старые формулировки из прежних аудитов не являются источником истины.
+
+
+## 8. Правило периодического аудита
+
+Полный аудит актуальности репозитория выполняется после каждых 10 успешно слитых PR. Точка отсчёта этого интервала — PR #20; следующий полный аудит выполняется после следующих 10 фактических merge независимо от номеров PR (ориентир — PR #30, если все PR #21–#30 будут слиты). Между полными аудитами документация обновляется вместе с каждым существенным изменением кода/контрактов. В аудит входят README, индекс, roadmap, changelog, архитектурные и профильные документы, фактическое состояние кода, PR/merge history, версии платформы и подтверждённые проверки.

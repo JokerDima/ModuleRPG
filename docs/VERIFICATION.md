@@ -45,10 +45,10 @@ java -version
 - Выполнение минимального bootstrap.
 - Запуск клиента и загрузка мира.
 
-## Не проверено
+## Не проверено в рамках первоначальной bootstrap-проверки
 
 - runServer / dedicated server.
-- GameTestServer и GameTests.
+- GameTestServer и GameTests на тот момент; последующие результаты PR #19/#20 приведены ниже.
 - CI pipeline.
 - RPG runtime: Formula Engine, Scanner/Classifier, характеристики, бой, лут, прогрессия, HUD и прочие системы — они не реализованы.
 
@@ -76,7 +76,7 @@ Gradle сообщил о deprecated features, которые могут быть
 
 Это подтверждает исправленную initial publication, reload publication и per-server snapshot isolation в клиентском/integrated-server сценарии. Лог подтверждает фактический запуск изменённого кода, но отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build отдельно здесь не заявляется.
 
-**По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
+**На момент этого smoke test ещё не были проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime. GameTestServer/GameTests были подтверждены позднее в PR #19/#20; dedicated server, CI и RPG runtime остаются открытыми.
 
 
 ## Универсальный каталог Item Profiles — PR #15 слит после integrated-server smoke test
@@ -183,32 +183,31 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 Это подтверждает компиляцию, JVM unit tests, запуск dedicated GameTestServer и успешное выполнение одного ModuleRPG GameTest для начального effective item-profile snapshot. Это не проверяет datapack `/reload` removal, пустой effective catalog через реальную замену datapack, LKG failure в серверном lifecycle, production dedicated-server run configuration, CI или RPG runtime.
 
 
-## PR #20 — controlled item-profile datapack reload GameTest (locally verified)
+## PR #20 — controlled item-profile datapack reload GameTest (merged and locally verified)
 
-Разработчик выполнил команды в ветке `test/m0-item-profile-datapack-reload-2026-12-28`:
+**PR:** https://github.com/JokerDima/ModuleRPG/pull/20  
+**Merge commit:** `ba5160ece67d4489e6350db1d88b08923cc85d72`  
+**Merged into:** `main`, 2026-12-28.
 
-```powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
-```
-
-Обе команды завершились `BUILD SUCCESSFUL`. GameTest `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`; сервер сообщил `All 2 required tests passed`. В логе ожидаемо присутствует `IllegalStateException: Expected GameTest collection failure` — это намеренная инъекция ошибки для проверки LKG, а не провал теста.
-
-Сценарий подтвердил: изменение diamond sword profile на `9.0 / 1.7`, удаление iron sword entry (snapshot из одного профиля), сохранение того же snapshot object/revision при injected collection failure, публикацию пустого snapshot с новой revision после удаления всех entries, а затем восстановление встроенного каталога после cleanup (revision 4, два профиля).
-
-Ветка `test/m0-item-profile-datapack-reload-2026-12-28` содержит расширенный сценарий `m0_item_profile_datapack_reload_lifecycle`. Он объединяет проверку начального каталога с тремя последующими действиями:
-
-1. Создаёт временный world datapack, задаёт override diamond sword и `remove` для iron sword; после `PackRepository.reload` и `MinecraftServer.reloadResources` проверяет эффективный snapshot и revision.
-2. Вызывает общий production publication boundary с collector, выбрасывающим `RuntimeException`, и проверяет identity/revision предыдущего LKG snapshot.
-3. Обновляет datapack так, чтобы удалить все записи; после следующего server resource reload проверяет пустой snapshot и ровно одно увеличение revision после неуспешной попытки публикации.
-
-Тест очищает временный pack и восстанавливает исходный выбранный набор datapacks в `finally`. Это source-level implementation, а не подтверждённый результат: разработчик ещё не запускал `clean test` и `runGameTestServer` на этой ветке. Не считать сценарии пройденными до получения лога с обнаружением теста и `PASSED`.
-
-Команды Windows PowerShell после checkout ветки:
+Разработчик выполнил на ветке PR #20:
 
 ```powershell
-git fetch origin
-git switch --track origin/test/m0-item-profile-datapack-reload-2026-12-28
 .\gradlew.bat clean test
 .\gradlew.bat runGameTestServer
 ```
+
+Обе команды завершились `BUILD SUCCESSFUL`. GameTest `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`; сервер сообщил `All 2 required tests passed`. В логе присутствует `IllegalStateException: Expected GameTest collection failure` — это намеренная инъекция ошибки для проверки LKG, а не провал теста.
+
+**Подтверждённые сценарии:**
+1. Начальный effective catalog содержит два встроенных Item Profiles.
+2. Временный world datapack загружается через штатный `PackRepository` и `MinecraftServer.reloadResources`.
+3. Diamond sword profile меняется на `9.0 / 1.7`; iron sword entry удаляется из эффективного snapshot.
+4. Controlled collector failure на production publication boundary сохраняет тот же LKG snapshot object и revision.
+5. Следующий успешный reload удаляет все entries и публикует empty snapshot с новой revision.
+6. В `finally` временный datapack удаляется, исходный selected-pack set восстанавливается, встроенный каталог снова публикуется (revision 4, два профиля).
+
+**Граница доказательства:** это не проверка полного отказа Minecraft resource reload. NeoForge 26.4.1.5-beta обрабатывает ошибки чтения отдельного Data Map resource внутри DataMapLoader и продолжает загрузку; поэтому malformed JSON не используется как надёжный сценарий общего reload failure.
+
+После merge PR #20 разработчик подтвердил локальную `main` чистой и синхронизированной с `origin/main`; локальный `HEAD` совпал с merge commit.
+
+**Остаётся не проверено:** обычный dedicated server через `runServer`, CI build/test, полный multi-source Data Pipeline и RPG runtime. GameTestServer/GameTests для описанного M0 lifecycle подтверждены.

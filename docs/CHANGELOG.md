@@ -1,4 +1,4 @@
-## [Unreleased] — 2026-12-28 — M0 controlled item-profile datapack reload GameTest (PR #20 locally verified)
+## 2026-12-28 — M0 controlled item-profile datapack reload GameTest (PR #20 merged)
 
 - Добавлен интеграционный GameTest, создающий временный datapack в `world/datapacks`, добавляющий его в `PackRepository` и запускающий штатный `MinecraftServer.reloadResources` pipeline.
 - Проверяются override diamond sword, удаление iron sword через Data Map `remove`, revision progression и успешная публикация полностью пустого каталога после удаления всех entries.
@@ -6,10 +6,11 @@
 - Сценарий выполняется одним GameTest и восстанавливает выбранные datapacks в `finally`, чтобы не влиять на другие тесты.
 - Важно: NeoForge 26.4.1.5-beta `DataMapLoader` перехватывает ошибки отдельных Data Map resources и продолжает загрузку; malformed JSON не считается надёжным способом вызвать полный reload failure. LKG проверяется на production publication boundary через failure injection.
 - **Локальная проверка подтверждена разработчиком:** `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` завершились `BUILD SUCCESSFUL`; `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`.
+- PR #20 слит в `main`; merge commit `ba5160ece67d4489e6350db1d88b08923cc85d72`.
 - Подтверждены изменение diamond sword profile, удаление iron sword entry, LKG retention при injected collection failure, успешная публикация empty snapshot и восстановление built-in catalog после cleanup.
 - LKG проверяется детерминированной ошибкой на production publication boundary; это не тест полного отказа Minecraft resource reload.
 
-## [Unreleased] — 2026-12-28 — M0 revisioned snapshot contracts
+## 2026-12-28 — M0 revisioned snapshot contracts (PR #16 merged)
 
 - Вынесен `RevisionedSnapshotStore<K, V>` без зависимости от Minecraft; `ProfileSnapshotStore` теперь является thin adapter для `MinecraftServer`.
 - Выделение revision и публикация нового immutable snapshot выполняются атомарно для одного owner key; ошибки factory и неверная revision сохраняют предыдущую опубликованную версию.
@@ -18,7 +19,7 @@
 
 # Changelog
 
-## [Unreleased] — 2026-12-28 — Universal item-profile catalog (PR #15 merged; integrated-server smoke test passed)
+## 2026-12-28 — Universal item-profile catalog (PR #15 merged; integrated-server smoke test passed)
 
 - Удалена привязка snapshot publisher к `minecraft:diamond_sword`: теперь обходятся все зарегистрированные `BuiltInRegistries.ITEM`, и включаются только предметы с ModuleRPG Item Data Map profile.
 - Добавлен второй fixture `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`).
@@ -162,7 +163,7 @@
 - Исправлен import `@GameTest`: в NeoForge 26.4.x используется `net.neoforged.testframework.gametest.GameTest`, а не удалённый `net.minecraft.gametest.framework.GameTest`. Это подтверждено исходником NeoForge 26.4.x `tests/.../ItemTests.java`. Повторная компиляция после исправления ещё не выполнена.
 
 
-## [Unreleased] — 2026-12-28 — First M0 NeoForge GameTest passed (PR #19 merged)
+## 2026-12-28 — First M0 NeoForge GameTest passed (PR #19 merged)
 
 - Подключён NeoForge Test Framework отдельной зависимостью `net.neoforged:testframework` той же версии, что и NeoForge.
 - Исправлен import аннотации `@GameTest` на `net.neoforged.testframework.gametest.GameTest`.

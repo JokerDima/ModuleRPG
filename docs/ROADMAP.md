@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус:** M0 Item Data Map → per-server snapshot и универсальный каталог зарегистрированных предметов с явными профилями слиты в `main` через PR #15 и прошли пользовательский integrated-server smoke test (два профиля, initial revision 1, reload revision 2, изоляция миров). Отдельный clean build, dedicated server, GameTests и полный Data Pipeline/RPG runtime не подтверждены.
+**Статус (2026-12-28):** PR #20 слит в `main` (`ba5160ece67d4489e6350db1d88b08923cc85d72`). Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и GameTestServer для effective Item Profile catalog и world-datapack reload lifecycle. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime.
 
 ## Принципы планирования
 
@@ -28,19 +28,20 @@
 - [x] Проверить Gradle Wrapper 9.2.1 и toolchain 25.
 - [x] Выполнить clean build без изменения целевых версий.
 - [x] Запустить clean runClient; NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир.
-- [ ] Запустить runServer и GameTestServer.
+- [x] Запустить GameTestServer и выполнить M0 Item Profile lifecycle GameTests (PR #19/#20; `PASSED`).
+- [ ] Запустить обычный dedicated `runServer`.
 - [x] Проверить обработку neoforge.mods.toml: шаблон подключён к resources и expand подставляет project properties.
 - [x] Зафиксировать команды для Windows PowerShell.
-**Выход:** локальная сборка и клиентский smoke test подтверждены; dedicated server/GameTests остаются отдельной проверкой.
+**Выход:** локальная сборка, клиентский smoke test и M0 GameTestServer сценарии подтверждены; обычный dedicated server и CI остаются отдельной проверкой.
 
 ## M0 — Bootstrap, data pipeline и диагностика
 - [x] Source-level проверить exact-version lifecycle и common/client/server API; см. `NEOFORGE_API_VERIFICATION.md`.
 - [x] Добавить первый source prototype Item Data Map → per-server snapshot (без gameplay effect).
 - [x] Выполнить первый локальный smoke test: клиент и мир загрузились, профиль читался после `/reload`, revision и per-server isolation наблюдались.
 - [x] Зафиксировать дефект первого варианта: initial snapshot пропускался, пока `ServerLifecycleHooks.getCurrentServer()` был недоступен.
-- [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (пользовательский integrated-server smoke test; LKG failure path отдельно не проверен).
+- [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (integrated-server smoke test; последующие GameTests PR #19/#20 дополнительно проверили каталог и controlled LKG publication-boundary failure).
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
-- [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (текущая ветка; прогон тестов ожидает локальной проверки).
+- [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
 - [ ] Namespaced IDs и schema versioning.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
@@ -196,10 +197,11 @@
 ### M0 — Item Profile catalog publication follow-up (2026-12-28)
 
 - [x] Publish a successful empty item-profile catalog as an authoritative snapshot (JVM unit contract added; `clean test` and `clean build` passed locally).
-- [ ] Remove stale item profiles when their effective Data Map entry disappears.
+- [x] Remove stale item profiles when their effective Data Map entry disappears (PR #20 GameTest).
 - [x] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure (publisher catches RuntimeException before publication; failure-retention unit coverage exists).
-- [ ] Test failed reload, empty initial load through NeoForge, and single-entry Data Map removal; unit coverage for empty replacement and failed initial build is added.
-- [ ] Verify effective Data Map behavior on initial load and /reload with NeoForge GameTests or an equivalent integration test.
+- [ ] Verify an initially empty effective Item Data Map catalog on first server load through NeoForge GameTest; PR #20 verifies populated → empty through reload, not the initially-empty startup case.
+- [ ] Test full Minecraft resource-reload failure; LKG publication-boundary failure is covered by controlled injection, while actual full reload failure remains unverified.
+- [x] Verify effective Data Map behavior on initial load and `/reload`, including single-entry removal and successful empty catalog, with NeoForge GameTests (PR #19/#20).
 
 
 ## [Unreleased] — 2026-12-28 — M0 empty item-profile snapshot publication
@@ -207,4 +209,4 @@
 - Убран запрет на публикацию пустого каталога: успешный сбор с нулём эффективных профилей публикует новый snapshot/revision.
 - Ошибка сбора или создания snapshot логируется; предыдущий snapshot остаётся активным, revision не увеличивается.
 - Добавлены unit tests для пустого immutable snapshot, перехода populated → empty и неуспешной initial factory.
-- Runtime unit tests и build локально подтверждены на Java 25 / Gradle 9.2.1 (`clean test`, `clean build` — `BUILD SUCCESSFUL`); NeoForge GameTest ещё не запускался.
+- Runtime unit tests и build локально подтверждены на Java 25 / Gradle 9.2.1 (`clean test`, `clean build` — `BUILD SUCCESSFUL`); NeoForge GameTest PR #20 подтвердил effective Data Map reload, entry removal и empty catalog publication.

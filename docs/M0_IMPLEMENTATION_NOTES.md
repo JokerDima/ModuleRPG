@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Lifecycle узкого Item Data Map prototype и следующий срез универсального каталога зарегистрированных предметов прошли пользовательский integrated-server smoke test. В каталоге подтверждены два явных профиля и корректные revision semantics для reload и разных миров. Dedicated server, GameTests, CI и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) и [VERIFICATION.md](VERIFICATION.md).
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Lifecycle Item Data Map prototype подтверждён integrated-server smoke test; универсальный каталог, revisioned snapshots и world-datapack reload lifecycle дополнительно проверены JVM unit tests и NeoForge GameTestServer (PR #19/#20). Обычный dedicated server, CI и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) и [VERIFICATION.md](VERIFICATION.md).
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -298,7 +298,7 @@ Scanner должен быть read-only относительно реестро�
 
 ## 16. Первый M0 code slice — Item Data Map → server snapshot
 
-**Статус:** базовый source prototype и исправленный lifecycle находятся в `main`; пользовательский integrated-server smoke test подтвердил initial publication, reload и per-server isolation. Универсальный каталог реализуется в текущем PR и ещё не прошёл локальную проверку.
+**Статус:** базовый source prototype и исправленный lifecycle находятся в `main`; пользовательский integrated-server smoke test подтвердил initial publication, reload и per-server isolation. Универсальный каталог и его reload lifecycle находятся в `main`; см. PR #15/#19/#20 и `VERIFICATION.md`.
 
 Состав:
 - один Data Map для `Registries.ITEM`;
@@ -313,7 +313,7 @@ Scanner должен быть read-only относительно реестро�
 
 Ограничения среза:
 - vanilla combat и item attributes не изменяются;
-- Scanner, Generated, Review, Overrides, persistence, network sync и GameTests пока не реализованы;
+- Scanner, Generated, Review, Overrides, persistence и network sync пока не реализованы; GameTests покрывают только M0 Item Profile lifecycle, а не весь Data Pipeline;
 - отсутствие профиля не заменяет активный snapshot;
 - исправленный lifecycle прошёл пользовательский client/integrated-server smoke test на ветке PR #14: initial revision 1, reload revision 2, новые server instances снова revision 1; подробности в разделе 17 и `VERIFICATION.md`.
 
@@ -378,7 +378,7 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - `minecraft:iron_sword`: `base_damage=6.0`, `attack_speed=1.6`.
 
 
-## 19. Revisioned snapshot store — тестируемый контракт (текущая ветка)
+## 19. Revisioned snapshot store — тестируемый контракт (PR #16 слит в main)
 
 Цель среза — вынести revision allocation/publication из Minecraft-specific static store в обычный JVM-компонент и закрепить поведение автоматическими тестами.
 
@@ -400,11 +400,11 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - defensive copy, immutable map и стабильный порядок `ItemProfileSnapshot`.
 
 Границы:
-- тесты добавлены, но пока не считаются пройденными до локального `clean test`;
+- тесты локально пройдены: `clean test` и `clean build` завершились `BUILD SUCCESSFUL`;
 - generic store обеспечивает атомарность по одному owner key; сборка содержимого snapshot должна оставаться короткой и не выполнять рекурсивную публикацию того же owner;
 - это не filesystem atomicity, не persistence и не доказательство NeoForge event ordering;
-- LKG policy для пустого каталога/удаления всех profiles остаётся отдельным открытым контрактом;
-- dedicated server, GameTests, sync, Scanner, Generated, Overrides и Review не добавлены.
+- empty catalog и LKG publication-boundary failure дополнительно закреплены PR #18 и PR #20;
+- dedicated server, sync, Scanner, Generated, Overrides и Review не добавлены; M0 GameTests добавлены отдельно в PR #19/#20.
 
 Команды проверки:
 ```powershell
@@ -425,7 +425,7 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - При ошибке существующий snapshot и его revision остаются без изменений. Если initial build завершился ошибкой, snapshot не появляется.
 - ModuleRPG читает итоговый Data Map после штатного применения NeoForge и не дублирует datapack merge/remove semantics.
 
-**Состояние baseline и текущего исправления:** в main на момент создания этого code PR publisher пропускал публикацию при profiles.isEmpty() и оставлял предыдущий snapshot. В PR #18 этот guard удалён: успешный пустой каталог публикуется, а RuntimeException до публикации диагностируется с сохранением LKG. Исправление и новые unit tests локально проверены разработчиком: `clean test` и `clean build` завершились с `BUILD SUCCESSFUL`. NeoForge integration/GameTest проверка остаётся отдельной задачей.
+**Состояние baseline и текущего исправления:** в main на момент создания этого code PR publisher пропускал публикацию при profiles.isEmpty() и оставлял предыдущий snapshot. В PR #18 этот guard удалён: успешный пустой каталог публикуется, а RuntimeException до публикации диагностируется с сохранением LKG. Исправление и новые unit tests локально проверены разработчиком: `clean test` и `clean build` завершились с `BUILD SUCCESSFUL`. NeoForge integration/GameTest проверка была закрыта последующим PR #20 для реального datapack reload, удаления entries и empty catalog; полный resource-reload failure остаётся непроверенным.
 
 План тестов: empty initial publish; non-empty → empty; removal одного из нескольких entries; объект без Data Map; failed build после валидного snapshot сохраняет ту же ссылку/revision; failed initial build не создаёт snapshot; последующий успешный reload восстанавливает публикацию. Проверки publisher unit-level отделить от NeoForge GameTest проверки фактического применения Data Maps.
 
@@ -437,3 +437,12 @@ The publisher no longer treats profiles.isEmpty() as a failure. After successful
 Collection and publication are guarded against RuntimeException. If collection or snapshot creation fails before publication, the failure is logged and the previous per-server snapshot/revision remains active through the existing atomic RevisionedSnapshotStore behavior. A failed initial build leaves no snapshot.
 
 Unit tests now cover empty snapshot immutability, non-empty-to-empty replacement/revision advance and failed initial build. NeoForge integration/GameTest behavior remains unverified until separately run.
+
+
+## 20. Текущее состояние M0 после PR #20 (2026-12-28)
+
+PR #20 слит в `main`, merge commit `ba5160ece67d4489e6350db1d88b08923cc85d72`. Локально разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`); `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`.
+
+Подтверждено: initial effective catalog; реальный world-datapack reload; override Item Profile; удаление одной записи; публикация пустого snapshot после удаления всех записей; controlled collector failure на production publication boundary с сохранением LKG object/revision; cleanup и восстановление встроенного каталога.
+
+Не следует расширять этот результат до утверждения о проверке полного отказа Minecraft resource reload, обычного dedicated `runServer`, CI или полного multi-source Data Pipeline. Следующий рекомендуемый срез — чистые schema/ID/value contracts и provenance/validation без Scanner и persistence до согласования merge semantics.
