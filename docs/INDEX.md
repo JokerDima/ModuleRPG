@@ -10,7 +10,7 @@
 4. [DECISIONS.md](DECISIONS.md) — что подтверждено, что является baseline, а что ещё открыто.
 5. [SPEC.md](SPEC.md) — сводная функциональная спецификация.
 6. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
-7. Профильный документ задачи: [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md) или [TESTING](TESTING.md).
+7. Профильный документ задачи: [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md) или [TESTING](TESTING.md).
 8. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
 9. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — актуальный статус и подтверждённые результаты проверок.
 
@@ -20,7 +20,7 @@
 |---|---|
 | [PROJECT_GUIDE.md](PROJECT_GUIDE.md) | Общее понимание ModuleRPG без погружения в детали |
 | [SPEC.md](SPEC.md) | Игровые правила, сущности, предметы, бой, прогрессия и конфигурация |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |\n| [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие технические заметки M0, риски, открытые вопросы и задания независимым агентам |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
 | [BALANCE.md](BALANCE.md) | Математика характеристик, конверсия, бой, профили монстров и сценарный баланс |
 | [FORMULA_ENGINE.md](FORMULA_ENGINE.md) | Согласованная архитектура Formula Engine/Builder, типы, выражения, расширения, безопасность и локализация |
