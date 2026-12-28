@@ -158,4 +158,5 @@ The test now lives inside the expanded PR #20 scenario `m0_item_profile_datapack
 - JVM unit tests: revisioned snapshot contracts, immutability, deterministic ordering, empty catalog и failure retention.
 - NeoForge GameTestServer: начальный effective catalog, реальный world datapack reload, override профиля, удаление одной и всех Data Map entries, empty snapshot publication, controlled LKG failure injection и fixture cleanup/restoration.
 - LKG failure injection проверяет collector/publication boundary; полный отказ Minecraft resource reload не проверен.
+- Начальный запуск сервера с изначально пустым эффективным Item Data Map каталогом ещё не проверен отдельным NeoForge GameTest; PR #20 проверяет переход populated → empty через reload.
 - Обычный `runServer`, CI и полный RPG runtime остаются отдельными незакрытыми проверками.
