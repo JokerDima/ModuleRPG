@@ -1,14 +1,14 @@
 # ModuleRPG — актуальное состояние проекта
 
 **Актуально на:** 2026-12-28  
-**Проверенная база:** `main`, commit `3e3c6569ce714b026a5634452567170a3fd7709c` (до PR #14 lifecycle correction)  
+**Проверенная база:** `main`, актуальный baseline после PR #15 и синхронизации документации (28.12.2026)  
 **Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
 
 ## 1. Краткий статус
 
 ModuleRPG находится на стадии **M0: подготовка и первый вертикальный срез безопасного data pipeline**. Технический bootstrap запускается; добавлен минимальный Item Data Map → per-server snapshot prototype. Архитектура Formula Engine согласована на уровне документации, но сам движок ещё не реализован.
 
-Клиентский smoke test подтвердил загрузку мода/мира и часть поведения первого M0-среза. Он выявил дефект initial publication; исправление через `ServerStartedEvent` подготовлено в PR #14 и ожидает повторной локальной проверки. Ни один из этих результатов не подтверждает готовность полного RPG runtime.
+Пользовательские integrated-server smoke tests подтвердили исправленный initial publication lifecycle и универсальный каталог Item Profiles: два явных профиля, revision 1 при запуске мира, revision 2 после `/reload`, независимый счётчик для каждого нового server instance. PR #14 и PR #15 слиты в `main`. Это не подтверждает готовность полного Data Pipeline или RPG runtime.
 
 ## 2. Техническая база
 
@@ -28,8 +28,9 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 ## 3. Что фактически реализовано
 
 - Минимальный NeoForge entrypoint в `ModuleRPG.java`.
-- Первый узкий M0 source prototype: `ItemRpgProfile` Codec, Item Data Map для `minecraft:diamond_sword`, immutable snapshot per `MinecraftServer` и очистка snapshot при остановке сервера.
-- В PR #14 добавлена initial publication через `ServerStartedEvent`; datapack reload остаётся на `TagsUpdatedEvent.ServerDataLoad` / `LOWEST`. Исправленная версия ещё не проверена локально.
+- M0 source prototype: `ItemRpgProfile` Codec, Item Data Map и immutable snapshot per `MinecraftServer` с очисткой при остановке сервера.
+- PR #14 исправил initial publication через `ServerStartedEvent`; datapack reload выполняется через `TagsUpdatedEvent.ServerDataLoad` / `LOWEST`.
+- PR #15 убрал hardcoded diamond-sword lookup: publisher обходит `BuiltInRegistries.ITEM` и включает только entries с явным Item Data Map profile. Snapshot детерминирован по namespaced ID; fixtures — diamond sword и iron sword.
 - Gradle-конфигурация с Java toolchain 25.
 - Подключение `src/main/templates` к main resources.
 - Подстановка Gradle properties в `META-INF/neoforge.mods.toml` через `processResources`.
@@ -62,23 +63,23 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 
 ## 6. Проверки и ограничения достоверности
 
-**Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build и clean runClient, обнаружение мода и загрузка мира.
+**Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build и первоначальный clean runClient; latest.log ветки PR #14 подтвердил исправленный lifecycle; latest.log ветки PR #15 подтвердил универсальный каталог, чтение двух профилей, initial/reload publication и per-server isolation.
 
 **Не проверено:**
-- повторная compile/runtime проверка lifecycle correction из PR #14;
+- отдельный Gradle `BUILD SUCCESSFUL` именно для PR #15 (в предоставленном latest.log нет финального Gradle summary);
 - dedicated server / `runServer`;
 - GameTestServer и GameTests;
 - CI build/test;
 - совместимость с внешними модами;
 - производительность, миграции и сохранение runtime-состояний.
 
-**Результат первого M0 smoke test:** профиль алмазного меча успешно читался после `/reload` (`base_damage=7.0`, `attack_speed=1.6`), revision увеличивалась, разные миры имели отдельные счётчики. Первоначальная публикация была пропущена из-за недоступного `ServerLifecycleHooks.getCurrentServer()`; исправление через `ServerStartedEvent` ожидает повторного теста. Подробности — в `VERIFICATION.md`.
+**Результат M0 smoke test:** `minecraft:diamond_sword` (`base_damage=7.0`, `attack_speed=1.6`) и `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`) опубликованы в snapshot. Для каждого нового server instance initial revision равна 1; после `/reload` — revision 2. Несколько последовательных открытий обоих миров подтвердили независимость revision. Подробности — в `VERIFICATION.md`.
 
 Gradle выводил предупреждение о deprecated features, потенциально несовместимых с Gradle 10. Источник предупреждения отдельно не исследован. Ошибка запуска под Java 27 была устранена переключением Gradle на Java 25; это не является текущей ошибкой проекта.
 
 ## 7. Следующий этап
 
-Ближайшая проверка — повторить `clean runClient` на версии из PR #14 и подтвердить initial revision 1 → `/reload` revision 2 → новый мир revision 1. После этого продолжить **M0 Data Pipeline**: загрузка нескольких источников, проверка схем и ссылок, namespace/schema version, приоритеты, диагностика и безопасная атомарная публикация immutable snapshot.
+Следующий технический шаг — укрепить M0 Data Pipeline тестируемыми чистыми контрактами: registry/profile model, schema/version handling, source provenance, validation и атомарная публикация. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. Отдельно остаются проверки dedicated server и GameTestServer.
 
 После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
 
