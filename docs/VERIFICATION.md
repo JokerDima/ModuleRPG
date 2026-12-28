@@ -12,10 +12,8 @@
 ### Manual dedicated-server restart smoke
 
 - Dedicated server used `C:\\Users\\Admin\\Documents\\git\\ModuleRPG\\run` and world `world`.
-- Server saved at 22:55:11 and stopped cleanly at 22:55:23; logs include player, world and all-dimension chunk saving.
-- A new `runServer` process started at 22:58:27, loaded the same world and reached `Done` at 22:58:39.
-- After reconnect, chest `(0, 100, 0)` still contained 5 diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:37}`.
-- After the second restart, player inventory still contained 2 diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:23}`.
+- **First cycle:** server saved at 22:55:11 and stopped cleanly at 22:55:23; logs include player, world and all-dimension chunk saving. After reconnect at 22:56:12, chest `(0, 100, 0)` still contained 5 diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:37}` (query at 22:56:44).
+- **Second cycle:** two diamonds with `modulerpg:item_instance_state={schema_version:1,item_level:23}` were issued at 22:58:05; save at 22:58:12 and stop at 22:58:16. A new `runServer` process started at 22:58:27, loaded the same world and reached `Done` at 22:58:39. After reconnect at 22:58:43, player inventory still contained count 2 / level 23 (query at 22:58:48).
 
 **Conclusion:** the persistent Data Component was observed surviving a clean dedicated-server process stop and reopening of the same world on both a chest-held stack and a player-inventory stack.
 
