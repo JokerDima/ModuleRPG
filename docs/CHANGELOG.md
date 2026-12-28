@@ -234,3 +234,14 @@
 - Добавлен тест `m0_item_profile_initial_effective_catalog`, читающий snapshot активного GameTest server и проверяющий diamond/iron sword profiles и отсутствие apple без Data Map entry.
 - Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer`: обе команды завершились `BUILD SUCCESSFUL`; GameTest обнаружен и получил `PASSED`, сервер сообщил `All 2 required tests passed`.
 - PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`. Реальный datapack `/reload` removal/empty catalog и LKG failure injection вынесены в следующий PR #20.
+
+
+## PR #33 — controlled Item Instance State mutation (verification pending)
+
+- Add a typed mutation result with explicit rejection reasons.
+- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
+- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
+- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
+- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
+- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
+- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.

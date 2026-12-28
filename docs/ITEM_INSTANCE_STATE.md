@@ -242,3 +242,14 @@ PR #31 is merged to `main` (merge commit `30b86fc7561829571545fe89252dd3f5f4888d
 The container GameTest stores a state-bearing ItemStack in a vanilla chest, captures the chest through NeoForge BlockSnapshot, recreates the BlockEntity from serialized data, restores it into the active GameTest world, and checks component/count through partial extraction and transfer to a second chest. JVM Codec coverage verifies strict integer semantics for schema version and item level, including fractional and overflow rejection.
 
 **Evidence boundary:** this confirms BlockEntity/container serialization and in-world restoration only. It does not confirm disk-backed chunk/world persistence across process restart. Migration, unknown-schema recovery, network sync, unique identity and gameplay mutation remain open.
+
+
+## PR #33 — controlled Item Instance State mutation (verification pending)
+
+- Add a typed mutation result with explicit rejection reasons.
+- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
+- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
+- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
+- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
+- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
+- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
