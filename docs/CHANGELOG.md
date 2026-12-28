@@ -127,3 +127,8 @@
 - LKG сохраняется только при фактической ошибке collection/validation/build; failed build не меняет snapshot и revision.
 - Документировано текущее расхождение prototype: publisher пока пропускает пустой каталог. Исправление и тесты вынесены в следующий code PR.
 - Только документация; runtime и build configuration не менялись.
+
+
+## M0 empty item-profile snapshot publisher — pending local verification
+
+В следующей ветке исправлен publisher: успешный пустой каталог публикуется, а RuntimeException во время сбора/создания snapshot логируется без замены предыдущего LKG. Добавлены unit tests для empty snapshot, populated-to-empty revision transition и failed initial build. До получения локального вывода clean test/build этот код не считается проверенным.
