@@ -29,10 +29,10 @@
 - [x] Выполнить clean build без изменения целевых версий.
 - [x] Запустить clean runClient; NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир.
 - [x] Запустить GameTestServer и выполнить M0 Item Profile lifecycle GameTests (PR #19/#20; `PASSED`).
-- [ ] Запустить обычный dedicated `runServer`.
+- [x] Запустить обычный dedicated `runServer` и вручную проверить save/stop/restart того же мира (PR #37 branch; chest + player inventory state сохранились).
 - [x] Проверить обработку neoforge.mods.toml: шаблон подключён к resources и expand подставляет project properties.
 - [x] Зафиксировать команды для Windows PowerShell.
-**Выход:** локальная сборка, клиентский smoke test и M0 GameTestServer сценарии подтверждены; обычный dedicated server и CI остаются отдельной проверкой.
+**Выход:** локальная сборка, клиентский smoke test, M0 GameTestServer сценарии и ручной dedicated-server restart smoke подтверждены; CI остаётся отдельной проверкой.
 
 ## M0 — Bootstrap, data pipeline и диагностика
 - [x] Source-level проверить exact-version lifecycle и common/client/server API; см. `NEOFORGE_API_VERIFICATION.md`.
