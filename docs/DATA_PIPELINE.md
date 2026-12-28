@@ -3,7 +3,7 @@
 **Статус:** архитектурный baseline M0; готов к проектированию вертикального среза. Не подтверждает реализованный runtime и не замораживает конкретные NeoForge API.
 **Дата:** 2026-12-28
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
-**Связанные документы:** [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
+**Связанные документы:** [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
 
 Документ сводит четыре независимых экспертных заключения в единый рабочий контракт. Он отделяет устойчивые инварианты от решений, которые требуют проверки на точной версии платформы. Более позднее прямое решение пользователя имеет приоритет; затем синхронизируются спецификация и журнал решений.
 
@@ -329,18 +329,32 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 
 ## 16. NeoForge API verification gate
 
-Независимые ревью указали на возможные механизмы — reload listeners, retained listeners, Data Maps, datapack registries, SavedData, attachments, Data Components и custom payloads. Само упоминание механизма не доказывает, что API и lifecycle подходят для целевой сборки.
+**Статус:** исходники NeoForge 26.4.1.5-beta частично сверены; компилируемый прототип и runtime-проверка ещё не выполнены. Подробный отчёт: [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
 
-До реализации adapter layer требуется проверить непосредственно NeoForge 26.4.1.5-beta и Minecraft 26.4.1:
-- точные event/class/method signatures и package names;
-- доступность registry entries, tags и datapack resources на каждой фазе;
-- reload prepare/apply threading и безопасную публикацию;
-- integrated/dedicated server storage lifecycle;
-- актуальные persistence mechanisms для каждого типа instance;
-- payload registration, sync lifecycle, limits и client isolation;
-- GameTest model и способ запуска через Gradle.
+Подтверждено по исходному commit NeoForge `827c61cfc12318b2618280233699b9c28a8983be`, соответствующему релизу 26.4.1.5-beta:
 
-Источники проверки: исходный код/артефакты exact dependency version, официальные docs/Javadocs соответствующей версии и минимальный компилируемый прототип. Документация другой beta-версии или старой версии — подсказка, не подтверждение.
+- `ServerAboutToStartEvent` вызывается до начала загрузки сервера и не подходит для Scanner, зависящего от datapack/tags/registry data.
+- `AddServerReloadListenersEvent` вызывается при загрузке и reload серверных ресурсов; retained listener регистрируется через `ListenerKey`.
+- `SimplePreparableReloadListener` наследует `ContextAwareReloadListener`; registry lookup и condition context доступны во время prepare/apply.
+- Зависимость от NeoForge Data Maps задаётся явно через `addDependency(NeoForgeReloadListeners.DATA_MAPS, ...)`; `DataMapsUpdatedEvent.SERVER_RELOAD` — событие apply-фазы, а не завершения всего reload.
+- `worldRegistry` загружается один раз при старте мира, `reloadableRegistry` — также при `/reload`. У reloadable registry нет встроенной registry sync; synced Data Maps для него запрещены.
+- `MinecraftServer#getDataStorage` и `ServerLevel#getDataStorage` дают разные scope; `SavedDataType` использует трёхаргументный constructor.
+- Custom payloads регистрируются через `RegisterPayloadHandlersEvent`; `OnDatapackSyncEvent` вызывается при join/reload. Payload сериализуется и на memory connection.
+- NeoForge 26.4 сохраняет code-first GameTest API через Test Framework (`@TestHolder`, `@GameTest`, `DynamicTest#onGameTest`).
+
+**Технический baseline M0:** Scanner/snapshot builder следует подключать к server reload listener, а не к `ServerAboutToStartEvent`. Если он зависит от Data Maps, зависимость от `NeoForgeReloadListeners.DATA_MAPS` должна быть явной. Клиенту отправляется компактная projection; server/world overrides остаются серверными.
+
+**Ещё требуется проверить прототипом:**
+
+- compile-time сигнатуры в самом ModuleRPG;
+- точный порядок/потоки prepare/apply и атомарную публикацию snapshot;
+- первый load, повторный `/reload`, tags, Data Maps и failure/LKG behavior;
+- storage/restart/two-world isolation на integrated и dedicated server;
+- payload registration/sync, custom limits и клиентскую очистку cache;
+- фактический запуск `gameTestServer` и результаты GameTests;
+- физическую структуру собственного файлового хранилища и crash recovery.
+
+Не фиксировать непроверенные payload limits или конкретные файловые пути по ответам нейросетей. Все детали — в техническом отчёте с exact-version source links.
 
 ## 17. Открытые решения перед полной реализацией
 
