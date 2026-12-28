@@ -79,9 +79,9 @@ Gradle сообщил о deprecated features, которые могут быть
 **По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
 
 
-## Универсальный каталог Item Profiles — PR на проверке
+## Универсальный каталог Item Profiles — PR #15 слит после integrated-server smoke test
 
-**Статус:** пользовательский client/integrated-server smoke test пройден 2026-12-28; результат зафиксирован по предоставленному latest.log.
+**Статус:** PR #15 слит в `main` 2026-12-28 после пользовательского client/integrated-server smoke test; результат зафиксирован по предоставленному latest.log.
 
 Изменения:
 - publisher обходит весь зарегистрированный `BuiltInRegistries.ITEM`;
