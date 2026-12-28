@@ -53,7 +53,8 @@
 - [x] Локальный runClient успешен; NeoForge обнаружил мод и клиент загрузил мир (2026-12-28).
 - [x] Добавлен первый M0 Item Data Map → per-server snapshot source prototype; проверена предыдущая версия, включая чтение после `/reload` и изоляцию счётчика миров.
 - [x] Проверить исправленный initial lifecycle (`ServerStartedEvent`) и универсальный каталог двух Item Data Map profiles в integrated-server smoke test (PR #14 и #15 слиты); отдельный Gradle build output для PR #15 не предоставлен.
-- [x] Первый GameTest начального item-profile catalog обнаружен и прошёл на GameTestServer (PR #19 слит в main; `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`).\n- [ ] Проверить расширенный GameTest с временным datapack и реальными server resource reload (PR #20, ветка; выполнение ожидается).
+- [x] Первый GameTest начального item-profile catalog обнаружен и прошёл на GameTestServer (PR #19 слит в main; `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`).
+- [ ] Проверить расширенный GameTest с временным datapack и реальными server resource reload (PR #20, ветка; выполнение ожидается).
 - [ ] Проверка обычного `runServer` и GameTest-сценариев datapack `/reload` removal/empty catalog/LKG.
 - [ ] Реализация data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
