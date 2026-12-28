@@ -1,3 +1,21 @@
+## 2026-12-28 — PR #31 открыт: Item Instance State container serialization lifecycle
+
+- **Branch:** test/m0-item-instance-state-container-persistence-2026-12-28; base main 7499a5daaaaf1b1990e6d17b1180e7edfb1c49d7.
+- **Scope:** расширен GameTest до vanilla chest BlockEntity: state-bearing stack помещается в инвентарь, сериализуется через NeoForge BlockSnapshot, восстанавливается в GameTest world, затем частично извлекается и переносится в другой контейнер. Проверяются component, item type и count на каждом шаге.
+- **Codec tests:** добавлены wrong field types, fractional item level и верхняя граница Integer.MAX_VALUE.
+- **Verification:** локальные clean test и runGameTestServer для PR #31 ещё не запускались.
+- **Ограничение:** это BlockEntity/container serialization round-trip, не запись region/chunk данных на диск и не restart/reopen мира. Disk-backed persistence остаётся отдельной задачей.
+- **PR:** pending creation/verification.
+
+## 2026-12-28 — PR #30 merged: Item Instance State Data Component
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/30
+- **Merge commit:** 7499a5daaaaf1b1990e6d17b1180e7edfb1c49d7.
+- **Verification confirmed by developer:** .\\gradlew.bat clean test — BUILD SUCCESSFUL; .\\gradlew.bat runGameTestServer — BUILD SUCCESSFUL.
+- GameTests m0_item_instance_state_stack_lifecycle, m0_item_profile_datapack_reload_lifecycle, and m0_item_profile_initial_empty_catalog_publication all PASSED; framework reported All 4 required tests passed.
+- The injected Expected GameTest collection failure remains intentional LKG coverage, not a failed test.
+- Disk-backed world restart persistence, network synchronization, migration and gameplay integration remain unverified.
+
 ## 2026-12-28 — PR #30 открыт: Item Instance State Data Component prototype
 
 - **Branch:** `feat/m0-item-instance-state-component-2026-12-28`; base main `27c4f2576b4498e320ce96b73d1e0dc7f523c90c`.
