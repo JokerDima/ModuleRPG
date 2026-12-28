@@ -140,7 +140,7 @@
 
 ## [Unreleased] — 2026-12-28 — M0 NeoForge GameTest bootstrap
 
-- Инициализирован NeoForge Test Framework из ModuleRPG entrypoint с текущим ModContainer; версии платформы и Gradle-зависимости не менялись.
+- Инициализирован NeoForge Test Framework из ModuleRPG entrypoint с текущим ModContainer; версии платформы не менялись. Добавлена зависимость `net.neoforged:testframework` той же версии, что и NeoForge.
 - Добавлен первый enabled GameTest начального effective item-profile catalog: проверяет наличие diamond/iron sword profiles, их fixture values и отсутствие apple без Data Map entry.
 - Проверка читает snapshot активного GameTest server и не вызывает publisher напрямую.
 - Изменения кода и теста ещё не скомпилированы/не запущены в целевой среде; GameTestServer verification ожидается.
