@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус ветки PR #37 (2026-12-28; PR ещё открыт):** поверх main после PR #36 добавлены player-inventory и drop/pickup GameTests. Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды BUILD SUCCESSFUL; 10 ModuleRPG GameTests PASSED. Ручной dedicated-server smoke подтвердил сохранение chest stack (5 diamonds, level 37) и player inventory stack (2 diamonds, level 23) после `save-all`, штатного `stop` и повторного запуска того же `run/world`. PR #37 остаётся pending merge; не считать его код частью main до merge.
+**Статус main (2026-12-28):** `main` SHA `d3ebe070c9b1e2294337ed839b237b072feb7a12`, PR #37 merged. Подтверждены 10 ModuleRPG GameTests (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`) и ручной dedicated-server stop/restart smoke: chest stack count 5 / level 37 и player inventory stack count 2 / level 23 сохранились после повторного запуска того же `run/world`. Открыты network sync/client projection, runtime server-authority guard, schema migration policy и полный Data Pipeline.
 
 ## Принципы планирования
 
@@ -29,7 +29,7 @@
 - [x] Выполнить clean build без изменения целевых версий.
 - [x] Запустить clean runClient; NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир.
 - [x] Запустить GameTestServer и выполнить M0 Item Profile lifecycle GameTests (PR #19/#20; `PASSED`).
-- [x] Запустить обычный dedicated `runServer` и вручную проверить save/stop/restart того же мира (PR #37 branch; chest + player inventory state сохранились).
+- [x] Запустить обычный dedicated `runServer` и вручную проверить save/stop/restart того же мира (PR #37 merged; chest + player inventory state сохранились).
 - [x] Проверить обработку neoforge.mods.toml: шаблон подключён к resources и expand подставляет project properties.
 - [x] Зафиксировать команды для Windows PowerShell.
 **Выход:** локальная сборка, клиентский smoke test, M0 GameTestServer сценарии и ручной dedicated-server restart smoke подтверждены; CI остаётся отдельной проверкой.
@@ -44,7 +44,7 @@
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
 - [x] Первый типизированный Item Definition/Profile validation slice: отдельные ID-типы, Codec model, pure validator, structured diagnostics и JVM tests (PR #26 merged; `clean test` и regression `runGameTestServer` прошли). Это не полный Data Pipeline и не Instance State.
 - [x] Спроектировать и реализовать Item Instance State Data Component/Codec, controlled mutation и safe inventory transaction (PR #28–#35).
-- [x] Проверить player inventory transaction и drop/pickup lifecycle GameTests, а также вручную проверить disk-backed restart persistence chest/player ItemStacks на dedicated server (PR #37 branch; 10 ModuleRPG GameTests passed; PR pending merge).
+- [x] Проверить player inventory transaction и drop/pickup lifecycle GameTests, а также вручную проверить disk-backed restart persistence chest/player ItemStacks на dedicated server (PR #37 merged; 10 ModuleRPG GameTests passed).
 - [ ] Определить и проверить network Codec/client projection и чёткую server-authoritative mutation boundary.
 - [ ] Спроектировать migration/unknown-schema recovery до расширения persistent state schema.
 - [ ] Definitions/profiles/instances.
@@ -228,6 +228,6 @@
 Next recommended runtime slice: controlled server-side Item Instance State mutation with count=1 isolation, atomic failure behavior and tests for both the mutated item and the untouched remainder stack.
 
 
-## PR #37 branch verification addendum (2026-12-28; pending merge)
+## PR #37 verification addendum (2026-12-28; merged to main)
 
-The PR #37 branch closes the player inventory/drop-pickup and manual dedicated-server restart evidence gaps for the current Item Instance State prototype. The automated test commands passed and all 10 ModuleRPG GameTests passed. The manual restart smoke observed chest level 37 / count 5 and player inventory level 23 / count 2 after reopening the same world. Network synchronization/client projection, explicit logical-server enforcement at the mutation entrypoint, and schema migration/unknown-version recovery remain open. This branch is not part of `main` until PR #37 is merged.
+The PR #37 closes the player inventory/drop-pickup and manual dedicated-server restart evidence gaps for the current Item Instance State prototype. The automated test commands passed and all 10 ModuleRPG GameTests passed. The manual restart smoke observed chest level 37 / count 5 and player inventory level 23 / count 2 after reopening the same world. Network synchronization/client projection, explicit logical-server enforcement at the mutation entrypoint, and schema migration/unknown-version recovery remain open. PR #37 is merged to `main` as `d3ebe070c9b1e2294337ed839b237b072feb7a12`.

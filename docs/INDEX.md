@@ -58,10 +58,10 @@
 
 ## Текущее состояние
 
-На 2026-12-28 актуальная база `main` — `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` (PR #33 merged). M0 содержит typed Item Definition/validation, persistent Item Instance State Data Component schema v1 и controlled mutation одного предмета. PR #33: `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; пять ModuleRPG GameTests PASSED. Полный аудит после PR #33: [AUDIT.md](AUDIT.md). Безопасная inventory transaction, disk-backed restart persistence, network sync, migration, dedicated `runServer` и CI остаются открытыми.
+На 2026-12-28 актуальная база `main` — `d3ebe070c9b1e2294337ed839b237b072feb7a12` (PR #37 merged). M0 включает Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction и тесты player inventory/drop/pickup. Для PR #37 подтверждены `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`); все 10 ModuleRPG GameTests прошли. Ручной dedicated-server stop/restart smoke подтвердил сохранение state в сундуке и инвентаре игрока. Полный актуальный аудит: [AUDIT.md](AUDIT.md).
 
+**Следующий технический этап:** network Codec/client projection и явная server-authoritative mutation boundary. Одиночная игра использует Integrated Server; мультиплеер — Dedicated Server. Правила и серверный путь должны быть общими. Runtime synchronization/guard ещё не реализованы.
+
+Item level остаётся provisional test field без gameplay/balance effect. Полный Data Pipeline, Formula Engine, combat, loot, progression, UI, schema migration и CI не завершены/не подтверждены.
 
 Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.
-
-
-**Текущая база (2026-12-28):** локально синхронизированный `main` — `30b86fc7561829571545fe89252dd3f5f4888d3e` (PR #31). В M0 реализованы typed Item Definition/validation contracts и persistent Item Instance State Data Component schema v1. PR #31 подтвердил JVM Codec tests, stack lifecycle и in-world chest BlockEntity serialization/restoration; `clean test` и `runGameTestServer` прошли. Disk-backed world restart, migration, network sync и gameplay integration не подтверждены. Следующий рекомендуемый срез — контролируемая state mutation с count=1 isolation и regression GameTests.

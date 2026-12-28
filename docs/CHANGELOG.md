@@ -1,10 +1,17 @@
-## 2026-12-28 — PR #37: player/item lifecycle and disk persistence verification (branch verified; PR open)
+## 2026-12-28 — PR #38: full documentation audit after PR #37
+
+- Reconcile main at `d3ebe070c9b1e2294337ed839b237b072feb7a12` and record PR #37 as merged.
+- Update README, audit, project guide, index, roadmap, Item Instance State, testing, verification, M0 notes, agent guidance and decision D-005 clarification.
+- Record that Integrated Server (singleplayer) and Dedicated Server (multiplayer) must use the same server-authoritative gameplay path.
+- Documentation-only: no Java, Gradle, dependencies, platform versions, runtime behavior or schema changes. No tests rerun; this audit relies on developer-confirmed PR #37 results.
+
+## 2026-12-28 — PR #37 merged: player/item lifecycle and disk persistence verification
 
 - Add GameTests for the production inventory transaction service against a ticking survival GameTestPlayer inventory and for `Player.drop` → ItemEntity → vanilla pickup.
 - Developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all 10 ModuleRPG GameTests passed (framework: `All 11 required tests passed`).
 - Manually verify persistent Item Instance State across a clean dedicated-server stop/restart on the same world: chest retains 5 diamonds at level 37; player inventory retains 2 diamonds at level 23.
 - Test and documentation only; no production runtime/schema/network/gameplay behavior changes.
-- PR #37 remains open pending merge; these changes are not yet part of main.
+- PR #37 merged to `main` as `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
 
 ## 2026-12-28 — PR #31 merged: Item Instance State container serialization lifecycle
 

@@ -1,4 +1,10 @@
-## PR #37 — player inventory, item-entity lifecycle and disk persistence (verified; PR open)
+# Текущий статус проверок (2026-12-28; main d3ebe070c9b1e2294337ed839b237b072feb7a12)
+
+PR #37 merged. На проверенной ветке PR #37 разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests PASSED, framework: `All 11 required tests passed`. Ручной dedicated-server stop/restart smoke подтвердил сохранение Item Instance State в сундуке и player inventory после повторного открытия того же мира. Подробная матрица и evidence boundaries — в [AUDIT.md](AUDIT.md) и [VERIFICATION.md](VERIFICATION.md).
+
+Это не подтверждает network sync/client projection, runtime server-authority enforcement, schema migration, crash recovery, CI или production multiplayer. В рамках документального аудита после PR #37 тесты повторно не запускались.
+
+## PR #37 — player inventory, item-entity lifecycle and disk persistence (verified; merged to main)
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 

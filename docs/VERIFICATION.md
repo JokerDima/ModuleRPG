@@ -1,4 +1,10 @@
-## PR #37 — player lifecycle and dedicated-server disk persistence (verified on branch; PR open)
+# Текущий статус проверки (2026-12-28; main d3ebe070c9b1e2294337ed839b237b072feb7a12)
+
+PR #37 merged. Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; 10 ModuleRPG GameTests PASSED, framework summary `All 11 required tests passed`. Отдельно вручную выполнены два dedicated-server stop/restart наблюдения: сундук сохранил 5 алмазов / level 37, player inventory сохранил 2 алмаза / level 23 после повторного открытия того же `run/world`.
+
+Это локальные подтверждённые результаты, а не новая проверка, выполненная в рамках текущего документационного аудита. Network synchronization, client projection, runtime server-authority guard, schema migration, crash recovery, CI и production multiplayer не подтверждены.
+
+## PR #37 — player lifecycle and dedicated-server disk persistence (verified; merged to main)
 
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta, Java 25, Windows PowerShell.
 
@@ -17,7 +23,7 @@
 
 **Conclusion:** the persistent Data Component was observed surviving a clean dedicated-server process stop and reopening of the same world on both a chest-held stack and a player-inventory stack.
 
-**Limits:** manual local smoke only; not an automated assertion, crash-recovery test, backup-restore test, migration test, arbitrary third-party container test or network synchronization test. The server startup emitted log rotation warnings while the client still held shared files under `run/logs`; the server nevertheless started and both post-restart queries succeeded. The user subsequently stopped both client and server. PR #37 is still open; do not attribute its changes to `main` before merge.
+**Limits:** manual local smoke only; not an automated assertion, crash-recovery test, backup-restore test, migration test, arbitrary third-party container test or network synchronization test. The server startup emitted log rotation warnings while the client still held shared files under `run/logs`; the server nevertheless started and both post-restart queries succeeded. The user subsequently stopped both client and server. PR #37 is merged to `main` as `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
 
 ---
 
