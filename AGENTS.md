@@ -77,7 +77,7 @@
 ## 7. Периодический аудит репозитория
 
 - Полный аудит актуальности выполняется после каждых 10 успешно слитых PR; досрочный полный аудит может быть запрошен пользователем.
-- Текущая контрольная точка — PR #24 / main SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59`. Audit PR #25 считается первым merge нового интервала; следующий полный аудит — после следующих 9 merge (ориентир PR #34 при последовательной нумерации).
+- Последняя полная контрольная точка — PR #34 (аудит интервала PR #25–#34). PR #37 получил досрочный полный аудит по запросу пользователя. Текущий интервал — PR #35–#44; следующий плановый полный аудит — после PR #44 включительно.
 - Между полными аудитами каждое существенное runtime/test/contract изменение записывается в `docs/DEVELOPMENT_LOG.md`, CHANGELOG и профильные документы. Запись должна указывать дату, PR/commit, изменённые компоненты, проверку и её точную границу.
 - Не переписывать историю задним числом: исправления статуса оформлять новой записью с указанием, какую предыдущую запись они уточняют.
 - Полный аудит охватывает исходники, Gradle/platform versions, README, INDEX, PROJECT_GUIDE, ROADMAP, CHANGELOG, AUDIT, TESTING, VERIFICATION, профильные спецификации, PR/merge status и доказательства локальных/CI проверок.
@@ -91,6 +91,6 @@
 - Gradle Wrapper: 9.2.1
 - ModDevGradle: 2.0.151
 - mod id: modulerpg
-- Текущий runtime — минимальный NeoForge bootstrap и M0 Item Profile Data Map → per-server snapshot lifecycle, покрытый JVM tests и NeoForge GameTests; полноценный multi-source Data Pipeline и RPG-системы ещё не реализованы.
+- Текущий runtime включает M0 Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction и GameTests player inventory/drop/pickup. Для PR #37 подтверждены `clean test` и `runGameTestServer`, 10 ModuleRPG GameTests; ручной dedicated-server restart smoke подтвердил persistence в chest и player inventory. Network sync/client projection и runtime server-authority guard ещё не реализованы; полный multi-source Data Pipeline и RPG-системы также не завершены. Актуальная база main и evidence boundaries находятся в docs/AUDIT.md.
 
 Любое изменение платформенных версий требует отдельного обоснования и согласования.
