@@ -291,3 +291,20 @@ Upstream source references (all at commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a2
 - [ItemStack.java.patch — component comparison usage](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/item/ItemStack.java.patch)
 
 This confirms the upstream API shape, not ModuleRPG compilation or runtime behavior. The current ModuleRPG prototype registers a persistent Codec only and intentionally does not add a network codec because there is no client-side consumer yet. Local compile/GameTest verification remains pending.
+
+
+## 12. BlockEntity inventory serialization path — exact-version source check (2026-12-28)
+
+For the NeoForge 26.4.x source commit 025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d:
+
+- NeoForge BlockSnapshot captures block-entity data with BlockEntity.saveWithFullMetadata(level.registryAccess()).
+- BlockSnapshot.recreateBlockEntity(provider) delegates to BlockEntity.loadStatic(pos, state, tag, provider).
+- BlockSnapshot.restoreBlockEntity(level, pos) recreates the live block entity and calls loadWithComponents(TagValueInput.create(...)).
+- LevelChunk serialization also calls saveWithFullMetadata for live block entities.
+
+Sources:
+- https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/src/main/java/net/neoforged/neoforge/common/util/BlockSnapshot.java
+- https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/level/block/entity/BlockEntity.java.patch
+- https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/level/chunk/LevelChunk.java.patch
+
+This confirms the serialization API path used by the PR #31 GameTest. It does **not** prove disk write/read durability or process-restart behavior; the GameTest does not perform those operations.
