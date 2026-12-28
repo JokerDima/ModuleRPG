@@ -259,7 +259,7 @@ This subsection defines the first runtime contract for the registered-item profi
 
 Collection and validation must finish before publication. Publication remains one atomic operation per server instance. Readers observe either the previous complete snapshot or the new complete snapshot; never a partially filled map.
 
-This is the contract for the next M0 implementation slice. It does not claim that the current prototype already implements empty-catalog publication or failure injection tests. Dedicated-server/GameTest coverage remains a separate integration gate.
+This contract is partially implemented by the current M0 Item Profile slice: successful empty-catalog publication and LKG retention on collection/publication failure are covered by JVM unit tests and the PR #20 GameTest. The GameTest exercises a real world-datapack reload for override/removal/empty-result behavior and deterministic failure injection at the production publication boundary. It does not prove a full Minecraft resource-reload failure or ordinary dedicated-server behavior; broader multi-source merge and persistence remain future work.
 
 ## 12. Security и resource limits
 
