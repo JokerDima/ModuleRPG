@@ -95,6 +95,19 @@
 | Q-019 | Финальная схема формульных JSON, UI настройки, единицы измерения и расширяемые операции API. |
 | Q-020 | Контрольные профили игрока/монстров, целевые диапазоны TTK и метрики сложности. |
 
+
+
+## Дополнительный рекомендуемый baseline по M0 Data Pipeline
+
+- **B-010:** Источники разделяются на declarative sources (Built-in, explicit Owner Mod profiles, Datapack), derived outputs (Scanner observations, Generated, indexes/cache), human decisions (Overrides, Review decisions) и runtime/presentation settings. Это разные измерения, а не один неразличимый линейный список.
+- **B-011:** Scanner read-only относительно данных других модов и никогда не изменяет Overrides. Review candidate не влияет на gameplay до явного принятия; Generated допускается к runtime только по явно заданной classification policy.
+- **B-012:** Штатная datapack pack priority Minecraft сохраняется. Собственный field-level patch в M0 в первую очередь применяется на границе базовый профиль → server/world Override; универсальный cross-source merge не вводится без доказанной необходимости.
+- **B-013:** Сам факт владения registry entry не даёт Owner Mod автоматического приоритета над Built-in. Provider contract должен явно различать регистрацию объекта, профиль и интеграцию.
+- **B-014:** Изменяемые Overrides, Generated, Review и world/server settings изолируются по конкретному world/server scope. Integrated server и dedicated server authoritative; client-local settings не задают gameplay.
+- **B-015:** Runtime читает immutable snapshot; новая версия публикуется атомарно. Неуспешная сборка сохраняет совместимый last-known-good; in-memory publication и disk persistence тестируются отдельно.
+- **B-016:** Provenance разделяется на компактные runtime metadata и расширенный diagnostic index/trace; provenance объясняет источник, но не является механизмом авторизации.
+- **B-017:** Конкретные Minecraft/NeoForge API, lifecycle events, storage classes, payload limits и GameTest model считаются подтверждёнными только после проверки exact target version и компилируемого прототипа.
+
 ## Исторические числовые предложения — не утверждены
 
 Не считать окончательными без отдельного подтверждения и/или измерений: +3 очка характеристик за уровень; коэффициенты характеристик; проценты Easy/Normal/Hard; конкретные rarity factors; точные шансы сетов/неопознанности; коэффициенты биомного резонанса кроме базового ориентира +30%; таблицы аффиксов; формулы Poise/критов/брони; точные штрафы экипировки; конкретные диапазоны mastery XP.
