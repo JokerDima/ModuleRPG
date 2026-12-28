@@ -1,11 +1,13 @@
-## [Unreleased] — 2026-12-28 — M0 controlled item-profile datapack reload GameTest (PR #20 draft)
+## [Unreleased] — 2026-12-28 — M0 controlled item-profile datapack reload GameTest (PR #20 locally verified)
 
 - Добавлен интеграционный GameTest, создающий временный datapack в `world/datapacks`, добавляющий его в `PackRepository` и запускающий штатный `MinecraftServer.reloadResources` pipeline.
 - Проверяются override diamond sword, удаление iron sword через Data Map `remove`, revision progression и успешная публикация полностью пустого каталога после удаления всех entries.
 - Publication boundary получил package-private supplier overload для детерминированной инъекции ошибки сборки; GameTest подтверждает сохранение identity и revision LKG snapshot. Мутируемых глобальных test switches не добавлено.
 - Сценарий выполняется одним GameTest и восстанавливает выбранные datapacks в `finally`, чтобы не влиять на другие тесты.
 - Важно: NeoForge 26.4.1.5-beta `DataMapLoader` перехватывает ошибки отдельных Data Map resources и продолжает загрузку; malformed JSON не считается надёжным способом вызвать полный reload failure. LKG проверяется на production publication boundary через failure injection.
-- **Проверка ожидается:** `clean test` и `runGameTestServer` в этой ветке ещё не запускались разработчиком. PR #20 не следует сливать до успешной локальной проверки.
+- **Локальная проверка подтверждена разработчиком:** `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` завершились `BUILD SUCCESSFUL`; `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`.
+- Подтверждены изменение diamond sword profile, удаление iron sword entry, LKG retention при injected collection failure, успешная публикация empty snapshot и восстановление built-in catalog после cleanup.
+- LKG проверяется детерминированной ошибкой на production publication boundary; это не тест полного отказа Minecraft resource reload.
 
 ## [Unreleased] — 2026-12-28 — M0 revisioned snapshot contracts
 
