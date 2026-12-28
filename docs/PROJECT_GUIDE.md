@@ -76,7 +76,7 @@ ModuleRPG — модульная ARPG-платформа для Minecraft. Иг�
 
 Локально 2026-12-28 разработчик подтвердил успешные clean build и clean runClient на Java 25. NeoForge обнаружил ModuleRPG 0.1.0, bootstrap выполнился, клиент загрузил мир и штатно завершился. Это подтверждает базовую сборку и client smoke test, но не dedicated server, GameTestServer или RPG runtime.
 
-В исходниках остаётся минимальный NeoForge bootstrap. Formula Engine, Scanner/Classifier, RPG-профили, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. docs/VERIFICATION.md.
+В исходниках остаётся минимальный NeoForge bootstrap плюс узкий M0 source prototype: профиль `minecraft:diamond_sword` загружается через Item Data Map и публикуется в per-server snapshot. Первый локальный smoke test подтвердил чтение после `/reload` и изоляцию миров, но выявил пропуск initial publication; исправление через `ServerStartedEvent` ожидает повторной проверки. Полный Data Pipeline, Scanner/Classifier, Formula Engine, характеристики/ресурсы, combat pipeline, монстр-скейлинг, лут, прогрессия и HUD не реализованы. См. docs/VERIFICATION.md.
 
 ## 10. Приоритет дальнейшей работы
 

@@ -53,3 +53,27 @@ java -version
 - RPG runtime: Formula Engine, Scanner/Classifier, характеристики, бой, лут, прогрессия, HUD и прочие системы — они не реализованы.
 
 Gradle сообщил о deprecated features, которые могут быть несовместимы с Gradle 10. Это предупреждение не блокировало текущую сборку; его источник пока отдельно не исследован.
+
+
+## M0 Item Data Map prototype — первый локальный smoke test
+
+**Результат предоставленного разработчиком latest.log (2026-12-28):**
+
+- Клиент успешно загрузил ModuleRPG и открыл singleplayer world.
+- При начальном открытии мира публикация snapshot была пропущена: `no active server is available`.
+- После `/reload` профиль `minecraft:diamond_sword` был прочитан: `base_damage=7.0`, `attack_speed=1.6`; snapshot опубликован с revision 1, повторный reload дал revision 2.
+- Во втором мире счётчик начинался с revision 1; при возврате в первый мир новый server instance также начинал с revision 1. Это подтверждает разделение runtime snapshot по экземплярам сервера в пределах выполненного сценария.
+- Следовательно, проверка подтвердила Data Map resource, чтение профиля после reload и per-server revision lifecycle, но выявила дефект initial publication.
+
+**Повторная проверка исправленного lifecycle (latest.log, 2026-12-28, ветка PR #14):**
+
+- Клиент загрузил ModuleRPG 0.1.0 на Minecraft 26.4.1 / NeoForge 26.4.1.5-beta; bootstrap выполнен.
+- При запуске каждого нового integrated server сразу опубликован snapshot revision 1 с `minecraft:diamond_sword base_damage=7.0, attack_speed=1.6`.
+- После каждого выполненного `/reload` опубликован revision 2 с теми же ожидаемыми значениями.
+- Проверены оба мира (`Новый мир` и `Новый мир 2`), повторные открытия миров и повторные reload: каждый новый экземпляр сервера начинал с revision 1, reload повышал revision до 2.
+- Прежнее сообщение `Skipping profile snapshot: no active server is available` отсутствует.
+- Интегрированный сервер штатно останавливался; в предоставленном фрагменте нет ошибки ModuleRPG или аварийного завершения.
+
+Это подтверждает исправленную initial publication, reload publication и per-server snapshot isolation в клиентском/integrated-server сценарии. Лог подтверждает фактический запуск изменённого кода, но отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build отдельно здесь не заявляется.
+
+**По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.

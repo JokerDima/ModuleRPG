@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Часть API подтверждена по исходникам точной NeoForge 26.4.1.5-beta; compile/runtime prototype и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Часть API подтверждена по исходникам точной NeoForge 26.4.1.5-beta; предыдущая версия узкого Item Data Map prototype прошла частичный client smoke test, повторная compile/runtime проверка исправленного lifecycle и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -298,12 +298,14 @@ Scanner должен быть read-only относительно реестро�
 
 ## 16. Первый M0 code slice — Item Data Map → server snapshot
 
-**Статус:** source prototype добавлен в отдельную ветку/PR; compile/runtime verification ожидает локального запуска.
+**Статус:** source prototype добавлен в `main`. Предыдущая версия прошла частичный локальный smoke test; lifecycle correction добавлена в PR #14 и ожидает повторной проверки.
 
 Состав:
 - один Data Map для `Registries.ITEM`;
 - один встроенный профиль `minecraft:diamond_sword` с `base_damage` и `attack_speed`;
-- чтение в `TagsUpdatedEvent.ServerDataLoad` после штатного применения Data Maps;
+- initial publication через `ServerStartedEvent` с прямым `event.getServer()`;
+- datapack reload через `TagsUpdatedEvent.ServerDataLoad` на `EventPriority.LOWEST`, после штатного применения Data Maps;
+- общий publisher для startup/reload;
 - immutable snapshot, хранящийся отдельно для каждого экземпляра `MinecraftServer`;
 - очистка in-memory snapshot при `ServerStoppedEvent`.
 
@@ -311,6 +313,30 @@ Scanner должен быть read-only относительно реестро�
 - vanilla combat и item attributes не изменяются;
 - Scanner, Generated, Review, Overrides, persistence, network sync и GameTests пока не реализованы;
 - отсутствие профиля не заменяет активный snapshot;
-- код не считается реализованным/проверенным до успешной сборки и запуска на целевой версии.
+- исправленный lifecycle прошёл пользовательский client/integrated-server smoke test на ветке PR #14: initial revision 1, reload revision 2, новые server instances снова revision 1; подробности в разделе 17 и `VERIFICATION.md`.
 
-Порядок ручной проверки: `clean runClient` → открыть мир → проверить startup log → выполнить `/reload` → проверить увеличение snapshot revision → открыть другой мир и проверить независимую revision.
+
+## 17. Результат первого локального smoke test и исправление lifecycle
+
+Пользовательский latest.log показал:
+
+- клиент успешно запустился и загрузил singleplayer world;
+- initial publication была пропущена с сообщением `no active server is available`;
+- после `/reload` Data Map для `minecraft:diamond_sword` читался со значениями `base_damage=7.0`, `attack_speed=1.6`;
+- повторные reload давали revision 1 → 2;
+- разные server instances имели независимые счётчики revision, начинавшиеся с 1.
+
+Это подтверждает Data Map resource, чтение профиля после reload и per-server snapshot isolation в пределах выполненного сценария. Это **не** подтверждает initial publication.
+
+Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для первоначальной публикации и сохраняет `TagsUpdatedEvent.ServerDataLoad` / `LOWEST` для reload.
+
+**Повторный пользовательский latest.log (2026-12-28, ветка PR #14) подтвердил:**
+- initial publication при запуске каждого integrated server: revision 1;
+- публикацию revision 2 после `/reload`;
+- ожидаемые значения профиля `minecraft:diamond_sword`: `base_damage=7.0`, `attack_speed=1.6`;
+- независимость двух миров и повторно открытых server instances: каждый новый экземпляр начинает с revision 1;
+- отсутствие прежнего сообщения `Skipping profile snapshot: no active server is available`;
+- штатную остановку integrated server.
+
+Итог: исправленный lifecycle прошёл client/integrated-server runtime smoke test. Это не подтверждает dedicated-server behavior, GameTests, CI или полный RPG runtime. В предоставленном логе нет отдельного вывода Gradle `BUILD SUCCESSFUL`, поэтому отдельная чистая сборка не заявляется.
+

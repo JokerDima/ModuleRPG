@@ -1,14 +1,14 @@
 # ModuleRPG — актуальное состояние проекта
 
 **Актуально на:** 2026-12-28  
-**Проверенная база:** `main`, commit `88e070e1842546c4e3515a07f76b40a2a3cd25bf`  
+**Проверенная база:** `main`, commit `3e3c6569ce714b026a5634452567170a3fd7709c` (до PR #14 lifecycle correction)  
 **Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
 
 ## 1. Краткий статус
 
-ModuleRPG находится на стадии **M0: подготовка и реализация безопасного data pipeline**. Технический bootstrap запускается; архитектура Formula Engine согласована на уровне документации, но сам движок ещё не реализован.
+ModuleRPG находится на стадии **M0: подготовка и первый вертикальный срез безопасного data pipeline**. Технический bootstrap запускается; добавлен минимальный Item Data Map → per-server snapshot prototype. Архитектура Formula Engine согласована на уровне документации, но сам движок ещё не реализован.
 
-Подтверждённый клиентский smoke test доказывает только то, что минимальный мод обнаруживается NeoForge, выполняет bootstrap и загружает мир. Он не подтверждает готовность RPG-механик.
+Клиентский smoke test подтвердил загрузку мода/мира и часть поведения первого M0-среза. Он выявил дефект initial publication; исправление через `ServerStartedEvent` подготовлено в PR #14 и ожидает повторной локальной проверки. Ни один из этих результатов не подтверждает готовность полного RPG runtime.
 
 ## 2. Техническая база
 
@@ -28,6 +28,8 @@ ModuleRPG находится на стадии **M0: подготовка и р�
 ## 3. Что фактически реализовано
 
 - Минимальный NeoForge entrypoint в `ModuleRPG.java`.
+- Первый узкий M0 source prototype: `ItemRpgProfile` Codec, Item Data Map для `minecraft:diamond_sword`, immutable snapshot per `MinecraftServer` и очистка snapshot при остановке сервера.
+- В PR #14 добавлена initial publication через `ServerStartedEvent`; datapack reload остаётся на `TagsUpdatedEvent.ServerDataLoad` / `LOWEST`. Исправленная версия ещё не проверена локально.
 - Gradle-конфигурация с Java toolchain 25.
 - Подключение `src/main/templates` к main resources.
 - Подстановка Gradle properties в `META-INF/neoforge.mods.toml` через `processResources`.
@@ -48,7 +50,7 @@ ModuleRPG находится на стадии **M0: подготовка и р�
 
 ## 5. Что ещё не реализовано в runtime
 
-- Data loader, schema validation, namespace/version handling и публикация snapshot.
+- Полный Data Pipeline: агрегация нескольких источников, schema/version handling, source priorities, field-level merge, диагностика и полный lifecycle snapshot. Наличие узкого Data Map prototype не означает реализацию полного loader/pipeline.
 - Scanner/Classifier.
 - Formula/Modifier Engine и explain trace.
 - RPG-профили и экземпляры предметов/существ.
@@ -63,17 +65,20 @@ ModuleRPG находится на стадии **M0: подготовка и р�
 **Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build и clean runClient, обнаружение мода и загрузка мира.
 
 **Не проверено:**
+- повторная compile/runtime проверка lifecycle correction из PR #14;
 - dedicated server / `runServer`;
 - GameTestServer и GameTests;
 - CI build/test;
 - совместимость с внешними модами;
 - производительность, миграции и сохранение runtime-состояний.
 
+**Результат первого M0 smoke test:** профиль алмазного меча успешно читался после `/reload` (`base_damage=7.0`, `attack_speed=1.6`), revision увеличивалась, разные миры имели отдельные счётчики. Первоначальная публикация была пропущена из-за недоступного `ServerLifecycleHooks.getCurrentServer()`; исправление через `ServerStartedEvent` ожидает повторного теста. Подробности — в `VERIFICATION.md`.
+
 Gradle выводил предупреждение о deprecated features, потенциально несовместимых с Gradle 10. Источник предупреждения отдельно не исследован. Ошибка запуска под Java 27 была устранена переключением Gradle на Java 25; это не является текущей ошибкой проекта.
 
 ## 7. Следующий этап
 
-Следующая работа — **M0 Data Pipeline**: загрузка определений, проверка схем и ссылок, namespace/schema version, приоритеты источников, изоляция ошибочных записей и безопасная атомарная публикация immutable snapshot.
+Ближайшая проверка — повторить `clean runClient` на версии из PR #14 и подтвердить initial revision 1 → `/reload` revision 2 → новый мир revision 1. После этого продолжить **M0 Data Pipeline**: загрузка нескольких источников, проверка схем и ссылок, namespace/schema version, приоритеты, диагностика и безопасная атомарная публикация immutable snapshot.
 
 После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
 
