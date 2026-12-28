@@ -1,3 +1,12 @@
+## [Unreleased] — 2026-12-28 — M0 data contract baseline
+
+- Добавлен docs/M0_DATA_CONTRACT.md: минимальный контракт registry/definition IDs, schema versioning, typed Codec values, validation, stable diagnostics и provenance для следующего M0 среза.
+- Разделены Minecraft registry ID и самостоятельный RPG Definition ID; текущий Item Data Map profile остаётся адресован registry ID предмета.
+- Уточнено, что schema_version не добавляется механически в текущий NeoForge Data Map JSON; версионирование требуется ModuleRPG-owned persistent formats и форматам с собственной миграцией.
+- Зафиксирован запрет на выдуманный pack/source provenance, если exact-version API предоставляет только effective Data Map value.
+- Синхронизированы DECISIONS, DATA_PIPELINE, M0_IMPLEMENTATION_NOTES, ROADMAP, INDEX, AUDIT и README с текущей базой после PR #21.
+- Документальный baseline: Java-код, Gradle, зависимости, версии платформы и runtime не менялись; сборка и GameTests этим изменением не заявляются.
+
 ## 2026-12-28 — M0 controlled item-profile datapack reload GameTest (PR #20 merged)
 
 - Добавлен интеграционный GameTest, создающий временный datapack в `world/datapacks`, добавляющий его в `PackRepository` и запускающий штатный `MinecraftServer.reloadResources` pipeline.
