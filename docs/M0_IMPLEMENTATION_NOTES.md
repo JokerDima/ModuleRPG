@@ -298,12 +298,14 @@ Scanner должен быть read-only относительно реестро�
 
 ## 16. Первый M0 code slice — Item Data Map → server snapshot
 
-**Статус:** source prototype добавлен в отдельную ветку/PR; compile/runtime verification ожидает локального запуска.
+**Статус:** source prototype добавлен в `main`. Предыдущая версия прошла частичный локальный smoke test; lifecycle correction добавлена в PR #14 и ожидает повторной проверки.
 
 Состав:
 - один Data Map для `Registries.ITEM`;
 - один встроенный профиль `minecraft:diamond_sword` с `base_damage` и `attack_speed`;
-- чтение в `TagsUpdatedEvent.ServerDataLoad` после штатного применения Data Maps;
+- initial publication через `ServerStartedEvent` с прямым `event.getServer()`;
+- datapack reload через `TagsUpdatedEvent.ServerDataLoad` на `EventPriority.LOWEST`, после штатного применения Data Maps;
+- общий publisher для startup/reload;
 - immutable snapshot, хранящийся отдельно для каждого экземпляра `MinecraftServer`;
 - очистка in-memory snapshot при `ServerStoppedEvent`.
 
@@ -311,6 +313,20 @@ Scanner должен быть read-only относительно реестро�
 - vanilla combat и item attributes не изменяются;
 - Scanner, Generated, Review, Overrides, persistence, network sync и GameTests пока не реализованы;
 - отсутствие профиля не заменяет активный snapshot;
-- код не считается реализованным/проверенным до успешной сборки и запуска на целевой версии.
+- исправленный lifecycle не считается compile/runtime verified до повторной локальной сборки и проверки.
 
-Порядок ручной проверки: `clean runClient` → открыть мир → проверить startup log → выполнить `/reload` → проверить увеличение snapshot revision → открыть другой мир и проверить независимую revision.
+
+## 17. Результат первого локального smoke test и исправление lifecycle
+
+Пользовательский latest.log показал:
+
+- клиент успешно запустился и загрузил singleplayer world;
+- initial publication была пропущена с сообщением `no active server is available`;
+- после `/reload` Data Map для `minecraft:diamond_sword` читался со значениями `base_damage=7.0`, `attack_speed=1.6`;
+- повторные reload давали revision 1 → 2;
+- разные server instances имели независимые счётчики revision, начинавшиеся с 1.
+
+Это подтверждает Data Map resource, чтение профиля после reload и per-server snapshot isolation в пределах выполненного сценария. Это **не** подтверждает initial publication.
+
+Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для первоначальной публикации и сохраняет `TagsUpdatedEvent.ServerDataLoad` / `LOWEST` для reload. Ожидаемая локальная проверка: initial revision 1, revision 2 после `/reload`, revision 1 в новом мире. До повторного запуска исправленный вариант остаётся непроверенным.
+
