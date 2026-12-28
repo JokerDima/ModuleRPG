@@ -236,12 +236,19 @@
 - PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`. Реальный datapack `/reload` removal/empty catalog и LKG failure injection вынесены в следующий PR #20.
 
 
-## PR #33 — controlled Item Instance State mutation (verification pending)
+## 2026-12-28 — PR #33 merged: controlled Item Instance State mutation
 
-- Add a typed mutation result with explicit rejection reasons.
-- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
-- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
-- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
-- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
-- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
-- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
+- Add typed mutation result with explicit rejection reasons and `adjustItemLevel` service.
+- Validate source, state, nonzero delta, positive resulting level and integer overflow before mutation.
+- For a multi-item source, split exactly one item and update only that item; remainder retains its original state. A single-item source is updated in place.
+- Rejected operations preserve source count and component. GameTest covers empty source, missing state, zero delta, below-minimum level, overflow, one-item mutation, multi-stack isolation and component compatibility.
+- Developer confirmed `clean test` and `runGameTestServer`: both BUILD SUCCESSFUL; all five ModuleRPG GameTests PASSED. Framework: `All 6 required tests passed` including Minecraft default test.
+- The LKG `Expected GameTest collection failure` is intentional failure injection; its parent test PASSED.
+- PR #33 merged to `main` as `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874`.
+- Scope excludes inventory transaction orchestration, network sync, migration, progression rules and gameplay effects.
+
+## 2026-12-28 — PR #34: full audit after PR #33
+
+- Re-audit Git history, M0 runtime, tests, platform baseline and verification evidence after ten PRs following the PR #25 audit checkpoint.
+- Synchronize current status and evidence limits across README, AUDIT, INDEX, PROJECT_GUIDE, ROADMAP, TESTING, VERIFICATION and Item Instance State documentation.
+- Documentation-only; no Java, Gradle, dependencies, platform versions or runtime behavior changed.
