@@ -1,95 +1,132 @@
-# ModuleRPG — актуальное состояние проекта
+# ModuleRPG — полный аудит состояния репозитория
 
-**Актуально на:** 2026-12-28  
-**Проверенная база:** `main` после merge PR #21 (`cf1967c8f79109e8f7283c584f809c6bab4b9542`). GitHub подтвердил `merged=true`; разработчик локально подтвердил чистую `main`, синхронизированную с `origin/main`, и точный `HEAD`. 
-**Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
+**Дата аудита:** 2026-12-28  
+**Проверенная база:** `main`, commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59` (merge PR #24). GitHub подтвердил merge PR #24 и совпадение merge SHA с локальным HEAD, сообщённым разработчиком. Локальная рабочая копия: `main...origin/main`, чистая.  
+**Область:** Git/PR history, дерево файлов, исходники M0, Gradle/platform baseline, ключевые проектные документы и предоставленные разработчиком логи проверок. Это аудит репозитория и доказательств, а не повторный запуск сборки: в рамках аудита локальные Gradle-команды повторно не запускались.
 
-## 1. Краткий статус
+## 1. Итог
 
-ModuleRPG находится на стадии **M0: подготовка и первый вертикальный срез безопасного data pipeline**. Технический bootstrap запускается; добавлен минимальный Item Data Map → per-server snapshot prototype. Архитектура Formula Engine согласована на уровне документации, но сам движок ещё не реализован.
+ModuleRPG остаётся на стадии **M0**. В runtime реализован ограниченный Item Profile catalog: NeoForge Item Data Map → типизированный Codec → immutable, revisioned snapshot per `MinecraftServer`. Каталог читается после initial server startup и datapack reload. Проверены пустая публикация, удаление записей и сохранение LKG при контролируемой ошибке на границе сборки/публикации.
 
-Пользовательские integrated-server smoke tests подтвердили initial publication, reload и per-server isolation. Дополнительно PR #19 и #20 добавили и подтвердили GameTestServer lifecycle: effective catalog, реальный world-datapack reload, изменение профиля, удаление одной/всех записей, empty snapshot publication и LKG retention при контролируемой ошибке publication boundary. Это не подтверждает готовность полного Data Pipeline или RPG runtime.
+Это рабочий и тестируемый вертикальный срез инфраструктуры данных, но **не полный Data Pipeline и не RPG runtime**. Formula Engine, Definition/Profile/Instance runtime, Scanner, multi-source merge, persistence, combat, progression и UI пока отсутствуют.
 
-## 2. Техническая база
+## 2. Проверенная Git-база и PR history
 
-| Компонент | Текущее значение |
+- `main` на момент аудита: `473638a81039c7d09dc498aa00b4ca67a4dcaf59`.
+- PR #24: `merged=true`, merge commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59`; локальный `HEAD` совпадает.
+- После контрольной точки PR #20 в main вошли четыре PR: #21, #22, #23 и #24.
+- В полном списке PR репозитория на момент аудита открытых PR нет. PR #13 — намеренный revert PR #12; он закрыт без merge как самостоятельный PR. Остальные перечисленные PR #1–#24 имеют подтверждённый merge status, кроме этого revert.
+- PR #21 — документационная синхронизация после PR #20.
+- PR #22 — документационный baseline ID/schema/value/validation/provenance.
+- PR #23 — JVM tests реального production `ItemRpgProfile.CODEC`.
+- PR #24 — startup publication seam и GameTest успешной пустой публикации.
+
+## 3. Техническая база
+
+| Компонент | Значение в репозитории |
 |---|---|
 | Minecraft | 26.4.1 |
 | NeoForge | 26.4.1.5-beta |
 | Java toolchain | 25 |
 | Gradle Wrapper | 9.2.1 |
 | ModDevGradle | 2.0.151 |
-| Mod ID / version | `modulerpg` / `0.1.0` |
-| Java package | `dev.modulerpg` |
-| Git default branch | `main` |
+| mod id / version | `modulerpg` / `0.1.0` |
+| group / package | `dev.modulerpg` |
+| основной branch | `main` |
 
-Версии платформы зафиксированы как текущая проектная база. Их обновление требует отдельной проверки совместимости; само наличие более новой версии плагина не является основанием для автоматического обновления.
+Проверены `build.gradle`, `gradle.properties`, wrapper properties и дерево исходников. Версии не менялись в PR #21–#24. В Gradle подключены NeoForge Test Framework и JUnit Jupiter; GameTestServer run configuration включён. В дереве нет workflow-файлов GitHub Actions, поэтому CI-проверки не подтверждены и настроенный CI workflow в текущем дереве не обнаружен.
 
-## 3. Что фактически реализовано
+## 4. Что реализовано в коде
 
-- Минимальный NeoForge entrypoint в `ModuleRPG.java`.
-- M0 source prototype: `ItemRpgProfile` Codec, Item Data Map и immutable snapshot per `MinecraftServer` с очисткой при остановке сервера.
-- PR #14 исправил initial publication через `ServerStartedEvent`; datapack reload выполняется через `TagsUpdatedEvent.ServerDataLoad` / `LOWEST`.
-- PR #15 убрал hardcoded diamond-sword lookup: publisher обходит `BuiltInRegistries.ITEM` и включает только entries с явным Item Data Map profile. Snapshot детерминирован по namespaced ID; fixtures — diamond sword и iron sword.
-- Gradle-конфигурация с Java toolchain 25.
-- Подключение `src/main/templates` к main resources.
-- Подстановка Gradle properties в `META-INF/neoforge.mods.toml` через `processResources`.
-- Начальная локализация RU/EN.
-- Успешная локальная команда `clean build` — подтверждена разработчиком 2026-12-28.
-- Успешная локальная команда `clean runClient`: NeoForge обнаружил ModuleRPG 0.1.0, выполнил bootstrap, клиент загрузил мир и штатно завершился — подтверждено разработчиком 2026-12-28.
+### 4.1 M0 Item Profile source
 
-- Подключён NeoForge Test Framework как отдельная зависимость и добавлен первый GameTest начального effective item-profile catalog; `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, тест обнаружен и получил `PASSED`.
-- PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`; локальная `main` подтверждена разработчиком чистой и синхронизированной.
-- PR #20 слит в `main` (`ba5160ece67d4489e6350db1d88b08923cc85d72`): временный world-datapack reload fixture проверяет удаление одной записи, полный empty catalog, LKG failure injection и восстановление встроенного каталога. Локально подтверждены `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, `m0_item_profile_datapack_reload_lifecycle` — `PASSED`.
+- `ItemRpgProfile` — Java record с явным Codec.
+- Обязательные поля: `base_damage` (finite, >= 0) и `attack_speed` (finite, > 0).
+- `ItemRpgDataMaps` регистрирует Data Map для `Registries.ITEM`.
+- Встроенный datapack содержит профили diamond sword и iron sword.
+- `ProfileSnapshotLifecycle` обходит зарегистрированные предметы и включает только эффективные записи Data Map; порядок по namespaced ID детерминирован.
+- Initial publication идёт через `ServerStartedEvent`; reload publication — через `TagsUpdatedEvent.ServerDataLoad` с LOWEST priority.
+- `ProfileSnapshotStore` использует `RevisionedSnapshotStore<MinecraftServer, ItemProfileSnapshot>`.
+- Snapshot копирует map, делает её immutable и сохраняет стабильный порядок.
+- При успешном пустом сборе публикуется пустой snapshot с новой revision.
+- При RuntimeException до успешной публикации предыдущий snapshot остаётся активным; при неудачной первой сборке snapshot не появляется.
+- При остановке сервера per-server snapshot очищается.
 
-## 4. Что согласовано в документации, но ещё не реализовано
+### 4.2 Тестовая база
 
-- Data-driven профили предметов и существ, Scanner/Classifier.
-- Типизированный Formula Engine с декларативным AST, вложенными выражениями, скобками и свободным порядком стадий.
-- Контролируемый Core набор математических операций; сторонние авторы не регистрируют произвольные операции.
-- Типовая/числовая безопасность, семантические предупреждения, explain trace, atomic publish и сохранение последнего корректного snapshot.
-- Formula Builder, использующий ту же модель и валидацию, что и runtime.
-- Общие контракты характеристик, ресурсов, боя, эффектов, лута и прогрессии.
+JVM tests присутствуют для:
+- generic revisioned store: sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrency, missing owner;
+- immutable/defensive ItemProfileSnapshot и детерминированного порядка;
+- production ItemRpgProfile Codec: round-trip, обязательность полей, неверные типы, finite/sign constraints, NaN и ±Infinity.
 
-Актуальный источник правил Formula Engine: [FORMULA_ENGINE.md](FORMULA_ENGINE.md). Решения D-074—D-082 зафиксированы в [DECISIONS.md](DECISIONS.md).
+NeoForge GameTests присутствуют для:
+- начального effective catalog (diamond/iron sword присутствуют, apple без Data Map отсутствует);
+- реального world-datapack reload: override профиля, удаление одной записи, удаление всех записей и empty snapshot;
+- controlled collector failure на production publication boundary с проверкой сохранения прежнего snapshot/revision;
+- initial-publication entry point с успешным пустым collector после очистки per-server store, проверка revision 1 и восстановление исходного snapshot.
 
-## 5. Что ещё не реализовано в runtime
+## 5. Подтверждённые проверки
 
-- Полный Data Pipeline: агрегация нескольких источников, schema/version handling, source priorities, field-level merge, диагностика и полный lifecycle snapshot. Наличие узкого Data Map prototype не означает реализацию полного loader/pipeline.
-- Scanner/Classifier.
-- Formula/Modifier Engine и explain trace.
-- RPG-профили и экземпляры предметов/существ.
-- Характеристики, ресурсы, эффекты и боевой pipeline.
-- Сопротивления, стихии и конверсия урона.
-- Редкости, аффиксы/суффиксы, руны, сокеты и сеты.
-- Лут, прогрессия, мастерство и мутации.
-- HUD, tooltip, команды, GUI и публичный RPG API.
+**Пользовательские локальные результаты, предоставленные в этой истории:**
 
-## 6. Проверки и ограничения достоверности
+| Проверка | Результат | Что доказывает |
+|---|---|---|
+| `clean build` | BUILD SUCCESSFUL | Компиляция и сборка bootstrap на целевой среде |
+| `clean runClient` | BUILD SUCCESSFUL | Клиент загружается, мир открывается и штатно закрывается |
+| Integrated-server smoke test PR #15 | успешный лог | initial/reload publication, два профиля, per-server isolation |
+| PR #16 `clean test`, `clean build` | BUILD SUCCESSFUL | JVM snapshot contracts |
+| PR #18 `clean test`, `clean build` | BUILD SUCCESSFUL | empty/LKG publisher unit contracts |
+| PR #19 `clean test`, `runGameTestServer` | BUILD SUCCESSFUL; GameTest PASSED | initial effective catalog |
+| PR #20 `clean test`, `runGameTestServer` | BUILD SUCCESSFUL; GameTest PASSED | реальный datapack reload lifecycle и controlled LKG |
+| PR #23 `clean test` | BUILD SUCCESSFUL | production Codec constraints |
+| PR #24 `clean test` | BUILD SUCCESSFUL | unit suite после добавления startup-path test seam |
+| PR #24 `runGameTestServer` | BUILD SUCCESSFUL; оба ModuleRPG GameTests PASSED; все 3 required tests passed | datapack lifecycle и initial empty publication path |
 
-**Подтверждено разработчиком:** Java 25 как Gradle JVM, Gradle 9.2.1, clean build, clean runClient, `clean test`, `clean build` для PR #18 и `runGameTestServer` для PR #19/#20. Integrated-server logs подтвердили initial/reload publication и per-server isolation; GameTestServer подтвердил effective catalog и расширенный datapack reload lifecycle.
+В PR #24 лог содержит ожидаемый `IllegalStateException: Expected GameTest collection failure` из теста PR #20. Это намеренная failure injection; после неё тест получил PASSED, LKG сохранился, GameTest suite завершился успешно.
 
-**Не проверено:**
-- обычный dedicated server через `runServer`;
+**Не запускалось повторно во время аудита.** Результаты выше считаются подтверждёнными по логам, предоставленным разработчиком, а не по новому запуску в ходе аудита.
+
+## 6. Ограничения проверок — не преувеличивать
+
+Не подтверждены:
+- fresh server boot с реально пустым effective Data Map. PR #24 очищает snapshot store и передаёт пустой collector в тот же production startup entry point; уже загруженные Data Map resources не меняются;
+- реальный отказ полного Minecraft resource reload. LKG проверен deterministic failure injection на publication boundary; malformed individual Data Map resource в NeoForge может быть обработан без abort всего reload;
+- обычный dedicated `runServer`;
 - CI build/test;
-- полный Data Pipeline/RPG runtime;
-- совместимость с внешними модами;
-- производительность, миграции и сохранение runtime-состояний.
+- совместимость с произвольным набором сторонних модов;
+- производительность, persistence, migration и restart recovery;
+- полный multi-source Data Pipeline и все RPG gameplay systems.
 
-**Результат M0 smoke test:** `minecraft:diamond_sword` (`base_damage=7.0`, `attack_speed=1.6`) и `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`) опубликованы в snapshot. Для каждого нового server instance initial revision равна 1; после `/reload` — revision 2. Несколько последовательных открытий обоих миров подтвердили независимость revision. Подробности — в `VERIFICATION.md`.
+## 7. Что пока не реализовано
 
-Gradle выводил предупреждение о deprecated features, потенциально несовместимых с Gradle 10. Источник предупреждения отдельно не исследован. Ошибка запуска под Java 27 была устранена переключением Gradle на Java 25; это не является текущей ошибкой проекта.
+- самостоятельная Definition/Profile/Instance runtime model;
+- schema migration и ModuleRPG-owned persistent formats;
+- source provenance/diagnostic index beyond текущего Codec error reporting;
+- structural/semantic validation layer и стабильные diagnostic codes;
+- Built-in/Owner Mod/Datapack/Generated/Overrides/Review aggregation и field-level merge;
+- Scanner/Classifier;
+- Formula Engine/Builder;
+- характеристики, ресурсы, эффекты, combat pipeline, monster scaling, loot, progression, HUD, GUI, commands и публичный API.
 
-## 7. Следующий этап
+Текущие `base_damage` и `attack_speed` только декодируются и публикуются. Их окончательная игровая семантика, единицы и связь с vanilla attributes не утверждены и не реализованы.
 
-Следующий технический шаг — реализовать и протестировать минимальные ID/schema/value/validation/diagnostic contracts по [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md), не переходя пока к Scanner/Generated/Overrides/Review или универсальному merge engine. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Остаются initial-empty catalog GameTest на первом server load, реальный полный resource-reload failure, ordinary dedicated `runServer` и CI.
+## 8. Документационные несоответствия, исправляемые этим аудитом
 
-После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
+До этого аудита README, AUDIT и ROADMAP продолжали ссылаться на PR #21/#20 как на последнюю базу; AUDIT не учитывал PR #22–#24; CHANGELOG помечал уже слитые PR #23/#24 как Unreleased; некоторые testing/status summaries не отражали результат PR #24. Эти несоответствия синхронизируются текущим audit PR. Исторические технические заметки сохраняются, но их статусы и последующие результаты должны быть явно различимы.
+
+## 9. Следующий технический этап
+
+Следующий runtime PR должен быть существенным, но ограниченным срезом: **минимальная типизированная Definition/Profile/Instance model + идентификаторы + базовая валидация/диагностика + полный набор unit tests**. Текущий Item Profile Data Map lifecycle не следует ломать или преждевременно заменять. Scanner, multi-source merge, persistence и GUI не входят в этот срез, пока контракты не доказаны.
+
+Перед кодом нужно согласовать точные границы: какие Definition types реально вводятся первыми, что является immutable definition, что относится к instance state, какие ID-типы необходимы для compile-time safety, какие поля обязательны и где проходит граница blocking errors vs advisory diagnostics. `M0_DATA_CONTRACT.md`, `ENTITY_MODEL.md` и `DECISIONS.md` — исходная база; их baseline не становится подтверждённым решением автоматически.
+
+## 10. Журнал и следующий аудит
+
+- Точка синхронизации: PR #24 / main SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59`.
+- PR #21–#24 — четыре merge после предыдущей точки PR #20.
+- Полный аудит выполнен досрочно по прямому запросу пользователя.
+- Следующий полный аудит — после следующих 10 успешно слитых PR, считая audit PR #25 первым в новом интервале (ориентир PR #34 при последовательной нумерации).
+- Между полными аудитами каждый существенный runtime/test/contract change записывается в `DEVELOPMENT_LOG.md` и отражается в затронутой профильной документации и CHANGELOG.
 
 ---
-Этот документ фиксирует факты и проверяемый статус. Для правил проектирования используются SPEC и профильные документы; для принятых решений — DECISIONS. Старые формулировки из прежних аудитов не являются источником истины.
-
-
-## 8. Правило периодического аудита
-
-Полный аудит актуальности репозитория выполняется после каждых 10 успешно слитых PR. Точка отсчёта этого интервала — PR #20; следующий полный аудит выполняется после следующих 10 фактических merge независимо от номеров PR (ориентир — PR #30, если все PR #21–#30 будут слиты). Между полными аудитами документация обновляется вместе с каждым существенным изменением кода/контрактов. В аудит входят README, индекс, roadmap, changelog, архитектурные и профильные документы, фактическое состояние кода, PR/merge history, версии платформы и подтверждённые проверки.
+Этот документ фиксирует проверяемые факты на указанном commit. Проектные намерения и будущие механики описаны в SPEC и профильных документах; они не являются свидетельством реализации.
