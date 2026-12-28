@@ -1,4 +1,4 @@
-> **Актуальный статус PR #37 (2026-12-28):** локальные `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` подтверждены как `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests прошли (framework: `All 11 required tests passed`). Дополнительно вручную подтверждён disk-backed persistence smoke на dedicated `runServer`: после штатных `save-all` / `stop` и повторного запуска того же `run/world` сундук сохранил 5 алмазов уровня 37, а инвентарь игрока после повторного запуска — 2 алмаза уровня 23. PR #37 остаётся открытым до merge. Детали и точные границы — ниже и в [TESTING.md](TESTING.md).
+> **Актуальный статус на main (2026-12-28; PR #37 merged):** `main` = `${head}`. Persistent Item Instance State schema v1, strict integer Codec, controlled single-item mutation и safe inventory transaction реализованы. Локально подтверждены `clean test` и `runGameTestServer`; все 10 ModuleRPG GameTests прошли (framework: `All 11 required tests passed`). Ручной dedicated-server stop/restart smoke подтвердил state в сундуке (count 5 / level 37) и инвентаре игрока (count 2 / level 23). Network synchronization/client projection и явный runtime server-authority guard ещё не реализованы. Item level остаётся provisional и не влияет на gameplay/balance. Подробности — [AUDIT.md](AUDIT.md), [TESTING.md](TESTING.md) и [VERIFICATION.md](VERIFICATION.md).
 
 ---
 
@@ -285,7 +285,7 @@ PR #35 adds a container-level operation above the low-level ItemStack mutation s
 **Limit:** generic `Container` implementations are expected to provide synchronous slot semantics. `ROLLBACK_FAILED` explicitly reports that restoration could not be confirmed; it must not be treated as an ordinary safe rejection. This layer does not implement player interaction/UI, network synchronization, migration or gameplay effects.
 
 
-## PR #37 — player inventory, drop/pickup and disk-backed restart smoke (verified; PR open)
+## PR #37 — player inventory, drop/pickup and disk-backed restart smoke (merged to main)
 
 - The player-inventory GameTest runs the production inventory transaction service against a ticking survival `GameTestPlayer`, verifying the source remainder (count 3, level 7) and the changed single item (count 1, level 9) in the destination slot.
 - The drop/pickup GameTest uses the exact NeoForge 26.4.x `Player.drop(toDrop, true, Prediction.SERVER_ONLY)` path, checks the spawned `ItemEntity` component, and waits for normal pickup into the player inventory.
