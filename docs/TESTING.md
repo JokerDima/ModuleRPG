@@ -232,3 +232,14 @@ Run after fetching the branch:
 Developer confirmed ` .\gradlew.bat clean test` and ` .\gradlew.bat runGameTestServer` as `BUILD SUCCESSFUL` on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta. Four ModuleRPG GameTests passed, including `m0_item_instance_state_container_save_load`. This test captures a chest with NeoForge BlockSnapshot, recreates its BlockEntity from serialized data, restores it in the active GameTest world, and checks extraction/remainder/second-container transfer. JVM Codec tests reject fractional integer values and 32-bit overflow while accepting integral numeric values.
 
 **Boundary:** this does not write chunk/world data to disk, stop the server process, or reopen a world. Disk-backed restart persistence remains unverified. Network synchronization, migration and gameplay mutation remain separate tasks.
+
+
+## PR #33 — controlled Item Instance State mutation (verification pending)
+
+- Add a typed mutation result with explicit rejection reasons.
+- Add a controlled item-level adjustment operation. All validation and overflow checks occur before stack mutation.
+- A successful operation changes exactly one item. If the source stack contains multiple items, one item is split and receives the new state while the remainder retains its original state.
+- Rejected operations leave the source stack and component unchanged. Covered rejection cases include empty source, missing state, zero delta, level below one and integer overflow.
+- Add a GameTest covering multi-item isolation, single-item mutation, component compatibility and failure atomicity.
+- **Verification pending:** local compile, JVM tests and GameTests have not yet been run for this PR.
+- Scope excludes inventory-slot replacement/transaction orchestration, network synchronization, progression rules, migration and gameplay effects.
