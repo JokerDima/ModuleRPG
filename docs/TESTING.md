@@ -1,3 +1,34 @@
+## PR #37 — player inventory, item-entity lifecycle and disk persistence (verified; PR open)
+
+Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- All 10 ModuleRPG GameTests PASSED; Test Framework summary: `All 11 required tests passed` (10 ModuleRPG tests plus one Minecraft default test).
+
+New GameTests:
+
+- `m0_item_instance_state_player_inventory_transaction`: runs the production inventory transaction service against a ticking survival `GameTestPlayer`; verifies count 3 / level 7 remains in the source slot and count 1 / level 9 is placed in the destination slot.
+- `m0_item_instance_state_drop_pickup`: calls `Player.drop(toDrop, true, Prediction.SERVER_ONLY)`, verifies the spawned `ItemEntity` retains the exact component, then waits for normal vanilla pickup and verifies the component on the player inventory stack.
+
+### Dedicated-server disk persistence smoke — manually completed
+
+This is a manual stop/restart smoke test, separate from GameTests and the in-memory BlockSnapshot serialization test.
+
+1. The dedicated server ran from the project's `run` directory and loaded world `world`.
+2. The chest at absolute coordinates `(0, 100, 0)` contained 5 diamonds with `schema_version: 1, item_level: 37`.
+3. **First restart cycle:** the server received `save-all` at 22:55:11 and `stop` at 22:55:23. Logs show `Saving players`, `Saving worlds` and chunk saves for overworld, Nether and End. After reconnecting at 22:56:12, `/data get block 0 100 0 Items` at 22:56:44 still returned count 5 / level 37.
+4. **Second restart cycle:** two diamonds with `schema_version: 1, item_level: 23` were issued to the player at 22:58:05. The world was saved at 22:58:12 and the server stopped at 22:58:16. A new `.\\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` and reached `Done` at 22:58:39. After reconnecting at 22:58:43, `/data get entity @s Inventory` at 22:58:48 returned count 2 / level 23.
+
+**Result:** persistent Item Instance State was observed on both a chest-held ItemStack and a player-inventory ItemStack after a clean dedicated-server process stop and reopening the same world.
+
+**Evidence boundary:** this is a manually observed local dev smoke, not an automated disk test. It covers the recorded chest and player inventory examples only; it does not prove arbitrary third-party Container behavior, crash recovery, backup restoration, migration, network sync or production multiplayer. The `runServer` Gradle task is long-running; do not require a `BUILD SUCCESSFUL` line while the server is intentionally running.
+
+**Environment note:** one startup emitted log-file deletion warnings because the client was still using shared files under `run/logs`. The server started and persistence checks succeeded. Stop both client and server before the next clean run to avoid shared-log contention.
+
+
+---
+
 ## PR #35 — Item Instance State inventory transaction (merged and locally verified)
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
