@@ -136,3 +136,12 @@
 - RuntimeException во время collection/publication логируется; предыдущий LKG сохраняется без увеличения revision.
 - Добавлены unit tests для empty snapshot, перехода populated → empty и failed initial build.
 - Локальные `.\gradlew.bat clean test` и `.\gradlew.bat clean build` подтверждены разработчиком: обе команды завершились с `BUILD SUCCESSFUL`.
+
+
+## [Unreleased] — 2026-12-28 — M0 NeoForge GameTest bootstrap
+
+- Инициализирован NeoForge Test Framework из ModuleRPG entrypoint с текущим ModContainer; версии платформы и Gradle-зависимости не менялись.
+- Добавлен первый enabled GameTest начального effective item-profile catalog: проверяет наличие diamond/iron sword profiles, их fixture values и отсутствие apple без Data Map entry.
+- Проверка читает snapshot активного GameTest server и не вызывает publisher напрямую.
+- Изменения кода и теста ещё не скомпилированы/не запущены в целевой среде; GameTestServer verification ожидается.
+- Реальный datapack /reload с удалением одной/всех Data Map entries не входит в этот первый срез и остаётся отдельной задачей.
