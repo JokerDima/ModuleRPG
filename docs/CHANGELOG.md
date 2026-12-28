@@ -2,7 +2,7 @@
 
 - Добавлен JVM test class `ItemRpgProfileCodecTest` для реального production Codec: valid round-trip, обязательность обоих полей, неверные типы, границы конечности и знака.
 - Проверяются NaN и ±Infinity для обоих числовых полей; нулевой `base_damage` разрешён, нулевой `attack_speed` запрещён.
-- Тесты пока добавлены в ветку, но локальное выполнение разработчиком ещё не подтверждено. Не считать их прошедшими до получения `clean test` результата.
+- Разработчик подтвердил `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
 
 ## [Unreleased] — 2026-12-28 — M0 data contract baseline
 
