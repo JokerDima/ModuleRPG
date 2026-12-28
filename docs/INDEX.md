@@ -10,7 +10,7 @@
 4. [DECISIONS.md](DECISIONS.md) — что подтверждено, что является baseline, а что ещё открыто.
 5. [SPEC.md](SPEC.md) — сводная функциональная спецификация.
 6. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
-7. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md) или [TESTING](TESTING.md).
+7. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [NEOFORGE_API_VERIFICATION](NEOFORGE_API_VERIFICATION.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md) или [TESTING](TESTING.md).
 8. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
 9. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — актуальный статус и подтверждённые результаты проверок.
 
@@ -22,6 +22,7 @@
 | [SPEC.md](SPEC.md) | Игровые правила, сущности, предметы, бой, прогрессия и конфигурация |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |
 | [DATA_PIPELINE.md](DATA_PIPELINE.md) | Архитектурный baseline M0: источники, scope, merge, Scanner, storage, snapshot, security и testing |
+| [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) | Проверка исходников точной NeoForge 26.4.1.5-beta: reload lifecycle, registries, Data Maps, storage, networking и GameTests |
 | [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие заметки M0, результаты независимого ревью, риски и вопросы для проверки |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
 | [BALANCE.md](BALANCE.md) | Математика характеристик, конверсия, бой, профили монстров и сценарный баланс |
@@ -54,6 +55,6 @@
 
 ## Текущее состояние
 
-На 2026-12-28 локально подтверждены Gradle build и запуск клиента с загрузкой мира на Java 25. Конфигурация build.gradle обрабатывает шаблон neoforge.mods.toml. runServer, GameTestServer и CI не проверены. RPG runtime пока не реализован. Следующий этап — M0 Data Pipeline; Formula Engine уже согласован документально, но ещё не реализован.
+На 2026-12-28 локально подтверждены Gradle build и запуск клиента с загрузкой мира на Java 25. Конфигурация build.gradle обрабатывает шаблон neoforge.mods.toml. runServer, GameTestServer и CI не проверены. RPG runtime пока не реализован. Архитектура M0 Data Pipeline зафиксирована; исходники NeoForge 26.4.1.5-beta частично проверены, но compile/runtime prototype, dedicated server и GameTests ещё не выполнены. Следующий шаг — минимальный вертикальный прототип. Formula Engine согласован документально, но ещё не реализован.
 
 Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.

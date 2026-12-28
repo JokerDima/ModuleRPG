@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Конкретные API и физические storage details остаются открытыми до exact-version verification.
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Часть API подтверждена по исходникам точной NeoForge 26.4.1.5-beta; compile/runtime prototype и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -36,7 +36,7 @@
 - Для singleplayer authoritative gameplay state остаётся на интегрированном сервере; клиентская часть не должна самостоятельно решать игровые правила.
 - Клиентские визуальные настройки хранить локально и не синхронизировать как игровые определения.
 
-**Не фиксировать путь/конкретный NeoForge API до проверки актуальных контрактов Minecraft 26.4.1 / NeoForge 26.4.1.5-beta.** Нужно отдельно проверить жизненный цикл datapack reload, доступность world save directory, серверный lifecycle, dedicated/integrated server, backup и права записи.
+**Частично подтверждено по exact-version исходникам:** `MinecraftServer#getDataStorage` относится к server-save scope, `ServerLevel#getDataStorage` — к scope конкретного измерения; `ServerAboutToStartEvent` наступает до загрузки серверных данных; для Scanner предпочтителен retained reload listener с `ListenerKey` и context-aware registry lookup. Подробности и ссылки: [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md). Физическую раскладку собственного файлового хранилища, backup/restore, права записи и dedicated/integrated behavior всё ещё нужно проверить прототипом.
 
 Открытый вопрос для спецификации: точная физическая раскладка каталогов для singleplayer, LAN и dedicated server. Критерий выбора — строгая изоляция миров/серверов, предсказуемый backup/restore и отсутствие записи клиентом в авторитетное серверное хранилище.
 
@@ -157,7 +157,7 @@
 - Ошибки отдельных независимых записей изолируются, но нельзя публиковать snapshot, если оставшийся граф ссылок/наследования неконсистентен.
 - Нужна чёткая политика границ изоляции: запись, профиль, namespace, набор взаимозависимых профилей, весь snapshot.
 - Snapshot получает generation/revision ID для диагностики, синхронизации и воспроизводимости.
-- Не выбирать заранее конкретный concurrency primitive; достаточно контрактов immutable snapshot + atomic publication. Реализацию выбирать после проверки lifecycle и потоков NeoForge.
+- Не выбирать заранее конкретный concurrency primitive; достаточно контрактов immutable snapshot + atomic publication. По exact-version исходникам доступен context-aware `SimplePreparableReloadListener`; его prepare/apply phases дают registry lookup и condition context. Точный момент/поток публикации и failure/LKG behavior подтвердить прототипом; см. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md).
 
 ## 10. Scanner и безопасность
 
@@ -267,7 +267,7 @@ Scanner должен быть read-only относительно реестро�
 
 ## 14. Предлагаемый порядок реализации после согласования контракта
 
-1. Уточнить lifecycle и физические области хранения на основании актуального API.
+1. Использовать уже подтверждённый exact-version reload lifecycle как baseline; прототипом уточнить prepare/apply publication, storage layout и dedicated/integrated behavior.
 2. Зафиксировать schema/ID и базовые DTO/value objects.
 3. Реализовать чистый decode + schema validation без filesystem side effects.
 4. Реализовать merge/priorities и provenance как отдельно тестируемый слой.

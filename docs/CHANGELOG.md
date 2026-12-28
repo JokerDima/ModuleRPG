@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — 2026-12-28 — NeoForge 26.4.1.5-beta API source verification
+
+- Добавлен `docs/NEOFORGE_API_VERIFICATION.md` с результатами сверки исходников точной NeoForge 26.4.1.5-beta (commit `827c61c`).
+- Подтверждены server reload listener lifecycle, `ContextAwareReloadListener`, dependency ordering с Data Maps, различия `worldRegistry`/`reloadableRegistry`, ограничения registry/Data Map sync, SavedData scopes, payload lifecycle и code-first GameTest Framework.
+- Отклонено использование `ServerAboutToStartEvent` как точки запуска Scanner: событие наступает до загрузки серверных данных.
+- `DATA_PIPELINE.md` и `M0_IMPLEMENTATION_NOTES.md` синхронизированы с частично подтверждёнными API.
+- Это source-level verification, не компилируемый прототип: build, reload, dedicated server и GameTests не запускались; runtime не реализован.
+
 ## [Unreleased] — 2026-12-28 — M0 Data Pipeline architecture synthesis
 
 - Добавлен docs/DATA_PIPELINE.md: сводный архитектурный baseline после четырёх независимых экспертных заключений.
@@ -76,5 +84,5 @@
 
 - Добавлен `M0_IMPLEMENTATION_NOTES.md`: рабочие архитектурные направления, риски, тестовая матрица, открытые вопросы и задания для независимого экспертного ревью.
 - Обновлён `INDEX.md`, чтобы заметки M0 были доступны как часть основного маршрута документации.
-- Окончательная спецификация `DATA_PIPELINE.md` намеренно не создаётся до проверки NeoForge lifecycle/API и сбора независимых экспертных заключений.
+- На момент подготовки PR #8 окончательная спецификация `DATA_PIPELINE.md` ещё не создавалась; это историческое состояние было superseded последующим PR #9 и exact-version API verification.
 - Runtime-код и build-конфигурация не менялись; технические предположения в заметках не считаются подтверждёнными API-контрактами.
