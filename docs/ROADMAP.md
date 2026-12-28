@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-28):** `main` SHA `${head}`, PR #37 merged. Подтверждены 10 ModuleRPG GameTests (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`) и ручной dedicated-server stop/restart smoke: chest stack count 5 / level 37 и player inventory stack count 2 / level 23 сохранились после повторного запуска того же `run/world`. Открыты network sync/client projection, runtime server-authority guard, schema migration policy и полный Data Pipeline.
+**Статус main (2026-12-28):** `main` SHA `d3ebe070c9b1e2294337ed839b237b072feb7a12`, PR #37 merged. Подтверждены 10 ModuleRPG GameTests (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`) и ручной dedicated-server stop/restart smoke: chest stack count 5 / level 37 и player inventory stack count 2 / level 23 сохранились после повторного запуска того же `run/world`. Открыты network sync/client projection, runtime server-authority guard, schema migration policy и полный Data Pipeline.
 
 ## Принципы планирования
 
