@@ -313,7 +313,7 @@ Scanner должен быть read-only относительно реестро�
 - vanilla combat и item attributes не изменяются;
 - Scanner, Generated, Review, Overrides, persistence, network sync и GameTests пока не реализованы;
 - отсутствие профиля не заменяет активный snapshot;
-- исправленный lifecycle не считается compile/runtime verified до повторной локальной сборки и проверки.
+- исправленный lifecycle прошёл пользовательский client/integrated-server smoke test на ветке PR #14: initial revision 1, reload revision 2, новые server instances снова revision 1; подробности в разделе 17 и `VERIFICATION.md`.
 
 
 ## 17. Результат первого локального smoke test и исправление lifecycle
@@ -328,5 +328,15 @@ Scanner должен быть read-only относительно реестро�
 
 Это подтверждает Data Map resource, чтение профиля после reload и per-server snapshot isolation в пределах выполненного сценария. Это **не** подтверждает initial publication.
 
-Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для первоначальной публикации и сохраняет `TagsUpdatedEvent.ServerDataLoad` / `LOWEST` для reload. Ожидаемая локальная проверка: initial revision 1, revision 2 после `/reload`, revision 1 в новом мире. До повторного запуска исправленный вариант остаётся непроверенным.
+Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для первоначальной публикации и сохраняет `TagsUpdatedEvent.ServerDataLoad` / `LOWEST` для reload.
+
+**Повторный пользовательский latest.log (2026-12-28, ветка PR #14) подтвердил:**
+- initial publication при запуске каждого integrated server: revision 1;
+- публикацию revision 2 после `/reload`;
+- ожидаемые значения профиля `minecraft:diamond_sword`: `base_damage=7.0`, `attack_speed=1.6`;
+- независимость двух миров и повторно открытых server instances: каждый новый экземпляр начинает с revision 1;
+- отсутствие прежнего сообщения `Skipping profile snapshot: no active server is available`;
+- штатную остановку integrated server.
+
+Итог: исправленный lifecycle прошёл client/integrated-server runtime smoke test. Это не подтверждает dedicated-server behavior, GameTests, CI или полный RPG runtime. В предоставленном логе нет отдельного вывода Gradle `BUILD SUCCESSFUL`, поэтому отдельная чистая сборка не заявляется.
 
