@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) будет содержать окончательные согласованные контракты.
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Конкретные API и физические storage details остаются открытыми до exact-version verification.
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -245,54 +245,25 @@ Scanner должен быть read-only относительно реестро�
 - клиент получает только предназначенные для него данные;
 - отсутствие RPG-профиля сохраняет vanilla-поведение.
 
-## 13. Предлагаемое распределение независимого ревью между агентами
+## 13. Результаты независимого экспертного ревью
 
-Если доступны другие агенты, лучше дать им независимые задания и попросить не редактировать репозиторий, а вернуть анализ с источниками, рисками и конкретными рекомендациями. Я буду интегратором и отвечу за итоговую согласованность.
+Получены и сопоставлены четыре независимых заключения: DeepSeek, Qwen, Gemini и ChatGPT. Их выводы интегрированы в [DATA_PIPELINE.md](DATA_PIPELINE.md).
 
-### Агент A — NeoForge/Minecraft lifecycle и API
-Проверить актуальные официальные API Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
-- datapack/resource reload lifecycle;
-- registry availability и безопасный момент сканирования;
-- world/server save storage;
-- integrated vs dedicated server;
-- server-to-client sync boundaries;
-- актуальные механизмы persistence для ItemStack, entity, player и world.
-Не предлагать устаревшие API от Forge/NeoForge старых версий без явного предупреждения. Результат: конкретные API/классы/события с официальными ссылками, lifecycle diagram и ограничения.
+Общий консенсус:
+- Generated — производные данные Scanner, Overrides — пользовательское намерение, которое Scanner не изменяет, Review — очередь кандидатов/решений.
+- Серверные изменяемые данные изолируются по world/server scope; integrated server и dedicated server authoritative.
+- Runtime получает immutable snapshot; публикация атомарна, при ошибке сохраняется совместимый last-known-good.
+- Нужны provenance, orphan preservation, schema migrations, resource limits, safe filesystem operations и unit-first testing.
+- Scanner не исполняет произвольный код сторонних модов и не пишет в их данные.
 
-### Агент B — Data architecture и storage model
-Независимо спроектировать:
-- разделение source layers и world/server/client scopes;
-- folder layout;
-- precedence и field-level merge;
-- generated/overrides/review;
-- provenance;
-- поведение при исчезновении мода;
-- миграции и backup.
-Результат: альтернативная модель, сравнение с текущей и перечень компромиссов/неочевидных edge cases.
+Ключевые расхождения и принятый подход:
+- Не использовать один общий линейный приоритет для всех механизмов. Datapack packs сохраняют штатную семантику Minecraft; собственный field-level patch в первую очередь применяется к server/world Overrides поверх базового профиля.
+- Не считать namespace ownership автоматическим приоритетом Owner Mod profile над Built-in.
+- Не применять каждый Generated candidate автоматически: допуск определяется явной policy; неоднозначное попадает в Review.
+- Не фиксировать один NeoForge event как универсальную точку готовности всех registry/datapack/tag inputs. Lifecycle проверяется на точной целевой версии.
+- Разделять in-memory atomic snapshot publication и filesystem atomic persistence.
 
-### Агент C — Validation, security и reliability
-Провести threat/reliability review:
-- JSON/schema validation;
-- path traversal и filesystem boundaries;
-- лимиты размера/глубины/сложности;
-- reference graph/cycles;
-- failure isolation;
-- immutable snapshot/atomic publish;
-- last-known-good и recovery после crash;
-- миграции и повреждение данных.
-Результат: список угроз по severity, обязательные инварианты и тест-кейсы.
-
-### Агент D — Testing и developer experience
-Проверить, как тестировать M0:
-- чистые unit tests без запуска Minecraft;
-- fixtures для datapack/JSON;
-- GameTests/integration tests;
-- тесты на два мира/сервера;
-- diagnostics/inspect/validate/rebuild commands;
-- минимальный vertical slice M0.
-Результат: тестовая матрица, рекомендуемая последовательность реализации и Definition of Done.
-
-**Правила для всех агентов:** не менять код/документы, не считать предположения фактами, указывать версии и ссылки на источники, отмечать неизвестное, предлагать конкретные тесты. Если два варианта равнозначны — описать критерии выбора, а не навязывать один.
+Технические утверждения моделей о конкретных API, payload limits, GameTest model и lifecycle не считаются подтверждёнными только на основании ответов. Их нужно проверить по исходникам/артефактам Minecraft 26.4.1 и NeoForge 26.4.1.5-beta.
 
 ## 14. Предлагаемый порядок реализации после согласования контракта
 
@@ -309,7 +280,7 @@ Scanner должен быть read-only относительно реестро�
 
 Не начинать с GUI, полного Formula Builder, сложного Scanner или всех RPG-профилей сразу. Сначала доказать надёжность data pipeline на небольшом вертикальном срезе.
 
-## 15. Открытые вопросы перед окончательной DATA_PIPELINE.md
+## 15. Открытые вопросы, оставшиеся после экспертного ревью
 
 1. Точная физическая раскладка файлов и scope для singleplayer/LAN/dedicated server.
 2. Политика конфликтов между несколькими datapack одинакового уровня и взаимодействие с vanilla pack priority.
