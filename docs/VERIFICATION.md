@@ -77,3 +77,24 @@ Gradle сообщил о deprecated features, которые могут быть
 Это подтверждает исправленную initial publication, reload publication и per-server snapshot isolation в клиентском/integrated-server сценарии. Лог подтверждает фактический запуск изменённого кода, но отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build отдельно здесь не заявляется.
 
 **По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
+
+
+## Универсальный каталог Item Profiles — PR на проверке
+
+**Статус:** код добавлен в ветку `feat/universal-item-profile-catalog-2026-12-28`; локальный запуск пользователем ещё не выполнен.
+
+Изменения:
+- publisher обходит весь зарегистрированный `BuiltInRegistries.ITEM`;
+- в snapshot попадают только registry entries с ModuleRPG Item Data Map;
+- тестовые данные содержат diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`);
+- snapshot сортирует namespaced IDs и предоставляет immutable map с детерминированным порядком;
+- startup/reload lifecycle и per-server store не менялись.
+
+**Не заявляется:** compile success, runtime success, dedicated-server support или GameTest pass для текущего PR. Использование registry iteration API должно быть подтверждено локальной сборкой целевой NeoForge 26.4.1.5-beta.
+
+Сценарий проверки и ожидаемые строки:
+- initial publish: revision 1, 2 item profiles;
+- в логе есть записи для `minecraft:diamond_sword` и `minecraft:iron_sword` с ожидаемыми значениями;
+- после `/reload`: revision 2, 2 item profiles;
+- новый мир начинает с revision 1;
+- предметы без Data Map в snapshot не перечисляются.
