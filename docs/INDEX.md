@@ -12,7 +12,7 @@
 6. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
 7. Профильный документ задачи: [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md) или [TESTING](TESTING.md).
 8. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-9. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — состояние репозитория и результаты проверок.
+9. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — актуальный статус и подтверждённые результаты проверок.
 
 ## Карта документов
 
@@ -53,6 +53,6 @@
 
 ## Текущее состояние
 
-На 2026-12-28 локально подтверждены Gradle build и запуск клиента с загрузкой мира на Java 25. Конфигурация build.gradle обрабатывает шаблон neoforge.mods.toml. runServer и GameTestServer не проверены. RPG runtime пока не реализован.
+На 2026-12-28 локально подтверждены Gradle build и запуск клиента с загрузкой мира на Java 25. Конфигурация build.gradle обрабатывает шаблон neoforge.mods.toml. runServer, GameTestServer и CI не проверены. RPG runtime пока не реализован. Следующий этап — M0 Data Pipeline; Formula Engine уже согласован документально, но ещё не реализован.
 
 Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.
