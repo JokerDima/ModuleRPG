@@ -55,6 +55,37 @@ class RevisionedSnapshotStoreTest {
     }
 
     @Test
+    void successfulEmptyCatalogReplacesPreviousNonEmptySnapshot() {
+        RevisionedSnapshotStore<String, CatalogSnapshot> catalogStore =
+                new RevisionedSnapshotStore<>(CatalogSnapshot::revision);
+
+        CatalogSnapshot populated = catalogStore.publishNext(
+                "world-a",
+                revision -> new CatalogSnapshot(revision, java.util.Map.of("minecraft:diamond_sword", "profile"))
+        );
+        CatalogSnapshot empty = catalogStore.publishNext(
+                "world-a",
+                revision -> new CatalogSnapshot(revision, java.util.Map.of())
+        );
+
+        assertEquals(1L, populated.revision());
+        assertEquals(2L, empty.revision());
+        assertTrue(empty.itemProfiles().isEmpty());
+        assertSame(empty, catalogStore.get("world-a").orElseThrow());
+    }
+
+    @Test
+    void failedInitialBuildDoesNotCreateSnapshot() {
+        assertThrows(IllegalStateException.class, () ->
+                store.publishNext("world-a", revision -> {
+                    throw new IllegalStateException("synthetic initial build failure");
+                })
+        );
+
+        assertTrue(store.get("world-a").isEmpty());
+    }
+
+    @Test
     void mismatchedFactoryRevisionIsRejectedWithoutReplacingSnapshot() {
         TestSnapshot original = store.publishNext("world-a", TestSnapshot::new);
 
@@ -96,4 +127,6 @@ class RevisionedSnapshotStoreTest {
     }
 
     private record TestSnapshot(long revision) {}
+
+    private record CatalogSnapshot(long revision, java.util.Map<String, String> itemProfiles) {}
 }

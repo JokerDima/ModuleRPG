@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter подключён для JVM unit tests; первые тесты snapshot publication добавлены в текущую ветку. Локальный прогон этой ветки ещё не подтверждён. GameTests/integration остаются отдельным уровнем.
+**Статус:** JUnit Jupiter подключён; JVM unit tests для revisioned snapshot contracts добавлены и локально подтверждены на main (PR #16). Новые publisher tests из текущей ветки прошли локальный прогон (`clean test` — `BUILD SUCCESSFUL`). Полная сборка также прошла (`clean build` — `BUILD SUCCESSFUL`). GameTests/integration остаются отдельным уровнем.
 
 ## 1. Принцип
 
@@ -113,3 +113,16 @@ The next publisher slice must cover the distinction between a successful empty r
 7. A later successful collection can publish normally after a failure.
 
 Use pure unit tests for the publication policy and failure injection. Use NeoForge integration/GameTests separately to verify that the effective Data Map view after initial load and /reload matches the publisher input. An empty map is a valid success value and must never be used as a proxy for failure.
+
+
+## M0 Item Data Map catalog publication — unit coverage added
+
+The publisher implementation now treats a successfully collected empty map as an authoritative catalog and publishes it as the next revision. Runtime collection and publication are guarded so a RuntimeException before successful publication is logged and leaves the previous snapshot untouched.
+
+Unit coverage added:
+- empty ItemProfileSnapshot is valid and immutable;
+- a successful empty catalog replaces a populated snapshot and advances revision;
+- a failed initial factory leaves the store without a snapshot;
+- existing failure-retention test verifies that a failed replacement keeps the exact previous snapshot.
+
+These are JVM unit tests. They do not prove the NeoForge Data Map loader's effective result or event ordering; that remains an integration/GameTest task.

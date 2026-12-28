@@ -425,6 +425,15 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - При ошибке существующий snapshot и его revision остаются без изменений. Если initial build завершился ошибкой, snapshot не появляется.
 - ModuleRPG читает итоговый Data Map после штатного применения NeoForge и не дублирует datapack merge/remove semantics.
 
-**Текущее расхождение реализации:** ProfileSnapshotLifecycle.publishSnapshot пока пропускает публикацию при profiles.isEmpty() и оставляет предыдущий snapshot. Это поведение не соответствует новому контракту и должно быть исправлено отдельным code PR. До этого момента empty-catalog/LKG behavior считается специфицированным, но не реализованным/не проверенным.
+**Состояние baseline и текущего исправления:** в main на момент создания этого code PR publisher пропускал публикацию при profiles.isEmpty() и оставлял предыдущий snapshot. В PR #18 этот guard удалён: успешный пустой каталог публикуется, а RuntimeException до публикации диагностируется с сохранением LKG. Исправление и новые unit tests локально проверены разработчиком: `clean test` и `clean build` завершились с `BUILD SUCCESSFUL`. NeoForge integration/GameTest проверка остаётся отдельной задачей.
 
 План тестов: empty initial publish; non-empty → empty; removal одного из нескольких entries; объект без Data Map; failed build после валидного snapshot сохраняет ту же ссылку/revision; failed initial build не создаёт snapshot; последующий успешный reload восстанавливает публикацию. Проверки publisher unit-level отделить от NeoForge GameTest проверки фактического применения Data Maps.
+
+
+## 2026-12-28 — Empty item-profile catalog publication implementation
+
+The publisher no longer treats profiles.isEmpty() as a failure. After successful registry/Data Map collection it always publishes the resulting immutable snapshot, including an empty one. This makes removal of all effective profiles observable to runtime consumers and prevents stale catalog entries from remaining active.
+
+Collection and publication are guarded against RuntimeException. If collection or snapshot creation fails before publication, the failure is logged and the previous per-server snapshot/revision remains active through the existing atomic RevisionedSnapshotStore behavior. A failed initial build leaves no snapshot.
+
+Unit tests now cover empty snapshot immutability, non-empty-to-empty replacement/revision advance and failed initial build. NeoForge integration/GameTest behavior remains unverified until separately run.

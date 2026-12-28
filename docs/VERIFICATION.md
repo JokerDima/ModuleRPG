@@ -103,36 +103,28 @@ Gradle сообщил о deprecated features, которые могут быть
 **Не проверено:** dedicated server / `runServer`, GameTestServer/GameTests, CI, LKG failure path и полный RPG runtime. Предметы без Data Map не перечислены в данном fixture-наборе; общий принцип их пропуска следует из кода publisher.
 
 
-## M0 revisioned snapshot contracts — JVM unit tests (PR pending)
-
-В текущей ветке добавлены:
-- JUnit Jupiter configuration для Gradle `test`;
-- `RevisionedSnapshotStore<K, V>` как pure-JVM owner-scoped revision store;
-- тесты revision sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrent publication;
-- тесты `ItemProfileSnapshot` на defensive copy, immutability и deterministic key order.
-
-**Статус проверки (2026-12-28):** первый запуск `clean test` под Java 27 завершился до конфигурации проекта с `Unsupported class file major version 71`. После переключения Launcher/Daemon JVM на Java 25.0.5.0.3 Gradle успешно сконфигурировал проект и выполнил `compileJava`, но `compileTestJava` выявил, что тестовый source set не видел Minecraft `Identifier`, подключённый ModDevGradle к main classpath. В PR добавлено явное наследование `main.compileClasspath` и `main.runtimeClasspath` для test source set. Исправление ожидает повторной локальной проверки; unit tests пока не считаются пройденными.
-
-Команды для проверки на Windows PowerShell:
-```powershell
-.\gradlew.bat clean test
-.\gradlew.bat clean build
-```
-
-Эта проверка не заменяет `runServer` или GameTestServer; она не запускает игровой клиент/сервер.
-
-
 ## M0 revisioned snapshot contracts — PR #16 merged
 
 **PR:** https://github.com/JokerDima/ModuleRPG/pull/16  
 **Merge commit:** 7bf5d96d598bc30e45f8b3b7c58b89ba881af2eb
 
 Разработчик подтвердил на Windows 11 / PowerShell:
-- .\gradlew.bat clean test — BUILD SUCCESSFUL.
-- .\gradlew.bat clean build — BUILD SUCCESSFUL.
+- `.gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.gradlew.bat clean build` — `BUILD SUCCESSFUL`.
 
 Проверены JVM unit contracts для revision sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrent publication, defensive copy, immutable snapshot map и deterministic ID ordering. Это не dedicated-server/GameTest verification.
 
-После merge разработчик обновил локальную main fast-forward до 7bf5d96 и повторно выполнил .\gradlew.bat clean build — BUILD SUCCESSFUL.
+После merge разработчик обновил локальную `main` fast-forward до `7bf5d96` и повторно выполнил `.gradlew.bat clean build` — `BUILD SUCCESSFUL`.
 
-**Следующий открытый runtime gap:** текущий publisher всё ещё не публикует пустой каталог (он сохраняет предыдущий snapshot при profiles.isEmpty()). Empty-catalog/LKG semantics описаны в отдельном следующем контракте; runtime fix и tests ещё не выполнены.
+## M0 empty item-profile snapshot publisher — PR #18 local JVM verification passed
+
+В ветке `fix/m0-empty-item-profile-snapshot-2026-12-28`:
+- publisher публикует пустой каталог после успешного сбора;
+- RuntimeException во время сбора/публикации диагностируется, предыдущий snapshot остаётся активным;
+- добавлены unit tests для пустого snapshot, перехода populated → empty и failed initial build.
+
+Разработчик подтвердил на Windows 11 / PowerShell:
+- ` .\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- ` .\gradlew.bat clean build` — `BUILD SUCCESSFUL`.
+
+В `compileJava` осталось предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокирует сборку. Это JVM unit/build verification, не запуск игрового клиента или сервера. Dedicated-server/GameTest проверка также остаётся открытой.

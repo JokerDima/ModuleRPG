@@ -125,5 +125,14 @@
 - Зафиксировано различие между успешным пустым каталогом и ошибкой построения snapshot.
 - Успешный пустой каталог должен публиковаться как новая revision; исчезнувшие эффективные Data Map entries не должны оставаться в snapshot.
 - LKG сохраняется только при фактической ошибке collection/validation/build; failed build не меняет snapshot и revision.
-- Документировано текущее расхождение prototype: publisher пока пропускает пустой каталог. Исправление и тесты вынесены в следующий code PR.
+- В следующем code PR реализована публикация успешного пустого каталога и безопасное сохранение LKG при RuntimeException; новые unit tests прошли локальный прогон: `clean test` и `clean build` завершились с `BUILD SUCCESSFUL`.
 - Только документация; runtime и build configuration не менялись.
+
+
+
+## [Unreleased] — 2026-12-28 — M0 empty item-profile snapshot publisher
+
+- Publisher публикует успешно собранный пустой каталог как новый immutable snapshot/revision.
+- RuntimeException во время collection/publication логируется; предыдущий LKG сохраняется без увеличения revision.
+- Добавлены unit tests для empty snapshot, перехода populated → empty и failed initial build.
+- Локальные `.\gradlew.bat clean test` и `.\gradlew.bat clean build` подтверждены разработчиком: обе команды завершились с `BUILD SUCCESSFUL`.
