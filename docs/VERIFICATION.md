@@ -120,3 +120,19 @@ Gradle сообщил о deprecated features, которые могут быть
 ```
 
 Эта проверка не заменяет `runServer` или GameTestServer; она не запускает игровой клиент/сервер.
+
+
+## M0 revisioned snapshot contracts — PR #16 merged
+
+**PR:** https://github.com/JokerDima/ModuleRPG/pull/16  
+**Merge commit:** 7bf5d96d598bc30e45f8b3b7c58b89ba881af2eb
+
+Разработчик подтвердил на Windows 11 / PowerShell:
+- .\gradlew.bat clean test — BUILD SUCCESSFUL.
+- .\gradlew.bat clean build — BUILD SUCCESSFUL.
+
+Проверены JVM unit contracts для revision sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrent publication, defensive copy, immutable snapshot map и deterministic ID ordering. Это не dedicated-server/GameTest verification.
+
+После merge разработчик обновил локальную main fast-forward до 7bf5d96 и повторно выполнил .\gradlew.bat clean build — BUILD SUCCESSFUL.
+
+**Следующий открытый runtime gap:** текущий publisher всё ещё не публикует пустой каталог (он сохраняет предыдущий snapshot при profiles.isEmpty()). Empty-catalog/LKG semantics описаны в отдельном следующем контракте; runtime fix и tests ещё не выполнены.

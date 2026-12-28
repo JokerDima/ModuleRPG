@@ -228,6 +228,39 @@ Reload должен быть повторяемым и безопасным. Р�
 
 Точная граница отказа (record/profile/dependency group/whole snapshot) задаётся schema dependency model и тестами.
 
+## 11.1 M0 Item Data Map snapshot semantics
+
+This subsection defines the first runtime contract for the registered-item profile catalog. It applies after NeoForge has successfully applied the effective Data Maps and the ModuleRPG collector has completed.
+
+### Successful empty catalog is authoritative
+
+- A successfully collected catalog containing zero RPG item profiles is a valid result, not a load failure.
+- Publish it as a new immutable empty snapshot and advance that server's revision.
+- This allows datapacks or configuration changes that remove every profile to take effect instead of leaving stale profiles active indefinitely.
+- The first successful empty load publishes revision 1 with an empty map. A later successful reload that is also empty publishes the next revision, just like any other successful reload.
+- A successful reload publishes its collected result even if it is equal to the previous contents. Content-hash-based revision suppression is not part of this initial contract.
+
+### Entry removal and objects without profiles
+
+- The snapshot contains only registry items for which the effective ITEM_PROFILE Data Map lookup returns a profile.
+- An item whose effective profile is absent is omitted. Runtime consumers must treat absence as “no ModuleRPG item profile” and preserve vanilla behavior.
+- When a previously present effective Data Map entry is removed by the active resource/datapack result, the next successful snapshot omits that item. It must not silently retain the previous entry.
+- ModuleRPG reads the effective Data Map result after NeoForge applies it; it does not parse Data Map JSON or reimplement datapack pack priority/removal semantics.
+
+### Failure and last-known-good behavior
+
+- An actual collection, decoding, validation, or snapshot-construction failure is different from a successful empty result.
+- If a previous snapshot exists, a failed build leaves that exact snapshot active: no partial publication and no revision increment.
+- If no snapshot exists yet, a failed initial build leaves the store empty; it must not fabricate a successful empty snapshot.
+- Failure must be diagnosed with a stable, actionable log/diagnostic message. The failure path must not be implemented as “if map is empty”.
+- A successful empty catalog replaces the previous non-empty snapshot. LKG is retained only when building the new result fails, not when the result is empty.
+
+### Publication boundary
+
+Collection and validation must finish before publication. Publication remains one atomic operation per server instance. Readers observe either the previous complete snapshot or the new complete snapshot; never a partially filled map.
+
+This is the contract for the next M0 implementation slice. It does not claim that the current prototype already implements empty-catalog publication or failure injection tests. Dedicated-server/GameTest coverage remains a separate integration gate.
+
 ## 12. Security и resource limits
 
 Все внешние данные считаются недоверенными, даже если поставляются модом/datapack.
