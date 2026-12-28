@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус (2026-12-28):** main SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59` после PR #24. Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и два ModuleRPG GameTests: effective catalog/datapack reload lifecycle и initial-publication path с пустым collector. Последний не подтверждает fresh server boot с реально пустым effective Data Map. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline и RPG runtime.
+**Статус (2026-12-28):** main SHA `fe982948fd0a4c64bcb4920ab7fe78992ac82354` после PR #26. Подтверждены `clean test`, `clean build` на ранних M0 срезах, `runClient`, integrated-server smoke tests и два ModuleRPG GameTests: effective catalog/datapack reload lifecycle и initial-publication path с пустым collector. Последний не подтверждает fresh server boot с реально пустым effective Data Map. PR #26 добавил и проверил первый самостоятельный typed Item Definition/validation slice. Не подтверждены обычный dedicated `runServer`, CI, полный multi-source Data Pipeline, Item Instance State и RPG runtime.
 
 ## Принципы планирования
 
@@ -42,7 +42,8 @@
 - [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (integrated-server smoke test; последующие GameTests PR #19/#20 дополнительно проверили каталог и controlled LKG publication-boundary failure).
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
-- [ ] Завершить типизированный Definition/Profile validation slice (PR #26 открыт; ожидает локального `clean test` и merge). Instance State остаётся отдельной задачей после согласования identity/persistence contracts.
+- [x] Первый типизированный Item Definition/Profile validation slice: отдельные ID-типы, Codec model, pure validator, structured diagnostics и JVM tests (PR #26 merged; `clean test` и regression `runGameTestServer` прошли). Это не полный Data Pipeline и не Instance State.
+- [ ] Спроектировать и реализовать Item Instance State отдельно после согласования identity/persistence/migration contracts.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
 - [ ] Приоритеты источников и field-level merge.
