@@ -57,7 +57,29 @@ class ItemRpgInstanceStateCodecTest {
     }
 
     @Test
-    void wrongFieldTypesAreRejected() {
+    void integralNumericValuesAreAcceptedAndEncodedAsIntegers() {
+        JsonObject input = new JsonObject();
+        input.addProperty("schema_version", 1.0);
+        input.addProperty("item_level", 7.0);
+
+        ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(JsonOps.INSTANCE, input)
+                .result()
+                .orElseThrow();
+
+        assertEquals(7, decoded.itemLevel());
+
+        JsonObject encoded = ItemRpgInstanceState.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
+                .result()
+                .orElseThrow()
+                .getAsJsonObject();
+
+        assertTrue(encoded.get("schema_version").getAsJsonPrimitive().isNumber());
+        assertEquals("1", encoded.get("schema_version").getAsJsonPrimitive().getAsString());
+        assertEquals("7", encoded.get("item_level").getAsJsonPrimitive().getAsString());
+    }
+
+    @Test
+    void wrongFieldTypesAndFractionalValuesAreRejected() {
         JsonObject wrongVersionType = new JsonObject();
         wrongVersionType.addProperty("schema_version", "1");
         wrongVersionType.addProperty("item_level", 7);
@@ -70,9 +92,14 @@ class ItemRpgInstanceStateCodecTest {
         fractionalLevel.addProperty("schema_version", 1);
         fractionalLevel.addProperty("item_level", 7.5);
 
+        JsonObject fractionalVersion = new JsonObject();
+        fractionalVersion.addProperty("schema_version", 1.5);
+        fractionalVersion.addProperty("item_level", 7);
+
         assertDecodeFails(wrongVersionType);
         assertDecodeFails(wrongLevelType);
         assertDecodeFails(fractionalLevel);
+        assertDecodeFails(fractionalVersion);
     }
 
     @Test
