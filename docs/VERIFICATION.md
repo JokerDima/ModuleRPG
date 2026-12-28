@@ -128,3 +128,24 @@ Gradle сообщил о deprecated features, которые могут быть
 - ` .\gradlew.bat clean build` — `BUILD SUCCESSFUL`.
 
 В `compileJava` осталось предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокирует сборку. Это JVM unit/build verification, не запуск игрового клиента или сервера. Dedicated-server/GameTest проверка также остаётся открытой.
+
+
+## M0 NeoForge GameTest bootstrap — pending local verification
+
+В отдельной ветке добавлены:
+- инициализация NeoForge Test Framework из ModuleRPG с использованием FrameworkConfiguration и текущего ModContainer;
+- enabled GameTest m0_item_profile_initial_effective_catalog, проверяющий опубликованный начальный snapshot: два ожидаемых item profiles и отсутствие apple без профиля;
+- использование существующего gameTestServer run configuration.
+
+Локальные команды Windows PowerShell:
+
+```powershell
+git fetch origin
+git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+**Статус на момент создания ветки:** исходники и документация добавлены; clean test и runGameTestServer ещё не запускались. Не считать GameTest реализованным/прошедшим до подтверждённого отчёта о фактическом обнаружении и успешном выполнении теста.
+
+Тест не меняет datapack во время работы и не проверяет /reload removal. Контролируемый datapack reload fixture для удаления одной записи и полного опустошения каталога остаётся следующим отдельным интеграционным шагом.
