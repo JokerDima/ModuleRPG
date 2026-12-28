@@ -1,3 +1,18 @@
+## 2026-12-28 — PR #31 merged: Item Instance State container serialization lifecycle
+
+PR #31 — Item Instance State container serialization lifecycle
+
+- PR #31 merged into `main`: https://github.com/JokerDima/ModuleRPG/pull/31
+- Merge commit / locally confirmed main HEAD: `30b86fc7561829571545fe89252dd3f5f4888d3e`; working tree clean and synchronized (`main...origin/main`).
+- Developer confirmed `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer`: both `BUILD SUCCESSFUL`.
+- Four ModuleRPG GameTests passed: `m0_item_instance_state_container_save_load`, `m0_item_instance_state_stack_lifecycle`, `m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`. Framework summary: `All 5 required tests passed`.
+- The LKG `Expected GameTest collection failure` log is intentional injection; the parent Item Profile lifecycle test passed.
+- A strict 32-bit integer Codec now rejects fractional and overflow values for `schema_version` and `item_level`, while accepting integral numeric values; JVM suite passed.
+- Container GameTest verifies chest BlockEntity serialization/recreation via NeoForge BlockSnapshot, in-world restoration, partial extraction, remainder state, and transfer to another container.
+- Evidence boundary: no disk-backed chunk/world save, process shutdown, or world reopen was tested. Network sync, schema migration, unique identity, and gameplay effects remain unimplemented/unverified.
+
+**Verification details:** strict integer Codec compile correction was applied on the PR branch after the first compile attempt failed due to generic lambda incompatibility in `Codec.of`. The replacement anonymous Codec compiled and passed the full local test commands. Earlier “PR #31 opened / verification pending” entry below is retained as historical context and superseded by this merge record.
+
 ## 2026-12-28 — PR #31 открыт: Item Instance State container serialization lifecycle
 
 - **Branch:** test/m0-item-instance-state-container-persistence-2026-12-28; base main 7499a5daaaaf1b1990e6d17b1180e7edfb1c49d7.
