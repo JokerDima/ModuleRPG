@@ -39,7 +39,8 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 - Успешная локальная команда `clean runClient`: NeoForge обнаружил ModuleRPG 0.1.0, выполнил bootstrap, клиент загрузил мир и штатно завершился — подтверждено разработчиком 2026-12-28.
 
 - Подключён NeoForge Test Framework как отдельная зависимость и добавлен первый GameTest начального effective item-profile catalog; `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, тест обнаружен и получил `PASSED`.
-- PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`; локальная `main` подтверждена разработчиком чистой и синхронизированной.\n- В ветке PR #20 добавлен временный world-datapack reload fixture для удаления одной записи, полного empty catalog и LKG failure injection; source compile/GameTest execution ещё не подтверждены.
+- PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`; локальная `main` подтверждена разработчиком чистой и синхронизированной.
+- В ветке PR #20 добавлен временный world-datapack reload fixture для удаления одной записи, полного empty catalog и LKG failure injection; source compile/GameTest execution ещё не подтверждены.
 
 ## 4. Что согласовано в документации, но ещё не реализовано
 
