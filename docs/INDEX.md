@@ -20,7 +20,9 @@
 |---|---|
 | [PROJECT_GUIDE.md](PROJECT_GUIDE.md) | Общее понимание ModuleRPG без погружения в детали |
 | [SPEC.md](SPEC.md) | Игровые правила, сущности, предметы, бой, прогрессия и конфигурация |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |\n| [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие технические заметки M0, риски, открытые вопросы и задания независимым агентам |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Слои Core/Modules/Integrations, данные, формулы, события, хранение и API |
+| [DATA_PIPELINE.md](DATA_PIPELINE.md) | Архитектурный baseline M0: источники, scope, merge, Scanner, storage, snapshot, security и testing |
+| [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие заметки M0, результаты независимого ревью, риски и вопросы для проверки |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
 | [BALANCE.md](BALANCE.md) | Математика характеристик, конверсия, бой, профили монстров и сценарный баланс |
 | [FORMULA_ENGINE.md](FORMULA_ENGINE.md) | Согласованная архитектура Formula Engine/Builder, типы, выражения, расширения, безопасность и локализация |
