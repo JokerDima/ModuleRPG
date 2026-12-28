@@ -162,7 +162,7 @@ The test now lives inside the expanded PR #20 scenario `m0_item_profile_datapack
 - Обычный `runServer`, CI и полный RPG runtime остаются отдельными незакрытыми проверками.
 
 
-## M0 ItemRpgProfile Codec contract — tests added, execution pending
+## M0 ItemRpgProfile Codec contract — locally passed
 
 A dedicated JVM test class `ItemRpgProfileCodecTest` has been added on the current work branch. It exercises the production `ItemRpgProfile.CODEC` through Mojang `JsonOps`:
 - valid profile decode and encode round-trip;
@@ -171,4 +171,4 @@ A dedicated JVM test class `ItemRpgProfileCodecTest` has been added on the curre
 - `base_damage` rejects negative, NaN and both infinities, while zero is accepted;
 - `attack_speed` rejects zero, negative, NaN and both infinities.
 
-These tests do not establish gameplay semantics for either field and do not add stable diagnostic codes; they verify the existing Codec constraints only. The branch has not yet been locally executed by the developer. Do not mark this coverage as passed until `clean test` output is reviewed.
+These tests do not establish gameplay semantics for either field and do not add stable diagnostic codes; they verify the existing Codec constraints only. Developer confirmed `.\gradlew.bat clean test` on this branch: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache). This confirms the JVM test suite passed in the reported local run.
