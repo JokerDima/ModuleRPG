@@ -146,7 +146,7 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 .\gradlew.bat runGameTestServer
 ```
 
-**Итоговая локальная проверка разработчиком (2026-12-28):** `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` завершились с `BUILD SUCCESSFUL`. GameTest Framework обнаружил `m0_item_profile_initial_effective_catalog`; сам тест получил статус `PASSED`, итоговая строка сервера — `All 2 required tests passed`. Summary записан в `run/logs/tests/modulerpg_tests/summary_20261228170848.md` (путь относительно GameTest run directory; в логе указан `logs\\tests\\modulerpg_tests\\summary_20261228170848.md`).
+**Итоговая локальная проверка разработчиком (2026-12-28):** `.\gradlew.bat clean test` и `.\gradlew.bat runGameTestServer` завершились с `BUILD SUCCESSFUL`. GameTest Framework обнаружил `m0_item_profile_initial_effective_catalog`; сам тест получил статус `PASSED`, итоговая строка сервера — `All 2 required tests passed`. Summary записан в `run/logs/tests/modulerpg_tests/summary_20261228170848.md` (путь относительно GameTest run directory; в логе указан `logs\\tests\\modulerpg_tests\\summary_20261228170848.md`).
 
 Тест не меняет datapack во время работы и не проверяет /reload removal. Контролируемый datapack reload fixture для удаления одной записи и полного опустошения каталога остаётся следующим отдельным интеграционным шагом.
 
@@ -155,7 +155,7 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 
 ### Повторная попытка после добавления Test Framework dependency
 
-Разработчик выполнил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer`; обе команды остановились на `compileJava`. Импорт `net.neoforged.testframework.*` теперь разрешается, но `net.minecraft.gametest.framework.GameTest` отсутствует в Minecraft 26.4.1.
+Разработчик выполнил `.\gradlew.bat clean test` и `.\gradlew.bat runGameTestServer`; обе команды остановились на `compileJava`. Импорт `net.neoforged.testframework.*` теперь разрешается, но `net.minecraft.gametest.framework.GameTest` отсутствует в Minecraft 26.4.1.
 
 Причина установлена по исходнику NeoForge 26.4.x: используемая в этой версии аннотация находится в `net.neoforged.testframework.gametest.GameTest`. Импорт исправлен в рабочей ветке PR #19. Основание: NeoForge `tests/src/main/java/net/neoforged/neoforge/debug/item/ItemTests.java` использует `net.neoforged.testframework.gametest.GameTest` вместе с `@TestHolder` и `@EmptyTemplate`.
 
@@ -167,8 +167,8 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 Команды, выполненные разработчиком на Windows 11 / PowerShell 5.1, Java 25, Minecraft 26.4.1 и NeoForge 26.4.1.5-beta:
 
 ```powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 Результаты:
@@ -181,3 +181,34 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 - Сервер сообщил `All 2 required tests passed` и штатно завершился.
 
 Это подтверждает компиляцию, JVM unit tests, запуск dedicated GameTestServer и успешное выполнение одного ModuleRPG GameTest для начального effective item-profile snapshot. Это не проверяет datapack `/reload` removal, пустой effective catalog через реальную замену datapack, LKG failure в серверном lifecycle, production dedicated-server run configuration, CI или RPG runtime.
+
+
+## PR #20 — controlled item-profile datapack reload GameTest (locally verified)
+
+Разработчик выполнил команды в ветке `test/m0-item-profile-datapack-reload-2026-12-28`:
+
+```powershell
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+Обе команды завершились `BUILD SUCCESSFUL`. GameTest `m0_item_profile_datapack_reload_lifecycle` получил `PASSED`; сервер сообщил `All 2 required tests passed`. В логе ожидаемо присутствует `IllegalStateException: Expected GameTest collection failure` — это намеренная инъекция ошибки для проверки LKG, а не провал теста.
+
+Сценарий подтвердил: изменение diamond sword profile на `9.0 / 1.7`, удаление iron sword entry (snapshot из одного профиля), сохранение того же snapshot object/revision при injected collection failure, публикацию пустого snapshot с новой revision после удаления всех entries, а затем восстановление встроенного каталога после cleanup (revision 4, два профиля).
+
+Ветка `test/m0-item-profile-datapack-reload-2026-12-28` содержит расширенный сценарий `m0_item_profile_datapack_reload_lifecycle`. Он объединяет проверку начального каталога с тремя последующими действиями:
+
+1. Создаёт временный world datapack, задаёт override diamond sword и `remove` для iron sword; после `PackRepository.reload` и `MinecraftServer.reloadResources` проверяет эффективный snapshot и revision.
+2. Вызывает общий production publication boundary с collector, выбрасывающим `RuntimeException`, и проверяет identity/revision предыдущего LKG snapshot.
+3. Обновляет datapack так, чтобы удалить все записи; после следующего server resource reload проверяет пустой snapshot и ровно одно увеличение revision после неуспешной попытки публикации.
+
+Тест очищает временный pack и восстанавливает исходный выбранный набор datapacks в `finally`. Это source-level implementation, а не подтверждённый результат: разработчик ещё не запускал `clean test` и `runGameTestServer` на этой ветке. Не считать сценарии пройденными до получения лога с обнаружением теста и `PASSED`.
+
+Команды Windows PowerShell после checkout ветки:
+
+```powershell
+git fetch origin
+git switch --track origin/test/m0-item-profile-datapack-reload-2026-12-28
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
