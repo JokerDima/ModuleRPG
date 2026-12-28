@@ -18,9 +18,11 @@
 Запуск локально: `./gradlew test` (Windows PowerShell: `./gradlew.bat clean test`). `RevisionedSnapshotStore` остаётся pure-JVM компонентом; тесты `ItemProfileSnapshot` используют Minecraft-типы, поэтому test source set явно наследует compile/runtime classpaths `main`, куда ModDevGradle подключает Minecraft/NeoForge. Эти тесты не запускают Minecraft client/server; они проверяют unit-контракты. Интеграционное поведение NeoForge проверяется отдельно.
 
 ### GameTests / integration tests
-Первый реализованный GameTest `m0_item_profile_initial_effective_catalog` проверяет snapshot активного GameTest server после начальной загрузки: diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`) присутствуют, apple без Data Map entry отсутствует. Разработчик подтвердил `clean test` и `runGameTestServer` с `BUILD SUCCESSFUL`; Framework обнаружил тест, он получил `PASSED`, сервер сообщил `All 2 required tests passed` (2026-12-28). Этот тест не проверяет reload и удаление Data Map entries.
+GameTest PR #19 `m0_item_profile_initial_effective_catalog` успешно проверен разработчиком на GameTestServer: diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`) присутствуют, apple без Data Map entry отсутствует.
 
-Следующий integration slice — контролируемый datapack fixture для `/reload`: удаление одной записи, публикация полного пустого каталога и подтверждение LKG при реальной ошибке сборки. Эти сценарии пока не реализованы в GameTest.
+В ветке PR #20 этот сценарий объединён с `m0_item_profile_datapack_reload_lifecycle`. Новый тест создаёт временный datapack в каталоге текущего GameTest world, обнаруживает его через `PackRepository`, включает и запускает штатный `MinecraftServer.reloadResources` pipeline. Проверяются: изменение diamond sword profile, удаление iron sword entry, последующее удаление всех entries с публикацией пустого snapshot и увеличение revision.
+
+**Граница проверки LKG:** это failure injection на production publication boundary, а не утверждение, что некорректный JSON обязательно прерывает весь Minecraft reload. В NeoForge 26.4.1.5-beta `DataMapLoader.readData` перехватывает исключение при чтении отдельного Data Map resource, логирует его и продолжает загрузку; поэтому malformed JSON не является надёжным способом симулировать общий server reload failure. Полный GameTest PR #20 пока ожидает локальной компиляции и выполнения.
 
 Загрузка на целевом NeoForge; spawn и классификация vanilla entity; назначение RPG-профиля живой сущности; атака, уклонение, блок, броня, резисты, shield и post-hit effects; сохранение/загрузка игрока, существа и item instance; server/client sync и dedicated server без client-only классов.
 
@@ -157,4 +159,11 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
 
 **Dependency note:** NeoForge Test Framework is a separate artifact (`net.neoforged:testframework`) and is declared as an `implementation` dependency because the framework bootstrap and annotated GameTest currently live in the main source set.
-\n\n### PR #20 — controlled world-datapack reload fixture (verification pending)\n\n- Временный datapack создаётся внутри каталога GameTest world и удаляется после сценария; выбранный pack удаляется из `PackRepository`, после чего выполняется reload для восстановления встроенного каталога.\n- Успешный сценарий reload проходит через `MinecraftServer.reloadResources`, а snapshot читается из реального per-server store после события `TagsUpdatedEvent.ServerDataLoad`. Тест не вызывает publisher на success path.\n- LKG проверяется отдельной детерминированной ошибкой collection через общий production publication boundary. Это не подмена Data Map reload и не тест того, что malformed JSON валит весь reload.\n- Source добавлен в ветку `test/m0-item-profile-datapack-reload-2026-12-28`; `clean test` и `runGameTestServer` ещё не подтверждены.\n
+
+
+### PR #20 — controlled world-datapack reload fixture (verification pending)
+
+- Временный datapack создаётся внутри каталога GameTest world и удаляется после сценария; выбранный pack удаляется из `PackRepository`, после чего выполняется reload для восстановления встроенного каталога.
+- Успешный сценарий reload проходит через `MinecraftServer.reloadResources`, а snapshot читается из реального per-server store после события `TagsUpdatedEvent.ServerDataLoad`. Тест не вызывает publisher на success path.
+- LKG проверяется отдельной детерминированной ошибкой collection через общий production publication boundary. Это не подмена Data Map reload и не тест того, что malformed JSON валит весь reload.
+- Source добавлен в ветку `test/m0-item-profile-datapack-reload-2026-12-28`; `clean test` и `runGameTestServer` ещё не подтверждены.
