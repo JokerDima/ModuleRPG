@@ -146,8 +146,8 @@ Windows PowerShell commands from the repository root:
 ```powershell
 git fetch origin
 git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
