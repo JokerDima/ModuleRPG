@@ -4,6 +4,7 @@ import dev.modulerpg.ModuleRPG;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -43,23 +44,21 @@ public final class ProfileSnapshotLifecycle {
     }
 
     private static void publishSnapshot(MinecraftServer server) {
+        publishSnapshot(server, ProfileSnapshotLifecycle::collectProfiles);
+    }
+
+    /**
+     * Shared publication boundary. The package-private supplier overload allows
+     * deterministic failure injection from the profile GameTests without adding
+     * mutable test hooks to production state.
+     */
+    static void publishSnapshot(
+            MinecraftServer server,
+            Supplier<Map<Identifier, ItemRpgProfile>> profileCollector
+    ) {
         final ItemProfileSnapshot snapshot;
         try {
-            Map<Identifier, ItemRpgProfile> profiles =
-                    new TreeMap<>(Comparator.comparing(Identifier::toString));
-
-            for (Item item : BuiltInRegistries.ITEM) {
-                Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
-                if (itemId == null) {
-                    continue;
-                }
-
-                ItemRpgProfile profile = item.builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE);
-                if (profile != null) {
-                    profiles.put(itemId, profile);
-                }
-            }
-
+            Map<Identifier, ItemRpgProfile> profiles = profileCollector.get();
             // An empty map is a successful catalog result, not a build failure.
             // publishNext is called only after collection has completed successfully.
             snapshot = ProfileSnapshotStore.publishNext(server, profiles);
@@ -83,6 +82,25 @@ public final class ProfileSnapshotLifecycle {
                 profile.baseDamage(),
                 profile.attackSpeed()
         ));
+    }
+
+    private static Map<Identifier, ItemRpgProfile> collectProfiles() {
+        Map<Identifier, ItemRpgProfile> profiles =
+                new TreeMap<>(Comparator.comparing(Identifier::toString));
+
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+            if (itemId == null) {
+                continue;
+            }
+
+            ItemRpgProfile profile = item.builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE);
+            if (profile != null) {
+                profiles.put(itemId, profile);
+            }
+        }
+
+        return profiles;
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
