@@ -130,7 +130,7 @@ These are JVM unit tests. They do not prove the NeoForge Data Map loader's effec
 
 ## M0 GameTest bootstrap — initial effective item-profile catalog
 
-A first NeoForge Test Framework integration has been added to the mod entrypoint. The framework collects annotation-based tests from the ModuleRPG ModContainer; the existing gameTestServer run configuration is used, so no additional dependency or platform-version change is introduced.
+A first NeoForge Test Framework integration has been added to the mod entrypoint. The framework collects annotation-based tests from the ModuleRPG ModContainer; the existing gameTestServer run configuration is used. The framework is added as a separate dependency matching the project's NeoForge version; no platform-version change is introduced.
 
 The first enabled GameTest, m0_item_profile_initial_effective_catalog, reads the published snapshot from the active GameTest server and checks:
 - the diamond sword and iron sword entries are present;
