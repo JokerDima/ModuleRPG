@@ -2,6 +2,7 @@ package dev.modulerpg.data.profile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -77,6 +78,14 @@ class ItemRpgProfileCodecTest {
         assertAttackSpeedRejected(Double.NaN);
         assertAttackSpeedRejected(Double.POSITIVE_INFINITY);
         assertAttackSpeedRejected(Double.NEGATIVE_INFINITY);
+    }
+
+    @Test
+    void directConstructionEnforcesTheSameValueInvariantsAsCodec() {
+        assertThrows(IllegalArgumentException.class, () -> new ItemRpgProfile(-1.0, 1.6));
+        assertThrows(IllegalArgumentException.class, () -> new ItemRpgProfile(7.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> new ItemRpgProfile(Double.NaN, 1.6));
+        assertThrows(IllegalArgumentException.class, () -> new ItemRpgProfile(7.0, Double.POSITIVE_INFINITY));
     }
 
     private static void assertBaseDamageRejected(double value) {

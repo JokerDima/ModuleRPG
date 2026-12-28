@@ -2,6 +2,20 @@
 
 Хронологический журнал событий между полными аудитами. Новые записи добавляются сверху; старые записи не удаляются и не переписываются. Если обнаружено уточнение, добавляется новая запись со ссылкой на исходную.
 
+## 2026-12-28 — PR #26 открыт: typed Item Definition and validation slice
+
+- **Branch:** `feat/m0-item-definition-validation-2026-12-28`; base main `321bd06571d1358251e06c454cdb7693ae289247`.
+- **Состав:** отдельные ID value types, ItemRpgDefinition Codec model, structured diagnostics, pure validator для duplicate IDs/unresolved item references, constructor-level ItemRpgProfile invariants и JVM tests.
+- **Проверка:** ещё не запускалась разработчиком; PR должен оставаться открытым до `clean test` и анализа результата.
+- **Границы:** нет loader, registry registration, persistence, Instance State, merge, provenance, network или gameplay effects.
+
+## 2026-12-28 — PR #25 merged: полный аудит и журнал разработки
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/25
+- **Merge commit:** `321bd06571d1358251e06c454cdb7693ae289247`.
+- **База аудита:** PR #24 / `473638a81039c7d09dc498aa00b4ca67a4dcaf59`.
+- **Изменения:** синхронизация README/AUDIT/ROADMAP/TESTING/VERIFICATION и проектных правил; добавлен этот журнал; новая контрольная точка полного аудита.
+
 ## 2026-12-28 — Полный аудит PR #24
 
 - **База:** `main` SHA `473638a81039c7d09dc498aa00b4ca67a4dcaf59`; PR #24 merged; локальная рабочая копия чистая и синхронизирована.

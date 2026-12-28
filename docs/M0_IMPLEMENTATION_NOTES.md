@@ -466,3 +466,20 @@ Initial-empty publication-path test PR #24 очищает store и вызыва�
 **Не включать в этот срез:** Scanner, Generated, Overrides, Review, универсальный cross-source merge, собственное storage, network sync и Formula Engine.
 
 Остающиеся M0 lifecycle follow-ups: fresh server boot с реально пустым effective Data Map, реальный полный resource-reload failure, ordinary dedicated runServer и CI. PR #24 добавляет более узкую проверку initial-publication entry point: после очистки per-server store GameTest подаёт успешный пустой collector, проверяет empty snapshot revision 1 и восстанавливает исходный каталог. Это не является fresh-boot/effective-Data-Map проверкой.
+
+
+## 21. PR #26 — typed Item Definition and validation (в работе)
+
+Цель — ввести первый самостоятельный RPG Definition model, не меняя существующий Item Data Map lifecycle и не создавая преждевременно loader/persistence.
+
+Состав PR:
+- `RpgDefinitionId` и `RegistryObjectId` как разные типы над namespaced Identifier;
+- `ItemRpgDefinition(id, item, profile)` с явным Codec;
+- `DiagnosticCode`, `DiagnosticSeverity`, `RpgDiagnostic`, immutable `ValidationResult`;
+- pure validator с передаваемым registry resolver: duplicate definition IDs и unresolved item references;
+- constructor-level enforcement существующих finite/sign constraints `ItemRpgProfile`;
+- JVM tests на codec, validation, stable diagnostics и immutability.
+
+**Не входит:** Instance State, storage/migration, datapack registry/loader, multi-source merge, provenance, Scanner, network и gameplay consumer. Эти границы намеренны: конкретная identity/persistence модель экземпляров требует отдельного решения.
+
+Статус проверки: ожидается локальный `clean test`; не сливать до анализа результата.

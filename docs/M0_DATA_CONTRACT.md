@@ -138,3 +138,20 @@ NeoForge tests:
 - документация и VERIFICATION.md отражают только реально проверенные результаты.
 
 До выполнения этих критериев нельзя объявлять полный Data Pipeline готовым.
+
+
+## 9. Первый типизированный Definition slice — PR #26
+
+**Статус:** реализация находится в PR #26 и ожидает локальной проверки; merge и успешные тесты пока не заявляются.
+
+Срез вводит:
+- отдельные value types `RpgDefinitionId` и `RegistryObjectId`, оба основаны на namespaced `Identifier`, но не взаимозаменяемы на уровне Java;
+- `ItemRpgDefinition`: самостоятельный RPG Definition ID, ссылка на Minecraft item registry object и типизированный `ItemRpgProfile`;
+- стабильные `DiagnosticCode` и `DiagnosticSeverity`, структурированный `RpgDiagnostic` и immutable `ValidationResult`;
+- чистый `ItemRpgDefinitionValidator`, который получает predicate разрешения registry reference от вызывающей стороны, выявляет повторные Definition IDs и unresolved item references, сортирует диагностики детерминированно.
+
+Валидация не обращается к глобальному Minecraft registry сама: это сохраняет pure-JVM тестируемость и позволяет вызывать её с registry view нужного контекста. Она не угадывает provenance.
+
+**Граница среза:** это модель и валидатор, не datapack registry, resource loader, multi-source merge, persistence, network sync, localization UI или gameplay consumer. Item Instance State не добавляется: его persistent identity/lifecycle и schema требуют отдельного контракта. Текущий Item Data Map → per-server snapshot lifecycle остаётся независимым.
+
+`ItemRpgProfile` также получает constructor-level проверки тех же finite/sign invariants, которые уже обеспечивал Codec. Это не меняет игровые значения, а запрещает создать некорректный объект обходом Codec.
