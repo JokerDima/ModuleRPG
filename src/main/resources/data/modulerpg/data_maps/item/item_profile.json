@@ -3,6 +3,10 @@
     "minecraft:diamond_sword": {
       "base_damage": 7.0,
       "attack_speed": 1.6
+    },
+    "minecraft:iron_sword": {
+      "base_damage": 6.0,
+      "attack_speed": 1.6
     }
   }
 }

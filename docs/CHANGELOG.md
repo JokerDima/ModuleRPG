@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — 2026-12-28 — Universal item-profile catalog (integrated-server smoke test passed)
+
+- Удалена привязка snapshot publisher к `minecraft:diamond_sword`: теперь обходятся все зарегистрированные `BuiltInRegistries.ITEM`, и включаются только предметы с ModuleRPG Item Data Map profile.
+- Добавлен второй fixture `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`).
+- Snapshot сохраняет стабильный порядок по namespaced registry ID и остаётся immutable.
+- Startup/reload lifecycle, per-server isolation и Data Map schema не менялись.
+- Пользовательский latest.log подтвердил runClient/integrated-server сценарий: initial revision 1 с двумя профилями, revision 2 после `/reload`, корректные значения обоих предметов и повторный revision 1 в каждом новом мире.
+- Отдельный Gradle `BUILD SUCCESSFUL`, dedicated server, GameTestServer/GameTests и CI не подтверждены.
+
 ## [Unreleased] — 2026-12-28 — M0 initial snapshot lifecycle correction
 
 - Исправлена первоначальная публикация item-profile snapshot: `ServerStartedEvent` передаёт конкретный `MinecraftServer` в общий `publishSnapshot`.

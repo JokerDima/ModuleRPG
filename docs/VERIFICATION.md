@@ -77,3 +77,27 @@ Gradle сообщил о deprecated features, которые могут быть
 Это подтверждает исправленную initial publication, reload publication и per-server snapshot isolation в клиентском/integrated-server сценарии. Лог подтверждает фактический запуск изменённого кода, но отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build отдельно здесь не заявляется.
 
 **По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
+
+
+## Универсальный каталог Item Profiles — PR на проверке
+
+**Статус:** пользовательский client/integrated-server smoke test пройден 2026-12-28; результат зафиксирован по предоставленному latest.log.
+
+Изменения:
+- publisher обходит весь зарегистрированный `BuiltInRegistries.ITEM`;
+- в snapshot попадают только registry entries с ModuleRPG Item Data Map;
+- тестовые данные содержат diamond sword (`7.0 / 1.6`) и iron sword (`6.0 / 1.6`);
+- snapshot сортирует namespaced IDs и предоставляет immutable map с детерминированным порядком;
+- startup/reload lifecycle и per-server store не менялись.
+
+**Фактически подтверждено latest.log:**
+- Initial publish в `Новый мир`: revision 1, 2 item profiles.
+- В snapshot присутствуют только два заданных fixture: `minecraft:diamond_sword` (`7.0 / 1.6`) и `minecraft:iron_sword` (`6.0 / 1.6`).
+- После `/reload`: revision 2 с теми же двумя профилями и значениями.
+- Во втором мире initial revision снова 1, после `/reload` — revision 2.
+- Повторное открытие первого и второго миров снова начинало с revision 1; последующий reload давал revision 2.
+- Интегрированный сервер штатно останавливался; в предоставленном фрагменте нет ошибок ModuleRPG.
+
+Это подтверждает registry iteration, Data Map lookup для нескольких предметов, initial/reload publication и per-server isolation в клиентском/integrated-server сценарии. Лог показывает запуск изменённого runtime-кода, но отдельный Gradle `BUILD SUCCESSFUL` в присланном фрагменте отсутствует — clean build отдельно не заявляется.
+
+**Не проверено:** dedicated server / `runServer`, GameTestServer/GameTests, CI, LKG failure path и полный RPG runtime. Предметы без Data Map не перечислены в данном fixture-наборе; общий принцип их пропуска следует из кода publisher.
