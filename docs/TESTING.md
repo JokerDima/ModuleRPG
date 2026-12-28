@@ -176,3 +176,15 @@ A dedicated JVM test class `ItemRpgProfileCodecTest` has been added on the curre
 - `attack_speed` rejects zero, negative, NaN and both infinities.
 
 These tests do not establish gameplay semantics for either field and do not add stable diagnostic codes; they verify the existing Codec constraints only. Developer confirmed `.\gradlew.bat clean test` on this branch: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache). This confirms the JVM test suite passed in the reported local run.
+
+
+### Typed Definition / validation tests — PR #26 (ожидает локальной проверки)
+
+Добавлены JVM tests для:
+- round-trip двух отдельных ID codecs и сохранения различия Java types;
+- полного decode/encode round-trip `ItemRpgDefinition`, обязательности всех полей и отклонения невалидного вложенного Item Profile;
+- duplicate Definition ID и unresolved item registry reference со стабильными diagnostic codes/severity/field paths;
+- детерминированного порядка диагностик и defensive copy результата;
+- constructor-level finite/sign invariants `ItemRpgProfile`.
+
+Это pure-JVM validation slice; GameTest не требуется, потому что он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. После локального прогона результаты и ограничения будут внесены в VERIFICATION.md.
