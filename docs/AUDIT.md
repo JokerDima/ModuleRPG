@@ -79,3 +79,8 @@ Launcher JVM и Daemon JVM показали Java 25. Разработчик по
 ## 8. Следующий этап
 
 Технический bootstrap и client smoke test подтверждены. Следующая задача — согласовать типизированную модель величин и размерностей Formula Engine, затем реализовать M1 с unit tests и explain trace.
+
+
+## 9. Проектные решения после аудита 2026-12-28
+
+После локально подтверждённого client smoke test согласована архитектура Formula Engine/Builder. См. [FORMULA_ENGINE.md](FORMULA_ENGINE.md) и решения D-074—D-082 в DECISIONS.md. Эти решения относятся к проектной спецификации; они не означают, что Formula Engine, Formula Builder, валидация или тесты уже реализованы.
