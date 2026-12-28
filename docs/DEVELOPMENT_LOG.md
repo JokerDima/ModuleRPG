@@ -1,3 +1,12 @@
+## 2026-12-28 — PR #30 открыт: Item Instance State Data Component prototype
+
+- **Branch:** `feat/m0-item-instance-state-component-2026-12-28`; base main `27c4f2576b4498e320ce96b73d1e0dc7f523c90c`.
+- **Runtime:** typed `ItemRpgInstanceState` schema v1 with provisional positive `item_level`; persistent `modulerpg:item_instance_state` Data Component registered through `DeferredRegister.DataComponents`.
+- **Tests added:** JVM Codec constraints/round-trip; GameTest for attach/read, copy, split, component compatibility, registry-aware ItemStack Codec round-trip and vanilla absence.
+- **API research:** exact NeoForge `26.4.x` upstream commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d` confirms `createDataComponents`, `registerComponentType`, persistent Codec, and registry-aware `ItemStack.CODEC` usage. Source references are in `NEOFORGE_API_VERIFICATION.md`.
+- **Verification:** no local compile/JVM/GameTest result yet; owner run is pending. No disk-backed restart persistence or network sync is claimed.
+- **Scope:** no dependencies, Minecraft/NeoForge versions, combat behavior, generation, UUID, or client UI changes.
+
 ## 2026-12-28 — PR #28 merged: Item Instance State contract
 
 - **Branch:** `docs/m0-item-instance-state-contract-2026-12-28`; base main `5e476150cc09abe9b79f5be46dca60b762c3b56d`.
