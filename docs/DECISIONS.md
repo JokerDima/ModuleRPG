@@ -108,6 +108,11 @@
 - **B-016:** Provenance разделяется на компактные runtime metadata и расширенный diagnostic index/trace; provenance объясняет источник, но не является механизмом авторизации.
 - **B-017:** Конкретные Minecraft/NeoForge API, lifecycle events, storage classes, payload limits и GameTest model считаются подтверждёнными только после проверки exact target version и компилируемого прототипа.
 
+- **B-018:** Для Scanner/snapshot builder в NeoForge 26.4.1.5-beta использовать server reload lifecycle через retained `SimplePreparableReloadListener` и `ListenerKey`; `ServerAboutToStartEvent` вызывается до загрузки серверных данных и не является точкой готовности. При зависимости от Data Maps объявлять dependency на `NeoForgeReloadListeners.DATA_MAPS`.
+- **B-019:** Для профилей, прикреплённых к существующим registry entries, рассматривать Data Maps. Для самостоятельных datapack definitions выбирать `worldRegistry` только если достаточно загрузки при старте мира; `reloadableRegistry` — если требуется `/reload`. Учитывать, что reloadable registry не имеет встроенной registry sync и synced Data Maps для него запрещены; клиент получает projection через custom payload.
+- **B-020:** Общие данные активного save хранить в server-save scope через `MinecraftServer#getDataStorage`; dimension-specific data — через `ServerLevel#getDataStorage`. ItemStack instance state использовать через Data Components; Player/Entity/Chunk/BlockEntity state — через подходящие attachments. Большой профильный каталог не помещать в SavedData без измерения объёма.
+- **B-021:** GameTest в 26.4 использует registries `test_instance`/`test_environment`, но NeoForge Test Framework сохраняет code-first API (`@TestHolder`, `@GameTest`, `DynamicTest#onGameTest`). Конфигурация `gameTestServer` в build.gradle не считается доказательством запуска тестов.
+
 ## Исторические числовые предложения — не утверждены
 
 Не считать окончательными без отдельного подтверждения и/или измерений: +3 очка характеристик за уровень; коэффициенты характеристик; проценты Easy/Normal/Hard; конкретные rarity factors; точные шансы сетов/неопознанности; коэффициенты биомного резонанса кроме базового ориентира +30%; таблицы аффиксов; формулы Poise/критов/брони; точные штрафы экипировки; конкретные диапазоны mastery XP.
