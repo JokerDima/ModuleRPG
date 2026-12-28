@@ -151,3 +151,12 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 Тест не меняет datapack во время работы и не проверяет /reload removal. Контролируемый datapack reload fixture для удаления одной записи и полного опустошения каталога остаётся следующим отдельным интеграционным шагом.
 
 После первой неудачной попытки проверки выяснилось, что Test Framework не входит в compile classpath автоматически. В `build.gradle` добавлена отдельная зависимость `net.neoforged:testframework:${project.neo_version}` как `implementation`. Повторная локальная проверка после этого исправления ещё не выполнена.
+
+
+### Повторная попытка после добавления Test Framework dependency
+
+Разработчик выполнил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer`; обе команды остановились на `compileJava`. Импорт `net.neoforged.testframework.*` теперь разрешается, но `net.minecraft.gametest.framework.GameTest` отсутствует в Minecraft 26.4.1.
+
+Причина установлена по исходнику NeoForge 26.4.x: используемая в этой версии аннотация находится в `net.neoforged.testframework.gametest.GameTest`. Импорт исправлен в рабочей ветке PR #19. Основание: NeoForge `tests/src/main/java/net/neoforged/neoforge/debug/item/ItemTests.java` использует `net.neoforged.testframework.gametest.GameTest` вместе с `@TestHolder` и `@EmptyTemplate`.
+
+**Статус:** исправление отправлено в ветку, но локальная компиляция и запуск GameTestServer после него ещё не проверены. PR #19 остаётся Draft.
