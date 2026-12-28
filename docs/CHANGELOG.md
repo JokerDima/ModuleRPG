@@ -1,3 +1,10 @@
+## [Unreleased] — 2026-12-28 — M0 revisioned snapshot contracts
+
+- Вынесен `RevisionedSnapshotStore<K, V>` без зависимости от Minecraft; `ProfileSnapshotStore` теперь является thin adapter для `MinecraftServer`.
+- Выделение revision и публикация нового immutable snapshot выполняются атомарно для одного owner key; ошибки factory и неверная revision сохраняют предыдущую опубликованную версию.
+- Подключён JUnit Jupiter и добавлены unit tests для revision lifecycle, изоляции owner keys, clear/reset, failure retention, конкурентных публикаций, defensive copy, immutability и порядка namespaced IDs.
+- Тесты в этой ветке ещё не запускались локально; dedicated server, GameTests и persistence не затрагивались.
+
 # Changelog
 
 ## [Unreleased] — 2026-12-28 — Universal item-profile catalog (PR #15 merged; integrated-server smoke test passed)
