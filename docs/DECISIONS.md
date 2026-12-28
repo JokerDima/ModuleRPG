@@ -94,6 +94,7 @@
 | Q-018 | Нужен ли защищённый одноразовый перенос персонажа между автономными мирами (anti-duplication). |
 | Q-019 | Финальная схема формульных JSON, UI настройки, единицы измерения и расширяемые операции API. |
 | Q-020 | Контрольные профили игрока/монстров, целевые диапазоны TTK и метрики сложности. |
+| Q-021 | Точная игровая семантика и единицы `base_damage` и `attack_speed` текущего ItemRpgProfile, включая связь с vanilla attributes и будущим combat pipeline. |
 
 
 
@@ -112,6 +113,12 @@
 - **B-019:** Для профилей, прикреплённых к существующим registry entries, рассматривать Data Maps. Для самостоятельных datapack definitions выбирать `worldRegistry` только если достаточно загрузки при старте мира; `reloadableRegistry` — если требуется `/reload`. Учитывать, что reloadable registry не имеет встроенной registry sync и synced Data Maps для него запрещены; клиент получает projection через custom payload.
 - **B-020:** Общие данные активного save хранить в server-save scope через `MinecraftServer#getDataStorage`; dimension-specific data — через `ServerLevel#getDataStorage`. ItemStack instance state использовать через Data Components; Player/Entity/Chunk/BlockEntity state — через подходящие attachments. Большой профильный каталог не помещать в SavedData без измерения объёма.
 - **B-021:** GameTest в 26.4 использует registries `test_instance`/`test_environment`, но NeoForge Test Framework сохраняет code-first API (`@TestHolder`, `@GameTest`, `DynamicTest#onGameTest`). Конфигурация `gameTestServer` в build.gradle не считается доказательством запуска тестов.
+- **B-022:** Minecraft registry object ID и самостоятельный RPG Definition ID — разные смысловые пространства. Текущий Item Data Map профиль адресуется registry ID предмета; отдельный Definition ID для него не синтезируется. Внутренние field IDs стабильны и не локализуются.
+- **B-023:** `schema_version` требуется для ModuleRPG-owned persistent formats и форматов с собственной миграцией, но не добавляется механически в каждую запись/текущий NeoForge Item Data Map JSON. Для Data Map codec compatibility действует контракт кода/релиза ModuleRPG; неизвестная будущая persistent schema не перезаписывается.
+- **B-024:** Runtime-модели типизированы и имеют явные Codec; универсальный `Map<String, Object>` не используется как runtime-модель. Decode/type, structural, semantic validation и advisory diagnostics разделяются.
+- **B-025:** Provenance указывается только при наличии достоверных данных об источнике. Если API предоставляет только effective Data Map value, ModuleRPG не угадывает pack/source по namespace, filename или порядку обхода.
+- **B-026:** Diagnostic code и severity — стабильные машинные поля; локализованный текст и display labels не являются идентификаторами.
+
 
 ## Исторические числовые предложения — не утверждены
 
