@@ -1,3 +1,7 @@
+> **Работа после PR #36:** PR #37 `test/m0-item-instance-player-drop-persistence-2026-12-28` добавляет проверку транзакции на ticking player inventory и сценарий `Player.drop → ItemEntity → pickup`. На момент записи локальная компиляция и GameTests владельцем ещё не подтверждены; disk-backed restart остаётся отдельной ручной smoke-проверкой через dedicated `runServer`. Не считать эти проверки пройденными до получения фактических логов.
+
+---
+
 > **Актуальное уточнение после PR #35 (2026-12-28):** PR #35 слит в `main` (merge commit `424d1774f5e1a7655f29f4ac0f3f37c7d7039c3e`). Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды `BUILD SUCCESSFUL`; все восемь ModuleRPG GameTests прошли (framework: `All 9 required tests passed`, включая один Minecraft default test). Реализована транзакция размещения изменённого предмета и остатка с preflight, проверкой совместимости item+components, отказом без мутации при нехватке места и попыткой rollback при ошибке commit. Подробная матрица — в [TESTING.md](TESTING.md). Это не доказывает disk-backed restart persistence, dedicated-server smoke, network sync, migration или gameplay integration. Исторические записи ниже со статусом PR #35 pending superseded этим уточнением.
 
 ---
