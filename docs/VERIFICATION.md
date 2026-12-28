@@ -45,10 +45,10 @@ java -version
 - Выполнение минимального bootstrap.
 - Запуск клиента и загрузка мира.
 
-## Не проверено
+## Не проверено в рамках первоначальной bootstrap-проверки
 
 - runServer / dedicated server.
-- GameTestServer и GameTests.
+- GameTestServer и GameTests на тот момент; последующие результаты PR #19/#20 приведены ниже.
 - CI pipeline.
 - RPG runtime: Formula Engine, Scanner/Classifier, характеристики, бой, лут, прогрессия, HUD и прочие системы — они не реализованы.
 
@@ -76,7 +76,7 @@ Gradle сообщил о deprecated features, которые могут быть
 
 Это подтверждает исправленную initial publication, reload publication и per-server snapshot isolation в клиентском/integrated-server сценарии. Лог подтверждает фактический запуск изменённого кода, но отдельный вывод Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build отдельно здесь не заявляется.
 
-**По-прежнему не проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime.
+**На момент этого smoke test ещё не были проверены:** dedicated server / `runServer`, GameTestServer/GameTests, CI и полный RPG runtime. GameTestServer/GameTests были подтверждены позднее в PR #19/#20; dedicated server, CI и RPG runtime остаются открытыми.
 
 
 ## Универсальный каталог Item Profiles — PR #15 слит после integrated-server smoke test
