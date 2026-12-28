@@ -101,3 +101,22 @@ Gradle сообщил о deprecated features, которые могут быть
 Это подтверждает registry iteration, Data Map lookup для нескольких предметов, initial/reload publication и per-server isolation в клиентском/integrated-server сценарии. Лог показывает запуск изменённого runtime-кода, но отдельный Gradle `BUILD SUCCESSFUL` в присланном фрагменте отсутствует — clean build отдельно не заявляется.
 
 **Не проверено:** dedicated server / `runServer`, GameTestServer/GameTests, CI, LKG failure path и полный RPG runtime. Предметы без Data Map не перечислены в данном fixture-наборе; общий принцип их пропуска следует из кода publisher.
+
+
+## M0 revisioned snapshot contracts — JVM unit tests (PR pending)
+
+В текущей ветке добавлены:
+- JUnit Jupiter configuration для Gradle `test`;
+- `RevisionedSnapshotStore<K, V>` как pure-JVM owner-scoped revision store;
+- тесты revision sequence, owner isolation, clear/reset, failure retention, revision mismatch, concurrent publication;
+- тесты `ItemProfileSnapshot` на defensive copy, immutability и deterministic key order.
+
+**Статус:** код и тесты добавлены в PR, но локальный `clean test` ещё не запускался. Нельзя считать unit tests passed до получения вывода `BUILD SUCCESSFUL`.
+
+Команды для проверки на Windows PowerShell:
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat clean build
+```
+
+Эта проверка не заменяет `runServer` или GameTestServer; она не запускает игровой клиент/сервер.
