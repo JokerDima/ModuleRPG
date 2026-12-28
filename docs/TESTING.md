@@ -15,7 +15,7 @@
 - `RevisionedSnapshotStore`: initial revision, последовательные публикации, независимость владельцев, очистка/reset, откат при исключении factory, проверка согласованности revision и конкурентные публикации;
 - `ItemProfileSnapshot`: defensive copy, immutable map и стабильный порядок namespaced IDs.
 
-Запуск локально: `./gradlew test` (Windows PowerShell: `./gradlew.bat clean test`). Эти тесты не запускают Minecraft client/server; они проверяют JVM-контракты. Интеграционное поведение NeoForge проверяется отдельно.
+Запуск локально: `./gradlew test` (Windows PowerShell: `./gradlew.bat clean test`). `RevisionedSnapshotStore` остаётся pure-JVM компонентом; тесты `ItemProfileSnapshot` используют Minecraft-типы, поэтому test source set явно наследует compile/runtime classpaths `main`, куда ModDevGradle подключает Minecraft/NeoForge. Эти тесты не запускают Minecraft client/server; они проверяют unit-контракты. Интеграционное поведение NeoForge проверяется отдельно.
 
 ### GameTests / integration tests
 Загрузка на целевом NeoForge; spawn и классификация vanilla entity; назначение RPG-профиля живой сущности; атака, уклонение, блок, броня, резисты, shield и post-hit effects; сохранение/загрузка игрока, существа и item instance; server/client sync и dedicated server без client-only классов.
