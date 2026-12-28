@@ -125,10 +125,14 @@
 - Зафиксировано различие между успешным пустым каталогом и ошибкой построения snapshot.
 - Успешный пустой каталог должен публиковаться как новая revision; исчезнувшие эффективные Data Map entries не должны оставаться в snapshot.
 - LKG сохраняется только при фактической ошибке collection/validation/build; failed build не меняет snapshot и revision.
-- Документировано текущее расхождение prototype: publisher пока пропускает пустой каталог. Исправление и тесты вынесены в следующий code PR.
+- В следующем code PR реализована публикация успешного пустого каталога и безопасное сохранение LKG при RuntimeException; новые unit tests ожидают локального прогона.
 - Только документация; runtime и build configuration не менялись.
 
 
-## M0 empty item-profile snapshot publisher — pending local verification
 
-В следующей ветке исправлен publisher: успешный пустой каталог публикуется, а RuntimeException во время сбора/создания snapshot логируется без замены предыдущего LKG. Добавлены unit tests для empty snapshot, populated-to-empty revision transition и failed initial build. До получения локального вывода clean test/build этот код не считается проверенным.
+## [Unreleased] — 2026-12-28 — M0 empty item-profile snapshot publisher
+
+- Publisher публикует успешно собранный пустой каталог как новый immutable snapshot/revision.
+- RuntimeException во время collection/publication логируется; предыдущий LKG сохраняется без увеличения revision.
+- Добавлены unit tests для empty snapshot, перехода populated → empty и failed initial build.
+- Локальные clean test/build для этого code PR ещё ожидаются.
