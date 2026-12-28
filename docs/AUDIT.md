@@ -1,7 +1,7 @@
 # ModuleRPG — актуальное состояние проекта
 
 **Актуально на:** 2026-12-28  
-**Проверенная база:** `main` после merge PR #19 (`051d5291693bfbf8e3660e23badc248d947521c3`). PR #19 содержит первый NeoForge GameTest, локально скомпилированный и успешно выполненный разработчиком 2026-12-28. В отдельной ветке PR #20 подготовлен следующий reload GameTest; его проверка ожидается.  
+**Проверенная база:** `main` после merge PR #19 (`051d5291693bfbf8e3660e23badc248d947521c3`). PR #19 содержит первый NeoForge GameTest, локально скомпилированный и успешно выполненный разработчиком 2026-12-28. PR #20 в отдельной ветке прошёл локальную компиляцию и GameTestServer verification разработчиком 2026-12-28; PR ещё не слит в main.  
 **Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
 
 ## 1. Краткий статус
@@ -40,7 +40,7 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 
 - Подключён NeoForge Test Framework как отдельная зависимость и добавлен первый GameTest начального effective item-profile catalog; `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, тест обнаружен и получил `PASSED`.
 - PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`; локальная `main` подтверждена разработчиком чистой и синхронизированной.
-- В ветке PR #20 добавлен временный world-datapack reload fixture для удаления одной записи, полного empty catalog и LKG failure injection; source compile/GameTest execution ещё не подтверждены.
+- В ветке PR #20 добавлен временный world-datapack reload fixture для удаления одной записи, полного empty catalog и LKG failure injection; локально проверен разработчиком: `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, `m0_item_profile_datapack_reload_lifecycle` — `PASSED`.
 
 ## 4. Что согласовано в документации, но ещё не реализовано
 
@@ -72,7 +72,8 @@ ModuleRPG находится на стадии **M0: подготовка и п�
 **Не проверено:**
 - отдельный Gradle `BUILD SUCCESSFUL` именно для PR #15 (в предоставленном latest.log нет финального Gradle summary);
 - dedicated server / `runServer`;
-- расширенный datapack reload GameTest PR #20 (исходный GameTest PR #19 уже подтверждён);
+- обычный dedicated server через `runServer`;
+- CI build/test и полный Data Pipeline/RPG runtime;
 - CI build/test;
 - совместимость с внешними модами;
 - производительность, миграции и сохранение runtime-состояний.
