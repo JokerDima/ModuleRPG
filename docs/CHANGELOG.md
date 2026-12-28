@@ -145,3 +145,5 @@
 - Проверка читает snapshot активного GameTest server и не вызывает publisher напрямую.
 - Изменения кода и теста ещё не скомпилированы/не запущены в целевой среде; GameTestServer verification ожидается.
 - Реальный datapack /reload с удалением одной/всех Data Map entries не входит в этот первый срез и остаётся отдельной задачей.
+
+- Исправлена конфигурация зависимостей: NeoForge Test Framework публикуется отдельным артефактом `net.neoforged:testframework` и добавлен как `implementation` для production source set, поскольку bootstrap и тест находятся в `main`.
