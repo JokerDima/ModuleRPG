@@ -151,3 +151,5 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 ```
 
 Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
+
+**Dependency note:** NeoForge Test Framework is a separate artifact (`net.neoforged:testframework`) and is declared as an `implementation` dependency because the framework bootstrap and annotated GameTest currently live in the main source set.
