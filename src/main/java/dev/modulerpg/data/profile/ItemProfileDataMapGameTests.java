@@ -193,13 +193,25 @@ final class ItemProfileDataMapGameTests {
         }
 
         List<String> selectedPacks = new ArrayList<>(packRepository.getSelectedIds());
-        if (!selectedPacks.contains(RELOAD_PACK_ID)) {
-            selectedPacks.add(0, RELOAD_PACK_ID);
-        }
+        selectedPacks.remove(RELOAD_PACK_ID);
+        // Selected packs are applied from lower to higher priority; the last
+        // selected pack wins. Keep this fixture last so it overrides the
+        // built-in ModuleRPG item-profile resource and its removals take effect.
+        selectedPacks.add(RELOAD_PACK_ID);
         packRepository.setSelected(selectedPacks);
+
+        List<String> resolvedSelectedPacks = new ArrayList<>(packRepository.getSelectedIds());
+        if (resolvedSelectedPacks.isEmpty()
+                || !RELOAD_PACK_ID.equals(resolvedSelectedPacks.get(resolvedSelectedPacks.size() - 1))) {
+            throw new IllegalStateException(
+                    "Temporary GameTest datapack is not the highest-priority selected pack: "
+                            + resolvedSelectedPacks
+            );
+        }
+
         // This is the same server resource-reload pipeline used by /reload after
         // PackRepository has rediscovered the world's datapack directory.
-        server.reloadResources(packRepository.getSelectedIds()).join();
+        server.reloadResources(resolvedSelectedPacks).join();
     }
 
     private static void deleteRecursively(Path root) throws IOException {
