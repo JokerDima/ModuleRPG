@@ -25,7 +25,19 @@ public final class ProfileSnapshotLifecycle {
      * is fired after the server is available and ready to play.
      */
     public static void onServerStarted(ServerStartedEvent event) {
-        publishSnapshot(event.getServer());
+        onServerStarted(event.getServer(), ProfileSnapshotLifecycle::collectProfiles);
+    }
+
+    /**
+     * Shared initial-publication entry point. The package-private supplier
+     * overload lets GameTests exercise the startup publication path with an
+     * empty effective result without changing global Data Map resources.
+     */
+    static void onServerStarted(
+            MinecraftServer server,
+            Supplier<Map<Identifier, ItemRpgProfile>> profileCollector
+    ) {
+        publishSnapshot(server, profileCollector);
     }
 
     /**
