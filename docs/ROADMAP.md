@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус (2026-12-28):** main SHA `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` после PR #33. Подтверждены typed Item Definition/validation, persistent Item Instance State Data Component schema v1, stack lifecycle, container BlockEntity serialization/recreation и controlled single-item mutation. Для PR #33 разработчик подтвердил `clean test` и `runGameTestServer` — обе команды BUILD SUCCESSFUL; пять ModuleRPG GameTests PASSED. Не подтверждены inventory transaction/rollback, disk-backed restart persistence, network sync, migration, dedicated `runServer`, CI и полный Data Pipeline.
+**Статус ветки PR #37 (2026-12-28; PR ещё открыт):** поверх main после PR #36 добавлены player-inventory и drop/pickup GameTests. Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды BUILD SUCCESSFUL; 10 ModuleRPG GameTests PASSED. Ручной dedicated-server smoke подтвердил сохранение chest stack (5 diamonds, level 37) и player inventory stack (2 diamonds, level 23) после `save-all`, штатного `stop` и повторного запуска того же `run/world`. PR #37 остаётся pending merge; не считать его код частью main до merge.
 
 ## Принципы планирования
 
@@ -43,7 +43,10 @@
 - [x] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (PR #15; пользовательский integrated-server smoke test пройден; отдельный Gradle clean build output не предоставлен).
 - [x] Выделить независимый JVM-контракт revisioned snapshot publication и добавить JUnit-тесты для revision, owner isolation, clear, failure retention и concurrency (PR #16 слит; `clean test` и `clean build` подтверждены разработчиком).
 - [x] Первый типизированный Item Definition/Profile validation slice: отдельные ID-типы, Codec model, pure validator, structured diagnostics и JVM tests (PR #26 merged; `clean test` и regression `runGameTestServer` прошли). Это не полный Data Pipeline и не Instance State.
-- [x] Спроектировать и реализовать первый Item Instance State Data Component/Codec slice и controlled single-item mutation (PR #28–#33). Открыты transaction placement/rollback, disk-backed restart, network sync и migration.
+- [x] Спроектировать и реализовать Item Instance State Data Component/Codec, controlled mutation и safe inventory transaction (PR #28–#35).
+- [x] Проверить player inventory transaction и drop/pickup lifecycle GameTests, а также вручную проверить disk-backed restart persistence chest/player ItemStacks на dedicated server (PR #37 branch; 10 ModuleRPG GameTests passed; PR pending merge).
+- [ ] Определить и проверить network Codec/client projection и чёткую server-authoritative mutation boundary.
+- [ ] Спроектировать migration/unknown-schema recovery до расширения persistent state schema.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
 - [ ] Приоритеты источников и field-level merge.
@@ -171,9 +174,9 @@
 - [ ] Зафиксировать Entity Model: definition/profile, instance state, derived snapshot.
 - [ ] Зафиксировать scope и apply policy глобальных настроек.
 - [x] Зафиксировать baseline ItemStack identity/storage/lifecycle и разделение persistent facts от derived values в ITEM_INSTANCE_STATE.md (контракт на ревью; не runtime).
-- [ ] Проверить copy/split/component compatibility/ItemStack Codec поведение прототипа PR #30 локально через JVM tests и GameTests.
-- [ ] Проверить ItemStack state через vanilla container BlockEntity save/load serialization (PR #31 pending local verification); это промежуточный serialization boundary, не disk-backed restart.
-- [ ] Отдельно проверить disk-backed world/chunk save-load через сохранение, остановку и повторное открытие мира.
+- [x] Проверить copy/split/component compatibility/ItemStack Codec поведение прототипа PR #30 локально через JVM tests и GameTests.
+- [x] Проверить ItemStack state через vanilla container BlockEntity save/load serialization (PR #31); это промежуточный serialization boundary, отдельно от disk-backed restart.
+- [x] Отдельно проверить disk-backed world/chunk save-load через сохранение, штатную остановку dedicated server и повторное открытие того же мира (ручной smoke PR #37; chest + player inventory).
 - [ ] Определить network Codec/client projection до появления клиентского потребителя.
 - [ ] Утвердить минимальные поля, schema migration и unknown-data recovery до расширения Instance State.
 - [ ] Зафиксировать общие attack/damage contracts для игрока и монстра.
@@ -223,3 +226,8 @@
 `main` SHA `30b86fc7561829571545fe89252dd3f5f4888d3e` after PR #31. Developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all four ModuleRPG GameTests passed. The M0 runtime now includes typed Item Definition/validation contracts and persistent ItemStack Data Component schema v1. PR #31 verifies BlockEntity/container serialization and in-world restoration. Disk-backed world restart, schema migration, network sync, gameplay integration, ordinary dedicated `runServer`, CI and full multi-source Data Pipeline remain unverified or unimplemented.
 
 Next recommended runtime slice: controlled server-side Item Instance State mutation with count=1 isolation, atomic failure behavior and tests for both the mutated item and the untouched remainder stack.
+
+
+## PR #37 branch verification addendum (2026-12-28; pending merge)
+
+The PR #37 branch closes the player inventory/drop-pickup and manual dedicated-server restart evidence gaps for the current Item Instance State prototype. The automated test commands passed and all 10 ModuleRPG GameTests passed. The manual restart smoke observed chest level 37 / count 5 and player inventory level 23 / count 2 after reopening the same world. Network synchronization/client projection, explicit logical-server enforcement at the mutation entrypoint, and schema migration/unknown-version recovery remain open. This branch is not part of `main` until PR #37 is merged.
