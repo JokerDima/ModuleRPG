@@ -340,3 +340,19 @@ Both completed `BUILD SUCCESSFUL`. Four ModuleRPG GameTests passed: `m0_item_ins
 PR #31 also tightened integer decoding for `schema_version` and `item_level`: fractional and out-of-range values are rejected, integral numeric values accepted and encoded as integers. The chest GameTest exercises NeoForge BlockSnapshot BlockEntity serialization/recreation, in-world restoration, partial extraction, remainder retention and transfer to another container.
 
 **Not verified:** disk-backed chunk/world save, server process restart and world reopen; schema migration; network synchronization; gameplay effects; ordinary dedicated `runServer`; CI.
+
+
+## PR #33 — controlled Item Instance State mutation (verified)
+
+**Platform:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
+
+Developer-provided local results:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- ModuleRPG tests PASSED: `m0_item_instance_state_mutation_lifecycle`, `m0_item_instance_state_container_save_load`, `m0_item_instance_state_stack_lifecycle`, `m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`.
+- Framework summary: `All 6 required tests passed` (five ModuleRPG tests and one Minecraft default test).
+
+The mutation test verifies one-item isolation from a multi-item stack, single-item mutation, component compatibility, and rejection without source mutation for empty source, missing state, zero delta, below-minimum level and integer overflow. The `Expected GameTest collection failure` stack trace is deliberate LKG failure injection in the Item Profile lifecycle test; that test reports PASSED.
+
+**Limits:** the mutation service is not an inventory transaction and delegates safe placement of both returned stacks to its caller. No rollback/full-inventory test, disk-backed world restart, network sync, migration or gameplay integration is established by this PR. Existing deprecated API note in ProfileSnapshotLifecycle does not fail compilation.
