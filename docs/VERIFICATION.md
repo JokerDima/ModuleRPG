@@ -250,3 +250,31 @@ PR #24 слит в main merge commit `473638a81039c7d09dc498aa00b4ca67a4dcaf59`;
 - Полный Minecraft resource reload failure и LKG при таком отказе.
 - Обычный dedicated `runServer`.
 - CI pipeline.
+
+
+## PR #26 — typed Item Definition and validation (локально проверено и merged)
+
+**PR:** https://github.com/JokerDima/ModuleRPG/pull/26  
+**Merge commit / main SHA:** `fe982948fd0a4c64bcb4920ab7fe78992ac82354`  
+**Ветка:** `feat/m0-item-definition-validation-2026-12-28`.
+
+Разработчик подтвердил на Windows / PowerShell:
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+Обе команды завершились `BUILD SUCCESSFUL`.
+
+`clean test` подтверждает компиляцию и прохождение JVM unit test suite, включая тесты ID codecs, `ItemRpgDefinition` Codec, обязательных полей, вложенного профиля, duplicate IDs, unresolved item references, стабильных диагностик, deterministic ordering, defensive copy и constructor-level invariants `ItemRpgProfile`.
+
+`runGameTestServer` обнаружил и успешно выполнил оба существующих ModuleRPG GameTests:
+- `m0_item_profile_datapack_reload_lifecycle` — PASSED;
+- `m0_item_profile_initial_empty_catalog_publication` — PASSED.
+
+Итог Test Framework: `All 3 required tests passed` (включая стандартный framework test). В логе `Expected GameTest collection failure` — ожидаемая искусственная ошибка, используемая lifecycle GameTest для проверки LKG retention; тест после неё получил PASSED.
+
+Компиляция выдала предупреждение о deprecated API в `ProfileSnapshotLifecycle`; оно не блокировало сборку и не является новым провалом проверки.
+
+Эти результаты подтверждают typed Definition/validation JVM slice и отсутствие регрессии в существующих GameTests. Они **не** подтверждают datapack loader/registry для новых Definitions, multi-source merge, persistence, Item Instance State, dedicated `runServer`, CI или gameplay integration. GameTests здесь — regression coverage существующего Item Profile lifecycle, а не отдельные GameTests нового Definition validator.
