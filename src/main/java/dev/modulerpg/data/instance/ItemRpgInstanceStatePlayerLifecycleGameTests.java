@@ -1,6 +1,7 @@
 package dev.modulerpg.data.instance;
 
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -66,8 +67,10 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
             ItemRpgInstanceState expectedState = ItemRpgInstanceState.atLevel(37);
             ItemStack toDrop = statefulDiamonds(1, expectedState.itemLevel());
 
-            ItemEntity dropped = player.drop(toDrop, true);
-            helper.assertNotNull(dropped, "Player.drop did not create an ItemEntity");
+            ItemEntity dropped = player.drop(toDrop, true, Prediction.SERVER_ONLY);
+            if (dropped == null) {
+                throw new AssertionError("Player.drop did not create an ItemEntity");
+            }
             helper.assertFalse(dropped.getItem().isEmpty(), "Dropped ItemEntity has an empty stack");
             helper.assertValueEqual(
                     dropped.getItem().get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
