@@ -160,10 +160,10 @@
 - Исправлен import `@GameTest`: в NeoForge 26.4.x используется `net.neoforged.testframework.gametest.GameTest`, а не удалённый `net.minecraft.gametest.framework.GameTest`. Это подтверждено исходником NeoForge 26.4.x `tests/.../ItemTests.java`. Повторная компиляция после исправления ещё не выполнена.
 
 
-## [Unreleased] — 2026-12-28 — First M0 NeoForge GameTest passed (PR #19 branch)
+## [Unreleased] — 2026-12-28 — First M0 NeoForge GameTest passed (PR #19 merged)
 
 - Подключён NeoForge Test Framework отдельной зависимостью `net.neoforged:testframework` той же версии, что и NeoForge.
 - Исправлен import аннотации `@GameTest` на `net.neoforged.testframework.gametest.GameTest`.
 - Добавлен тест `m0_item_profile_initial_effective_catalog`, читающий snapshot активного GameTest server и проверяющий diamond/iron sword profiles и отсутствие apple без Data Map entry.
 - Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer`: обе команды завершились `BUILD SUCCESSFUL`; GameTest обнаружен и получил `PASSED`, сервер сообщил `All 2 required tests passed`.
-- Это результат ветки PR #19, не `main`; PR остаётся Draft. Реальный datapack `/reload` removal/empty catalog и server-side LKG failure fixture остаются следующими задачами.
+- PR #19 слит в `main` merge commit `051d5291693bfbf8e3660e23badc248d947521c3`. Реальный datapack `/reload` removal/empty catalog и LKG failure injection вынесены в следующий PR #20.
