@@ -58,6 +58,6 @@
 
 ## Текущее состояние
 
-На 2026-12-28 локально синхронизированная база `main` — `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27). PR #26 добавил typed Item Definition/validation slice; `clean test` и regression `runGameTestServer` прошли, оба ModuleRPG GameTests PASSED. Следующий документационный этап — `ITEM_INSTANCE_STATE.md`, baseline для ревью; Item Instance State runtime, Data Component registration и persistence не реализованы. Обычный dedicated `runServer`, CI и полный multi-source Data Pipeline не подтверждены.
+На 2026-12-28 локально синхронизированная база `main` — `5e476150cc09abe9b79f5be46dca60b762c3b56d` (PR #27). PR #26 добавил typed Item Definition/validation slice; `clean test` и regression `runGameTestServer` прошли, оба ModuleRPG GameTests PASSED. PR #28 добавил `ITEM_INSTANCE_STATE.md` как рекомендуемый baseline; Item Instance State runtime, Data Component registration и persistence не реализованы. Следующий шаг — проверяемый exact-version Data Component/Codec prototype после ревью контракта. Обычный dedicated `runServer`, CI и полный multi-source Data Pipeline не подтверждены.
 
 Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.
