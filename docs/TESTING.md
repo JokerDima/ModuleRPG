@@ -178,7 +178,7 @@ A dedicated JVM test class `ItemRpgProfileCodecTest` has been added on the curre
 These tests do not establish gameplay semantics for either field and do not add stable diagnostic codes; they verify the existing Codec constraints only. Developer confirmed `.\gradlew.bat clean test` on this branch: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache). This confirms the JVM test suite passed in the reported local run.
 
 
-### Typed Definition / validation tests — PR #26 (ожидает локальной проверки)
+### Typed Definition / validation tests — PR #26 (локально проверено; merged)
 
 Добавлены JVM tests для:
 - round-trip двух отдельных ID codecs и сохранения различия Java types;
@@ -187,4 +187,4 @@ These tests do not establish gameplay semantics for either field and do not add 
 - детерминированного порядка диагностик и defensive copy результата;
 - constructor-level finite/sign invariants `ItemRpgProfile`.
 
-Это pure-JVM validation slice; GameTest не требуется, потому что он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. После локального прогона результаты и ограничения будут внесены в VERIFICATION.md.
+Это pure-JVM validation slice; GameTest для нового validator не требуется, поскольку он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. Разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`. Дополнительно выполнен `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; оба существующих ModuleRPG lifecycle GameTests (`m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`) получили `PASSED`, framework сообщил `All 3 required tests passed`. Это regression coverage, а не GameTest нового validator. Подробности и ограничения — в `VERIFICATION.md`.
