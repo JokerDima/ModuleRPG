@@ -200,3 +200,26 @@
 | B-029 | Diagnostic code/severity/definition ID/field path — машинные поля; localized message text хранится отдельно и не влияет на идентичность диагностики. |
 
 Эти baseline конкретизируются PR #26 и требуют дальнейшего подтверждения через тесты и ревью; они не означают, что полный Data Pipeline реализован.
+
+
+## Дополнительный рекомендуемый baseline по Item Instance State (2026-12-28)
+
+| ID | Предложение |
+|---|---|
+| B-030 | ItemStack и уникальный физический экземпляр — разные понятия. Сам факт наличия RPG state не означает уникальную идентичность одного предмета. |
+| B-031 | Для обычного RPG state на ItemStack использовать vanilla Data Components с типизированным persistent Codec; exact API подтвердить компилируемым прототипом на целевой версии. |
+| B-032 | Не назначать обязательный UUID каждому ItemStack. Unique Item Identity вводить только для конкретной функции с определёнными правилами copy/split/merge, дубликатов, save/load и transfer. |
+| B-033 | Если операция меняет только один предмет в стеке, сначала изолировать ItemStack count=1, затем менять его state. |
+| B-034 | Persistent facts отделены от Definition/Profile и Derived values; vanilla durability и другие существующие vanilla components не дублируются без отдельной причины. |
+| B-035 | ModuleRPG-owned persistent state имеет schema version и migration policy; неизвестная более новая версия не должна автоматически переписываться старой версией. |
+| B-036 | Сервер авторитетен для изменений persistent RPG state; клиентская projection не является источником истины. |
+
+Эти пункты — инженерные baseline для ревью, а не прямые пользовательские решения и не реализованные механики. Подробный контракт, lifecycle matrix и открытые вопросы находятся в [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md).
+
+### Открытые вопросы Item Instance State
+
+- Q-022: нужна ли отдельным механикам Unique Item Identity и серверный registry уникальных предметов?
+- Q-023: какие поля входят в минимальную production schema Item Instance State?
+- Q-024: какие предметы обязаны быть non-stackable и кто задаёт эту политику?
+- Q-025: как сохранять/изолировать unknown future schema и raw payload при Codec failure?
+- Q-026: какие crafting/repair/upgrade операции наследуют, сбрасывают или изменяют отдельные поля?
