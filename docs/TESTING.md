@@ -1,40 +1,32 @@
-## PR #37 — player inventory and item-entity lifecycle (verification pending)
+## PR #37 — player inventory, item-entity lifecycle and disk persistence (verified; PR open)
 
-Added GameTest scenarios:
+Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 
-- Run `ItemRpgInstanceStateInventoryTransactionService` against a ticking survival `GameTestPlayer` inventory, checking the old-state remainder in the source slot and the changed single item in a free player slot.
-- Drop a state-bearing stack through `Player.drop`, assert that the spawned `ItemEntity` carries the exact state, then wait for normal vanilla pickup and assert that the player inventory receives the state-bearing item.
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- All 10 ModuleRPG GameTests PASSED; Test Framework summary: `All 11 required tests passed` (10 ModuleRPG tests plus one Minecraft default test).
 
-**Pending owner verification:** `.\gradlew.bat clean test` and `.\gradlew.bat runGameTestServer`.
+New GameTests:
 
-### Dedicated-server disk persistence smoke — manual procedure
+- `m0_item_instance_state_player_inventory_transaction`: runs the production inventory transaction service against a ticking survival `GameTestPlayer`; verifies count 3 / level 7 remains in the source slot and count 1 / level 9 is placed in the destination slot.
+- `m0_item_instance_state_drop_pickup`: calls `Player.drop(toDrop, true, Prediction.SERVER_ONLY)`, verifies the spawned `ItemEntity` retains the exact component, then waits for normal vanilla pickup and verifies the component on the player inventory stack.
 
-This procedure is separate from GameTests because an in-memory BlockSnapshot round-trip does not simulate a server process restart.
+### Dedicated-server disk persistence smoke — manually completed
 
-1. Start the project's dedicated server run:
-   ```powershell
-   .\gradlew.bat runServer
-   ```
-2. Join that server with an operator account. In player chat, create a chest below the player and place a state-bearing stack into it:
-   ```mcfunction
-   /setblock ~ ~-1 ~ minecraft:chest
-   /item replace block ~ ~-1 ~ container.0 with minecraft:diamond[modulerpg:item_instance_state={schema_version:1,item_level:37}] 5
-   /give @s minecraft:diamond[modulerpg:item_instance_state={schema_version:1,item_level:23}] 2
-   /data get block ~ ~-1 ~ Items
-   /data get entity @s Inventory
-   ```
-3. Record the chest's absolute coordinates. Confirm both data queries show the `modulerpg:item_instance_state` component with the expected schema version and levels.
-4. Stop the dedicated server cleanly with `stop` in its server console. Do not kill the process.
-5. Start the same run again with `.\gradlew.bat runServer`, rejoin the same world, and query the chest and player inventory again:
-   ```mcfunction
-   /data get block <x> <y> <z> Items
-   /data get entity @s Inventory
-   ```
-6. Confirm the chest stack still has count 5 / level 37 and the player inventory stack still has count 2 / level 23. Optionally move one stack between the chest and player inventory and query both sides again.
+This is a manual stop/restart smoke test, separate from GameTests and the in-memory BlockSnapshot serialization test.
 
-**Evidence to report:** exact server startup/shutdown logs, world identity, both pre-stop and post-reopen `/data get` outputs, and whether counts/components match. If the run configuration uses a different world directory or the player data is not persisted as expected, record that rather than treating a same-process reload as a restart test.
+1. The dedicated server ran from the project's `run` directory and loaded world `world`.
+2. Before shutdown, the chest at absolute coordinates `(0, 100, 0)` contained 5 diamonds with `schema_version: 1, item_level: 37`. The player inventory sample was recreated/confirmed as 2 diamonds with `schema_version: 1, item_level: 23`.
+3. The server received `save-all` at 22:55:11 and `stop` at 22:55:23. Logs show `Saving players`, `Saving worlds` and chunk saves for overworld, Nether and End, followed by normal Gradle task completion.
+4. A new `.\\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` world and reached `Done` at 22:58:39.
+5. After reconnect, `/data get block 0 100 0 Items` returned the chest stack with count 5 / level 37. After the second restart, `/data get entity @s Inventory` returned the player stack with count 2 / level 23.
 
-**Status:** procedure added; it has not yet been executed. It is not a substitute for the GameTests and does not prove arbitrary modded inventory compatibility.
+**Result:** persistent Item Instance State was observed on both a chest-held ItemStack and a player-inventory ItemStack after a clean dedicated-server process stop and reopening the same world.
+
+**Evidence boundary:** this is a manually observed local dev smoke, not an automated disk test. It covers the recorded chest and player inventory examples only; it does not prove arbitrary third-party Container behavior, crash recovery, backup restoration, migration, network sync or production multiplayer. The `runServer` Gradle task is long-running; do not require a `BUILD SUCCESSFUL` line while the server is intentionally running.
+
+**Environment note:** one startup emitted log-file deletion warnings because the client was still using shared files under `run/logs`. The server started and persistence checks succeeded. Stop both client and server before the next clean run to avoid shared-log contention.
+
 
 ---
 
