@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter подключён для JVM unit tests; первые тесты snapshot publication добавлены в текущую ветку. Локальный прогон этой ветки ещё не подтверждён. GameTests/integration остаются отдельным уровнем.
+**Статус:** JUnit Jupiter подключён; JVM unit tests для revisioned snapshot contracts добавлены и локально подтверждены на main (PR #16). Новые publisher tests из текущей ветки ожидают отдельного локального прогона. GameTests/integration остаются отдельным уровнем.
 
 ## 1. Принцип
 
