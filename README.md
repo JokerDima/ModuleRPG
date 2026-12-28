@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние:** PR #19 слит в main (28.12.2026): подключён NeoForge Test Framework и добавлен первый GameTest начального effective item-profile catalog; разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`), тест обнаружен и получил `PASSED`. PR #20: расширенный GameTest с временным world datapack прошёл локальную проверку разработчика (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`; тест `m0_item_profile_datapack_reload_lifecycle` — `PASSED`). Обычный dedicated `runServer` и полный Data Pipeline/RPG runtime пока не подтверждены.
+> **Текущее состояние (2026-12-28):** PR #20 слит в `main` (merge commit `ba5160ece67d4489e6350db1d88b08923cc85d72`). Реальный world-datapack reload, изменение и удаление Item Data Map entries, успешная публикация пустого каталога и LKG retention при контролируемой ошибке publication boundary проверены GameTestServer; разработчик подтвердил `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`), тест `m0_item_profile_datapack_reload_lifecycle` — `PASSED`. Обычный dedicated `runServer`, CI и полный Data Pipeline/RPG runtime пока не подтверждены.
 
 ## Цель проекта
 
