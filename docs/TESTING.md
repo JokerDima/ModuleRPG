@@ -160,3 +160,15 @@ The test now lives inside the expanded PR #20 scenario `m0_item_profile_datapack
 - LKG failure injection проверяет collector/publication boundary; полный отказ Minecraft resource reload не проверен.
 - Начальный запуск сервера с изначально пустым эффективным Item Data Map каталогом ещё не проверен отдельным NeoForge GameTest; PR #20 проверяет переход populated → empty через reload.
 - Обычный `runServer`, CI и полный RPG runtime остаются отдельными незакрытыми проверками.
+
+
+## M0 ItemRpgProfile Codec contract — locally passed
+
+A dedicated JVM test class `ItemRpgProfileCodecTest` has been added on the current work branch. It exercises the production `ItemRpgProfile.CODEC` through Mojang `JsonOps`:
+- valid profile decode and encode round-trip;
+- both fields are required;
+- non-numeric field values are rejected;
+- `base_damage` rejects negative, NaN and both infinities, while zero is accepted;
+- `attack_speed` rejects zero, negative, NaN and both infinities.
+
+These tests do not establish gameplay semantics for either field and do not add stable diagnostic codes; they verify the existing Codec constraints only. Developer confirmed `.\gradlew.bat clean test` on this branch: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache). This confirms the JVM test suite passed in the reported local run.

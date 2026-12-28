@@ -1,3 +1,9 @@
+## [Unreleased] — M0 ItemRpgProfile Codec tests
+
+- Добавлен JVM test class `ItemRpgProfileCodecTest` для реального production Codec: valid round-trip, обязательность обоих полей, неверные типы, границы конечности и знака.
+- Проверяются NaN и ±Infinity для обоих числовых полей; нулевой `base_damage` разрешён, нулевой `attack_speed` запрещён.
+- Разработчик подтвердил `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
+
 ## [Unreleased] — 2026-12-28 — M0 data contract baseline
 
 - Добавлен docs/M0_DATA_CONTRACT.md: минимальный контракт registry/definition IDs, schema versioning, typed Codec values, validation, stable diagnostics и provenance для следующего M0 среза.
