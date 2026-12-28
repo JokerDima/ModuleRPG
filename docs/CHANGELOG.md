@@ -1,10 +1,10 @@
-## 2026-12-28 — PR #37: player/item lifecycle and disk persistence verification (branch verified; PR open)
+## 2026-12-28 — PR #37 merged: player/item lifecycle and disk persistence verification
 
 - Add GameTests for the production inventory transaction service against a ticking survival GameTestPlayer inventory and for `Player.drop` → ItemEntity → vanilla pickup.
 - Developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all 10 ModuleRPG GameTests passed (framework: `All 11 required tests passed`).
 - Manually verify persistent Item Instance State across a clean dedicated-server stop/restart on the same world: chest retains 5 diamonds at level 37; player inventory retains 2 diamonds at level 23.
 - Test and documentation only; no production runtime/schema/network/gameplay behavior changes.
-- PR #37 remains open pending merge; these changes are not yet part of main.
+- PR #37 merged to `main` as `${head}`.
 
 ## 2026-12-28 — PR #31 merged: Item Instance State container serialization lifecycle
 
