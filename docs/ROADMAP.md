@@ -38,7 +38,8 @@
 - [x] Добавить первый source prototype Item Data Map → per-server snapshot (без gameplay effect).
 - [x] Выполнить первый локальный smoke test: клиент и мир загрузились, профиль читался после `/reload`, revision и per-server isolation наблюдались.
 - [x] Зафиксировать дефект первого варианта: initial snapshot пропускался, пока `ServerLifecycleHooks.getCurrentServer()` был недоступен.
-- [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (пользовательский integrated-server smoke test; LKG failure path отдельно не проверен).\n- [ ] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (текущий PR; требуется clean runClient).
+- [x] Проверить исправленный lifecycle: initial publish через `ServerStartedEvent`, затем `/reload` и два последовательных мира (пользовательский integrated-server smoke test; LKG failure path отдельно не проверен).
+- [ ] Универсальный каталог всех зарегистрированных Item Data Map profiles, детерминированный порядок и несколько fixtures (текущий PR; требуется clean runClient).
 - [ ] Namespaced IDs и schema versioning.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
