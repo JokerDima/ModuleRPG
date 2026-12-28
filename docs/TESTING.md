@@ -225,3 +225,10 @@ Run after fetching the branch:
 ```
 
 **Important limit:** BlockEntity save/load serialization and restoration are exercised, but the test does not write/reopen a world across a server process restart. It must not be reported as disk-backed world persistence.
+
+
+## PR #31 — Item Instance State container lifecycle (verified)
+
+Developer confirmed ` .\gradlew.bat clean test` and ` .\gradlew.bat runGameTestServer` as `BUILD SUCCESSFUL` on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta. Four ModuleRPG GameTests passed, including `m0_item_instance_state_container_save_load`. This test captures a chest with NeoForge BlockSnapshot, recreates its BlockEntity from serialized data, restores it in the active GameTest world, and checks extraction/remainder/second-container transfer. JVM Codec tests reject fractional integer values and 32-bit overflow while accepting integral numeric values.
+
+**Boundary:** this does not write chunk/world data to disk, stop the server process, or reopen a world. Disk-backed restart persistence remains unverified. Network synchronization, migration and gameplay mutation remain separate tasks.
