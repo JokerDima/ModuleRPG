@@ -1,7 +1,7 @@
 # ModuleRPG — актуальное состояние проекта
 
 **Актуально на:** 2026-12-28  
-**Проверенная база:** `main` после merge PR #20 (`ba5160ece67d4489e6350db1d88b08923cc85d72`). GitHub подтверждает `merged=true`; локальный `HEAD` разработчика совпал с merge commit, `main` чистая и синхронизирована с `origin/main`.  
+**Проверенная база:** `main` после merge PR #21 (`cf1967c8f79109e8f7283c584f809c6bab4b9542`). GitHub подтвердил `merged=true`; разработчик локально подтвердил чистую `main`, синхронизированную с `origin/main`, и точный `HEAD`. 
 **Область проверки:** исходный код, Gradle-конфигурация, ключевые проектные документы и локальные результаты, предоставленные разработчиком.
 
 ## 1. Краткий статус
@@ -82,7 +82,7 @@ Gradle выводил предупреждение о deprecated features, по�
 
 ## 7. Следующий этап
 
-Следующий технический шаг — продолжить M0 Data Pipeline: определить и протестировать schema/ID contracts, source provenance, validation и field-level merge. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Scanner/Classifier, Generated, Overrides и Review пока не реализованы. GameTestServer проверен для текущего lifecycle; остаются начальный empty catalog при первом server load, полный resource-reload failure, обычный dedicated `runServer` и CI.
+Следующий технический шаг — реализовать и протестировать минимальные ID/schema/value/validation/diagnostic contracts по [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md), не переходя пока к Scanner/Generated/Overrides/Review или универсальному merge engine. Уже подтверждённый Item Profile lifecycle не следует путать с готовностью полного multi-source pipeline. Остаются initial-empty catalog GameTest на первом server load, реальный полный resource-reload failure, ordinary dedicated `runServer` и CI.
 
 После появления надёжного потока данных начинается **M1 Formula Engine** по уже согласованной спецификации. Formula Builder остаётся этапом M1.5. Критерии и зависимости указаны в [ROADMAP.md](ROADMAP.md).
 
