@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние:** M0-прототип Item Data Map → per-server snapshot публикует профили всех зарегистрированных предметов, для которых задан ModuleRPG Data Map; каталог упорядочен по namespaced ID. Исправленный lifecycle прошёл пользовательский integrated-server smoke test (initial revision 1, reload revision 2, изоляция миров). Универсальный каталог и второй профиль добавлены в открытый PR и ожидают локальной проверки. Полный Data Pipeline и RPG runtime ещё не реализованы.
+> **Текущее состояние:** в `main` есть первый M0-прототип Item Data Map → per-server snapshot с профилем алмазного меча; исправленный lifecycle прошёл пользовательский integrated-server smoke test (initial revision 1, reload revision 2, изоляция миров). Открытый PR расширяет его до универсального каталога всех зарегистрированных предметов с явными профилями и добавляет второй fixture; эти изменения ожидают локальной проверки. Полный Data Pipeline и RPG runtime ещё не реализованы.
 
 ## Цель проекта
 
