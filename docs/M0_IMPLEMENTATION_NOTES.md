@@ -468,7 +468,7 @@ Initial-empty publication-path test PR #24 очищает store и вызыва�
 Остающиеся M0 lifecycle follow-ups: fresh server boot с реально пустым effective Data Map, реальный полный resource-reload failure, ordinary dedicated runServer и CI. PR #24 добавляет более узкую проверку initial-publication entry point: после очистки per-server store GameTest подаёт успешный пустой collector, проверяет empty snapshot revision 1 и восстанавливает исходный каталог. Это не является fresh-boot/effective-Data-Map проверкой.
 
 
-## 21. PR #26 — typed Item Definition and validation (в работе)
+## 21. PR #26 — typed Item Definition and validation (merged)
 
 Цель — ввести первый самостоятельный RPG Definition model, не меняя существующий Item Data Map lifecycle и не создавая преждевременно loader/persistence.
 
@@ -482,4 +482,4 @@ Initial-empty publication-path test PR #24 очищает store и вызыва�
 
 **Не входит:** Instance State, storage/migration, datapack registry/loader, multi-source merge, provenance, Scanner, network и gameplay consumer. Эти границы намеренны: конкретная identity/persistence модель экземпляров требует отдельного решения.
 
-Статус проверки: ожидается локальный `clean test`; не сливать до анализа результата.
+Статус: PR #26 merged в `main` (`fe982948fd0a4c64bcb4920ab7fe78992ac82354`). Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; оба существующих ModuleRPG GameTests PASSED. Подробности и ограничения записаны в `VERIFICATION.md`.
