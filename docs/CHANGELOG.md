@@ -1,3 +1,12 @@
+## [Unreleased] — PR #26: typed item definitions and validation
+
+- Add distinct `RpgDefinitionId` and `RegistryObjectId` value types and codecs.
+- Add typed `ItemRpgDefinition` model that references an item registry object and the existing `ItemRpgProfile`.
+- Add stable diagnostic codes/severity, immutable validation result, and pure item-definition validator for duplicate definition IDs and unresolved registry references.
+- Enforce existing `ItemRpgProfile` finite/sign constraints in its constructor as well as its Codec.
+- Add JVM tests for ID/model codecs, required fields, validation diagnostics, deterministic ordering, defensive copies, and constructor invariants.
+- PR is pending local `clean test`; no runtime loader, persistence, Instance State, or gameplay behavior is added.
+
 ## 2026-12-28 — Full repository audit at PR #24 baseline
 
 - Audited main tree, source files, Gradle/platform configuration, PR history and local verification evidence at `473638a81039c7d09dc498aa00b4ca67a4dcaf59`.
