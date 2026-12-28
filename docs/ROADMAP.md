@@ -195,8 +195,16 @@
 
 ### M0 — Item Profile catalog publication follow-up (2026-12-28)
 
-- [ ] Publish a successful empty item-profile catalog as an authoritative snapshot.
+- [x] Publish a successful empty item-profile catalog as an authoritative snapshot (JVM unit contract added; local run pending).
 - [ ] Remove stale item profiles when their effective Data Map entry disappears.
-- [ ] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure.
-- [ ] Test failed initial build, failed reload, empty initial load, non-empty-to-empty transition and single-entry removal.
+- [x] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure (publisher catches RuntimeException before publication; failure-retention unit coverage exists).
+- [ ] Test failed reload, empty initial load through NeoForge, and single-entry Data Map removal; unit coverage for empty replacement and failed initial build is added.
 - [ ] Verify effective Data Map behavior on initial load and /reload with NeoForge GameTests or an equivalent integration test.
+
+
+## [Unreleased] — 2026-12-28 — M0 empty item-profile snapshot publication
+
+- Убран запрет на публикацию пустого каталога: успешный сбор с нулём эффективных профилей публикует новый snapshot/revision.
+- Ошибка сбора или создания snapshot логируется; предыдущий snapshot остаётся активным, revision не увеличивается.
+- Добавлены unit tests для пустого immutable snapshot, перехода populated → empty и неуспешной initial factory.
+- Runtime и тесты требуют локального подтверждения на Java 25 / Gradle 9.2.1; NeoForge GameTest ещё не запускался.
