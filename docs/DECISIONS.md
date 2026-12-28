@@ -189,3 +189,14 @@
 
 - **D-083:** Runtime Item Profile Catalog строится по всем зарегистрированным предметам, но включает только записи с явным ModuleRPG Item Data Map profile. Отсутствие профиля означает отсутствие записи в RPG snapshot, а не автоматическую классификацию или генерацию.
 - **D-084:** Порядок записей Item Profile Catalog детерминирован namespaced registry ID; immutable snapshot должен сохранять этот порядок для воспроизводимой диагностики и потребителей. Каталог остаётся scoped к экземпляру сервера.
+
+
+## Дополнительный рекомендуемый baseline по типизированным Definition IDs и диагностике
+
+| ID | Предложение |
+|---|---|
+| B-027 | RPG Definition ID и Minecraft registry object ID представлены разными Java value types, даже если используют один underlying namespaced Identifier. |
+| B-028 | Definition validation отделена от decode и получает registry resolver/context извне; pure validator не обращается к глобальному Minecraft registry. |
+| B-029 | Diagnostic code/severity/definition ID/field path — машинные поля; localized message text хранится отдельно и не влияет на идентичность диагностики. |
+
+Эти baseline конкретизируются PR #26 и требуют дальнейшего подтверждения через тесты и ревью; они не означают, что полный Data Pipeline реализован.
