@@ -1,6 +1,6 @@
 # Testing Strategy — автоматическая проверка ModuleRPG
 
-**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts и publisher проходят. Первый NeoForge GameTest начального item-profile catalog обнаружен и успешно выполнен на GameTestServer (2026-12-28); см. `VERIFICATION.md`. Остальные integration/scenario tests остаются отдельным уровнем.
+**Статус:** JUnit Jupiter и NeoForge Test Framework подключены. JVM unit tests для revisioned snapshot contracts и publisher проходят. Начальный GameTest успешно выполнен на GameTestServer (PR #19). В ветке PR #20 добавлен расширенный GameTest для реального world-datapack reload, удаления entries, empty catalog и LKG failure injection; его локальная компиляция и выполнение ожидают проверки разработчиком.
 
 ## 1. Принцип
 
@@ -157,3 +157,4 @@ git switch --track origin/test/m0-item-profile-gametest-bootstrap-2026-12-28
 Expected: clean test completes successfully and runGameTestServer reports the enabled GameTest as passed. A successful Gradle task alone is not sufficient if the test is not discovered or its report/log does not show execution.
 
 **Dependency note:** NeoForge Test Framework is a separate artifact (`net.neoforged:testframework`) and is declared as an `implementation` dependency because the framework bootstrap and annotated GameTest currently live in the main source set.
+\n\n### PR #20 — controlled world-datapack reload fixture (verification pending)\n\n- Временный datapack создаётся внутри каталога GameTest world и удаляется после сценария; выбранный pack удаляется из `PackRepository`, после чего выполняется reload для восстановления встроенного каталога.\n- Успешный сценарий reload проходит через `MinecraftServer.reloadResources`, а snapshot читается из реального per-server store после события `TagsUpdatedEvent.ServerDataLoad`. Тест не вызывает publisher на success path.\n- LKG проверяется отдельной детерминированной ошибкой collection через общий production publication boundary. Это не подмена Data Map reload и не тест того, что malformed JSON валит весь reload.\n- Source добавлен в ветку `test/m0-item-profile-datapack-reload-2026-12-28`; `clean test` и `runGameTestServer` ещё не подтверждены.\n
