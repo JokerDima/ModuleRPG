@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-28):** `main` SHA `9c3e2e45f5508e5923eb740a02ffd90ca7ae3874` (PR #33 merged). M0 включает typed Item Definition/validation, persistent ItemStack Data Component schema v1 и controlled single-item mutation. Разработчик подтвердил для PR #33 `clean test` и `runGameTestServer`: обе команды `BUILD SUCCESSFUL`; все пять ModuleRPG GameTests прошли. Item level остаётся provisional и не влияет на gameplay. Inventory transaction orchestration, disk-backed restart persistence, network sync, migration, dedicated `runServer`, CI и полный Data Pipeline не подтверждены.
+> **Текущее состояние (2026-12-28):** `main` SHA `d3ebe070c9b1e2294337ed839b237b072feb7a12` (PR #37 merged). M0 включает typed Item Definition/validation, persistent ItemStack Data Component schema v1, controlled single-item mutation, safe inventory transaction и GameTests для player inventory/drop/pickup. Для PR #37 разработчик подтвердил `clean test` и `runGameTestServer`: обе команды `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests прошли. Ручной dedicated-server smoke подтвердил сохранение state в сундуке и инвентаре игрока после штатного stop/restart того же мира. Item level остаётся provisional и не влияет на gameplay/balance. Network sync/client projection, runtime server-authority guard, migration, полный Data Pipeline, Formula Engine, combat, progression, UI и CI ещё не реализованы/не подтверждены.
 
 ## Цель проекта
 
@@ -57,8 +57,8 @@
 - [x] Проверен GameTest с временным datapack: реальный resource reload, override/removal entries, empty snapshot и controlled LKG failure injection (PR #20; `PASSED`).
 - [x] Проверен initial-publication entry point с успешным пустым collector после очистки per-server store (PR #24; `PASSED`). Это не fresh-boot test с реально пустым effective Data Map.
 - [x] Добавлен первый typed Item Definition/validation slice с JVM tests; `clean test` и regression `runGameTestServer` прошли (PR #26 merged).
-- [ ] Проверка обычного dedicated `runServer`.
-- [ ] Реализация data pipeline и Scanner/Classifier.
+- [x] Ручной dedicated `runServer` stop/restart smoke: state сохранился в сундуке и инвентаре игрока (PR #37; локально подтверждено).
+- [ ] Network synchronization/client projection и явная server-authoritative mutation boundary (следующий технический этап).\n- [ ] Реализация полного data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
 - [ ] Реализация предметов, характеристик, боя, лута и прогрессии.
 
