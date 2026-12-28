@@ -55,24 +55,22 @@ NeoForge предоставляет `ContextAwareReloadListener`. В нём до
 
 Точный поток публикации и поведение при исключениях необходимо подтвердить минимальным прототипом. Нельзя считать, что любое событие reload означает, что весь reload уже полностью завершён.
 
-### 2.4 Зависимость от NeoForge Data Maps
+### 2.4 Фактический момент применения NeoForge Data Maps
 
-NeoForge регистрирует собственный listener `DataMapLoader` с ключом `NeoForgeReloadListeners.DATA_MAPS`. Он читает Data Maps в reload pipeline и применяет их к реестрам в своей apply-фазе.
+NeoForge регистрирует собственный reload listener `DataMapLoader` с ключом `NeoForgeReloadListeners.DATA_MAPS`. Однако важно различать его reload/preparation и фактическое применение данных к registry:
 
-Если ModuleRPG listener строит snapshot на основании Data Maps, он должен явно объявить зависимость:
+1. `DataMapLoader.reload(...)` загружает/подготавливает map resources и сохраняет подготовленный результат в самом listener.
+2. После завершения resource reload `ReloadableServerResources.updateComponentsAndStaticRegistryTags()` применяет postponed tags и публикует `TagsUpdatedEvent.ServerDataLoad`.
+3. Обработчик NeoForge `NeoForgeEventHandler.tagsUpdated` на стандартном приоритете получает retained `DataMapLoader` и вызывает `apply(event.getRegistries())`.
+4. `DataMapLoader.apply` записывает Data Maps в соответствующие registry и публикует `DataMapsUpdatedEvent.SERVER_RELOAD` для обновляемых registry.
 
-```java
-event.addDependency(
-    NeoForgeReloadListeners.DATA_MAPS,
-    ModuleRPGReloadListener.ID
-);
-```
+Следовательно, зависимость `addDependency(NeoForgeReloadListeners.DATA_MAPS, ...)` сама по себе **не гарантирует**, что Data Maps уже применены к registry во время `prepare` или `apply` другого reload listener. Она упорядочивает reload listeners, но фактическое применение Data Maps происходит позже — при обработке `TagsUpdatedEvent.ServerDataLoad`.
 
-Это обеспечивает нужный порядок относительно Data Map loader, а не надежду на случайный порядок регистрации.
+Для сборки полного snapshot, который читает уже применённые Data Maps, рекомендуемая точка — обработчик `TagsUpdatedEvent.ServerDataLoad` с приоритетом `EventPriority.LOWEST` (этот приоритет выполняется последним; обработчик NeoForge использует стандартный `NORMAL`). Так ModuleRPG запускается после штатного `DataMapLoader.apply`. Это нужно подтвердить GameTest, особенно если сторонние моды также меняют registry data в этом событии.
 
-Важное уточнение: `DataMapsUpdatedEvent` с причиной `SERVER_RELOAD` вызывается **во время apply-фазы DataMapLoader**, а не после завершения всего reload. Его можно использовать для локальной реакции на изменение Data Maps, но не следует трактовать как универсальное событие «все серверные данные готовы».
+`DataMapsUpdatedEvent.SERVER_RELOAD` полезен для per-registry cache/update hooks, но событие возникает внутри применения Data Maps и не означает, что весь набор registry maps уже обработан. Не использовать его как общий «все Data Maps готовы» сигнал без явного учёта всех нужных registry.
 
-`TagsUpdatedEvent.ServerDataLoad` сообщает об обновлении tags при загрузке серверных данных. Для собственного reload listener предпочтительно использовать актуальный lookup/context, переданный самим reload lifecycle, а не читать глобальные реестры в произвольной фазе.
+Собственный `SimplePreparableReloadListener` всё ещё подходит для подготовки ModuleRPG resource inputs, Scanner observations и decode/validation. Но финальное объединение с Data Maps и публикацию snapshot следует выполнять после их фактического применения, не читая Data Maps преждевременно в reload listener.
 
 ## 3. Datapack registries и Data Maps
 
@@ -184,14 +182,15 @@ NeoForge test source для server session attachments указывает фай
 Предварительная схема, которую следует проверить вертикальным прототипом:
 
 1. Зарегистрировать один Data Map для базового профиля одного предмета (например, `minecraft:diamond_sword`) либо выбрать custom reloadable registry, если тест покажет, что profile shape лучше ему соответствует.
-2. Зарегистрировать retained `SimplePreparableReloadListener` с `ListenerKey` через `AddServerReloadListenersEvent`.
-3. Если snapshot зависит от Data Maps, добавить dependency от `NeoForgeReloadListeners.DATA_MAPS` к ModuleRPG listener.
-4. Использовать переданный `HolderLookup.Provider`/tag context; не читать registry через глобальные singleton в произвольном lifecycle event.
-5. В prepare построить candidate snapshot и diagnostics; в apply безопасно опубликовать целый immutable snapshot.
-6. Хранить server/world Overrides и revision в server-save scope; отдельно проверить необходимость файлового каталога для Generated/Review.
-7. Для клиентского интерфейса использовать native synced Data Maps там, где они подходят, и custom payload projection для данных reloadable registry/Overrides.
-8. Синхронизировать projection при join и reload, проверять revision/hash, не считать клиент авторитетом.
-9. Добавить unit tests для pure core и GameTests для reload/persistence/sync, затем проверить dedicated server.
+2. Зарегистрировать retained `SimplePreparableReloadListener` с `ListenerKey` через `AddServerReloadListenersEvent`. Использовать его для загрузки собственных ModuleRPG resources, decode/validation и подготовки Scanner observations.
+3. Не читать уже применённые Data Maps из prepare/apply этого listener: `DataMapLoader.apply` вызывается позже, внутри обработки `TagsUpdatedEvent.ServerDataLoad`.
+4. Подписаться на `TagsUpdatedEvent.ServerDataLoad` с `EventPriority.LOWEST`. В этом обработчике получить prepared ModuleRPG inputs через `event.getServerResources().getListener(MODULE_RPG_LISTENER_KEY)`, а актуальные registry/tags/Data Maps — через `event.getRegistries()`. На этом этапе объединить источники и собрать final candidate snapshot.
+5. Проверить порядок обработчиков тестом: NeoForge `tagsUpdated` listener использует стандартный `NORMAL`, а `LOWEST` выполняется последним. Если сторонние моды также изменяют registry data в этом событии, определить и задокументировать совместимый порядок.
+6. Выполнить semantic validation и опубликовать целый immutable snapshot только после успешной сборки; при ошибке оставить LKG. Измерить стоимость финальной сборки в event handler. Тяжёлую независимую работу по возможности подготовить раньше.
+7. Хранить server/world Overrides и revision в server-save scope; отдельно проверить необходимость файлового каталога для Generated/Review.
+8. Для клиентского интерфейса использовать native synced Data Maps там, где они подходят, и custom payload projection для данных reloadable registry/Overrides.
+9. Синхронизировать projection при join и reload, проверять revision/hash, не считать клиент авторитетом.
+10. Добавить unit tests для pure core и GameTests для reload/persistence/sync, затем проверить dedicated server.
 
 ## 8. Что остаётся непроверенным
 
@@ -199,11 +198,12 @@ NeoForge test source для server session attachments указывает фай
 2. Реальное поведение первого server load и повторного `/reload` с несколькими datapacks, tags и ошибочной записью.
 3. Точный момент и поток публикации snapshot, включая rollback/LKG при исключении в prepare/apply.
 4. Сохранение/загрузка Override и Generated на двух разных мирах, restart и dedicated server.
-5. Клиентская регистрация payload handler, реальный sync join/reload и обработка несовместимого клиента.
-6. Выбор Data Map vs reloadable registry на конкретном profile schema.
-7. Безопасное файловое хранилище ModuleRPG: path traversal/symlink, atomic replace, crash recovery, disk-full.
-8. Точные hard limits для JSON/Codec и custom DTO.
-9. Запуск существующего `gameTestServer` run configuration и получение достоверного результата тестов.
+5. Проверка порядка `TagsUpdatedEvent.ServerDataLoad` при `EventPriority.LOWEST` в присутствии других модов, подписанных на тот же event.
+6. Клиентская регистрация payload handler, реальный sync join/reload и обработка несовместимого клиента.
+7. Выбор Data Map vs reloadable registry на конкретном profile schema.
+8. Безопасное файловое хранилище ModuleRPG: path traversal/symlink, atomic replace, crash recovery, disk-full.
+9. Точные hard limits для JSON/Codec и custom DTO.
+10. Запуск существующего `gameTestServer` run configuration и получение достоверного результата тестов.
 
 Эти пункты требуют небольшого компилируемого прототипа и тестов, а не дополнительных общих архитектурных заключений.
 
@@ -215,6 +215,10 @@ NeoForge test source для server session attachments указывает фай
 - [NeoForge exact source commit 827c61c](https://github.com/neoforged/NeoForge/tree/827c61cfc12318b2618280233699b9c28a8983be)
 
 ### Ключевые файлы исходников на exact commit
+- [TagsUpdatedEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/event/TagsUpdatedEvent.java)
+- [NeoForgeEventHandler.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/common/NeoForgeEventHandler.java)
+- [ReloadableServerResources.java.patch](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/patches/net/minecraft/server/ReloadableServerResources.java.patch)
+- [EventPriority.java](https://github.com/neoforged/Bus/blob/main/src/main/java/net/neoforged/bus/api/EventPriority.java)
 - [AddServerReloadListenersEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/event/AddServerReloadListenersEvent.java)
 - [ContextAwareReloadListener.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/resource/ContextAwareReloadListener.java)
 - [NeoForgeReloadListeners.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/resource/NeoForgeReloadListeners.java)
