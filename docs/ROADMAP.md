@@ -191,3 +191,12 @@
 ## Критерии готовности
 
 Этап завершён, когда функциональность работает на целевой версии, критические сценарии покрыты тестами, ошибки диагностируются, схемы версионированы, результат воспроизводим, документация соответствует реализации и нет скрытых обязательных зависимостей.
+
+
+### M0 — Item Profile catalog publication follow-up (2026-12-28)
+
+- [ ] Publish a successful empty item-profile catalog as an authoritative snapshot.
+- [ ] Remove stale item profiles when their effective Data Map entry disappears.
+- [ ] Preserve the exact last-known-good snapshot only on actual collection/validation/build failure.
+- [ ] Test failed initial build, failed reload, empty initial load, non-empty-to-empty transition and single-entry removal.
+- [ ] Verify effective Data Map behavior on initial load and /reload with NeoForge GameTests or an equivalent integration test.
