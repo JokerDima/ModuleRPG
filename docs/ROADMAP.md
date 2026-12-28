@@ -216,3 +216,10 @@
 - Ошибка сбора или создания snapshot логируется; предыдущий snapshot остаётся активным, revision не увеличивается.
 - Добавлены unit tests для пустого immutable snapshot, перехода populated → empty и неуспешной initial factory.
 - Runtime unit tests и build локально подтверждены на Java 25 / Gradle 9.2.1 (`clean test`, `clean build` — `BUILD SUCCESSFUL`); NeoForge GameTest PR #20 подтвердил effective Data Map reload, entry removal и empty catalog publication.
+
+
+## Status addendum after PR #31
+
+`main` SHA `30b86fc7561829571545fe89252dd3f5f4888d3e` after PR #31. Developer confirmed `clean test` and `runGameTestServer` as `BUILD SUCCESSFUL`; all four ModuleRPG GameTests passed. The M0 runtime now includes typed Item Definition/validation contracts and persistent ItemStack Data Component schema v1. PR #31 verifies BlockEntity/container serialization and in-world restoration. Disk-backed world restart, schema migration, network sync, gameplay integration, ordinary dedicated `runServer`, CI and full multi-source Data Pipeline remain unverified or unimplemented.
+
+Next recommended runtime slice: controlled server-side Item Instance State mutation with count=1 isolation, atomic failure behavior and tests for both the mutated item and the untouched remainder stack.

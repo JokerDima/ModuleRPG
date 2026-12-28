@@ -1,9 +1,11 @@
-## [Unreleased] — 2026-12-28 — Item Instance State container serialization lifecycle (PR #31 pending verification)
+## 2026-12-28 — PR #31 merged: Item Instance State container serialization lifecycle
 
-- Extend the Item Instance State GameTest through a vanilla chest BlockEntity and NeoForge BlockSnapshot.
-- Verify BlockEntity serialization/recreation, restoration into the GameTest world, inventory extraction, partial-stack remainder, transfer to a second container, counts, and component retention.
-- Expand JVM Codec boundary tests for wrong field types, fractional item levels, and the maximum supported positive integer.
-- This is BlockEntity/container serialization coverage, **not** a disk-backed world save, process restart, or world reopen test. Local verification is pending.
+- Extend Item Instance State GameTest through a vanilla chest BlockEntity and NeoForge BlockSnapshot.
+- Verify BlockEntity serialization/recreation, in-world restoration, inventory extraction, partial-stack remainder, transfer to a second container, counts, and component retention.
+- Strict integer Codec rejects fractional and 32-bit overflow values for schema fields while accepting integral numeric values.
+- Developer confirmed `clean test` and `runGameTestServer`: both `BUILD SUCCESSFUL`; all four ModuleRPG GameTests PASSED.
+- Evidence boundary: this is in-world BlockEntity/container serialization coverage, not disk-backed world save, process restart, or world reopen.
+- Merged to `main` as `30b86fc7561829571545fe89252dd3f5f4888d3e`.
 
 ## 2026-12-28 — PR #30 merged: Item Instance State Data Component prototype
 

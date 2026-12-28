@@ -150,3 +150,8 @@ The historical audit baseline above remains PR #24 and is not rewritten. Subsequ
 - PR #27 documentation synchronization merged at `5e476150cc09abe9b79f5be46dca60b762c3b56d`; developer confirmed local clean `main...origin/main`.
 - PR #28 merged at `9cc2c3bf33d5d180fadc1af249f5bbb97fa44182`; it records the Item Instance State architecture contract. Its Data Components, no-default-UUID and stack isolation rules are documented baselines, not runtime implementation.
 - Item Instance State component registration, persistence, migration, unique-item registry and gameplay integration remain unimplemented.
+
+
+## 2026-12-28 — Status addendum after PR #31 (not a full audit)
+
+The full audit baseline above remains the PR #24 audit and is not retroactively rewritten. Subsequent merged PRs #25–#31 have advanced the repository. At PR #31 merge, `main` is `30b86fc7561829571545fe89252dd3f5f4888d3e`; the developer confirmed a clean, synchronized local checkout. PR #31 adds verified Item Instance State container serialization coverage; see `VERIFICATION.md` and `DEVELOPMENT_LOG.md` for exact evidence and limits. This addendum is a status correction, not the scheduled full source/PR/docs audit. Per `AGENTS.md`, the next full audit remains scheduled after PR #34, assuming sequential merges.
