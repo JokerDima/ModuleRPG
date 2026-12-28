@@ -60,6 +60,15 @@ neoForge {
     }
 }
 
+sourceSets {
+    test {
+        // ModDevGradle wires Minecraft/NeoForge onto main's classpaths.
+        // Reuse them for tests that exercise Minecraft-backed snapshot types.
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
