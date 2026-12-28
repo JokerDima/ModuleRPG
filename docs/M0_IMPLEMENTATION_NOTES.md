@@ -3,7 +3,7 @@
 **Статус:** рабочие технические заметки; не являются окончательным контрактом API или утверждённой реализацией.  
 **Дата:** 2026-12-28  
 **Этап:** M0 — Bootstrap, Data Pipeline и диагностика.  
-**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Lifecycle узкого Item Data Map prototype прошёл пользовательский integrated-server smoke test; следующий срез расширяет сборку до универсального каталога всех зарегистрированных предметов с профилями. Dedicated server, GameTests, CI и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) и [VERIFICATION.md](VERIFICATION.md).
+**Профильная спецификация:** [DATA_PIPELINE.md](DATA_PIPELINE.md) содержит сводный архитектурный baseline после четырёх независимых экспертных заключений. Lifecycle узкого Item Data Map prototype и следующий срез универсального каталога зарегистрированных предметов прошли пользовательский integrated-server smoke test. В каталоге подтверждены два явных профиля и корректные revision semantics для reload и разных миров. Dedicated server, GameTests, CI и физические детали собственного storage остаются открытыми. См. [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) и [VERIFICATION.md](VERIFICATION.md).
 
 Этот документ сохраняет технические направления, ограничения, вопросы для проверки и план независимого ревью. Его задача — не дать потерять архитектурные выводы между обсуждением, проектированием и реализацией. Если заметка противоречит позднейшему прямому решению пользователя или утверждённой спецификации, приоритет имеет более позднее решение/спецификация, а заметка должна быть обновлена или помечена как устаревшая.
 
@@ -344,7 +344,7 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 
 
 
-## 18. Универсальный каталог Item Profiles — текущий PR
+## 18. Универсальный каталог Item Profiles — PR #15
 
 Цель среза — устранить привязку publisher к одному `minecraft:diamond_sword`.
 
@@ -363,12 +363,15 @@ Lifecycle correction в PR #14 добавляет `ServerStartedEvent` для п
 - storage, Generated, Overrides, Review, network sync и gameplay effects не добавляются;
 - автоматические GameTests в этом срезе не заявляются: требуется отдельная exact-version integration-проверка lifecycle и registry iteration.
 
-Проверка PR:
-1. `clean runClient`;
-2. открыть новый мир и убедиться, что initial snapshot revision 1 содержит оба профиля;
-3. выполнить `/reload` и убедиться, что revision 2 снова содержит оба профиля;
-4. открыть второй мир и подтвердить, что его первый snapshot начинается с revision 1;
-5. проверить, что в логе отсутствуют неизвестные/лишние предметы без Data Map.
+Результат пользовательской проверки (latest.log, 2026-12-28):
+1. В первом мире initial snapshot опубликован как revision 1 с двумя профилями.
+2. В логе присутствуют `minecraft:diamond_sword` (`base_damage=7.0`, `attack_speed=1.6`) и `minecraft:iron_sword` (`base_damage=6.0`, `attack_speed=1.6`).
+3. После `/reload` опубликован revision 2 с теми же двумя профилями.
+4. Во втором мире initial revision снова 1, после `/reload` — revision 2.
+5. Повторные открытия обоих миров снова начинали последовательность с revision 1.
+6. Integrated server штатно завершал работу.
+
+Отдельный Gradle `BUILD SUCCESSFUL` в предоставленном фрагменте отсутствует, поэтому clean build не заявляется. Dedicated server, GameTests, CI и LKG failure path остаются непроверенными.
 
 Ожидаемые демонстрационные значения:
 - `minecraft:diamond_sword`: `base_damage=7.0`, `attack_speed=1.6`;
