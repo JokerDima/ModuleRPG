@@ -1,7 +1,7 @@
 package dev.modulerpg.data.instance;
 
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -72,6 +72,8 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
                 throw new AssertionError("Player.drop did not create an ItemEntity");
             }
             helper.assertFalse(dropped.getItem().isEmpty(), "Dropped ItemEntity has an empty stack");
+            helper.assertValueEqual(dropped.getItem().getCount(), 1,
+                    "Dropped ItemEntity has an unexpected stack count");
             helper.assertValueEqual(
                     dropped.getItem().get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
                     expectedState,
@@ -84,14 +86,24 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
 
             helper.startSequence()
                     .thenWaitUntil(() -> helper.assertTrue(
-                            inventoryContainsState(player, expectedState),
+                            !findStackWithState(player, expectedState).isEmpty(),
                             "Player did not pick up the dropped state-bearing item"
                     ))
+                    .thenExecute(() -> {
+                        ItemStack pickedUp = findStackWithState(player, expectedState);
+                        helper.assertValueEqual(pickedUp.getCount(), 1,
+                                "Pickup changed the dropped item count");
+                        helper.assertValueEqual(
+                                pickedUp.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
+                                expectedState,
+                                "Pickup changed the dropped Item Instance State"
+                        );
+                    })
                     .thenSucceed();
         });
     }
 
-    private static boolean inventoryContainsState(
+    private static ItemStack findStackWithState(
             GameTestPlayer player,
             ItemRpgInstanceState expectedState
     ) {
@@ -101,10 +113,10 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
             if (!stack.isEmpty()
                     && stack.has(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
                     && expectedState.equals(stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()))) {
-                return true;
+                return stack;
             }
         }
-        return false;
+        return ItemStack.EMPTY;
     }
 
     private static ItemStack statefulDiamonds(int count, int level) {
