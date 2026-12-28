@@ -246,3 +246,16 @@ Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 Mutation coverage includes multi-stack count=1 isolation, single-stack mutation, component compatibility, empty/missing-state/zero-delta/below-minimum/overflow rejections and failure atomicity. The logged `Expected GameTest collection failure` is intentional LKG injection in a different test; its parent test PASSED.
 
 **Boundary:** no inventory slot transaction or rollback is tested. Container test remains in-world BlockEntity serialization/recreation, not disk-backed world restart. Network sync, migration and gameplay integration are not covered.
+
+
+## Item Instance State inventory transaction tests — PR #35
+
+The new GameTests exercise the container transaction boundary above `ItemRpgInstanceStateMutationService`:
+
+- multi-item source → changed item placed in an empty slot; remainder retains its previous state;
+- multi-item source → changed item merges into an existing stack with matching item and all components;
+- count-one source → state changes in place without requiring another slot;
+- full container with no compatible capacity → rejection with source and occupied slots unchanged;
+- injected source-slot commit failure after destination placement → touched slots are restored and the result reports `COMMIT_FAILED_ROLLED_BACK`.
+
+**Verification is pending** until the developer runs `.gradlew.bat clean test` and `.gradlew.bat runGameTestServer` on the PR branch. These tests do not establish disk-backed world restart persistence or dedicated-server behavior.
