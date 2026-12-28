@@ -2,6 +2,7 @@ package dev.modulerpg.data.profile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +25,21 @@ class ItemProfileSnapshotTest {
         assertEquals(
                 List.of("minecraft:diamond_sword", "minecraft:iron_sword", "z_mod:item"),
                 snapshot.itemProfiles().keySet().stream().map(Identifier::toString).toList()
+        );
+    }
+
+    @Test
+    void successfulEmptyCatalogIsRepresentedByAnEmptySnapshot() {
+        ItemProfileSnapshot snapshot = new ItemProfileSnapshot(1L, Map.of());
+
+        assertEquals(1L, snapshot.revision());
+        assertTrue(snapshot.itemProfiles().isEmpty());
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> snapshot.itemProfiles().put(
+                        Identifier.fromNamespaceAndPath("minecraft", "diamond_sword"),
+                        new ItemRpgProfile(7.0, 1.6)
+                )
         );
     }
 
