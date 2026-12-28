@@ -446,3 +446,23 @@ PR #20 слит в `main`, merge commit `ba5160ece67d4489e6350db1d88b08923cc85d7
 Подтверждено: initial effective catalog; реальный world-datapack reload; override Item Profile; удаление одной записи; публикация пустого snapshot после удаления всех записей; controlled collector failure на production publication boundary с сохранением LKG object/revision; cleanup и восстановление встроенного каталога.
 
 Не следует расширять этот результат до утверждения о проверке полного отказа Minecraft resource reload, обычного dedicated `runServer`, CI или полного multi-source Data Pipeline. Следующий рекомендуемый срез — чистые schema/ID/value contracts и provenance/validation без Scanner и persistence до согласования merge semantics.
+
+
+## 10. Следующий вертикальный срез: ID, schema, values и validation
+
+Рекомендуемый контракт вынесен в [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md). Это baseline для реализации и тестирования, не подтверждение готового Data Pipeline.
+
+Порядок работ:
+1. Не менять текущий Item Data Map → per-server snapshot lifecycle без необходимости.
+2. Зафиксировать различие Minecraft registry ID и самостоятельного RPG Definition ID; текущий Item Data Map profile остаётся keyed by item registry ID.
+3. Сохранить типизированный Codec-подход; расширять ограничения только при наличии доменного смысла и тестов.
+4. Разделить decode/type, structural, semantic validation и advisory diagnostics.
+5. Ввести стабильные diagnostic codes; не использовать локализованный текст как машинный ключ.
+6. Установить честную границу provenance: не приписывать Data Map entry конкретному pack, если exact-version API не даёт победивший источник.
+7. Не вводить persistent schema/migration layer до появления ModuleRPG-owned persistent format.
+
+Текущие поля base_damage и attack_speed имеют проверяемые Codec constraints (finite non-negative и finite positive соответственно), но их окончательная игровая семантика/единицы и связь с vanilla attributes ещё открыты. Они пока только загружаются и публикуются, не меняя gameplay.
+
+**Не включать в этот срез:** Scanner, Generated, Overrides, Review, универсальный cross-source merge, собственное storage, network sync и Formula Engine.
+
+Остающиеся M0 lifecycle follow-ups: GameTest начального пустого каталога на первом server load, реальный полный resource-reload failure, ordinary dedicated runServer и CI.
