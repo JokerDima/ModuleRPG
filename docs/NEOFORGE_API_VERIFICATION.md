@@ -1,10 +1,10 @@
 # ModuleRPG — NeoForge 26.4.1.5-beta API verification
 
-**Статус:** частичная проверка исходников точной целевой версии; PR #52 содержит implementation prototype, но компиляция и runtime-поведение ещё не подтверждены.  
+**Статус:** source-level проверка исходников точной целевой версии; PR #52 с retained Item Definition reload listener скомпилирован и прошёл локальный dedicated-server smoke. Source-level API inspection и runtime evidence имеют разные границы.  
 **Дата проверки:** 2026-12-28  
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.  
 **Исходный baseline NeoForge:** commit `827c61cfc12318b2618280233699b9c28a8983be` (merge PR #3814).  
-**Исторический baseline ModuleRPG:** `main` на `f2ef3ef256c3f61e4f602a36112d3b6aac33db` (merge PR #9). Текущий main после PR #43: `590232cdf3199f5868062d31cdd933ad78f60249`.
+**Исторический baseline ModuleRPG:** `main` на `f2ef3ef256c3f61e4f602a36112d3b6aac33db` (merge PR #9). Текущий main после PR #52: `032041266e3262ab7ffeb60d939afa5e5c56cb47`.
 
 Этот документ фиксирует то, что удалось подтвердить непосредственно по исходникам целевой версии NeoForge. Он уточняет техническую сторону [DATA_PIPELINE.md](DATA_PIPELINE.md), но не заменяет его архитектурные инварианты.
 
@@ -365,3 +365,8 @@ The exact-version lifecycle/API source review remains tied to NeoForge 26.4.1.5-
 - Loader использует `SimplePreparableReloadListener`: resource enumeration и decode происходят в prepare, immutable candidate устанавливается в apply.
 
 **Границы подтверждения:** source-level API inspection не заменяет компиляцию против установленного Gradle dependency и запуск. Семантика успешного/неуспешного полного reload, priority одинаковых resource paths и listener retrieval должны быть подтверждены ручным smoke/GameTest на целевой сборке. До этого LKG across failed reload не объявляется проверенным.
+
+
+## PR #52 runtime confirmation (2026-12-29)
+
+The Item Definition retained reload listener compiled against the target project toolchain and was exercised on a dedicated server. A valid datapack resource was discovered and published at startup and after `/reload`; malformed JSON and unresolved item references were isolated to their resources while a valid sibling remained. This confirms the basic listener registration, resource enumeration, decode/validation and publication path. It does not verify cross-pack priority conflicts or last-known-good behavior after a complete failed Minecraft resource reload. See `TESTING.md` for the exact manual evidence and limitations.
