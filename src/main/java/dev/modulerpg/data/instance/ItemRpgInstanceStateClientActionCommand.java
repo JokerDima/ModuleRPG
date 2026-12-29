@@ -64,7 +64,8 @@ public final class ItemRpgInstanceStateClientActionCommand {
             }
 
             ItemStack stack = slot.getItem();
-            if (!isProbe(stack)) {
+            int targetLevel = stale ? PROBE_LEVEL + 1 : PROBE_LEVEL;
+            if (!isProbe(stack, targetLevel)) {
                 continue;
             }
 
@@ -89,11 +90,11 @@ public final class ItemRpgInstanceStateClientActionCommand {
         return 0;
     }
 
-    private static boolean isProbe(ItemStack stack) {
+    private static boolean isProbe(ItemStack stack, int expectedLevel) {
         var component = ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get();
         return !stack.isEmpty()
                 && stack.is(Items.NETHER_STAR)
                 && stack.has(component)
-                && stack.get(component).itemLevel() == PROBE_LEVEL;
+                && stack.get(component).itemLevel() == expectedLevel;
     }
 }
