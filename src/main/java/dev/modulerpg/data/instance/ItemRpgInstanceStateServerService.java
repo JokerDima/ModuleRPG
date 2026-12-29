@@ -1,5 +1,6 @@
 package dev.modulerpg.data.instance;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -29,10 +30,10 @@ public final class ItemRpgInstanceStateServerService {
             return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.INVALID_PLAYER);
         }
 
-        var server = player.getServer();
-        if (server == null) {
+        if (!(player.level() instanceof ServerLevel serverLevel)) {
             return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.INVALID_PLAYER);
         }
+        var server = serverLevel.getServer();
         if (!server.isSameThread()) {
             return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.NOT_SERVER_THREAD);
         }
