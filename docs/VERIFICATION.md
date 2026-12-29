@@ -463,7 +463,7 @@ For PR #39 and PR #40 on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
 One player's inventory and one real client were observed. This does not verify a second distinct client, another player's held item, shared-container observation, malicious packet forgery, creative-mode component injection, or a general anti-cheat boundary. The documentation audit itself did not rerun Gradle and does not claim CI status.
 
 
-## PR #42 — validated container action and two-client smoke (2026-12-29; merged)
+## Historical verification record — PR #42 container action and two-client smoke (2026-12-29; merged at the time)
 
 **Repository status:** PR #42 merged into `main` as `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The tested branch HEAD was `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`; the developer confirmed local HEAD and origin branch matched, with a clean working tree before merge.
 
