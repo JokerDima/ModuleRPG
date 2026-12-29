@@ -150,6 +150,13 @@ public final class ItemDefinitionReloadListener
                 candidate.catalog().definitions().size(),
                 candidate.diagnostics().size()
         );
+        candidate.catalog().definitions().forEach((id, definition) -> dev.modulerpg.ModuleRPG.LOGGER.info(
+                "[ModuleRPG] Item Definition {} -> item={}, base_damage={}, attack_speed={}",
+                id,
+                definition.item(),
+                definition.profile().baseDamage(),
+                definition.profile().attackSpeed()
+        ));
         candidate.diagnostics().forEach(diagnostic -> dev.modulerpg.ModuleRPG.LOGGER.warn(
                 "[ModuleRPG] Item Definition diagnostic {} for resource {} at '{}'",
                 diagnostic.code().id(),
