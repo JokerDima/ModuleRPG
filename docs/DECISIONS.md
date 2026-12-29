@@ -234,7 +234,7 @@
 | D-050 | Ошибки структуры документа (malformed JSON, duplicate keys, unknown root fields, unsupported schema version) сохраняют LKG snapshot целиком; ошибки отдельной записи изолируются и диагностируются без блокировки остальных корректных записей. |
 
 
-## PR #52 — implementation baseline (pending verification)
+## PR #52 — implementation baseline (historical; merged and verified as recorded above)
 
 The current implementation branch introduces a server-generation-scoped Item Definition catalog loaded from `data/<namespace>/modulerpg/item_definitions/<path>.json`. Its resource-derived Definition ID must equal the JSON `id`; the existing typed Codec and validator are reused. The catalog remains separate from Item Profile snapshots, and multiple Definition IDs may point to one Minecraft item. Invalid individual resources are diagnosed and isolated. This is an implementation baseline pending local compile/runtime review, not a finalized project-wide source-precedence decision.
 
