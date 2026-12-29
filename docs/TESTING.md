@@ -390,3 +390,17 @@ Manual dedicated-server test used two real clients connected to the same server,
 - Client diagnostics confirmed F9/F8/F9/F10 recognition and payload submission.
 
 **Interpretation:** this verifies one narrow development-only server action and vanilla shared-container synchronization to a second client. It is not adversarial packet testing, creative-mode injection testing, a general anti-cheat guarantee, or proof of universal third-party container atomicity. No GitHub Actions check runs were present; these are local developer-run checks.
+
+
+## Client Item Instance State Debug HUD prototype
+
+The temporary client HUD is gated by `modulerpg.enableNetworkSmokeTests=true` and toggled with F6. With an item in the main hand, it displays the state currently observed by that client.
+
+Manual check once the branch compiles:
+1. Start the dedicated server and client using the existing development run configurations.
+2. Put a state-bearing item in a context whose server-side mutation is visible to the client (for example, the already-tested shared chest flow, then hold the item in the main hand when practical).
+3. Toggle the HUD with F6 and record the client-observed component presence/schema/level.
+4. Trigger a server-side state change and compare the HUD's updated value with the server log.
+5. Repeat with a second client observing the same shared container/item when the scenario permits.
+
+The HUD is not a server/client comparison: the server side must be verified independently from server logs. Compile, GameTestServer and live-client verification are pending; do not treat the prototype as tested until results are recorded.
