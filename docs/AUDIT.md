@@ -1,7 +1,7 @@
-# ModuleRPG — полный аудит после PR #40
+# ModuleRPG — исторический аудит после PR #40 (дополнение PR #42 ниже)
 
 **Дата:** 2026-12-29  
-**Проверенная база:** `main`, commit `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (merge PR #40).  
+**Историческая база аудита:** `main`, commit `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (merge PR #40). Текущая база после PR #42: `d464aaa1ee88ecea7c21613b7534c35bda22f250`; актуальное дополнение приведено в разделе 8.  
 **Область:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
 
 ## 1. Итог
@@ -124,3 +124,38 @@ Item level остаётся техническим тестовым полем, 
 ## 7. Правило актуализации
 
 После каждого крупного PR синхронизировать README, INDEX, ROADMAP, AUDIT, DEVELOPMENT_LOG, VERIFICATION, TESTING и профильные контракты/архитектурные материалы. Статусы всегда разделять на **Реализовано**, **Проверено** и **Запланировано**. Документационный аудит не должен приписывать текущему PR новые тестовые результаты.
+
+
+## 8. Addendum — PR #42 merged into main (2026-12-29)
+
+**Current main at merge:** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42). PR #42 is closed with `merged=true`; merge commit is `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The developer's local main is aligned with `origin/main` and the working tree is clean.
+
+### 8.1 New implementation slice
+
+PR #42 adds an opt-in development-only server-bound PLAY action against an item in the sender's currently open non-player container:
+- payload carries only the menu slot and client-observed Item Instance State level;
+- server derives sender from `IPayloadContext.player()`;
+- server resolves the active menu, backing container and backing slot;
+- server validates menu/slot eligibility, stack/component presence and stale observed level;
+- server computes and applies the new level on the server thread;
+- the handler and F8/F9/F10 smoke inputs require `modulerpg.enableNetworkSmokeTests=true`;
+- a second real client observes the changed component in its own view of the same shared chest.
+
+### 8.2 Verification evidence
+
+On exact PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`, developer-confirmed:
+- `.\\gradlew.bat clean test` — BUILD SUCCESSFUL;
+- `.\\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed;
+- intentional `Expected GameTest collection failure` log belongs to LKG failure injection; the parent GameTest passed;
+- two-client manual smoke: F9 rejected with `STALE_STATE`; F8 applied level 42 → 43; observer test `m0_item_instance_state_second_client_observes_shared_container_action` PASSED; second F9 rejected with `STALE_STATE`; F10 rejected with `INVALID_MENU_SLOT`;
+- client diagnostics confirmed each F9/F8/F9/F10 input and request submission.
+
+No GitHub Actions check runs were present for the tested head; automated results are local developer-provided evidence.
+
+### 8.3 Updated evidence boundaries
+
+The previous sections describe the PR #40 baseline and remain as a historical snapshot. After PR #42, the narrow shared-chest/two-client observation and validated development action are verified. Still **not** verified: malicious packet forgery, creative-mode injection, general anti-cheat protection, arbitrary third-party container atomicity, universal gameplay action API, schema migration/unknown-schema recovery, full Data Pipeline, Formula Engine and gameplay systems.
+
+### 8.4 Next M0 work
+
+Do not move to Formula Engine M1 merely because the network smoke is complete. Prioritize a reviewed schema migration/unknown-schema recovery contract before extending persistent Item Instance State, then continue the Definitions/Profiles/Instances pipeline, source precedence/merge, loader diagnostics and Scanner/Classifier.
