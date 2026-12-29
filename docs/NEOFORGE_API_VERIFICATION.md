@@ -4,7 +4,7 @@
 **Дата проверки:** 2026-12-28  
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.  
 **Исходный baseline NeoForge:** commit `827c61cfc12318b2618280233699b9c28a8983be` (merge PR #3814).  
-**Baseline ModuleRPG:** `main` на `f2ef3ef256c3f61e4f4e602a36112d3b6aac33db` (merge PR #9).
+**Исторический baseline ModuleRPG:** `main` на `f2ef3ef256c3f61e4f602a36112d3b6aac33db` (merge PR #9). Текущий main после PR #43: `590232cdf3199f5868062d31cdd933ad78f60249`.
 
 Этот документ фиксирует то, что удалось подтвердить непосредственно по исходникам целевой версии NeoForge. Он уточняет техническую сторону [DATA_PIPELINE.md](DATA_PIPELINE.md), но не заменяет его архитектурные инварианты.
 
@@ -333,7 +333,7 @@ Source references at commit `827c61cfc12318b2618280233699b9c28a8983be`:
 
 **Historical implementation guidance for the next M0 slice (implemented in PR #42 below):** define a small server-bound intent payload with bounded primitive fields only (for example a requested inventory slot and an action enum/id). Derive the actor exclusively from `IPayloadContext.player()`; never accept a client-supplied player UUID, authoritative item level, result state, or arbitrary item payload. Validate slot bounds, current stack/component, request preconditions and any cooldown/permission policy on the server main thread, then call the existing public server facade. Send an explicit typed result to the initiating client if needed. For two-client testing, select a shared observable context and use the narrowest correct distribution path; do not claim global state replication merely because the sender's own inventory synchronizes.
 
-This section originally recorded source-level API verification. **PR #42 is merged into `main`** (`d464aaa1ee88ecea7c21613b7534c35bda22f250`). It integrates the API as a development-only server-bound PLAY payload. The request codec and registration compile on the target toolchain; the handler uses the default MAIN-thread registrar, derives the actor from `IPayloadContext.player()`, resolves the open menu/container/backing slot server-side, validates stale observed level and slot eligibility, and is gated by `modulerpg.enableNetworkSmokeTests`.
+This section originally recorded source-level API verification. **PR #42 is merged into `main`** (актуальная база после PR #43: `590232cdf3199f5868062d31cdd933ad78f60249`; merge PR #42: `d464aaa1ee88ecea7c21613b7534c35bda22f250`). It integrates the API as a development-only server-bound PLAY payload. The request codec and registration compile on the target toolchain; the handler uses the default MAIN-thread registrar, derives the actor from `IPayloadContext.player()`, resolves the open menu/container/backing slot server-side, validates stale observed level and slot eligibility, and is gated by `modulerpg.enableNetworkSmokeTests`.
 
 Developer-confirmed verification on PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both BUILD SUCCESSFUL; all 12 required GameTests passed. A real two-client dedicated-server smoke confirmed a successful shared-chest mutation (level 42 → 43), stale-state rejections before and after mutation, invalid menu slot rejection, and a PASSED second-client observer test.
 
