@@ -1,3 +1,10 @@
+## 2026-12-29 — PR #45 merged: final current-status pointer reconciliation
+
+- PR #45 merged into `main` at `6634e18a257a7a0b43571ec5d4718d0e66b6bcce`.
+- README and ROADMAP now distinguish the source-audit baseline (`590232c`) from the post-merge documentation checkpoint (`cc2ffff`) and record PR #45 as a documentation-only follow-up.
+- Audit report records both PR #44 and PR #45 merge checkpoints.
+- Documentation-only; no runtime or Gradle changes; no tests rerun; no CI success claimed.
+
 ## 2026-12-29 — PR #44 merged and post-merge audit follow-up
 
 - PR #44 merged into `main` at `cc2ffff18619a6e95ce1225dc074f5fed98710ac`.
