@@ -531,3 +531,14 @@ Then perform the manual /reload and restart checks listed in TESTING.md. Record 
 
 
 **Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
+
+
+## PR #50 final-head verification — 2026-12-29
+
+Final feature-branch HEAD `edba4870137a69e44ac4c8007659dd56bb020a86` was rechecked by the developer after the `Files.notExists` hardening change:
+
+- `clean test`: `BUILD SUCCESSFUL`.
+- `runGameTestServer`: `BUILD SUCCESSFUL`; all 13 required tests passed, including the world override reload/LKG GameTest and all existing Item Instance State tests.
+- The expected malformed-JSON failure injection logged an exception while retaining the previous snapshot; its enclosing GameTest finished `PASSED`.
+
+This closes the final-head local automated-test gate. No GitHub Actions status is reported for this commit; local verification is not CI. Manual dedicated-server override startup, hot reload and empty-document reversion were separately confirmed earlier on the branch.
