@@ -384,3 +384,10 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Clarified Formula Engine vs Stat Resolver responsibilities; separated two user-facing rebalance scopes from three technical change classes.
 - Added stack-count/unique-identity lifecycle blocker, conversion semantics baseline, catalog boundaries, cache context constraints and corrected illustrative arithmetic.
 - No runtime code or tests changed/run.
+
+
+## 2026-12-30 — D-092: count-one individualized RPG identity
+
+- Confirmed each individualized RPG Item Instance is non-stackable (`ItemStack count = 1`).
+- Distinct instances never merge even when their data is identical; ordinary non-individualized stacks remain stackable.
+- Documented the invariant and remaining creation/clone/mutation enforcement work. No runtime implementation or tests changed.
