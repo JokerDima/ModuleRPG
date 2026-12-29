@@ -528,7 +528,7 @@ Then perform the manual /reload and restart checks listed in TESTING.md. Record 
 **Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. At this historical checkpoint PR #50 was open and unmerged; the later merge is recorded below.
 
 
-**Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
+**Historical final-head gate (closed):** the developer subsequently reran `clean test` and `runGameTestServer` on `edba487`; both succeeded and all 13 required GameTests passed. See the final-head and post-merge records below.
 
 
 ## PR #50 final-head verification — 2026-12-29
