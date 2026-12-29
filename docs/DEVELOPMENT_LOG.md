@@ -245,3 +245,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - **Expected log:** `Expected GameTest collection failure` is intentional LKG failure injection; `m0_item_profile_datapack_reload_lifecycle` itself reports PASSED.
 - **Evidence boundary:** compilation, JVM tests and headless GameTests are verified. The StreamCodec test does not prove live server-to-client component synchronization, late-join synchronization or integrated-client behavior. Those remain open for a client-capable smoke test. No actual client sync success is claimed.
 - **Code correction history:** the initial facade used unavailable ServerPlayer accessors (`serverLevel()`, then `getServer()`); the final compiling implementation obtains the server from the player's `ServerLevel`. The final source is verified by the successful developer build above.
+
+
+## 2026-12-29 — PR #40 live client synchronization smoke confirmed
+
+- **Branch:** `test/m0-instance-state-client-sync-2026-12-29`, stacked on PR #39.
+- **Automated checks on the current branch:** `clean test` and `runGameTestServer` both `BUILD SUCCESSFUL`; all 11 ModuleRPG GameTests passed (`All 12 required tests passed` in the framework summary).
+- **Live smoke:** dedicated server `/modulerpg syncprobe` created a level-42 Nether Star in slot 35; client receive test PASSED; after moving the item to slot 34, slot-move test PASSED.
+- **Reconnect:** after disconnect/reconnect with the same player and retained item, both client tests PASSED again.
+- **Evidence boundary:** real network observation is confirmed for one client's own player inventory and reconnect path. A second distinct client, shared-container observation and modified-client packet-forgery resistance remain untested.
+- **Repository state:** PR #39 and PR #40 are still open Draft PRs; no merge is recorded by this entry.
