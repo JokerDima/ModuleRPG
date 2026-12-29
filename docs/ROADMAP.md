@@ -275,3 +275,17 @@ PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Ре�
 ## M0 follow-up after PR #52
 
 Следующий срез должен закрыть архитектурный контракт между Definition и Profile: какие поля являются declarative definition, какие дают effective item profile, как разрешаются ссылки, и где будут зафиксированы source precedence и field-level merge. До этого не применять Definition profile к runtime-атрибутам, не вводить общий универсальный loader и не начинать Scanner/Classifier или Formula Engine.
+
+## Архитектурный addendum — Item Instance Identity & Generation Model (2026-12-30)
+
+- [x] Согласовать направление: RPG Definition назначается конкретному ItemStack; один Minecraft Item может представлять множество разных RPG Item Instances.
+- [x] Зафиксировать baseline единого numeric-generation mechanism с per-parameter стратегиями CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET.
+- [x] Разделить generation range, stored stat interval и combat roll range.
+- [x] Зафиксировать принципы modifier types, пересекающихся диапазонов редкости, сохранения generated facts и separation Definition / Instance / Effective Stats.
+- [ ] Спроектировать точную schema/migration/unknown-schema recovery для Item Instance State до расширения schema v1.
+- [ ] Утвердить copy/split/clone/creation lifecycle semantics и тесты уникальности Instance ID.
+- [ ] Реализовать typed Stat Definitions и общий numeric-generation mechanism.
+- [ ] Реализовать сохранение generated state и тесты persistence/network.
+- [ ] Реализовать rarity/affix/suffix definitions и gameplay consumers отдельными последующими срезами.
+
+**Контракт:** [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Все пункты [x] выше означают согласование/документирование, а не наличие runtime-кода.
