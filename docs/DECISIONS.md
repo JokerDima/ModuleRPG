@@ -259,23 +259,23 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 ### Подтверждённое направление
 
-- **D-048:** Фундаментальная механика отделяется от конкретной характеристики/эффекта. Например, общая механика physical-to-magic conversion переиспользуется конкретными характеристиками physical-to-fire conversion и physical-to-water conversion; конкретные параметры ссылаются на общий механизм и задают типизированные source/target channels и значения.
-- **D-049:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values могут пересчитываться при изменении правил.
-- **D-050:** Изменение баланса должно поддерживать явный scope: только новые генерации либо также существующие экземпляры. Изменение, применяемое к существующим предметам и способное изменить их эффективные характеристики, требует reviewable change request, preview/validation и явного подтверждения уполномоченного администратора.
-- **D-051:** Каталоги терминов/локализации, типов урона, фундаментальных механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул должны быть data-driven и использовать устойчивые namespaced IDs. «Таблицы» — логическая модель каталогов, не требование SQL/отдельной DB.
+- **D-085:** Фундаментальная механика отделяется от конкретной характеристики/эффекта. Например, общая механика physical-to-magic conversion переиспользуется конкретными характеристиками physical-to-fire conversion и physical-to-water conversion; конкретные параметры ссылаются на общий механизм и задают типизированные source/target channels и значения.
+- **D-086:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values могут пересчитываться при изменении правил.
+- **D-087:** Изменение баланса должно поддерживать явный scope: только новые генерации либо также существующие экземпляры. Изменение, применяемое к существующим предметам и способное изменить их эффективные характеристики, требует reviewable change request, preview/validation и явного подтверждения уполномоченного администратора.
+- **D-088:** Каталоги терминов/локализации, типов урона, фундаментальных механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул должны быть data-driven и использовать устойчивые namespaced IDs. «Таблицы» — логическая модель каталогов, не требование SQL/отдельной DB.
 
 ### Рекомендуемый baseline (ещё требует runtime-прототипа)
 
-- **B-022:** Типизированный Stat Resolver вычисляет effective stats из persisted generated facts и immutable rules snapshot. Формулы образуют валидируемый граф зависимостей; изменение узла пересчитывает его downstream-зависимости, а независимые параметры остаются неизменными.
-- **B-023:** Ограниченный derived-result cache с rules revision/invalidation используется только после корректной реализации resolver и подтверждения профилированием. Cache не является источником истины; explain trace формируется по запросу.
-- **B-024:** Rebalance Change Request содержит diff, scope, зависимости, preview, validation, approval и audit status. Если меняется только формула, применение к существующим предметам может быть переключением активного rules snapshot и инвалидированием cache, без записи в каждый ItemStack. Изменение persisted facts/schema требует отдельной idempotent crash-recoverable migration.
+- **B-037:** Типизированный Stat Resolver вычисляет effective stats из persisted generated facts и immutable rules snapshot. Формулы образуют валидируемый граф зависимостей; изменение узла пересчитывает его downstream-зависимости, а независимые параметры остаются неизменными.
+- **B-038:** Ограниченный derived-result cache с rules revision/invalidation используется только после корректной реализации resolver и подтверждения профилированием. Cache не является источником истины; explain trace формируется по запросу.
+- **B-039:** Rebalance Change Request содержит diff, scope, зависимости, preview, validation, approval и audit status. Если меняется только формула, применение к существующим предметам может быть переключением активного rules snapshot и инвалидированием cache, без записи в каждый ItemStack. Изменение persisted facts/schema требует отдельной idempotent crash-recoverable migration.
 
 ### Открытые вопросы
 
-- **Q-022:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
-- **Q-023:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
-- **Q-024:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
-- **Q-025:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
+- **Q-037:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
+- **Q-033:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
+- **Q-034:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
+- **Q-035:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
 
 Полный проектный контракт: [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). Runtime не реализован.
 
@@ -284,25 +284,25 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 ### Подтверждённые направления (не runtime)
 
-- **D-052:** Для каждого индивидуализированного RPG Item Instance требуется собственная стабильная identity. Это не определяет автоматически поведение ItemStack count > 1; stack/split/merge/copy lifecycle остаётся открытым и блокирует schema implementation.
-- **D-053:** Stat resolution должна переиспользовать общий Formula Engine. Отдельный Stat Resolver может разрешать Definition/Instance inputs и dependency graph, но не должен создавать второй evaluator/formula language.
-- **D-054:** Изменение баланса имеет два пользовательских scope: только новые генерации или применение к существующим экземплярам. Внутри scope система различает generation-definition changes, formula/rules changes и persisted schema/semantic changes, поскольку способы применения различны.
-- **D-055:** Для процентной conversion рекомендуемый baseline — перераспределять долю source damage в target channel, а не дублировать её. Точный порядок нескольких conversions, caps, cycles, rounding и взаимодействие с mitigation требуют отдельного контракта.
+- **D-089:** Для каждого индивидуализированного RPG Item Instance требуется собственная стабильная identity. Это не определяет автоматически поведение ItemStack count > 1; stack/split/merge/copy lifecycle остаётся открытым и блокирует schema implementation.
+- **D-090:** Stat resolution должна переиспользовать общий Formula Engine. Отдельный Stat Resolver может разрешать Definition/Instance inputs и dependency graph, но не должен создавать второй evaluator/formula language.
+- **D-091:** Изменение баланса имеет два пользовательских scope: только новые генерации или применение к существующим экземплярам. Внутри scope система различает generation-definition changes, formula/rules changes и persisted schema/semantic changes, поскольку способы применения различны.
+- **B-040:** Для процентной conversion рекомендуемый baseline — перераспределять долю source damage в target channel, а не дублировать её. Точный порядок нескольких conversions, caps, cycles, rounding и взаимодействие с mitigation требуют отдельного контракта.
 
 ### Рекомендуемый baseline
 
-- **B-025:** Для индивидуализированных RPG предметов count 1/non-stackable — простейшая безопасная модель identity; альтернативная per-unit state collection в одном stack возможна, но требует более сложной split/merge реализации. Не выбирать без пользовательского решения.
-- **B-026:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
-- **B-027:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
+- **B-041:** Для индивидуализированных RPG предметов count 1/non-stackable — простейшая безопасная модель identity; альтернативная per-unit state collection в одном stack возможна, но требует более сложной split/merge реализации. Не выбирать без пользовательского решения.
+- **B-042:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
+- **B-043:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
 
 ### Открытые вопросы
 
-- **Q-026:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
-- **Q-027:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
-- **Q-028:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
-- **Q-029:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
-- **Q-030:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
-- **Q-031:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
-- **Q-032:** Formula Engine references to stat outputs and dependency graph integration.
+- **Q-036:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
+- **Q-037:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
+- **Q-033:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
+- **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
+- **Q-035:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
+- **Q-036:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
+- **Q-037:** Formula Engine references to stat outputs and dependency graph integration.
 
 Подробный аудит: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
