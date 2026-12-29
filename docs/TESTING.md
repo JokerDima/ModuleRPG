@@ -310,3 +310,23 @@ The new GameTests exercise the container transaction boundary above `ItemRpgInst
 - injected source-slot commit failure after destination placement → touched slots are restored and the result reports `COMMIT_FAILED_ROLLED_BACK`.
 
 **Verification is pending** until the developer runs `.gradlew.bat clean test` and `.gradlew.bat runGameTestServer` on the PR branch. These tests do not establish disk-backed world restart persistence or dedicated-server behavior.
+
+
+## PR #39 branch — server authority, network codec and transaction hardening (verification pending)
+
+Expected local commands on `feat/m0-server-authoritative-instance-state-2026-12-29`:
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+New/extended coverage on the branch:
+
+- JVM StreamCodec round trip for schema-v1 Item Instance State and rejection of a non-positive decoded level.
+- Player inventory GameTest now enters through the public server facade, and checks null-player rejection.
+- Mutation GameTest verifies that preparing changed/remainder stacks does not mutate the original source object.
+- Inventory transaction GameTest injects an exception during rollback read-back and expects a typed `ROLLBACK_FAILED` result.
+- Existing placement, capacity, rollback, player drop/pickup and Data Map lifecycle GameTests remain regression coverage.
+
+**Not covered by these commands alone:** actual live server-to-client component synchronization, late-join synchronization, integrated-client rendering, or a fresh dedicated-server client session. Those require a client-capable integration/manual smoke test. No result is claimed until the developer supplies local command output.

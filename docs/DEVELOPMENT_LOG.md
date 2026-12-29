@@ -220,3 +220,15 @@ PR #31 — Item Instance State container serialization lifecycle
 - **GameTests added:** empty-slot placement, compatible-stack merge, count-one replacement while other slots are occupied, full-inventory rejection with unchanged stacks, and injected source-slot commit failure with destination rollback.
 - **Verification:** pending developer run of `clean test` and `runGameTestServer`. No compile or runtime success is claimed yet.
 - **Boundary:** transaction relies on synchronous `Container#setItem` slot semantics and is intended for authoritative server-side callers. A reported `ROLLBACK_FAILED` means the container refused restoration; callers must treat that as a serious invariant failure. No player inventory UI, networking, migration, disk-backed restart persistence or gameplay effect is included.
+
+
+## 2026-12-29 — PR #39 branch: server-authoritative Item Instance State and network component sync (verification pending)
+
+- **Branch:** `feat/m0-server-authoritative-instance-state-2026-12-29`; based on `main` `49ceac028041eaaf50fb70ac5e994e341c9e50d3`.
+- Added a public player-inventory facade that rejects a missing player and calls outside the owning Minecraft server thread. Low-level ItemStack mutation and Container transaction primitives are package-private, so gameplay integrations in other packages cannot bypass the facade.
+- Registered the Item Instance State Data Component with a network StreamCodec through NeoForge's `networkSynchronized` builder API. The current wire payload carries the item level; schema v1 is implicit. Any future schema/wire change must explicitly revise this contract.
+- Mutation preparation now builds detached changed/remainder copies before any live inventory slot is changed.
+- Rollback read-back exceptions are caught and reported as `ROLLBACK_FAILED` rather than escaping the transaction method.
+- Added JVM StreamCodec round-trip/invalid-level tests and extended GameTests for facade use, detached mutation preparation and rollback read failure.
+- **Verification pending:** no local `clean test`, `runGameTestServer`, integrated-client synchronization or dedicated-server test has yet been reported for this branch. No compile/runtime success is claimed.
+- **Evidence boundary:** the StreamCodec unit test verifies wire encode/decode only. Actual server-to-client component update and late-join synchronization still require client-capable integration verification. The facade currently exposes player-inventory mutation only. Container rollback remains bounded to synchronous slot-based containers whose touched slot contents can be restored; arbitrary third-party Container side effects are not guaranteed atomic.

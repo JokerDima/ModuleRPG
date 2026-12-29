@@ -293,3 +293,21 @@ PR #35 adds a container-level operation above the low-level ItemStack mutation s
 - Manual dedicated-server smoke used the same `run/world`: after clean `save-all` and `stop`, then a new `runServer` process, the chest at `(0, 100, 0)` retained count 5 / level 37 and the player inventory retained count 2 / level 23. The values were read with `/data get` after reconnecting to the restarted server.
 
 **Evidence boundary:** the restart check is a manual local smoke test, not an automated assertion or a guarantee for arbitrary modded containers, crash recovery, backup restoration, schema migration or multiplayer deployment. The PR does not add network synchronization or client projection. The item level remains a provisional test field and has no gameplay/balance effect.
+
+
+## PR #39 branch — server-authoritative mutation and network component codec (verification pending)
+
+The current PR branch introduces the first public runtime boundary for player-inventory Item Instance State changes:
+
+- `ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(ServerPlayer, slot, delta)` is the public entry point.
+- The facade rejects a null player and verifies that execution is on the owning Minecraft server thread before accessing the inventory.
+- Low-level mutation and inventory transaction services are package-private. Game code outside the package must use the facade rather than invoking those primitives directly.
+- The registered Data Component now supplies a StreamCodec through NeoForge's `networkSynchronized` builder method. The current payload is the positive item level; schema version 1 is implicit in this wire format.
+- Mutation preparation creates detached copies of the changed item and remainder. It no longer splits or mutates the supplied live stack before the inventory transaction commits.
+- Rollback verification catches runtime exceptions from slot reads and returns the typed `ROLLBACK_FAILED` result instead of allowing the read exception to escape.
+
+**Compatibility rule:** changing the component schema or network payload requires an explicit wire-contract update and tests. The current compact payload is valid only while schema v1 is the sole supported schema.
+
+**Verification pending:** the branch adds a StreamCodec JVM round-trip test and GameTest coverage for the public player facade, detached mutation preparation and rollback read failure. These tests have not yet been run by the developer. A codec round trip is not proof of live server-to-client synchronization; actual client update and late-join behavior remain to be verified with a client-capable run.
+
+**Container boundary:** transaction rollback is best-effort for synchronous slot-based containers with restorable slot contents. It is not a universal atomicity guarantee for arbitrary third-party Container implementations.

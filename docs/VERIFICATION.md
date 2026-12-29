@@ -385,3 +385,15 @@ Developer-provided local results:
 The mutation test verifies one-item isolation from a multi-item stack, single-item mutation, component compatibility, and rejection without source mutation for empty source, missing state, zero delta, below-minimum level and integer overflow. The `Expected GameTest collection failure` stack trace is deliberate LKG failure injection in the Item Profile lifecycle test; that test reports PASSED.
 
 **Limits:** the mutation service is not an inventory transaction and delegates safe placement of both returned stacks to its caller. No rollback/full-inventory test, disk-backed world restart, network sync, migration or gameplay integration is established by this PR. Existing deprecated API note in ProfileSnapshotLifecycle does not fail compilation.
+
+
+## PR #39 branch — server-authoritative Item Instance State (pending developer verification)
+
+**Branch:** `feat/m0-server-authoritative-instance-state-2026-12-29`  
+**Base:** `main` `49ceac028041eaaf50fb70ac5e994e341c9e50d3`.
+
+The branch introduces a server-thread-checked player-inventory facade, package-private low-level mutation/transaction primitives, a network StreamCodec registered with the Item Instance State Data Component, detached mutation preparation, and guarded rollback read-back verification.
+
+**Pending:** developer has not yet reported `clean test` or `runGameTestServer` results. Actual client synchronization and late-join behavior are also not yet verified. The StreamCodec unit test is only a serialization contract test, not a client/server integration test.
+
+No build, GameTest, integrated-server or dedicated-server success is claimed for this branch at this point.
