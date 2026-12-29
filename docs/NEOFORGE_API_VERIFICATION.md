@@ -290,7 +290,7 @@ Upstream source references (all at commit `025fa8fb1ce8e1c89f0eb0175d4406e1da8a2
 - [AttachmentTests.java — ItemStack.CODEC with registry-aware NBT ops](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/tests/src/main/java/net/neoforged/neoforge/debug/attachment/AttachmentTests.java)
 - [ItemStack.java.patch — component comparison usage](https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/item/ItemStack.java.patch)
 
-This confirms the upstream API shape, not ModuleRPG compilation or runtime behavior. The current ModuleRPG prototype registers a persistent Codec only and intentionally does not add a network codec because there is no client-side consumer yet. Local compile/GameTest verification remains pending.
+This confirms the upstream API shape, not ModuleRPG compilation or runtime behavior. **Status superseded by PR #39:** current ModuleRPG main now registers both the persistent Codec and `ItemRpgInstanceState.STREAM_CODEC` through `.networkSynchronized(...)`; PR #40 subsequently verified the component on a real client. See the implementation update below. The custom-payload APIs in section 13 remain source-verified only; they are not yet used by ModuleRPG.
 
 
 ## 12. BlockEntity inventory serialization path — exact-version source check (2026-12-28)
@@ -308,3 +308,29 @@ Sources:
 - https://github.com/neoforged/NeoForge/blob/025fa8fb1ce8e1c89f0eb0175d4406e1da8a271d/patches/net/minecraft/world/level/chunk/LevelChunk.java.patch
 
 This confirms the serialization API path used by the PR #31 GameTest. It does **not** prove disk write/read durability or process-restart behavior; the GameTest does not perform those operations.
+
+
+## 13. Custom play payload API — exact target branch source check (2026-12-29)
+
+The repository's `gradle.properties` targets Minecraft `26.4.1` and NeoForge `26.4.1.5-beta`. The upstream source baseline recorded above (`827c61cfc12318b2618280233699b9c28a8983be`) was inspected for the following custom networking APIs:
+
+- `RegisterPayloadHandlersEvent` is an `IModBusEvent`; register a listener on the mod event bus and create a registrar with a non-empty network version.
+- `PayloadRegistrar.playToServer(type, codec, handler)` registers a server-bound PLAY payload.
+- `PayloadRegistrar.playToClient(type, codec, handler)` registers a client-bound PLAY payload.
+- The default handler thread is MAIN; `executesOn(HandlerThread)` can change it. Keep gameplay validation and mutation on the server main thread.
+- `IPayloadContext.player()` returns the sending `ServerPlayer` for server-bound PLAY payloads; `enqueueWork` is available when a handler is deliberately configured off-main-thread.
+- `ClientPacketDistributor.sendToServer(payload)` is the client-side send API.
+- `PacketDistributor.sendToPlayer(player, payload)`, `sendToPlayersNear(...)`, `sendToPlayersTrackingEntity(...)` and `sendToAllPlayers(...)` are server-side distribution options. The correct audience must be selected deliberately; broadcasting is not a substitute for a state ownership/visibility model.
+- Payloads are always serialized, including memory connections (singleplayer/LAN); the payload ID is not written by the payload StreamCodec; payloads must be registered before send and only in their registered protocol phase.
+
+Source references at commit `827c61cfc12318b2618280233699b9c28a8983be`:
+- [RegisterPayloadHandlersEvent.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/network/event/RegisterPayloadHandlersEvent.java)
+- [PayloadRegistrar.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/network/registration/PayloadRegistrar.java)
+- [IPayloadHandler.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/network/handling/IPayloadHandler.java)
+- [IPayloadContext.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/network/handling/IPayloadContext.java)
+- [ClientPacketDistributor.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/client/java/net/neoforged/neoforge/client/network/ClientPacketDistributor.java)
+- [PacketDistributor.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/network/PacketDistributor.java)
+
+**Implementation guidance for the next M0 slice:** define a small server-bound intent payload with bounded primitive fields only (for example a requested inventory slot and an action enum/id). Derive the actor exclusively from `IPayloadContext.player()`; never accept a client-supplied player UUID, authoritative item level, result state, or arbitrary item payload. Validate slot bounds, current stack/component, request preconditions and any cooldown/permission policy on the server main thread, then call the existing public server facade. Send an explicit typed result to the initiating client if needed. For two-client testing, select a shared observable context and use the narrowest correct distribution path; do not claim global state replication merely because the sender's own inventory synchronizes.
+
+This section is source-level API verification only. It does not claim a ModuleRPG custom payload has been implemented, compiled or runtime-tested.
