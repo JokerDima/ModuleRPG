@@ -348,3 +348,7 @@ Source-level verification for the target NeoForge 26.4.1.5-beta build was perfor
 - TagsUpdatedEvent.ServerDataLoad is the datapack/server-data reload boundary. The ModuleRPG listener remains at EventPriority.LOWEST so the effective Data Maps have been applied first.
 - MinecraftServer.getWorldPath(LevelResource.DATA) is the world-scoped data directory used for the override document.
 - These API observations establish the intended integration points; compilation and runtime behavior must still be verified against the project build.
+
+## PR #50 runtime evidence update — 2026-12-29
+
+The exact-version lifecycle/API source review remains tied to NeoForge 26.4.1.5-beta. Developer runtime evidence confirms the integration on the project toolchain: dedicated-server startup loaded the world-scoped override, and a live `/reload` after editing the JSON published the new effective profile without restarting the server. A subsequent empty override document restored the effective Data Map base value. These are local developer-confirmed results; no GitHub Actions run/status is present for the PR head.

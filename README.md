@@ -78,4 +78,4 @@
 
 ## Текущая работа
 
-Открыт PR #50: первый вертикальный срез Data Pipeline — world-scoped Item Profile Overrides поверх эффективных NeoForge Item Data Maps. Файл мира: <world>/data/modulerpg/item_profile_overrides.json, schema v1. Изменение пока находится в рабочей ветке и не является частью main; сборка и runtime-проверки ожидают выполнения разработчиком.
+Открыт PR #50: первый вертикальный срез Data Pipeline — world-scoped Item Profile Overrides поверх эффективных NeoForge Item Data Maps. Файл мира: <world>/data/modulerpg/item_profile_overrides.json, schema v1. Изменение пока находится в рабочей ветке и не является частью main. Разработчик подтвердил `clean test`, 13 required GameTests и ручные dedicated-server проверки: загрузка при старте, повторное чтение изменённого файла через `/reload` и возврат к base после удаления override. PR #50 открыт; GitHub Actions checks/runs для текущего head отсутствуют.

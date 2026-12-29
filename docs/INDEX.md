@@ -73,3 +73,7 @@ HUD ограничен отображением client-observed main-hand state 
 ## Current implementation work
 
 PR #50 is being prepared on feat/world-item-profile-overrides: first Data Pipeline vertical slice for world-scoped Item Profile Overrides. See DATA_PIPELINE.md, M0_DATA_CONTRACT.md, TESTING.md and VERIFICATION.md. The branch is not merged and has no user-run verification results yet.
+
+## PR #50 verification status — 2026-12-29
+
+The world-scoped Item Profile Override implementation is on the open PR #50 branch, not yet in `main`. Local `clean test`, all 13 required GameTests, dedicated-server startup loading, live `/reload` update (12.0 → 15.0), and override removal/reversion (15.0 → base 7.0) were confirmed by the developer. See [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md), [DATA_PIPELINE.md](DATA_PIPELINE.md) and [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md). GitHub Actions status is absent for the current PR head.

@@ -514,3 +514,17 @@ After the branch is pulled, run:
 ~~~
 
 Then perform the manual /reload and restart checks listed in TESTING.md. Record exact output and distinguish local developer checks from GitHub Actions status.
+
+## PR #50 — verified local evidence (2026-12-29)
+
+**Developer-confirmed automated results**
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; 6 actionable tasks executed.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; all 13 required GameTests passed, including `m0_item_profile_world_override_reload_lkg`.
+
+**Developer-confirmed dedicated-server results**
+- Startup log: 2 effective item profiles, 0 override diagnostics; diamond sword damage 12.0 and inherited attack speed 1.6; iron sword damage 6.0.
+- Editing the world override file from 12.0 to 15.0 while the server remained online, then issuing `/reload`, published revision 3 with diamond sword damage 15.0.
+- Replacing the override document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
+- Malformed JSON/LKG retention was tested in GameTest, not manually in the dedicated-server session.
+
+**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. PR #50 is open and unmerged, so this implementation is not yet part of `main`.

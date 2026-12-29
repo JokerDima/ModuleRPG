@@ -430,3 +430,16 @@ Manual acceptance after PR #50 is pulled:
 6. Restart the same world and verify the override file is loaded again.
 
 These are planned acceptance checks, not yet reported as passed.
+
+## PR #50 — developer-confirmed results (2026-12-29)
+
+Automated:
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; 6 actionable tasks.
+- `.\gradlew.bat runGameTestServer` — all 13 required GameTests passed. The world override reload GameTest covers valid patch application, absent-field inheritance, malformed-document LKG retention, and removal/reversion.
+
+Manual dedicated-server:
+1. Startup with a world-file override for `minecraft:diamond_sword` loaded `base_damage=12.0`; absent `attack_speed` inherited 1.6. Iron sword remained 6.0.
+2. While the server remained running, changing the JSON value to 15.0 and issuing `/reload` published snapshot revision 3 with diamond sword 15.0.
+3. Replacing the document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0. Iron sword remained 6.0.
+
+The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. PR #50 remains open/unmerged, and no GitHub Actions run/status is present for its current head.

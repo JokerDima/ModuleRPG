@@ -36,7 +36,7 @@ public final class ItemProfileOverrideLoader {
             Path documentPath,
             Map<Identifier, ItemRpgProfile> baseProfiles
     ) throws IOException {
-        if (!Files.exists(documentPath)) {
+        if (Files.notExists(documentPath)) {
             return new ItemProfileOverrideLoadResult(baseProfiles, java.util.List.of());
         }
 

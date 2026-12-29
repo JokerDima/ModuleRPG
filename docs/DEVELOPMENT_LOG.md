@@ -338,3 +338,14 @@ PR #31 — Item Instance State container serialization lifecycle
 - Scope: schema-v1 JSON loader, strict document parsing, record-level validation/diagnostics, field-level merge, immutable snapshot diagnostics, startup/reload integration, unit tests and GameTest.
 - Storage path: <world>/data/modulerpg/item_profile_overrides.json.
 - Verification is pending. No build/test result is claimed at branch preparation time.
+
+## 2026-12-29 — PR #50 local verification and final hardening
+
+- Developer confirmed `.\gradlew.bat clean test`: `BUILD SUCCESSFUL`, 6 actionable tasks.
+- Developer confirmed `.\gradlew.bat runGameTestServer`: all 13 required GameTests passed.
+- Dedicated server startup loaded the world override and logged diamond sword `base_damage=12.0`, inherited `attack_speed=1.6`, and iron sword `base_damage=6.0`.
+- While the server remained online, editing diamond sword damage to 15.0 then issuing `/reload` published snapshot revision 3 with 15.0.
+- Replacing the file with `{"schema_version":1,"overrides":{}}` then issuing `/reload` published revision 4 and restored base damage 7.0.
+- Malformed-document LKG retention was exercised by the automated GameTest; the manual dedicated-server run did not separately inject malformed JSON.
+- Final code hardening changes the optional-file guard from `Files.exists` to `Files.notExists`, so an indeterminate existence check is not treated as an absent override file.
+- PR #50 remains open/unmerged. No GitHub Actions runs/status checks are present for the current head; no CI success is claimed.

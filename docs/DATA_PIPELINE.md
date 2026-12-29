@@ -463,3 +463,19 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 ~~~
 
 PR #50 не реализует Scanner/Classifier, универсальную систему источников, редактор/команды, изменение gameplay attributes или миграции beyond schema v1.
+
+## PR #50 implementation and verification status — 2026-12-29
+
+The first world-scoped Item Profile Override vertical slice is implemented on the PR #50 feature branch, not yet in `main`. The runtime file is `<world>/data/modulerpg/item_profile_overrides.json`, schema v1.
+
+Developer-confirmed evidence:
+- `clean test`: BUILD SUCCESSFUL; 6 actionable tasks.
+- `runGameTestServer`: all 13 required tests passed, including world override reload/LKG behavior.
+- Dedicated-server startup loaded diamond sword `base_damage=12.0`, inherited `attack_speed=1.6`, and iron sword `base_damage=6.0`.
+- Without restarting the server, changing the override to 15.0 then issuing `/reload` published revision 3 with diamond sword 15.0.
+- Replacing the document with a valid empty overrides object then issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
+- Malformed-document LKG retention is verified by the passing GameTest, not by a separate manual malformed-file exercise.
+
+The missing-file check uses `Files.notExists`: only definite non-existence is treated as an absent optional document. If existence cannot be determined, loading proceeds and an I/O failure prevents candidate publication, retaining the last-known-good snapshot.
+
+PR #50 remains open and unmerged. No GitHub Actions workflow run or status check is reported for its current head.
