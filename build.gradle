@@ -42,11 +42,13 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
         }
         server {
             server()
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
         }
         gameTestServer {
             type = "gameTestServer"
