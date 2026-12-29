@@ -281,3 +281,8 @@ PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`. Ре�
 **Рекомендуемый следующий технический срез (предложение для согласования, не принятое решение):** узкий datapack resource loader для ModuleRPG-owned Item Definitions/Profiles с exact resource ID rules, строгой typed validation, deterministic diagnostics и immutable per-server snapshot publication. Сначала сверить существующие модели и NeoForge 26.4.1.5-beta resource lifecycle; не вводить общий универсальный framework преждевременно.
 
 Formula Engine M1 начинать только после устойчивых M0 data contracts и проверенного data-loading pipeline.
+
+
+## M0 follow-up — PR #52 implementation branch
+
+A dedicated datapack Item Definition loader is being implemented on `feature/datapack-item-definition-loader`, based on main `0642bbd`. The intended output is an immutable catalog separate from effective Item Profiles. The branch is not yet locally compiled or runtime-verified; do not mark the Data Pipeline complete. Next gate is developer-run `clean test`, `runGameTestServer`, and the datapack reload smoke in [TESTING.md](TESTING.md).

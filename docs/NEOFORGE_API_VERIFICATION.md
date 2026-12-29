@@ -1,6 +1,6 @@
 # ModuleRPG — NeoForge 26.4.1.5-beta API verification
 
-**Статус:** частичная проверка исходников точной целевой версии; не является компилируемым прототипом и не подтверждает runtime-поведение ModuleRPG.  
+**Статус:** частичная проверка исходников точной целевой версии; PR #52 содержит implementation prototype, но компиляция и runtime-поведение ещё не подтверждены.  
 **Дата проверки:** 2026-12-28  
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.  
 **Исходный baseline NeoForge:** commit `827c61cfc12318b2618280233699b9c28a8983be` (merge PR #3814).  
@@ -352,3 +352,16 @@ Source-level verification for the target NeoForge 26.4.1.5-beta build was perfor
 ## PR #50 runtime evidence update — 2026-12-29
 
 The exact-version lifecycle/API source review remains tied to NeoForge 26.4.1.5-beta. Developer runtime evidence confirms the integration on the project toolchain: dedicated-server startup loaded the world-scoped override, and a live `/reload` after editing the JSON published the new effective profile without restarting the server. A subsequent empty override document restored the effective Data Map base value. These are local developer-confirmed results; no GitHub Actions run/status is present for the PR head.
+
+
+## PR #52 — reload listener source check (2026-12-29)
+
+Для текущего implementation branch повторно проверены исходники NeoForge baseline `827c61cfc12318b2618280233699b9c28a8983be`:
+
+- `AddServerReloadListenersEvent` находится на `NeoForge.EVENT_BUS`, передаёт текущий `ReloadableServerResources` и предоставляет `addRetainedListener(ListenerKey, listener)`.
+- Патч `ReloadableServerResources` показывает map retained listeners, метод `getListener(ListenerKey)`, построение списка listeners при создании нового поколения ресурсов и очистку ContextAware context после завершения reload.
+- `ContextAwareReloadListener` предоставляет registry/condition context на время reload. Item Definition loader не сохраняет эти временные объекты.
+- `TagsUpdatedEvent.ServerDataLoad` относится к более поздней точке после применения postponed tags. Для независимого Definition resource catalog выбран отдельный retained reload listener, а не публикация через существующий Item Profile lifecycle.
+- Loader использует `SimplePreparableReloadListener`: resource enumeration и decode происходят в prepare, immutable candidate устанавливается в apply.
+
+**Границы подтверждения:** source-level API inspection не заменяет компиляцию против установленного Gradle dependency и запуск. Семантика успешного/неуспешного полного reload, priority одинаковых resource paths и listener retrieval должны быть подтверждены ручным smoke/GameTest на целевой сборке. До этого LKG across failed reload не объявляется проверенным.

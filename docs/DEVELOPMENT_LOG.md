@@ -369,3 +369,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - Four docs-only commits followed the tested code head; no runtime code changed after local automated verification.
 - No GitHub Actions check run or status was present for PR #50; these are local developer-provided results, not CI.
 - Remaining scope: this is not the full Data Pipeline, general multi-source merge, Generated/Review workflow, Scanner/Classifier, Formula Engine or gameplay integration.
+
+
+## 2026-12-29 — PR #52 implementation started: datapack Item Definition loader
+
+- Created branch `feature/datapack-item-definition-loader` from main `0642bbd309741c4331926a339b63853f0c37c0f0`.
+- Added a retained server reload listener, immutable per-generation Definition catalog, typed Codec decode, strict known-field checks, resource-ID/JSON-ID equality, per-resource diagnostics and semantic item-reference validation using the existing Definition validator.
+- Added JVM tests for valid definitions, multiple definitions targeting one item, unresolved item references, ID mismatch, unknown fields, invalid shapes/values, empty catalog and deterministic diagnostics.
+- Updated pipeline/API/testing/verification/roadmap docs with the implementation contract and unverified status.
+- **Not yet verified:** no Gradle compilation/test, GameTest or live datapack reload has been run on this branch. Opened draft [PR #52](https://github.com/JokerDima/ModuleRPG/pull/52); nothing has been merged.

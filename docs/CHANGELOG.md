@@ -344,3 +344,11 @@
 - No GitHub Actions checks/runs were present; CI success is not claimed. Broader Data Pipeline, Scanner/Classifier, universal source merge and gameplay integration remain out of scope.
 
 Earlier PR #50 entries in this changelog are chronological development/verification checkpoints; this merge entry is the final status.
+
+
+## 2026-12-29 — PR #52 implementation started (not yet verified)
+
+- Added server datapack Item Definition resource loading on branch `feature/datapack-item-definition-loader`.
+- Added a separate immutable Definition catalog, strict field allowlist, typed Codec decode, resource-ID matching, per-resource diagnostics and unresolved-item validation.
+- Added JVM test coverage for core catalog assembly and validation cases.
+- No Gradle tests, GameTests or manual server reload checks have yet been run on this branch. Draft PR #52 is open; it has not been merged or released.

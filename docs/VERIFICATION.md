@@ -550,3 +550,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - Dedicated-server startup/reload/reversion smoke: startup loaded diamond sword damage 12.0 and inherited attack speed 1.6; changing the override to 15.0 and issuing `/reload` published 15.0; a valid empty overrides document restored base damage 7.0. Iron sword remained 6.0.
 - Malformed JSON rejection with LKG retention is covered by GameTest. The manual dedicated-server session did not separately test malformed JSON or a process restart after editing the file.
 - GitHub Actions checks/runs were absent. All listed verification is local developer-provided evidence, not CI.
+
+
+## PR #52 — datapack Item Definition loader (branch under verification)
+
+Implementation branch: `feature/datapack-item-definition-loader`, based on main `0642bbd309741c4331926a339b63853f0c37c0f0`.
+
+- Source code and JVM tests have been added, but no Gradle command has yet been run against this branch.
+- No GameTest, dedicated-server smoke, datapack priority check, reload-removal check or failed-reload retention check is claimed.
+- Draft PR [#52](https://github.com/JokerDima/ModuleRPG/pull/52) is open; no changes are in `main`.
+- Required local verification: `clean test`, `runGameTestServer`, then the manual resource reload scenarios documented in [TESTING.md](TESTING.md).

@@ -66,3 +66,7 @@
 На кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды завершились BUILD SUCCESSFUL; все 13 required GameTests прошли. Отдельный dedicated-server smoke подтвердил startup override, hot reload значения 12.0 → 15.0 и reversion к base 7.0 через пустой overrides document. Последующие коммиты до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` меняли только документацию. GitHub Actions checks/runs для PR #50 отсутствовали; CI pass не заявляется.
 
 PR #50 не реализует Scanner/Classifier, общий multi-source merge, Generated/Review workflow, универсальный Definitions/Profiles/Instances loader, Formula Engine или gameplay integration. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной незакрытой задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md), [AUDIT.md](AUDIT.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
+
+## Current implementation branch
+
+The next M0 resource-loading slice is tracked on `feature/datapack-item-definition-loader`. See [DATA_PIPELINE.md](DATA_PIPELINE.md) for the Definition catalog contract, [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) for source-level reload API notes, and [TESTING.md](TESTING.md) for the pending local verification gate. This branch is not yet verified or merged.

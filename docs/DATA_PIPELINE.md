@@ -1,6 +1,6 @@
 # ModuleRPG — Data Pipeline Architecture
 
-**Статус:** архитектурный baseline M0; готов к проектированию вертикального среза. Не подтверждает реализованный runtime и не замораживает конкретные NeoForge API.
+**Статус:** архитектурный baseline M0; PR #52 реализует первый datapack Definition loader prototype в отдельной ветке, ожидает локальной компиляции и runtime-проверки.
 **Дата:** 2026-12-28
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 **Связанные документы:** [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) — следующий минимальный контракт ID/schema/value/validation/provenance; [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
@@ -481,3 +481,24 @@ The missing-file check uses `Files.notExists`: only definite non-existence is tr
 The tested code head `edba4870137a69e44ac4c8007659dd56bb020a86` is an ancestor of PR head `5c3385897ddc06093be1a326c8626e2e6db33981`; subsequent changes were documentation-only. No GitHub Actions workflow run or status check was present. These are local developer-confirmed results, not CI.
 
 **Scope boundary:** PR #50 does not implement Scanner/Classifier, universal multi-source merge, Generated/Review workflow, a general Definitions/Profiles/Instances loader, editor/commands, gameplay attribute application or migrations beyond schema v1.
+
+
+## PR #52 — datapack Item Definition resource loading (implementation branch)
+
+**Статус:** автоматические локальные проверки подтверждены разработчиком на ветке `feature/datapack-item-definition-loader`, head `86ee71d`: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`; все 13 required GameTests прошли. Они являются M0 regression tests, а не специальными GameTests нового listener. Ручной dedicated-server datapack smoke остаётся pending; slice ещё не является частью `main`.
+
+Контракт текущего среза:
+
+- Physical resource path: `data/<namespace>/item_definitions/<path>.json`.
+- ResourceManager directory: `item_definitions`; resource ID имеет вид `<namespace>:item_definitions/<path>.json`.
+- Semantic Definition ID: `<namespace>:<path>` (часть пути после `item_definitions/` и без `.json`).
+- JSON `id` обязан точно совпадать с semantic Definition ID; mismatch отклоняет только ресурс.
+- Используется существующий `ItemRpgDefinition.CODEC` и `ItemRpgDefinitionValidator`; root-поля строго ограничены `id`, `item`, `profile`, profile — `base_damage`, `attack_speed`.
+- Datapack priority для одинакового resource path оставляется штатному `ResourceManager.listResources`: в каталог поступает эффективный ресурс победившего pack.
+- Неизвестная ссылка на item отклоняет только соответствующее определение. Ошибка JSON/shape/unknown field также изолируется на уровне ресурса.
+- Разные Definition IDs могут ссылаться на один Minecraft Item ID и остаются отдельными записями.
+- Дополнительная защита от дублирующихся semantic Definition IDs отклоняет все записи с конфликтующим ID. При точном resource-ID mapping такая коллизия обычно исключена самой адресацией, но проверка оставлена как инвариант каталога.
+- Успешная пустая загрузка даёт пустой каталог. Каталог immutable, детерминированно упорядочен и принадлежит retained listener конкретного поколения `ReloadableServerResources`; глобальный singleton/store не вводится.
+- Неожиданная ошибка prepare не публикует candidate. Сохранение предыдущего активного поколения при полном неуспешном reload требует отдельной runtime-проверки.
+
+Вне scope: изменение `ItemProfileSnapshot`, применение definition profile к игровым атрибутам, merge с Item Data Maps/world overrides, общий source-precedence engine, Scanner/Classifier и Formula Engine.
