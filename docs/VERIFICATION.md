@@ -1,8 +1,18 @@
-# Текущий статус проверки (2026-12-29; main d464aaa1ee88ecea7c21613b7534c35bda22f250)
+# Текущий статус проверки (2026-12-29; main 590232cdf3199f5868062d31cdd933ad78f60249)
 
-PR #37 merged. Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; 10 ModuleRPG GameTests PASSED, framework summary `All 11 required tests passed`. Отдельно вручную выполнены два dedicated-server stop/restart наблюдения: сундук сохранил 5 алмазов / level 37, player inventory сохранил 2 алмаза / level 23 после повторного открытия того же `run/world`.
+PR #43 — documentation-only audit merge; он не добавлял runtime-код и не запускал новые тесты. Последние подтверждённые runtime checks относятся к PR #42 exact head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: developer-confirmed `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, 12 required GameTests passed. Двухклиентский dedicated-server smoke подтвердил F9 `STALE_STATE` до и после F8 mutation 42→43, F10 `INVALID_MENU_SLOT` и PASSED observer второго клиента в общем vanilla chest.
 
-Это локальные подтверждённые результаты, а не новая проверка, выполненная в рамках текущего документационного аудита. Network synchronization, client projection, runtime server-authority guard, schema migration, crash recovery, CI и production multiplayer не подтверждены.
+Это локальные developer-provided результаты, а не CI. GitHub combined status на merge commit `590232c` не содержит статусов/checks. В рамках полного документационного аудита Gradle-команды не запускались. Не подтверждены malicious packet forgery, creative-mode injection, general anti-cheat, arbitrary third-party container atomicity, crash recovery, backup restore, schema migration и production multiplayer.
+
+## PR #42 — validated development container action and two-client smoke (verified; merged)
+
+- Exact tested head: `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`.
+- `clean test` — `BUILD SUCCESSFUL`.
+- `runGameTestServer` — `BUILD SUCCESSFUL`; 12 required GameTests passed.
+- Intentional `Expected GameTest collection failure` log is failure injection in LKG datapack reload coverage; the GameTest passed.
+- Two clients kept the same chest open. Server logs: F9 rejected `STALE_STATE`; F8 applied level 42→43; F9 rejected `STALE_STATE` again; F10 rejected menu slot 999 as `INVALID_MENU_SLOT`.
+- `m0_item_instance_state_second_client_observes_shared_container_action` reported PASSED on the observing client.
+- No GitHub Actions check runs were present for the tested PR head.
 
 ## PR #37 — player lifecycle and dedicated-server disk persistence (verified; merged to main)
 
