@@ -464,21 +464,24 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 - No GitHub Actions checks/runs were present; no CI result is claimed.
 
 
-## PR #52 — datapack Item Definition loader (pending local verification)
+## PR #52 — datapack Item Definition loader (automated checks passed; manual smoke pending)
 
-Ветка: `feature/datapack-item-definition-loader`. Код добавляет retained server reload listener и отдельный immutable Definition catalog. Тесты в ветке покрывают typed decode, отдельные Definition IDs для одного Item ID, unresolved item reference, resource-ID mismatch, unknown fields, invalid profile values, empty catalog и deterministic diagnostics. Результаты этих тестов пока не получены: запуск Gradle выполняет разработчик локально.
+Ветка: `feature/datapack-item-definition-loader`, локально проверенный кодовый head `86ee71d`.
 
-### Обязательные команды
-
-```powershell
-.\gradlew.bat clean test
-.\gradlew.bat runGameTestServer
-```
+Разработчик подтвердил:
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; исправление resource path устранило 4 падения `ItemDefinitionCatalogLoaderTest`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; все 13 required GameTests прошли. Это regression coverage прежних M0 механик; отдельного GameTest для нового Item Definition reload listener пока нет.
+- Логи с намеренными LKG failure injections содержат ERROR stack traces, но соответствующие M0 tests завершились PASSED.
 
 ### Ручной dedicated-server datapack smoke
 
-Создать в активном мире ресурс:
-`run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/modulerpg/item_definitions/weapons/iron_sword.json`
+Gradle run configuration `server` использует game directory `run/network-smoke/server`. Для активного мира `world` физический datapack resource path должен быть:
+
+`run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/item_definitions/weapons/iron_sword.json`
+
+Обрати внимание: между namespace `modulerpg` и `item_definitions` нет дополнительного каталога `modulerpg`. ResourceManager ищет directory `item_definitions`; его resource ID будет `modulerpg:item_definitions/weapons/iron_sword.json`, а semantic Definition ID в JSON — `modulerpg:weapons/iron_sword`.
+
+Пример файла:
 
 ```json
 {
@@ -491,12 +494,13 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 }
 ```
 
-Активировать datapack штатным способом и выполнить `/reload`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD. Listener логирует размер каталога, каждое загруженное определение (ID, item, base_damage, attack_speed) и диагностики; использовать эти строки как runtime evidence. Проверить нужно:
-- одна валидная запись появилась в listener catalog;
-- вторая Definition с другим ID и тем же `minecraft:iron_sword` сохраняется независимо;
-- unknown item, JSON с неизвестным полем и resource/JSON ID mismatch дают диагностики, не блокируя соседние ресурсы;
-- одинаковый resource path из двух packs выбирается штатным pack priority;
-- удаление ресурса и успешный `/reload` удаляет запись; пустой успешный набор даёт пустой каталог;
-- намеренно сорванный полный reload не заменяет активное поколение ресурсов и его каталог.
+Создать каталог и файл до запуска dedicated server либо при остановленном сервере. Запустить `server`, затем активировать pack командой `/datapack enable "file/mrpg-definition-smoke"` (если pack не активирован автоматически) и выполнить `/reload`. Проверить строки в `run/network-smoke/server/logs/latest.log`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD.
 
-Не считать PR #52 проверенным до получения фактических результатов обеих Gradle-команд и ручного reload smoke.
+Последовательность проверок:
+1. Одна валидная запись: лог сообщает `1 definitions and 0 diagnostics` и печатает `modulerpg:weapons/iron_sword -> item=minecraft:iron_sword`.
+2. Добавить второй файл `weapons/iron_sword_heavy.json` с ID `modulerpg:weapons/iron_sword_heavy`, тем же item и другим profile; после `/reload` должны быть две записи.
+3. Добавить соседние отдельные ресурсы с неизвестным item, неизвестным JSON-полем и несовпадающим JSON `id`; валидные записи должны сохраниться, а для ошибочных появиться diagnostics.
+4. Удалить один валидный файл и выполнить `/reload`; соответствующая запись должна исчезнуть. Удалить все файлы и reload — успешный пустой каталог.
+5. (Отдельный pack-priority сценарий) Положить одинаковый resource path в два datapack с разными значениями; после reload должен примениться ресурс из pack с более высоким штатным приоритетом.
+
+Не симулировать полный reload failure простым удалением/повреждением одного definition JSON: listener изолирует ошибки отдельных ресурсов и публикует каталог с diagnostics. Failure/LKG для общего reload — отдельный runtime сценарий, не обязательный для первого smoke. До завершения ручного smoke PR #52 не считать полностью проверенным и не сливать.
