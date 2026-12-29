@@ -181,7 +181,7 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - HUD не является authoritative server display или client/server comparison. Результаты PR #47 локальные, до merge; GitHub Actions status/workflow runs на merge commit отсутствуют.
 - Полный актуальный статус и reconciliation после PR #47 отражены в `REPOSITORY_AUDIT_2026-12-29.md` и `VERIFICATION.md`. Исторические разделы этого файла выше не переписываются задним числом.
 
-## 11. Current status after PR #50 merge (2026-12-29)
+## 11. Current status after PR #50 merge (2026-12-29; superseded by section 12)
 
 - Current `main`: PR #50 merge commit `02c7b08f47c5144cab698496f64020b90adec3be`.
 - PR #50 implements the first world-scoped Item Profile Override slice over effective NeoForge Item Data Maps. It is limited to schema v1, world-local file storage, startup/reload loading, strict document validation, per-record diagnostics, partial-field inheritance and LKG retention.
