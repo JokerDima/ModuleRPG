@@ -1,3 +1,9 @@
+## 2026-12-29 — PR #48 merged: post-PR #47 documentation reconciliation
+
+- PR #48 merged into `main` as `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3`.
+- Reconciled current status pointers and recorded PR #47's verified HUD behavior and local test evidence across the project documentation.
+- Documentation-only; no runtime, Gradle, dependency or platform changes. No tests rerun and no CI success claimed.
+
 ## 2026-12-29 — PR #45 merged: final current-status pointer reconciliation
 
 - PR #45 merged into `main` at `6634e18a257a7a0b43571ec5d4718d0e66b6bcce`.
