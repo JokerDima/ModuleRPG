@@ -1,12 +1,10 @@
-# Текущий статус проверки (2026-12-29; main 80cdfb5163eb974e18783d211d59dd69179f6de4)
+# Текущий статус проверки (2026-12-29; main 02c7b08f47c5144cab698496f64020b90adec3be)
 
-PR #47 добавил development-only client F6 HUD. На PR #47 HEAD разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL` и `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; GameTestServer сообщил `12 GAME TESTS COMPLETE` и `All 12 required tests passed`. Проверены пустая рука, iron sword без компонента, Nether Star с component schema v1 / level 42 и F6 show/hide. В runClient smoke F8 применил изменение 42→43, F9 был отклонён с `STALE_STATE`, F10 — как invalid menu action; Test Framework сообщил PASSED для client component receive и observer test case.
+Последний runtime merge — PR #50, world-scoped Item Profile Overrides поверх effective Item Data Maps. На проверенном кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke отдельно подтвердил загрузку override при старте, изменение значения 12.0 → 15.0 через `/reload` и возврат к base 7.0 после загрузки валидного пустого документа. PR head `5c3385897ddc06093be1a326c8626e2e6db33981` содержит только последующие документационные изменения.
 
-В GameTest логе `Expected GameTest collection failure` — намеренная failure injection в datapack reload lifecycle test; соответствующий тест завершился PASSED. RunClient запуск сам по себе не был полным GameTest прогоном: отдельный `runGameTestServer` завершился успешно со всеми 12 required tests.
+PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`. GitHub Actions status/checks и workflow runs для PR #50 отсутствовали; CI pass не заявляется. Malformed-document LKG retention проверен GameTest, но не отдельным ручным dedicated-server сценарием. Отдельный restart после редактирования override не зафиксирован.
 
-Отдельный полноценный ручной two-client dedicated-server shared-chest smoke ранее подтверждён в PR #42. Не следует приписывать новый live two-client session логам PR #47 `runClient`.
-
-Все эти результаты — локальные developer-provided проверки на PR #47 HEAD до merge, а не GitHub Actions CI. На merge commit `80cdfb5163eb974e18783d211d59dd69179f6de4` GitHub status checks и workflow runs отсутствуют; CI pass не заявляется. Не подтверждены forged packet resistance, creative-mode injection, general anti-cheat, arbitrary third-party container atomicity, crash recovery, backup restore, schema migration и production multiplayer.
+Предыдущие PR #42/#47 evidence остаются актуальными в своих ограниченных пределах: PR #42 подтвердил узкий development-only two-client shared-container action; PR #47 добавил read-only client F6 HUD. Ни один из этих тестов не доказывает общую anti-cheat защиту, arbitrary third-party container atomicity, crash recovery или production multiplayer.
 
 ## PR #42 — validated development container action and two-client smoke (verified; merged)
 
@@ -500,7 +498,7 @@ A client-only F6 diagnostic overlay was added in a separate development branch. 
 **Verification status:** pending. No Gradle compile/test, GameTestServer or live-client result is claimed for this change. The HUD shows client-observed state only; compare it with server logs to determine whether a server-side mutation reached the client. See [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
 
 
-## PR #50 — world Item Profile Overrides (pending verification)
+## PR #50 — world Item Profile Overrides (initial pending state; historical)
 
 The implementation branch adds schema-v1 world overrides at <world>/data/modulerpg/item_profile_overrides.json, applied after effective Item Data Maps on server startup and datapack reload.
 
@@ -527,10 +525,10 @@ Then perform the manual /reload and restart checks listed in TESTING.md. Record 
 - Replacing the override document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
 - Malformed JSON/LKG retention was tested in GameTest, not manually in the dedicated-server session.
 
-**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. PR #50 is open and unmerged, so this implementation is not yet part of `main`.
+**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. At this historical checkpoint PR #50 was open and unmerged; the later merge is recorded below.
 
 
-**Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
+**Historical final-head gate (closed):** the developer subsequently reran `clean test` and `runGameTestServer` on `edba487`; both succeeded and all 13 required GameTests passed. See the final-head and post-merge records below.
 
 
 ## PR #50 final-head verification — 2026-12-29
@@ -542,3 +540,13 @@ Final feature-branch HEAD `edba4870137a69e44ac4c8007659dd56bb020a86` was recheck
 - The expected malformed-JSON failure injection logged an exception while retaining the previous snapshot; its enclosing GameTest finished `PASSED`.
 
 This closes the final-head local automated-test gate. No GitHub Actions status is reported for this commit; local verification is not CI. Manual dedicated-server override startup, hot reload and empty-document reversion were separately confirmed earlier on the branch.
+
+## PR #50 — post-merge verification record (2026-12-29)
+
+- PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`; merge parent includes feature head `5c3385897ddc06093be1a326c8626e2e6db33981`.
+- The final runtime code (including the `Files.notExists` hardening) was locally tested on ancestor `edba4870137a69e44ac4c8007659dd56bb020a86`; subsequent PR-head commits were documentation-only.
+- Developer-confirmed `.\\gradlew.bat clean test`: BUILD SUCCESSFUL.
+- Developer-confirmed `.\\gradlew.bat runGameTestServer`: BUILD SUCCESSFUL; all 13 required tests passed, including `m0_item_profile_world_override_reload_lkg` and existing Item Instance State regression tests.
+- Dedicated-server startup/reload/reversion smoke: startup loaded diamond sword damage 12.0 and inherited attack speed 1.6; changing the override to 15.0 and issuing `/reload` published 15.0; a valid empty overrides document restored base damage 7.0. Iron sword remained 6.0.
+- Malformed JSON rejection with LKG retention is covered by GameTest. The manual dedicated-server session did not separately test malformed JSON or a process restart after editing the file.
+- GitHub Actions checks/runs were absent. All listed verification is local developer-provided evidence, not CI.

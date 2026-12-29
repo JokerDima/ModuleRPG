@@ -181,3 +181,25 @@ git status
 - GitHub combined status and push workflow runs for merge commit #47 were empty; no CI success is claimed. Tests were run locally on the PR head before merge.
 - PR #47 does not change the existing schema v1 migration/recovery gap, Data Pipeline incompleteness, Scanner/Classifier, Formula Engine or gameplay systems. HUD is diagnostic only, not an authoritative server/client comparison or security boundary.
 - Documentation status was reconciled across README, ROADMAP, INDEX, DEVELOPMENT_LOG, VERIFICATION, TESTING, CHANGELOG, CLIENT_DEBUG_HUD and this audit. No architecture contract or platform baseline changed.
+
+## 14. Post-merge reconciliation after PR #50 (2026-12-29)
+
+- PR #50 (`feat(data): add world-scoped item profile overrides`) merged into `main` at `02c7b08f47c5144cab698496f64020b90adec3be`; GitHub reports `merged=true`, and the `main` branch points to this commit.
+- Merge parents: prior main `a019ea35ac23d8221860a870b8bcbbcdd0ec5679` and feature head `5c3385897ddc06093be1a326c8626e2e6db33981`.
+- The PR changed 20 files (runtime implementation, tests and supporting documentation). It adds the first implemented world-scoped Item Profile Override slice over effective NeoForge Item Data Maps.
+- Developer-confirmed automated evidence on final runtime code head `edba4870137a69e44ac4c8007659dd56bb020a86`: `clean test` and `runGameTestServer` both completed BUILD SUCCESSFUL; all 13 required GameTests passed.
+- Dedicated-server manual evidence: startup override loaded; changing diamond sword damage from 12.0 to 15.0 and issuing `/reload` published 15.0; a valid empty overrides document restored base damage 7.0. Inherited attack speed 1.6 and iron sword damage 6.0 remained unchanged.
+- Malformed-document LKG retention is covered by GameTest, not a separate manual malformed-file run. A process restart after editing the override was not recorded.
+- The final runtime code head `edba4870137a69e44ac4c8007659dd56bb020a86` is an ancestor of PR head `5c3385897ddc06093be1a326c8626e2e6db33981`; the commits after it were documentation-only. No code changes followed the final automated verification.
+- GitHub Actions check runs and commit statuses for the PR head were empty. No CI success is claimed; the verification above is developer-provided local evidence.
+- PR #50 does not complete the full Data Pipeline: general Definitions/Profiles/Instances loading, universal source precedence/merge, Generated/Review workflow, Registry snapshot, Scanner/Classifier, Formula Engine and gameplay systems remain open.
+
+### Recommended next work (planning proposal)
+
+1. Reconcile the now-implemented world override contract with the broader Data Pipeline and typed M0 Definition/Profile models.
+2. Design a narrow ModuleRPG-owned Item Definition/Profile datapack resource loader: exact resource ID/path rules, typed validation, deterministic diagnostics, duplicate/conflict semantics and immutable per-server snapshot publication. Verify all lifecycle/API assumptions against NeoForge 26.4.1.5-beta before implementation.
+3. Keep Scanner/Classifier read-only and separate from human-owned Overrides; add Generated/Review only after source and storage contracts are explicit.
+4. Design Item Instance State migration/unknown-schema recovery before expanding its persistent schema.
+5. Start Formula Engine M1 only after M0 data contracts and loading lifecycle are stable.
+
+This audit addendum is documentation-only. No new build, GameTest or runtime verification was performed during this reconciliation; it records existing developer-provided evidence and the observed GitHub merge state.

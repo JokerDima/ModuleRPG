@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** последний runtime merge — PR #47 (`80cdfb5163eb974e18783d211d59dd69179f6de4`); последующий documentation-only checkpoint — PR #48 (`9f984f0583be8b1d03ced9d6d09fb5f66f660cc3`). PR #44–#46 — предыдущие documentation-only follow-ups. PR #47 добавил изолированный client-only read-only F6 HUD для Item Instance State в main hand. На проверенном PR #47 HEAD `2918747d4374af4b00d09ec39b14c9908cd27c64` разработчик подтвердил `clean test`, `runGameTestServer` (12/12 required GameTests) и in-game HUD checks: empty hand, iron sword без компонента, Nether Star schema v1 / level 42, F6 toggle. В `runClient` также прошли проверки client component receive и test-framework observer case; отдельный реальный two-client shared-chest smoke был подтверждён ранее в PR #42. GitHub Actions status/checks на merge commit #47 отсутствуют; CI pass не заявляется. HUD отображает только client-observed state, не authoritative server state. Технические границы PR #42/#47 и полный список оставшихся M0/RPG задач см. `REPOSITORY_AUDIT_2026-12-29.md`.
+**Статус main (2026-12-29):** PR #50 — последний runtime merge, commit `02c7b08f47c5144cab698496f64020b90adec3be`. Он добавил world-scoped Item Profile Overrides schema v1 поверх effective NeoForge Item Data Maps. На проверенном кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `clean test`, `runGameTestServer` (13/13 required GameTests) и dedicated-server startup/`/reload`/reversion smoke. Последующие коммиты до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` были docs-only. GitHub Actions checks/runs отсутствовали; CI pass не заявляется. PR #47 F6 HUD и PR #42 server-bound two-client smoke остаются частью main; ограничения их доказательств описаны в аудите.
 
 ## Принципы планирования
 
@@ -48,7 +48,8 @@
 - [x] Определить и проверить network Codec/client projection и server-authoritative mutation boundary (PR #39–#42; automated + real-client verification).
 - [ ] Спроектировать migration/unknown-schema recovery до расширения persistent state schema.
 - [ ] Definitions/profiles/instances.
-- [ ] Generated / overrides / review folder layout.
+- [x] Первый world-scoped Item Profile Overrides slice schema v1 поверх effective Item Data Maps (PR #50 merged; local tests и dedicated-server startup/reload/reversion smoke подтверждены).
+- [ ] Общая Generated / Overrides / Review folder layout и workflow за пределами world Item Profile Overrides.
 - [ ] Приоритеты источников и field-level merge.
 - [ ] Загрузчик данных, schema validation и отчёты.
 - [ ] Registry snapshot и Scanner/Classifier предметов, существ и зачарований.
@@ -266,10 +267,17 @@ The server-authoritative Item Instance State mutation boundary and live client s
 **Следующие открытые M0 направления:** schema migration/unknown-schema recovery; полноценный Definitions/Profiles/Instances pipeline, source precedence/merge, loader/validation reports, Registry snapshot и Scanner/Classifier. Перед расширением persistent schema нужно отдельно спроектировать migration/recovery контракт.
 
 
-## Current work — PR #50 (in progress, not merged)
+## Current state after PR #50 merge — 2026-12-29
 
-First full Data Pipeline vertical slice: world-scoped Item Profile Overrides over effective NeoForge Item Data Maps. The agreed schema-v1 document lives at <world>/data/modulerpg/item_profile_overrides.json. It introduces strict document validation, per-record diagnostics, field-level inheritance, immutable snapshot publication and LKG retention on document-level failure. It does not complete the entire Data Pipeline or Scanner/Classifier. PR #50 is not complete until code review, local clean test, GameTests and manual reload/restart checks pass and the PR is merged.
+PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`. Реализован и проверен только первый вертикальный срез: world-scoped Item Profile Overrides поверх effective Item Data Maps. Подробные контракты, тестовые evidence и ограничения см. в `DATA_PIPELINE.md`, `TESTING.md` и `VERIFICATION.md`.
 
-## 2026-12-29 — PR #50 verification checkpoint
+**Оставшиеся M0 направления:**
+- Definitions/Profiles/Instances resource loading и registry/snapshot model за пределами текущего Item Data Map + world override пути.
+- Общие source precedence и field-level merge rules для дополнительных источников.
+- Generated/Review storage, diagnostics и явное принятие scanner candidates.
+- Registry snapshot и read-only Scanner/Classifier для предметов, существ и зачарований.
+- Schema migration/unknown-schema recovery contract для persistent Item Instance State до расширения его schema.
 
-The first world-scoped Item Profile Override vertical slice has passed local developer verification on its feature branch: `clean test`, all 13 required GameTests, dedicated-server startup loading, live datapack reload after changing an override, and restoration of the base profile after removing the override. Malformed-document LKG retention is covered by the passing GameTest. A final file-existence hardening change uses `Files.notExists` so an indeterminate existence check is not treated as an absent override file. PR #50 remains open and unmerged; this work is not yet part of `main`, and no GitHub Actions check/run is present for the current head.
+**Рекомендуемый следующий технический срез (предложение для согласования, не принятое решение):** узкий datapack resource loader для ModuleRPG-owned Item Definitions/Profiles с exact resource ID rules, строгой typed validation, deterministic diagnostics и immutable per-server snapshot publication. Сначала сверить существующие модели и NeoForge 26.4.1.5-beta resource lifecycle; не вводить общий универсальный framework преждевременно.
+
+Formula Engine M1 начинать только после устойчивых M0 data contracts и проверенного data-loading pipeline.

@@ -312,7 +312,7 @@
 - HUD is not an authoritative server display or client/server comparison. No payload, mutation, dependency, platform change or CI pass is claimed.
 
 
-## Unreleased — PR #50 in progress
+## PR #50 development checkpoint (historical; superseded by merge entry below)
 
 - Added the first world-scoped Item Profile Override pipeline slice on a feature branch: schema-v1 JSON document, strict parsing, per-record validation diagnostics, field-level inheritance and startup/reload snapshot integration.
 - Added JVM tests and a GameTest for patch merge, invalid-document LKG retention, reload publication and override removal.
@@ -324,7 +324,7 @@
 - Developer confirmed `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks).
 - Developer confirmed `.\gradlew.bat runGameTestServer`: all 13 required GameTests passed.
 - Manual dedicated-server checks passed: startup loaded the world override; changing diamond sword `base_damage` from 12.0 to 15.0 and issuing `/reload` published revision 3 with 15.0; an empty overrides object then published revision 4 and restored base 7.0. Inherited attack speed remained 1.6; iron sword remained 6.0.
-- Malformed-document LKG retention is covered by the passing GameTest. PR #50 remains open/unmerged; no GitHub Actions run/status is present for the current head. These are local results, not CI results.
+- Malformed-document LKG retention is covered by the passing GameTest. At this historical checkpoint PR #50 was still open; no GitHub Actions run/status was present. These are local results, not CI results; the later merge is recorded below.
 
 - Follow-up gate: the recorded Gradle/GameTest runs predate the final `Files.notExists` guard commit `f95a854`; rerun both automated commands on that exact head before merge.
 
@@ -334,3 +334,13 @@
 - Closed the final-head verification gate after rerunning `clean test` and `runGameTestServer` on `edba4870137a69e44ac4c8007659dd56bb020a86`.
 - Both commands completed successfully; all 13 required GameTests passed, including the world override reload/LKG scenario.
 - Verification is local developer-provided evidence; no GitHub Actions CI result is claimed.
+
+## 2026-12-29 — PR #50 merged: world-scoped Item Profile Overrides
+
+- PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be` (tested PR head `5c3385897ddc06093be1a326c8626e2e6db33981`; final runtime code tested on `edba4870137a69e44ac4c8007659dd56bb020a86`).
+- Adds schema-v1 world-local Item Profile Overrides at `<world>/data/modulerpg/item_profile_overrides.json`, layered over effective NeoForge Item Data Maps.
+- Implements startup and datapack-reload loading, strict document validation, per-record diagnostics, partial field inheritance, immutable snapshot publication and LKG retention on document-level failure.
+- Developer-confirmed: `clean test` and `runGameTestServer` succeeded; all 13 required GameTests passed. Dedicated-server startup, live `/reload` update and empty-document reversion were manually verified.
+- No GitHub Actions checks/runs were present; CI success is not claimed. Broader Data Pipeline, Scanner/Classifier, universal source merge and gameplay integration remain out of scope.
+
+Earlier PR #50 entries in this changelog are chronological development/verification checkpoints; this merge entry is the final status.

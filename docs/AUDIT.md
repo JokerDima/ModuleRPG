@@ -95,16 +95,16 @@ Item level остаётся техническим тестовым полем, 
 
 | Область | Статус |
 |---|---|
-| Item Profile/Data Map lifecycle | Реализовано; основные M0 lifecycle GameTests есть |
+| Item Profile/Data Map lifecycle | Реализовано; lifecycle GameTests есть |\n| World-scoped Item Profile Overrides | Реализовано и локально проверено (PR #50) |
 | Typed Definition/validation | Реализовано как ограниченный model/validator slice |
 | Persistent Item Instance State v1 | Реализовано; schema migration отсутствует |
 | Inventory transaction | Реализовано с ограниченной rollback guarantee |
 | Server-authoritative player inventory facade | Реализовано |
 | Native Data Component network codec | Реализовано |
 | One-client update/move/reconnect/restart smoke | Проверено вручную |
-| Two-client observation / shared container | Не проверено |
-| General client request/action protocol | Не реализован |
-| Full Data Pipeline / Scanner / multi-source merge | Не реализовано |
+| Two-client observation / shared container | Проверено в узком development-only PR #42 smoke |
+| General client request/action protocol | Не реализован; есть только узкий opt-in development path PR #42 |
+| Full Data Pipeline / Scanner / multi-source merge | Частично: world-scoped Item Profile Overrides реализованы в PR #50; остальное не реализовано |
 | Formula Engine / combat / loot / progression / UI | Не реализовано |
 | Automated disk restart test / CI | Не подтверждено |
 
@@ -181,3 +181,20 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - На tested head `2918747d4374af4b00d09ec39b14c9908cd27c64` разработчик подтвердил `clean test`, `runGameTestServer` (12/12 required GameTests) и ручной client HUD smoke: empty hand, item без компонента, Nether Star schema v1 / level 42, F6 toggle. F8/F9/F10 development smoke также проверен.
 - HUD не является authoritative server display или client/server comparison. Результаты PR #47 локальные, до merge; GitHub Actions status/workflow runs на merge commit отсутствуют.
 - Полный актуальный статус и reconciliation после PR #47 отражены в `REPOSITORY_AUDIT_2026-12-29.md` и `VERIFICATION.md`. Исторические разделы этого файла выше не переписываются задним числом.
+
+## 11. Current status after PR #50 merge (2026-12-29)
+
+- Current `main`: PR #50 merge commit `02c7b08f47c5144cab698496f64020b90adec3be`.
+- PR #50 implements the first world-scoped Item Profile Override slice over effective NeoForge Item Data Maps. It is limited to schema v1, world-local file storage, startup/reload loading, strict document validation, per-record diagnostics, partial-field inheritance and LKG retention.
+- Developer-confirmed on final runtime code head `edba4870137a69e44ac4c8007659dd56bb020a86`: `clean test` and `runGameTestServer` succeeded; all 13 required GameTests passed. Dedicated-server startup, hot reload and empty-document reversion were manually verified.
+- GitHub Actions checks/runs were absent; no CI pass is claimed.
+- The prior section 6 recommendation to build the multi-client action path is historical and superseded: PR #42 already supplied a narrow development-only validated action and two-client shared-container observation. This is not a general gameplay action API or anti-cheat proof.
+
+**Current implementation matrix update:**
+- World-scoped Item Profile Overrides: implemented and locally verified (PR #50).
+- Two-client shared-container observation: verified for the narrow PR #42 development smoke.
+- Full Data Pipeline, general Definitions/Profiles/Instances loading, universal source precedence/merge, Generated/Review workflow and Scanner/Classifier: not implemented.
+- Item Instance State schema migration/unknown-schema recovery: not implemented.
+- Formula Engine, combat, loot, progression and gameplay UI: not implemented.
+
+**Next technical priority (proposal, not an approved architecture decision):** continue M0 with a narrow ModuleRPG-owned Item Definition/Profile datapack resource loader and deterministic immutable snapshot, after reviewing existing typed models and exact-version NeoForge resource lifecycle. Keep general Scanner/Classifier and Formula Engine out of scope until the loader, validation and source contracts are stable. Design Item Instance State migration/recovery before any persistent schema expansion.

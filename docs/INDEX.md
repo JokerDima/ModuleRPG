@@ -61,19 +61,8 @@
 
 ## Текущее состояние
 
-На 2026-12-29 актуальный documentation checkpoint `main` — `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3` (merge PR #48, docs-only); последний runtime merge — PR #47 `80cdfb5163eb974e18783d211d59dd69179f6de4`. PR #47 добавил development-only read-only F6 HUD, который отображает Item Instance State локального main-hand ItemStack. HUD gated JVM property `modulerpg.enableNetworkSmokeTests=true`; он не отправляет payload, не меняет ItemStack и не показывает authoritative server value.
+На 2026-12-29 актуальный `main` — merge commit PR #50 `02c7b08f47c5144cab698496f64020b90adec3be`; PR #50 merged. Это первый реализованный вертикальный срез Data Pipeline поверх effective NeoForge Item Data Maps: world-local schema-v1 JSON, startup/reload loading, field inheritance, strict document validation, per-record diagnostics и LKG retention.
 
-На PR #47 HEAD разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`, 12/12 required GameTests passed. Реальный client smoke проверил empty hand, iron sword без компонента, Nether Star с component schema v1 / level 42 и F6 toggle. В runClient логе F8 применил 42→43, F9 получил `STALE_STATE`, F10 был отклонён как invalid menu action; framework сообщил PASSED для client component receive и shared-container observer cases. Это не следует трактовать как новый полноценный live two-client session: отдельный ручной two-client shared-chest smoke подтверждён в PR #42.
+На кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды завершились BUILD SUCCESSFUL; все 13 required GameTests прошли. Отдельный dedicated-server smoke подтвердил startup override, hot reload значения 12.0 → 15.0 и reversion к base 7.0 через пустой overrides document. Последующие коммиты до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` меняли только документацию. GitHub Actions checks/runs для PR #50 отсутствовали; CI pass не заявляется.
 
-В GameTest логе присутствует `Expected GameTest collection failure` — намеренная failure injection для проверки сохранения last-known-good snapshot; соответствующий `m0_item_profile_datapack_reload_lifecycle` завершился PASSED. GitHub Actions status/checks и workflow runs для merge commit #47 отсутствуют; CI pass не заявляется.
-
-HUD ограничен отображением client-observed main-hand state и не является server/client comparison или security boundary. Schema migration/unknown-schema recovery, полный Data Pipeline, Scanner/Classifier, Formula Engine и gameplay-системы остаются незавершёнными. См. [ROADMAP.md](ROADMAP.md), [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md), [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) и [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
-
-
-## Current implementation work
-
-PR #50 is being prepared on feat/world-item-profile-overrides: first Data Pipeline vertical slice for world-scoped Item Profile Overrides. See DATA_PIPELINE.md, M0_DATA_CONTRACT.md, TESTING.md and VERIFICATION.md. The branch is not merged and has no user-run verification results yet.
-
-## PR #50 verification status — 2026-12-29
-
-The world-scoped Item Profile Override implementation is on the open PR #50 branch, not yet in `main`. Local `clean test`, all 13 required GameTests, dedicated-server startup loading, live `/reload` update (12.0 → 15.0), and override removal/reversion (15.0 → base 7.0) were confirmed by the developer. See [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md), [DATA_PIPELINE.md](DATA_PIPELINE.md) and [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md). GitHub Actions status is absent for the current PR head.
+PR #50 не реализует Scanner/Classifier, общий multi-source merge, Generated/Review workflow, универсальный Definitions/Profiles/Instances loader, Formula Engine или gameplay integration. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной незакрытой задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md), [AUDIT.md](AUDIT.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
