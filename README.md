@@ -82,4 +82,4 @@
 
 PR #52 слит в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Datapack Item Definition loader загружает ресурсы из `data/<namespace>/item_definitions/<path>.json` в отдельный immutable catalog. Проверены валидная загрузка, повторная публикация через `/reload`, изоляция malformed JSON и unresolved item reference. Каталог не изменяет M0 Item Profile snapshot и пока не имеет gameplay consumer.
 
-Следующий технический шаг — определить контракт связи Definition → Profile и field-level resolution с уже существующими Item Data Maps и world overrides. Не объединять эти источники до фиксации precedence/ownership правил.
+Следующий архитектурный шаг — контракт RPG Item Instance Identity & Generation Model. Согласованный baseline описывает per-ItemStack Definition ID/Instance ID, типизированные характеристики и единый механизм числовой генерации с тремя стратегиями. См. [ITEM_INSTANCE_GENERATION_MODEL.md](docs/ITEM_INSTANCE_GENERATION_MODEL.md). Это пока документационный контракт, не runtime-реализация.
