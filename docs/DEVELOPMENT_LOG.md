@@ -408,3 +408,14 @@ PR #31 — Item Instance State container serialization lifecycle
 - Зафиксирован выбор scope изменения баланса: только новые генерации или существующие экземпляры; для существующих — preview, validation, approval и audit request.
 - Разделены dynamic formula/rules update и реальная persisted-instance migration. Добавлен [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
 - Документационный change only; runtime и проверки не выполнялись.
+
+
+## 2026-12-30 — Repeat architecture audit and PR #54 corrections
+
+- Rechecked GitHub main HEAD `f9911d611c85feb63175544c0d939f698f006d9b`, PR #54 state/head and changed-file list.
+- Inspected current source data models for Item Definition, Item Profile, Item Instance State and loaders; confirmed schema v1 still stores only provisional item level and no per-item identity.
+- Reviewed generation, balance, Formula Engine, Data Pipeline, Item Instance State, README, Roadmap and decision records for contradictory or underspecified claims.
+- Corrected the balance contract: Formula Engine remains the single evaluator; Stat Resolver is orchestration; two user-facing rebalance scopes map to generation/formula/schema technical classes; new-only requires old rule retention; formula-only apply-to-all need not rewrite ItemStacks; persisted-fact changes require migration.
+- Added blocking identity/stack count and split/merge questions; clarified conversion and catalog boundaries; corrected arithmetic examples.
+- Added [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+- Documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run. No CI pass is claimed.
