@@ -3,7 +3,6 @@ package dev.modulerpg.data.instance;
 import dev.modulerpg.ModuleRPG;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -47,9 +46,6 @@ public final class ItemRpgInstanceStateClientActionCommand {
             ClientPacketDistributor.sendToServer(
                     new ItemRpgInstanceStateContainerActionRequest(999, PROBE_LEVEL)
             );
-            minecraft.gui.getChat().addClientSystemMessage(
-                    Component.literal("ModuleRPG: sent an intentionally invalid menu-slot request; inspect the server log.")
-            );
             return 1;
         }
 
@@ -71,19 +67,9 @@ public final class ItemRpgInstanceStateClientActionCommand {
                     menuSlot,
                     stale ? expectedLevel + 1 : expectedLevel
             ));
-            minecraft.gui.getChat().addClientSystemMessage(
-                    Component.literal(stale
-                            ? "ModuleRPG: sent an intentionally stale request; the server should reject it."
-                            : "ModuleRPG: sent a container action request; observe this container from the second client.")
-            );
             return 1;
         }
 
-        minecraft.gui.getChat().addClientSystemMessage(
-                Component.literal(stale
-                        ? "ModuleRPG: no level-43 probe was found in the currently open non-player container."
-                        : "ModuleRPG: no level-42 probe was found in the currently open non-player container.")
-        );
         return 0;
     }
 
