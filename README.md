@@ -61,6 +61,7 @@
 - [x] Server-authoritative player-inventory mutation facade и native Data Component network codec (PR #39).
 - [x] Real-client update, slot-move, same-player reconnect и restart persistence smoke для одного игрока (PR #40).
 - [x] Multi-client shared-container observation и development-only validated client intent/action smoke (PR #42; automated и ручная проверка пройдены).
+- [ ] Реализация полного data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
 - [ ] Реализация предметов, характеристик, боя, лута и прогрессии.
 
