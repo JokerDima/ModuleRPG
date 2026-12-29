@@ -287,7 +287,9 @@ PR #31 — Item Instance State container serialization lifecycle
 Проверен один игрок и его собственный inventory. Не проверены два независимых клиента, shared-container observation, malicious packet forgery, creative injection или общая anti-cheat граница. Следующий технический этап — validated client intent/action path и two-client synchronization smoke. Документационный аудит после PR #40 выполнен отдельным PR.
 
 
-## 2026-12-29 — PR #42 merged: validated container action and two-client synchronization
+## 2026-12-29 — Historical checkpoint: PR #42 merged (validated container action and two-client synchronization)
+
+> Historical main-at-merge checkpoint: `d464aaa`. PR #43 and the repository audit PR #44 follow this point.
 
 - **PR:** [#42](https://github.com/JokerDima/ModuleRPG/pull/42), merged into `main`.
 - **Merge commit / current main at merge:** `d464aaa1ee88ecea7c21613b7534c35bda22f250`.
