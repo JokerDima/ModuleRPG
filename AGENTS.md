@@ -77,7 +77,7 @@
 ## 7. Периодический аудит репозитория
 
 - Полный аудит актуальности выполняется после каждых 10 успешно слитых PR; досрочный полный аудит может быть запрошен пользователем.
-- Последняя полная контрольная точка — PR #34 (аудит интервала PR #25–#34). PR #37 получил досрочный полный аудит по запросу пользователя. Текущий интервал — PR #35–#44; следующий плановый полный аудит — после PR #44 включительно.
+- Последняя полная контрольная точка — PR #43 (полный аудит main `590232cdf3199f5868062d31cdd933ad78f60249`, 2026-12-29). Текущий интервал — PR #44–#53; следующий плановый полный аудит — после PR #53 включительно. Досрочный аудит выполняется по запросу пользователя.
 - Между полными аудитами каждое существенное runtime/test/contract изменение записывается в `docs/DEVELOPMENT_LOG.md`, CHANGELOG и профильные документы. Запись должна указывать дату, PR/commit, изменённые компоненты, проверку и её точную границу.
 - Не переписывать историю задним числом: исправления статуса оформлять новой записью с указанием, какую предыдущую запись они уточняют.
 - Полный аудит охватывает исходники, Gradle/platform versions, README, INDEX, PROJECT_GUIDE, ROADMAP, CHANGELOG, AUDIT, TESTING, VERIFICATION, профильные спецификации, PR/merge status и доказательства локальных/CI проверок.
@@ -91,6 +91,8 @@
 - Gradle Wrapper: 9.2.1
 - ModDevGradle: 2.0.151
 - mod id: modulerpg
-- Текущий runtime включает M0 Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction и GameTests player inventory/drop/pickup. Для PR #37 подтверждены `clean test` и `runGameTestServer`, 10 ModuleRPG GameTests; ручной dedicated-server restart smoke подтвердил persistence в chest и player inventory. Network sync/client projection и runtime server-authority guard ещё не реализованы; полный multi-source Data Pipeline и RPG-системы также не завершены. Актуальная база main и evidence boundaries находятся в docs/AUDIT.md.
+- Текущий runtime включает M0 Item Profile/Data Map lifecycle, typed Item Definition/Profile validation, persistent Item Instance State schema v1, controlled mutation, bounded inventory transaction, server-authoritative player-inventory facade, native Data Component network codec и opt-in development-only validated open-container action. PR #42 подтвердил двухклиентский shared-vanilla-chest smoke. Это не полный Data Pipeline и не production gameplay action API.
+- Для PR #42 разработчик подтвердил `clean test` и `runGameTestServer` на exact head: 12 required GameTests passed; ручной two-client smoke подтвердил F8 mutation 42→43, F9 stale rejection до/после, F10 invalid-slot rejection и second-client observer. Это developer-provided local evidence; GitHub Actions CI не подтверждён.
+- Schema migration/unknown-schema recovery, Definitions/Profiles/Instances loader, source precedence/merge, Generated/Overrides/Review, Scanner/Classifier, Formula Engine и RPG gameplay systems ещё не реализованы. Актуальная база main и evidence boundaries находятся в `docs/REPOSITORY_AUDIT_2026-12-29.md` и `docs/AUDIT.md`.
 
 Любое изменение платформенных версий требует отдельного обоснования и согласования.
