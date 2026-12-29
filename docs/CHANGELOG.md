@@ -369,3 +369,10 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Зафиксирован общий механизм числовой генерации с тремя стратегиями: CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET.
 - Разделены генерация параметров экземпляра, сохранённые интервалы характеристик и возможный боевой random roll.
 - Runtime-реализация не входит в этот документационный срез.
+
+
+## 2026-12-30 — Data-driven stat resolution and rebalance design
+
+- Added [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md): reusable fundamental mechanics vs concrete typed stats, data-driven catalogs, dependency-aware Stat Resolver, derived cache baseline, and explicit new-only/all-existing rebalance scope.
+- Defined reviewable Rebalance Change Request with diff, preview, validation, administrator approval and audit; distinguished rules-snapshot activation from migrations that rewrite persisted instance facts.
+- Recorded confirmed direction and open implementation questions in DECISIONS.md. No runtime code or migration engine was added.
