@@ -398,3 +398,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - Разделены generation range, stored stat interval и combat roll range; описаны модификаторы, пересекающиеся диапазоны редкости и persistence generated facts.
 - Добавлен [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md); обновлены README, INDEX, ROADMAP, DECISIONS и DATA_PIPELINE.
 - Это документационный PR. Runtime, schema migration, generation engine и gameplay effects не реализованы и не проверены.
+
+
+## 2026-12-30 — Data-driven stat resolution and rebalance direction
+
+- Зафиксировано разделение фундаментальных переиспользуемых механик и конкретных typed Stat/Effect Definitions.
+- Добавлены логические каталоги терминов, типов урона, механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул; физическая DB/SQL реализация не предполагается.
+- Описаны dependency graph, Stat Resolver, производные effective stats и ограниченный revision-based cache.
+- Зафиксирован выбор scope изменения баланса: только новые генерации или существующие экземпляры; для существующих — preview, validation, approval и audit request.
+- Разделены dynamic formula/rules update и реальная persisted-instance migration. Добавлен [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
+- Документационный change only; runtime и проверки не выполнялись.
