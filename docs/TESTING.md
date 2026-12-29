@@ -462,3 +462,41 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 - `runGameTestServer`: BUILD SUCCESSFUL; all 13 required tests passed, including world override reload/LKG and existing Item Instance State regression coverage.
 - Dedicated-server smoke: startup override loaded; `/reload` hot-updated 12.0 → 15.0; valid empty document restored base 7.0.
 - No GitHub Actions checks/runs were present; no CI result is claimed.
+
+
+## PR #52 — datapack Item Definition loader (pending local verification)
+
+Ветка: `feature/datapack-item-definition-loader`. Код добавляет retained server reload listener и отдельный immutable Definition catalog. Тесты в ветке покрывают typed decode, отдельные Definition IDs для одного Item ID, unresolved item reference, resource-ID mismatch, unknown fields, invalid profile values, empty catalog и deterministic diagnostics. Результаты этих тестов пока не получены: запуск Gradle выполняет разработчик локально.
+
+### Обязательные команды
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+### Ручной dedicated-server datapack smoke
+
+Создать в активном мире ресурс:
+`run/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/modulerpg/item_definitions/weapons/iron_sword.json`
+
+```json
+{
+  "id": "modulerpg:weapons/iron_sword",
+  "item": "minecraft:iron_sword",
+  "profile": {
+    "base_damage": 7.0,
+    "attack_speed": 1.6
+  }
+}
+```
+
+Активировать datapack штатным способом и выполнить `/reload`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD; для runtime evidence нужен временный diagnostic output или GameTest accessor. Проверить нужно:
+- одна валидная запись появилась в listener catalog;
+- вторая Definition с другим ID и тем же `minecraft:iron_sword` сохраняется независимо;
+- unknown item, JSON с неизвестным полем и resource/JSON ID mismatch дают диагностики, не блокируя соседние ресурсы;
+- одинаковый resource path из двух packs выбирается штатным pack priority;
+- удаление ресурса и успешный `/reload` удаляет запись; пустой успешный набор даёт пустой каталог;
+- намеренно сорванный полный reload не заменяет активное поколение ресурсов и его каталог.
+
+Не считать PR #52 проверенным до получения фактических результатов обеих Gradle-команд и ручного reload smoke.
