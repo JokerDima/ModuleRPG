@@ -390,3 +390,11 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added JVM tests for valid definitions, multiple definitions targeting one item, unresolved item references, ID mismatch, unknown fields, invalid shapes/values, empty catalog and deterministic diagnostics.
 - Updated pipeline/API/testing/verification/roadmap docs with the implementation contract and unverified status.
 - **Not yet verified:** no Gradle compilation/test, GameTest or live datapack reload has been run on this branch. Opened draft [PR #52](https://github.com/JokerDima/ModuleRPG/pull/52); nothing has been merged.
+
+## 2026-12-30 — Item Instance Identity & Generation Model baseline
+
+- Зафиксировано согласованное направление per-ItemStack RPG Definition assignment и уникального Instance ID.
+- Описан единый typed numeric-generation mechanism с CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET, применяемыми независимо для каждого параметра.
+- Разделены generation range, stored stat interval и combat roll range; описаны модификаторы, пересекающиеся диапазоны редкости и persistence generated facts.
+- Добавлен [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md); обновлены README, INDEX, ROADMAP, DECISIONS и DATA_PIPELINE.
+- Это документационный PR. Runtime, schema migration, generation engine и gameplay effects не реализованы и не проверены.
