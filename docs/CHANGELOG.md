@@ -334,3 +334,13 @@
 - Closed the final-head verification gate after rerunning `clean test` and `runGameTestServer` on `edba4870137a69e44ac4c8007659dd56bb020a86`.
 - Both commands completed successfully; all 13 required GameTests passed, including the world override reload/LKG scenario.
 - Verification is local developer-provided evidence; no GitHub Actions CI result is claimed.
+
+## 2026-12-29 — PR #50 merged: world-scoped Item Profile Overrides
+
+- PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be` (tested PR head `5c3385897ddc06093be1a326c8626e2e6db33981`; final runtime code tested on `edba4870137a69e44ac4c8007659dd56bb020a86`).
+- Adds schema-v1 world-local Item Profile Overrides at `<world>/data/modulerpg/item_profile_overrides.json`, layered over effective NeoForge Item Data Maps.
+- Implements startup and datapack-reload loading, strict document validation, per-record diagnostics, partial field inheritance, immutable snapshot publication and LKG retention on document-level failure.
+- Developer-confirmed: `clean test` and `runGameTestServer` succeeded; all 13 required GameTests passed. Dedicated-server startup, live `/reload` update and empty-document reversion were manually verified.
+- No GitHub Actions checks/runs were present; CI success is not claimed. Broader Data Pipeline, Scanner/Classifier, universal source merge and gameplay integration remain out of scope.
+
+Earlier PR #50 entries in this changelog are chronological development/verification checkpoints; this merge entry is the final status.
