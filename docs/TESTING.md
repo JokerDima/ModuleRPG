@@ -441,15 +441,9 @@ Manual dedicated-server:
 The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. At this checkpoint PR #50 was still open; no GitHub Actions run/status was present for its head. The subsequent merge is recorded in the post-merge section.
 
 
-**Historical final-head gate:** at this checkpoint the results above predated the one-line `Files.notExists` hardening commit `f95a854`. The later final-head rerun is recorded below.
+**Historical final-head gate:** the `Files.notExists` hardening was re-tested on final runtime code head `edba487`; both automated commands passed and all 13 required GameTests passed. See the final-head and post-merge records below.
 
-~~~powershell
-.\gradlew.bat clean test
-.\gradlew.bat runGameTestServer
-~~~
-
-
-## PR #50 — final-head rerun (2026-12-29)
+## PR #50 — final-head rerun/ (2026-12-29)
 
 Developer confirmed on branch `feat/world-item-profile-overrides`, HEAD `edba4870137a69e44ac4c8007659dd56bb020a86`:
 
