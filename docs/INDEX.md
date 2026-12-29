@@ -66,3 +66,8 @@
 На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
 Definition catalog не объединён с effective Item Profile snapshot и пока не влияет на gameplay. Общий source precedence/merge, Scanner/Classifier и Formula Engine остаются открытыми. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
+
+
+## Текущий архитектурный контракт
+
+- [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) — согласованный baseline идентичности RPG Item Instance, генерации диапазонов, модификаторов, редкости и persistence. Документ не означает runtime-реализацию.
