@@ -1,14 +1,14 @@
 # ModuleRPG — полный аудит репозитория
 
 **Дата:** 2026-12-29  
-**Проверенная база:** `main` / `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43).  
+**Исходная проверенная база:** `main` / `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43); документационный follow-up PR #44 merged в `cc2ffff18619a6e95ce1225dc074f5fed98710ac`.  
 **Предыдущая база:** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42).  
-**Область:** GitHub main, история PR #1–#43, merge state, ключевые Java runtime/test-классы M0, Gradle/platform configuration, verification evidence и согласованность документации.  
+**Область исходного аудита:** GitHub main, история PR #1–#43, merge state, ключевые Java runtime/test-классы M0, Gradle/platform configuration, verification evidence и согласованность документации. PR #44 — документационный follow-up по результатам повторной проверки.  
 **Тип аудита:** read-only source/repository audit + документационные исправления. Runtime код и зависимости не менялись; Gradle-команды в рамках аудита не запускались.
 
 ## 1. Итог
 
-PR #43 слит в `main`. Текущая контрольная точка — `590232c`; локальное дерево пользователя на этой базе было подтверждено чистым. PR #42 и #43 отмечены GitHub как merged. В просмотренном списке последних PR незавершённых открытых PR не обнаружено. Combined GitHub status для `590232c` не содержит статусов — это **не** означает успешный CI.
+PR #43 слит в `main` на исходной базе `590232c`; затем PR #44 с документационным follow-up слит в `main` как `cc2ffff18619a6e95ce1225dc074f5fed98710ac`. PR #42–#44 отмечены GitHub как merged. Combined GitHub status и workflow runs для `cc2ffff` не содержат результатов — CI success не заявляется. Локальное дерево после merge PR #44 пользователем ещё не подтверждено.
 
 Главная находка — документационная рассинхронизация после PR #43: несколько верхних статусных блоков всё ещё называли `d464aaa` актуальным main, а `AGENTS.md`, `docs/VERIFICATION.md` и `docs/TESTING.md` сохраняли утверждения до PR #39–#42. Эти статусы синхронизированы; исторические записи не переписывались задним числом.
 
@@ -16,13 +16,15 @@ PR #43 слит в `main`. Текущая контрольная точка — 
 
 | Объект | Результат |
 |---|---|
-| Текущий main | `590232cdf3199f5868062d31cdd933ad78f60249` |
-| Последний merge | PR #43 — documentation audit after PR #42 |
+| Текущий main после PR #44 | `cc2ffff18619a6e95ce1225dc074f5fed98710ac` |
+| Исходная база source audit | `590232cdf3199f5868062d31cdd933ad78f60249` |
+| Последний merge | PR #44 — documentation audit follow-up |
 | PR #42 | merged; validated development-only container action + two-client shared-chest observation |
 | PR #43 | merged; documentation-only reconciliation |
+| PR #44 | merged; documentation-only full-audit reconciliation |
 | Рабочее дерево пользователя | clean, `main...origin/main` (по предоставленному PowerShell выводу) |
-| GitHub combined status на 590232c | пустой список статусов; CI success не заявляется |
-| Текущие открытые PR | не обнаружены в просмотренном списке последних PR |
+| GitHub combined status на cc2ffff | пустой список статусов и workflow runs; CI success не заявляется |
+| Текущие открытые PR | после merge PR #44 не обнаружены в последнем просмотренном списке |
 
 История PR #1–#43 включает bootstrap, проектирование, M0 Data Map/profile lifecycle, typed definitions, persistent Item Instance State, mutation/transaction, persistence/client sync, validated client action и документационные аудиты. PR #13 — закрытый revert без merge; не считать его самостоятельной функциональностью main.
 
@@ -138,7 +140,16 @@ Developer-provided evidence для PR #42 exact head `8dea2281d163ba51c0d9238f9f
 - Не заявляется CI success.
 - Локальные пользовательские файлы не менялись напрямую; документационные исправления оформляются отдельным PR.
 
-## 10. После merge
+## 10. Повторная проверка после merge PR #44
+
+- PR #44 merged successfully; merge commit `cc2ffff18619a6e95ce1225dc074f5fed98710ac`.
+- PR #44 затронул только 13 документационных файлов; runtime Java, Gradle scripts, dependencies и platform versions не менялись.
+- При post-merge повторном чтении 19 ключевых файлов (README, AGENTS, docs index/roadmap/audit/testing/verification/architecture/data contracts и Gradle configuration) обнаружены исторические упоминания `d464aaa` и `590232c`. Они относятся к точкам merge PR #42/#43, а не к текущему main. Верхние текущие статусы README/ROADMAP обновлены на `cc2ffff`.
+- Старые формулировки в исторических журналах PR #42/#14 сохранены как исторические контрольные точки; они не должны трактоваться как текущий статус.
+- GitHub combined status и workflow runs на `cc2ffff` пусты. Gradle tests не запускались, поскольку PR #44 документационный.
+- Рабочее дерево локального клона после merge не проверено: требуется `git pull --ff-only` и `git status` на стороне пользователя.
+
+## 11. После merge
 
 После слияния PR локально выполнить:
 
