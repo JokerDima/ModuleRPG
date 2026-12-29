@@ -253,3 +253,28 @@ The current implementation branch introduces a server-generation-scoped Item Def
 9. До расширения Item Instance State schema v1 обязательны migration и unknown-schema recovery design.
 
 Подробный контракт и ограничения: [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Этот baseline не утверждает конкретный баланс, боевые формулы или готовую реализацию.
+
+
+## Data-driven stats and balance changes — 2026-12-30
+
+### Подтверждённое направление
+
+- **D-048:** Фундаментальная механика отделяется от конкретной характеристики/эффекта. Например, общая механика physical-to-magic conversion переиспользуется конкретными характеристиками physical-to-fire conversion и physical-to-water conversion; конкретные параметры ссылаются на общий механизм и задают типизированные source/target channels и значения.
+- **D-049:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values могут пересчитываться при изменении правил.
+- **D-050:** Изменение баланса должно поддерживать явный scope: только новые генерации либо также существующие экземпляры. Изменение, применяемое к существующим предметам и способное изменить их эффективные характеристики, требует reviewable change request, preview/validation и явного подтверждения уполномоченного администратора.
+- **D-051:** Каталоги терминов/локализации, типов урона, фундаментальных механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул должны быть data-driven и использовать устойчивые namespaced IDs. «Таблицы» — логическая модель каталогов, не требование SQL/отдельной DB.
+
+### Рекомендуемый baseline (ещё требует runtime-прототипа)
+
+- **B-022:** Типизированный Stat Resolver вычисляет effective stats из persisted generated facts и immutable rules snapshot. Формулы образуют валидируемый граф зависимостей; изменение узла пересчитывает его downstream-зависимости, а независимые параметры остаются неизменными.
+- **B-023:** Ограниченный derived-result cache с rules revision/invalidation используется только после корректной реализации resolver и подтверждения профилированием. Cache не является источником истины; explain trace формируется по запросу.
+- **B-024:** Rebalance Change Request содержит diff, scope, зависимости, preview, validation, approval и audit status. Если меняется только формула, применение к существующим предметам может быть переключением активного rules snapshot и инвалидированием cache, без записи в каждый ItemStack. Изменение persisted facts/schema требует отдельной idempotent crash-recoverable migration.
+
+### Открытые вопросы
+
+- **Q-022:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
+- **Q-023:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
+- **Q-024:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
+- **Q-025:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
+
+Полный проектный контракт: [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). Runtime не реализован.
