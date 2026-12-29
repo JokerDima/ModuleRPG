@@ -1,7 +1,7 @@
 # Architecture and repository audit — 2026-12-30
 
 **Audited main:** `f9911d611c85feb63175544c0d939f698f006d9b` (PR #53 merge).
-**Design branch reviewed:** `docs/item-instance-generation-contract`, head at review start `132bcfe859bd472022b1579a1678170e9fe4c638` (PR #54, open, not merged).
+**Design branch reviewed:** `docs/item-instance-generation-contract`, head before D-092 reconciliation `c2516f90e69951dde775166f169951d442e3de97` (PR #54, open, not merged).
 **Scope:** Git state, current main source tree and key data classes, current architecture documents, PR #54 generation/balance documents, internal consistency and arithmetic examples.
 **Not performed:** no source edits, Gradle build, unit tests, GameTests, client/server launch, runtime profiling or CI execution as part of this audit.
 
