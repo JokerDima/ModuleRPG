@@ -278,3 +278,31 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **Q-025:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
 
 Полный проектный контракт: [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). Runtime не реализован.
+
+
+## Architecture audit corrections — 2026-12-30
+
+### Подтверждённые направления (не runtime)
+
+- **D-052:** Для каждого индивидуализированного RPG Item Instance требуется собственная стабильная identity. Это не определяет автоматически поведение ItemStack count > 1; stack/split/merge/copy lifecycle остаётся открытым и блокирует schema implementation.
+- **D-053:** Stat resolution должна переиспользовать общий Formula Engine. Отдельный Stat Resolver может разрешать Definition/Instance inputs и dependency graph, но не должен создавать второй evaluator/formula language.
+- **D-054:** Изменение баланса имеет два пользовательских scope: только новые генерации или применение к существующим экземплярам. Внутри scope система различает generation-definition changes, formula/rules changes и persisted schema/semantic changes, поскольку способы применения различны.
+- **D-055:** Для процентной conversion рекомендуемый baseline — перераспределять долю source damage в target channel, а не дублировать её. Точный порядок нескольких conversions, caps, cycles, rounding и взаимодействие с mitigation требуют отдельного контракта.
+
+### Рекомендуемый baseline
+
+- **B-025:** Для индивидуализированных RPG предметов count 1/non-stackable — простейшая безопасная модель identity; альтернативная per-unit state collection в одном stack возможна, но требует более сложной split/merge реализации. Не выбирать без пользовательского решения.
+- **B-026:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
+- **B-027:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
+
+### Открытые вопросы
+
+- **Q-026:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
+- **Q-027:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
+- **Q-028:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
+- **Q-029:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
+- **Q-030:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
+- **Q-031:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
+- **Q-032:** Formula Engine references to stat outputs and dependency graph integration.
+
+Подробный аудит: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
