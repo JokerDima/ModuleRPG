@@ -2,6 +2,7 @@ package dev.modulerpg;
 
 import com.mojang.logging.LogUtils;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
+import dev.modulerpg.data.instance.ItemRpgInstanceStateNetworkSmokeCommand;
 import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import dev.modulerpg.data.profile.ProfileSnapshotLifecycle;
 import net.minecraft.resources.Identifier;
@@ -11,6 +12,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.testframework.conf.FrameworkConfiguration;
 import net.neoforged.testframework.impl.MutableTestFramework;
 import org.slf4j.Logger;
@@ -33,6 +35,7 @@ public class ModuleRPG {
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStarted);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(ItemRpgInstanceStateNetworkSmokeCommand::register);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
