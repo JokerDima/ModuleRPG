@@ -155,3 +155,21 @@ NeoForge tests:
 **Граница среза:** это модель и валидатор, не datapack registry, resource loader, multi-source merge, persistence, network sync, localization UI или gameplay consumer. Item Instance State не добавляется: его persistent identity/lifecycle и schema требуют отдельного контракта. Текущий Item Data Map → per-server snapshot lifecycle остаётся независимым.
 
 `ItemRpgProfile` также получает constructor-level проверки тех же finite/sign invariants, которые уже обеспечивал Codec. Это не меняет игровые значения, а запрещает создать некорректный объект обходом Codec.
+
+
+## World Item Profile Override schema v1 (PR #50)
+
+Согласованный первый runtime consumer контракта — частичный world-scoped patch поверх effective Item Data Maps.
+
+- File: <world>/data/modulerpg/item_profile_overrides.json.
+- Root: только schema_version: 1 и объект overrides.
+- Override key: namespaced item registry ID, который уже имеет effective base ItemRpgProfile.
+- Allowed patch fields: base_damage (finite, >= 0) и attack_speed (finite, > 0).
+- Missing field = inherit from base; explicit null is invalid; empty patch is invalid.
+- Unknown root field, malformed JSON, duplicate JSON key, invalid document shape or unknown schema version rejects the whole document and retains LKG.
+- Unknown patch field, invalid value, invalid item ID or missing base profile rejects that record only and emits a stable diagnostic; other valid records still apply.
+- Removing a record or the file reverts to the base profile. V1 does not create profiles, disable profiles, or define tombstones.
+- The file belongs to one world save. No global config or client-side authority is introduced.
+- The runtime snapshot publishes the effective profiles and deterministic diagnostics together.
+
+This is the schema contract for PR #50, not evidence of a merged or locally verified implementation.

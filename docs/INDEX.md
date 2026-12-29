@@ -68,3 +68,8 @@
 В GameTest логе присутствует `Expected GameTest collection failure` — намеренная failure injection для проверки сохранения last-known-good snapshot; соответствующий `m0_item_profile_datapack_reload_lifecycle` завершился PASSED. GitHub Actions status/checks и workflow runs для merge commit #47 отсутствуют; CI pass не заявляется.
 
 HUD ограничен отображением client-observed main-hand state и не является server/client comparison или security boundary. Schema migration/unknown-schema recovery, полный Data Pipeline, Scanner/Classifier, Formula Engine и gameplay-системы остаются незавершёнными. См. [ROADMAP.md](ROADMAP.md), [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md), [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) и [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
+
+
+## Current implementation work
+
+PR #50 is being prepared on feat/world-item-profile-overrides: first Data Pipeline vertical slice for world-scoped Item Profile Overrides. See DATA_PIPELINE.md, M0_DATA_CONTRACT.md, TESTING.md and VERIFICATION.md. The branch is not merged and has no user-run verification results yet.

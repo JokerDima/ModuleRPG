@@ -329,3 +329,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - The overlay is gated by the existing `modulerpg.enableNetworkSmokeTests=true` JVM property and is read-only: no payload, mutation or server-side code was added.
 - The displayed state is explicitly client-observed, not server-confirmed. Compare it with server logs when checking a server-side mutation.
 - **Verification pending:** no compile, GameTestServer or live-client result is claimed for this prototype yet. See `docs/CLIENT_DEBUG_HUD.md`.
+
+
+## 2026-12-29 — PR #50 started: world Item Profile Overrides
+
+- User approved the first Data Pipeline vertical slice: world-scoped Item Profile Overrides layered over effective NeoForge Item Data Maps.
+- Working branch: feat/world-item-profile-overrides, based on main checkpoint a019ea35ac23d8221860a870b8bcbbcdd0ec5679.
+- Scope: schema-v1 JSON loader, strict document parsing, record-level validation/diagnostics, field-level merge, immutable snapshot diagnostics, startup/reload integration, unit tests and GameTest.
+- Storage path: <world>/data/modulerpg/item_profile_overrides.json.
+- Verification is pending. No build/test result is claimed at branch preparation time.

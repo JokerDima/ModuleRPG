@@ -406,3 +406,27 @@ Manual check once the branch compiles:
 5. Repeat with a second client observing the same shared container/item when the scenario permits.
 
 The HUD is not a server/client comparison: the server side must be verified independently from server logs. Compile, GameTestServer and live-client verification are pending; do not treat the prototype as tested until results are recorded.
+
+
+## PR #50 — world Item Profile Overrides
+
+Expected automated coverage:
+
+- Single-field patch inherits the absent field from base.
+- Two-field patch replaces both values.
+- Missing base profile, invalid ID, unknown patch field, null, invalid number and empty patch are isolated to their record and diagnosed.
+- Malformed JSON, duplicate JSON keys, unknown root field and unsupported schema version reject the complete document.
+- Missing/removed document restores base values; valid empty overrides document preserves the base catalog.
+- Separate world paths do not share override state.
+- A real GameTest resource reload applies a world override, retains the exact previous snapshot after malformed input, and reverts after file removal.
+
+Manual acceptance after PR #50 is pulled:
+
+1. Start a fresh test world and confirm no override file is required.
+2. Create <world>/data/modulerpg/item_profile_overrides.json with a diamond sword base_damage patch.
+3. Run /reload; verify revision advances and the patched value appears while absent fields retain their base values.
+4. Make the JSON malformed and run /reload; verify a diagnostic appears and the previous snapshot remains active.
+5. Remove the override record/file and run /reload; verify the effective Data Map value returns.
+6. Restart the same world and verify the override file is loaded again.
+
+These are planned acceptance checks, not yet reported as passed.

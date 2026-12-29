@@ -310,3 +310,10 @@
 - Added an opt-in, client-only, read-only F6 HUD for the locally observed main-hand ItemStack: item ID, count, component presence, schema version and level.
 - Developer-confirmed `clean test` and `runGameTestServer` succeeded; all 12 required GameTests passed. Manual client checks covered empty hand, missing component, schema-v1 level 42 and F6 toggle; F8/F9/F10 development smoke actions were also exercised.
 - HUD is not an authoritative server display or client/server comparison. No payload, mutation, dependency, platform change or CI pass is claimed.
+
+
+## Unreleased — PR #50 in progress
+
+- Added the first world-scoped Item Profile Override pipeline slice on a feature branch: schema-v1 JSON document, strict parsing, per-record validation diagnostics, field-level inheritance and startup/reload snapshot integration.
+- Added JVM tests and a GameTest for patch merge, invalid-document LKG retention, reload publication and override removal.
+- Not merged and not yet verified on the developer's local Minecraft/Gradle environment.

@@ -264,3 +264,8 @@ The server-authoritative Item Instance State mutation boundary and live client s
 **Ограничения:** это development-only тестовая операция и один vanilla shared chest. Не подтверждены malicious packet forgery, creative-mode injection, универсальная anti-cheat гарантия, arbitrary third-party container atomicity или универсальный production gameplay action API. Formula Engine M1, боевые эффекты и progression не входят в PR #42.
 
 **Следующие открытые M0 направления:** schema migration/unknown-schema recovery; полноценный Definitions/Profiles/Instances pipeline, source precedence/merge, loader/validation reports, Registry snapshot и Scanner/Classifier. Перед расширением persistent schema нужно отдельно спроектировать migration/recovery контракт.
+
+
+## Current work — PR #50 (in progress, not merged)
+
+First full Data Pipeline vertical slice: world-scoped Item Profile Overrides over effective NeoForge Item Data Maps. The agreed schema-v1 document lives at <world>/data/modulerpg/item_profile_overrides.json. It introduces strict document validation, per-record diagnostics, field-level inheritance, immutable snapshot publication and LKG retention on document-level failure. It does not complete the entire Data Pipeline or Scanner/Classifier. PR #50 is not complete until code review, local clean test, GameTests and manual reload/restart checks pass and the PR is merged.

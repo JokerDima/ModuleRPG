@@ -223,3 +223,12 @@
 - Q-024: какие предметы обязаны быть non-stackable и кто задаёт эту политику?
 - Q-025: как сохранять/изолировать unknown future schema и raw payload при Codec failure?
 - Q-026: какие crafting/repair/upgrade операции наследуют, сбрасывают или изменяют отдельные поля?
+
+
+## Подтверждено для первого вертикального среза Data Pipeline
+
+| ID | Решение |
+|---|---|
+| D-048 | Первый полный вертикальный срез Data Pipeline — world-scoped Item Profile Overrides поверх effective NeoForge Item Data Maps. Файл принадлежит сохранению мира и имеет schema version 1. |
+| D-049 | В v1 patch изменяет только существующий base ItemRpgProfile; отсутствующее поле наследуется, null запрещён, пустой patch отклоняется. Создание профиля, disable и tombstone semantics не входят в v1. |
+| D-050 | Ошибки структуры документа (malformed JSON, duplicate keys, unknown root fields, unsupported schema version) сохраняют LKG snapshot целиком; ошибки отдельной записи изолируются и диагностируются без блокировки остальных корректных записей. |

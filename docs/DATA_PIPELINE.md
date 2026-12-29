@@ -434,3 +434,32 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 10. Provenance позволяет объяснить effective value.
 11. Destructive operation имеет preview/backup/recovery policy.
 12. API-контракты сверяются по исходникам exact target version; compile/runtime поведение считается подтверждённым только после прототипа и тестов.
+
+
+## 10. Реализуемый первый вертикальный срез: world Item Profile Overrides
+
+**Статус:** согласованный scope PR #50; до merge и локальных проверок не считается реализованным или проверенным.
+
+- Base — эффективные ItemRpgProfile из NeoForge Item Data Maps после штатного datapack priority.
+- World override document: <world>/data/modulerpg/item_profile_overrides.json.
+- Schema v1: корневые поля schema_version и overrides; ключи overrides — namespaced item IDs; значения — частичные patches base_damage и/или attack_speed.
+- Отсутствующее поле наследуется из effective base profile. null запрещён. Пустой patch, неизвестное поле, неверное значение и отсутствующая base profile отклоняют только соответствующую запись и дают стабильную диагностику.
+- Повреждённый JSON, повторяющиеся JSON keys, неизвестные корневые поля и неподдерживаемая schema version отклоняют весь документ; предыдущий immutable snapshot сохраняется.
+- Отсутствующий документ эквивалентен пустому набору overrides. Удаление файла или записи возвращает соответствующее значение к base.
+- Профили без base не создаются; remove/tombstone и disable semantics не вводятся.
+- Документ читается на server startup и после datapack reload; клиент не читает и не редактирует его.
+- Runtime snapshot хранит упорядоченные diagnostics вместе с результатом публикации. Provenance сообщает world override field/path; победивший datapack для effective Data Map не выдумывается.
+
+Пример:
+
+~~~json
+{
+  "schema_version": 1,
+  "overrides": {
+    "minecraft:diamond_sword": { "base_damage": 8.0 },
+    "minecraft:iron_sword": { "base_damage": 7.0, "attack_speed": 1.8 }
+  }
+}
+~~~
+
+PR #50 не реализует Scanner/Classifier, универсальную систему источников, редактор/команды, изменение gameplay attributes или миграции beyond schema v1.

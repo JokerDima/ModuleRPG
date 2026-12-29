@@ -498,3 +498,19 @@ The PR branch was merged only after the above automated and manual evidence was 
 A client-only F6 diagnostic overlay was added in a separate development branch. It reads the local main-hand ItemStack component and displays the item ID, count, component presence, schema version and level. It is gated by the existing `modulerpg.enableNetworkSmokeTests=true` property and does not add a payload or server mutation path.
 
 **Verification status:** pending. No Gradle compile/test, GameTestServer or live-client result is claimed for this change. The HUD shows client-observed state only; compare it with server logs to determine whether a server-side mutation reached the client. See [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
+
+
+## PR #50 — world Item Profile Overrides (pending verification)
+
+The implementation branch adds schema-v1 world overrides at <world>/data/modulerpg/item_profile_overrides.json, applied after effective Item Data Maps on server startup and datapack reload.
+
+No local build, JUnit run, GameTest run, client test or dedicated-server persistence smoke has been reported for PR #50 yet. Do not treat source creation or GitHub PR creation as verification.
+
+After the branch is pulled, run:
+
+~~~powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+~~~
+
+Then perform the manual /reload and restart checks listed in TESTING.md. Record exact output and distinguish local developer checks from GitHub Actions status.
