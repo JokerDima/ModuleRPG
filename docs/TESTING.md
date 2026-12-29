@@ -330,3 +330,16 @@ New/extended coverage on the branch:
 - Existing placement, capacity, rollback, player drop/pickup and Data Map lifecycle GameTests remain regression coverage.
 
 **Not covered by these commands alone:** actual live server-to-client component synchronization, late-join synchronization, integrated-client rendering, or a fresh dedicated-server client session. Those require a client-capable integration/manual smoke test. No result is claimed until the developer supplies local command output.
+
+
+## PR #39 — automated verification confirmed (2026-12-29)
+
+Developer-provided local results on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- 11 ModuleRPG GameTests PASSED; framework summary: `All 12 required tests passed` (11 ModuleRPG tests plus one Minecraft default test).
+- New StreamCodec round-trip, public player-facade, detached mutation preparation and rollback read-failure tests passed.
+- Existing inventory placement/capacity/rollback, player drop/pickup and Data Map lifecycle tests passed.
+
+The `Expected GameTest collection failure` stack trace is intentional LKG failure injection; its parent Item Profile lifecycle test reports PASSED. Actual live server-to-client component synchronization, late-join synchronization and integrated-client behavior remain unverified; the StreamCodec unit test is not a client/server integration test.
