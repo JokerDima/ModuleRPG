@@ -62,8 +62,8 @@ final class ItemRpgInstanceStateClientSyncTests {
 
     @TestHolder(
             value = "m0_item_instance_state_second_client_observes_shared_container_action",
-            title = "M0 second client observes server action in shared container",
-            description = "Manual two-client test: both clients open the same chest containing the level-42 probe. Run /modulerpg requestprobe on client one. This test passes only when this real client observes level 43 in the shared container.",
+            title = "M0 client observes server action in shared container",
+            description = "Manual two-client test: both clients open the same chest containing the level-42 probe. Press F8 on either client while the chest screen remains open. This test passes only when this real client observes level 43 in the shared container.",
             enabledByDefault = true,
             side = Dist.CLIENT
     )

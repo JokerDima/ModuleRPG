@@ -36,7 +36,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
                                 .executes(context -> sendRequest(false, true)))));
     }
 
-    private static int sendRequest(boolean stale, boolean invalidSlot) {
+    static int sendRequest(boolean stale, boolean invalidSlot) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) {
             return 0;

@@ -1,1 +1,6 @@
-{ "modulerpg.title": "ModuleRPG" }
+{
+  "modulerpg.title": "ModuleRPG",
+  "key.modulerpg.requestprobe": "ModuleRPG: изменить предмет в контейнере (F8)",
+  "key.modulerpg.requestprobe_stale": "ModuleRPG: отправить устаревший запрос (F9)",
+  "key.modulerpg.requestprobe_invalid_slot": "ModuleRPG: отправить запрос с неверным слотом (F10)"
+}
