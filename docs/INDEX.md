@@ -76,3 +76,8 @@ Definition catalog не объединён с effective Item Profile snapshot и
 ## Data-driven RPG stats and rebalance
 
 - [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md) — фундаментальные механики и конкретные Stat Definitions, каталоги терминов/эффектов/действий/редкостей, граф зависимостей, Stat Resolver, cache и подтверждаемый Rebalance Change Request для применения изменений к существующим предметам.
+
+
+## Актуальный архитектурный аудит (2026-12-30)
+
+- [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md) — повторная проверка main и PR #54, найденные противоречия, исправления, границы доказательств и блокирующие решения.
