@@ -313,12 +313,14 @@ Scanner должен быть read-only относительно реестро�
 
 Ограничения среза:
 - vanilla combat и item attributes не изменяются;
-- Scanner, Generated, Review, Overrides, persistence и network sync пока не реализованы; GameTests покрывают только M0 Item Profile lifecycle, а не весь Data Pipeline;
+- На момент этого раннего prototype Scanner, Generated, Review, Overrides, persistence и network sync ещё не были реализованы. Это исторический статус PR #14, не текущее состояние main;
 - отсутствие профиля не заменяет активный snapshot;
 - исправленный lifecycle прошёл пользовательский client/integrated-server smoke test на ветке PR #14: initial revision 1, reload revision 2, новые server instances снова revision 1; подробности в разделе 17 и `VERIFICATION.md`.
 
 
-## 17. Результат первого локального smoke test и исправление lifecycle
+## 17. Historical: результат первого локального smoke test и исправление lifecycle
+
+> Исторический срез PR #14. Последующие PR расширили покрытие lifecycle, persistence, network synchronization и server-authoritative actions. Не использовать ограничения ниже как описание текущего main.
 
 Пользовательский latest.log показал:
 
@@ -492,9 +494,9 @@ PR #39 and #40 are merged. The main branch now includes the server-authoritative
 Do not overstate the evidence: only one client and one player's inventory were observed. Two-client synchronization, shared-container observation, malicious packet forgery and creative-mode injection remain untested. The next technical slice is a validated server action path accepting client intent plus a two-client observation smoke, not Formula Engine M1.
 
 
-## 2026-12-29 — M0 status after PR #42 (merged)
+## 2026-12-29 — Historical M0 status immediately after PR #42 (merged)
 
-PR #42 is merged into `main` at `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The development-only validated client action and two-client shared-container observer are implemented and manually verified. The exact tested head was `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`.
+PR #42 was merged into `main` at `d464aaa1ee88ecea7c21613b7534c35bda22f250`; PR #43 subsequently advanced main to `590232cdf3199f5868062d31cdd933ad78f60249`. The development-only validated client action and two-client shared-container observer are implemented and manually verified. The exact tested head was `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`.
 
 Developer-confirmed verification:
 - `.\\gradlew.bat clean test` — BUILD SUCCESSFUL.
