@@ -411,3 +411,23 @@ Developer-provided local verification on Minecraft 26.4.1 / NeoForge 26.4.1.5-be
 - New rollback read-failure, public player-facade, detached mutation and StreamCodec tests passed with the regression suite.
 
 The `Expected GameTest collection failure` trace is intentional LKG failure injection; the parent Item Profile lifecycle GameTest reports PASSED. Actual live server-to-client synchronization, late-join synchronization and integrated-client behavior remain unverified. A StreamCodec round-trip is not an actual client/server session.
+
+
+## PR #39 + PR #40 — automated and live client synchronization verification (2026-12-29)
+
+**Local automated verification (developer-provided, Java 25):**
+
+- `\.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `\.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- 11 ModuleRPG GameTests PASSED; Test Framework summary: `All 12 required tests passed`.
+- Client run discovered 13 tests in total (11 server-side + 2 client-side); both client-only synchronization tests reported PASSED during the smoke procedure.
+
+**Dedicated-server + real-client smoke:**
+
+- Server command `/modulerpg syncprobe` created a Nether Star with Item Instance State level 42 in player inventory slot 35 through the public server facade.
+- Client test `m0_item_instance_state_client_receives_server_component` PASSED after the client observed the expected component on its local inventory.
+- After moving the item from slot 35 to slot 34, `m0_item_instance_state_client_observes_inventory_slot_move` PASSED.
+- After disconnecting and reconnecting the same player while retaining the item, both client tests PASSED again, confirming initial inventory synchronization on reconnect.
+- **Full server/client process restart:** after stopping both processes and starting them again, the server loaded the existing `world`, the same player logged in, and both client tests PASSED. This is additional evidence that the level-42 component remained in the saved player inventory across a dedicated-server restart and was synchronized after login.
+
+**Evidence boundary:** this is actual live server-to-client evidence for one player's inventory, same-player reconnect, and saved player-inventory persistence across a full dedicated-server restart. It does not establish second-client observation of another player's held item/shared container, malicious packet resistance, creative-mode injection protection, or a general anti-cheat boundary. The dev probe command is gated by `modulerpg.enableNetworkSmokeTests=true`; the Gradle `client` and `server` development runs set this property. PR #39 was subsequently merged into `main`; PR #40 remains open and is being retargeted onto the updated `main`.

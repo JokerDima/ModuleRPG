@@ -342,4 +342,9 @@ Developer-provided local results on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / 
 - New StreamCodec round-trip, public player-facade, detached mutation preparation and rollback read-failure tests passed.
 - Existing inventory placement/capacity/rollback, player drop/pickup and Data Map lifecycle tests passed.
 
-The `Expected GameTest collection failure` stack trace is intentional LKG failure injection; its parent Item Profile lifecycle test reports PASSED. Actual live server-to-client component synchronization, late-join synchronization and integrated-client behavior remain unverified; the StreamCodec unit test is not a client/server integration test.
+The `Expected GameTest collection failure` stack trace is intentional LKG failure injection; its parent Item Profile lifecycle test reports PASSED. At the time of PR #39 alone, actual live server-to-client synchronization had not yet been verified; PR #40 supplies the subsequent real-client evidence below.
+
+
+## PR #40 — live client synchronization smoke confirmed (2026-12-29)
+
+The dedicated-server + real-client smoke was completed on the stacked PR #40 branch. `/modulerpg syncprobe` created the level-42 component on the server; the real client receive test passed, the slot-move test passed after moving the item from slot 35 to slot 34, and both tests passed again after same-player disconnect/reconnect. This verifies the documented single-client inventory update and reconnect path. A later full dedicated-server + client process restart also retained the level-42 item in the saved player inventory; after the same player logged back in, both client tests passed again. It does not verify a second distinct client, shared-container observation or modified-client security. Automated `clean test` and `runGameTestServer` also passed on the branch; all 11 ModuleRPG GameTests passed.
