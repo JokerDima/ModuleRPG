@@ -451,3 +451,15 @@ The manual run did not separately test malformed JSON or a process restart after
 .\gradlew.bat clean test
 .\gradlew.bat runGameTestServer
 ~~~
+
+
+## PR #50 — final-head rerun (2026-12-29)
+
+Developer confirmed on branch `feat/world-item-profile-overrides`, HEAD `edba4870137a69e44ac4c8007659dd56bb020a86`:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; Test Framework reported `All 13 required tests passed`.
+- All 12 named ModuleRPG tests were `Passed`, including `m0_item_profile_world_override_reload_lkg`.
+- The malformed-JSON exception in the LKG scenario is intentional test input; the test subsequently passed and the last-known-good snapshot was retained.
+
+This rerun includes the final `Files.notExists` missing-file guard. Results are developer-provided local evidence, not GitHub Actions CI. The earlier dedicated-server startup/reload/reversion smoke remains separate evidence.
