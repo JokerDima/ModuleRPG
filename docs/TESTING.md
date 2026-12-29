@@ -443,3 +443,11 @@ Manual dedicated-server:
 3. Replacing the document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0. Iron sword remained 6.0.
 
 The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. PR #50 remains open/unmerged, and no GitHub Actions run/status is present for its current head.
+
+
+**Final-head gate:** the results above were collected before the final one-line `Files.notExists` hardening commit `f95a854`. Before merge, rerun both commands below on the current PR head and record their output:
+
+~~~powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+~~~

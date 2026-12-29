@@ -528,3 +528,6 @@ Then perform the manual /reload and restart checks listed in TESTING.md. Record 
 - Malformed JSON/LKG retention was tested in GameTest, not manually in the dedicated-server session.
 
 **Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. PR #50 is open and unmerged, so this implementation is not yet part of `main`.
+
+
+**Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
