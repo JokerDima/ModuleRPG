@@ -348,7 +348,7 @@ PR #31 — Item Instance State container serialization lifecycle
 - Replacing the file with `{"schema_version":1,"overrides":{}}` then issuing `/reload` published revision 4 and restored base damage 7.0.
 - Malformed-document LKG retention was exercised by the automated GameTest; the manual dedicated-server run did not separately inject malformed JSON.
 - Final code hardening changes the optional-file guard from `Files.exists` to `Files.notExists`, so an indeterminate existence check is not treated as an absent override file.
-- PR #50 remains open/unmerged. No GitHub Actions runs/status checks are present for the current head; no CI success is claimed.
+- At this historical checkpoint PR #50 was still open. No GitHub Actions runs/status checks were present; no CI success was claimed. The later merge is recorded below.
 
 
 ## 2026-12-29 — PR #50 final-head verification completed
@@ -357,7 +357,7 @@ PR #31 — Item Instance State container serialization lifecycle
 - Final-head `.\\gradlew.bat clean test` completed with `BUILD SUCCESSFUL`.
 - Final-head `.\\gradlew.bat runGameTestServer` completed with `BUILD SUCCESSFUL`; all 13 required tests passed, including all 12 named ModuleRPG tests.
 - The intentional malformed-JSON LKG failure injection logged the expected parse exception; `m0_item_profile_world_override_reload_lkg` passed and the prior snapshot was retained.
-- This is local developer-confirmed evidence, not a GitHub Actions CI result. PR #50 remains a separate, unmerged feature branch pending the user's merge action.
+- This is local developer-confirmed evidence, not a GitHub Actions CI result. At the time of this entry the PR was still awaiting merge; the final merge is recorded in the later entry.
 
 ## 2026-12-29 — PR #50 merged: world-scoped Item Profile Overrides
 
