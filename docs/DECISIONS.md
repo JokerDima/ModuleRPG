@@ -232,3 +232,8 @@
 | D-048 | Первый полный вертикальный срез Data Pipeline — world-scoped Item Profile Overrides поверх effective NeoForge Item Data Maps. Файл принадлежит сохранению мира и имеет schema version 1. |
 | D-049 | В v1 patch изменяет только существующий base ItemRpgProfile; отсутствующее поле наследуется, null запрещён, пустой patch отклоняется. Создание профиля, disable и tombstone semantics не входят в v1. |
 | D-050 | Ошибки структуры документа (malformed JSON, duplicate keys, unknown root fields, unsupported schema version) сохраняют LKG snapshot целиком; ошибки отдельной записи изолируются и диагностируются без блокировки остальных корректных записей. |
+
+
+## PR #52 — implementation baseline (pending verification)
+
+The current implementation branch introduces a server-generation-scoped Item Definition catalog loaded from `data/<namespace>/modulerpg/item_definitions/<path>.json`. Its resource-derived Definition ID must equal the JSON `id`; the existing typed Codec and validator are reused. The catalog remains separate from Item Profile snapshots, and multiple Definition IDs may point to one Minecraft item. Invalid individual resources are diagnosed and isolated. This is an implementation baseline pending local compile/runtime review, not a finalized project-wide source-precedence decision.
