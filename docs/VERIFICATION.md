@@ -431,3 +431,23 @@ The `Expected GameTest collection failure` trace is intentional LKG failure inje
 - **Full server/client process restart:** after stopping both processes and starting them again, the server loaded the existing `world`, the same player logged in, and both client tests PASSED. This is additional evidence that the level-42 component remained in the saved player inventory across a dedicated-server restart and was synchronized after login.
 
 **Evidence boundary:** this is actual live server-to-client evidence for one player's inventory, same-player reconnect, and saved player-inventory persistence across a full dedicated-server restart. It does not establish second-client observation of another player's held item/shared container, malicious packet resistance, creative-mode injection protection, or a general anti-cheat boundary. The dev probe command is gated by `modulerpg.enableNetworkSmokeTests=true`; the Gradle `client` and `server` development runs set this property. PR #39 was subsequently merged into `main`; PR #40 remains open and is being retargeted onto the updated `main`.
+
+
+## 2026-12-29 — PR #39/#40 server authority and real-client sync
+
+**Base:** `main` commit `58e43706d5d1bb004baf1b733d3d4b7f102bba99`.
+
+### Automated verification (developer-confirmed)
+For PR #39 and PR #40 on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
+- `.\gradlew.bat clean test` — BUILD SUCCESSFUL.
+- `.\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL.
+- 11 ModuleRPG GameTests passed; Test Framework: All 12 required tests passed.
+
+### Real dedicated-server/client smoke (developer-confirmed)
+- `/modulerpg syncprobe` created a Nether Star with level 42 through the production server facade; local client observer test passed.
+- Moving the stack from inventory slot 35 to 34 preserved and exposed the component on the real client.
+- Same-player disconnect/reconnect: both client observer tests passed.
+- Full process restart: client and dedicated server stopped and restarted; existing world loaded; same player rejoined; both client observer tests passed and item state remained present.
+
+### Limits
+One player's inventory and one real client were observed. This does not verify a second distinct client, another player's held item, shared-container observation, malicious packet forgery, creative-mode component injection, or a general anti-cheat boundary. The documentation audit itself did not rerun Gradle and does not claim CI status.
