@@ -21,6 +21,9 @@ public final class ItemRpgInstanceStateNetwork {
             ItemRpgInstanceStateContainerActionRequest request,
             IPayloadContext context
     ) {
+        if (!Boolean.getBoolean("modulerpg.enableNetworkSmokeTests")) {
+            return;
+        }
         if (!(context.player() instanceof ServerPlayer player)) {
             ModuleRPG.LOGGER.warn("[ModuleRPG] Rejected container action without a ServerPlayer sender");
             return;
@@ -46,7 +49,7 @@ public final class ItemRpgInstanceStateNetwork {
             var rejected = (ItemRpgInstanceStateInventoryTransactionResult.Rejected) result;
             ModuleRPG.LOGGER.info(
                     "[ModuleRPG] Container action rejected for {}: menuSlot={}, expectedLevel={}, reason={}",
-                    player.getGameProfile().name(),
+                    player.getName().getString(),
                     request.menuSlot(),
                     request.expectedLevel(),
                     rejected.reason()
