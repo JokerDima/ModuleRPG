@@ -59,10 +59,10 @@
 
 ## Текущее состояние
 
-На 2026-12-28 актуальная база `main` — `d3ebe070c9b1e2294337ed839b237b072feb7a12` (PR #37 merged). M0 включает Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction и тесты player inventory/drop/pickup. Для PR #37 подтверждены `clean test` и `runGameTestServer` (`BUILD SUCCESSFUL`); все 10 ModuleRPG GameTests прошли. Ручной dedicated-server stop/restart smoke подтвердил сохранение state в сундуке и инвентаре игрока. Полный актуальный аудит: [AUDIT.md](AUDIT.md).
+На 2026-12-29 актуальная база `main` — `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (PR #40 merged). M0 включает Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction, server-authoritative player-inventory facade и native network codec. Для PR #39 и #40 разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; 11 ModuleRPG GameTests прошли, framework summary: All 12 required tests passed.
 
-**Текущий технический контур:** PR #39 merged в `main`: server-authoritative mutation facade и network codec интегрированы. PR #40 остаётся открытым и содержит real-client sync smoke. Для веток подтверждены `clean test` и `runGameTestServer`; 11 ModuleRPG GameTests прошли. Ручной dedicated-server/client smoke подтвердил получение компонента, перенос предмета, reconnect и сохранение состояния инвентаря после полного перезапуска сервера. PR #40 retargeted на `main`. См. [CLIENT_SYNC_SMOKE_TEST.md](CLIENT_SYNC_SMOKE_TEST.md).
+Реальный dedicated-server/client smoke подтвердил server→client update, slot movement, same-player reconnect и сохранение состояния player inventory после полного перезапуска процесса. Доказательство ограничено одним игроком и его inventory: второй независимый клиент, shared-container observation и adversarial client requests не проверены. См. [CLIENT_SYNC_SMOKE_TEST.md](CLIENT_SYNC_SMOKE_TEST.md) и [AUDIT.md](AUDIT.md).
 
 Item level остаётся provisional test field без gameplay/balance effect. Полный Data Pipeline, Formula Engine, combat, loot, progression, UI, schema migration и CI не завершены/не подтверждены.
 
-Последнее согласованное правило магических атак: магическая часть требует полной стоимости маны; если маны не хватает, она полностью пропускается без частичного урона/списания, физическая часть сохраняется. Правило едино для игрока и существ.
+**Следующий технический этап:** multi-client synchronization boundary и validated server action path, принимающий намерение клиента, а не готовое состояние предмета.
