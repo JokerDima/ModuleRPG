@@ -1,8 +1,10 @@
-# Текущий статус проверок (2026-12-29; main 590232cdf3199f5868062d31cdd933ad78f60249)
+# Текущий статус проверок (2026-12-29; main 80cdfb5163eb974e18783d211d59dd69179f6de4)
 
-Последний проверенный runtime/test срез — PR #42 exact head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: developer confirmed `clean test` и `runGameTestServer` как `BUILD SUCCESSFUL`; 12 required GameTests прошли. Ручной two-client smoke проверил F9 stale rejection до/после изменения, F8 level 42→43, F10 invalid menu slot 999 и second-client observer в общем vanilla chest. PR #43 — документационный аудит, runtime/test source не менял.
+Последний runtime/test срез — PR #47 HEAD `2918747d4374af4b00d09ec39b14c9908cd27c64`, merged в `main` как `80cdfb5163eb974e18783d211d59dd69179f6de4`. Разработчик подтвердил `clean test` — `BUILD SUCCESSFUL`; `runGameTestServer` — `BUILD SUCCESSFUL`, 12/12 required GameTests passed. В настоящем клиенте проверены HUD для empty hand, iron sword без компонента и Nether Star schema v1 / level 42, а также F6 toggle. В runClient smoke F8 применил 42→43, F9 получил `STALE_STATE`, F10 был отклонён; Framework сообщил PASSED для client component receive и observer test case.
 
-Это developer-provided local evidence, не CI. В рамках аудита на main `590232c` Gradle-команды не повторялись; GitHub Actions CI status не подтверждён. Smoke не покрывает forged payloads, creative injection, general anti-cheat, arbitrary third-party containers, crash recovery или production multiplayer.
+`runClient` не заменяет `runGameTestServer`: в первом логе часть GameTests была Not Processed, затем отдельный GameTestServer прогон прошёл все 12 required tests. `Expected GameTest collection failure` — ожидаемая failure injection для LKG datapack reload test; сам тест PASSED.
+
+Полноценный live two-client shared-chest smoke подтверждён отдельно в PR #42. Результаты PR #47 — локальные developer-provided evidence, не CI. GitHub Actions status/workflow runs на merge commit #47 отсутствуют. Forged payloads, creative injection, general anti-cheat, arbitrary third-party containers, crash recovery, backup restore, schema migration и production multiplayer не подтверждены.
 
 ## PR #42 — validated development container action and two-client smoke (verified)
 
