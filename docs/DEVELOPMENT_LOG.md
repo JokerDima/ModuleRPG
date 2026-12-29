@@ -255,3 +255,23 @@ PR #31 — Item Instance State container serialization lifecycle
 - **Reconnect:** after disconnect/reconnect with the same player and retained item, both client tests PASSED again.
 - **Evidence boundary:** real network observation is confirmed for one client's own player inventory, reconnect path and persistence across a full dedicated-server restart. A second distinct client, shared-container observation and modified-client packet-forgery resistance remain untested.
 - **Repository state:** PR #39 merged into `main` (merge commit `bf9278e6c9cbbc70253b2dee6e8fecf9ed09489a`). PR #40 remains open and is retargeted to `main`.
+
+
+## 2026-12-29 — PR #39/#40: server authority и real-client synchronization
+
+### PR #39 — merged
+- Merge commit: `bf9278e6c9cbbc70253b2dee6e8fecf9ed09489a`.
+- Добавлен публичный `ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel`.
+- Добавлены null/ServerLevel/server-thread guards; низкоуровневые mutation/transaction services package-private.
+- Добавлен `ItemRpgInstanceState.STREAM_CODEC` и регистрация Data Component через `networkSynchronized`.
+- Подготовка detached ItemStack copies предшествует live inventory writes; rollback read-back failure возвращает typed `ROLLBACK_FAILED`.
+- Разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; 11 ModuleRPG GameTests, framework All 12 required tests passed.
+
+### PR #40 — merged
+- Merge commit / текущий main: `58e43706d5d1bb004baf1b733d3d4b7f102bba99`.
+- Добавлен opt-in development-only `/modulerpg syncprobe` и client-only observer tests.
+- Разработчик подтвердил automated checks: `clean test`, `runGameTestServer` — BUILD SUCCESSFUL; 11 ModuleRPG GameTests, framework All 12 required tests passed.
+- Ручной dedicated-server/client smoke подтвердил level 42 update, move slot 35→34, same-player reconnect и полную остановку/перезапуск обоих процессов с сохранением компонента в player inventory.
+
+### Evidence boundaries / next step
+Проверен один игрок и его собственный inventory. Не проверены два независимых клиента, shared-container observation, malicious packet forgery, creative injection или общая anti-cheat граница. Следующий технический этап — validated client intent/action path и two-client synchronization smoke. Документационный аудит после PR #40 выполнен отдельным PR.

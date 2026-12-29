@@ -267,3 +267,11 @@
 - Re-audit Git history, M0 runtime, tests, platform baseline and verification evidence after ten PRs following the PR #25 audit checkpoint.
 - Synchronize current status and evidence limits across README, AUDIT, INDEX, PROJECT_GUIDE, ROADMAP, TESTING, VERIFICATION and Item Instance State documentation.
 - Documentation-only; no Java, Gradle, dependencies, platform versions or runtime behavior changed.
+
+
+## 2026-12-29 — M0 server authority and client sync
+
+- **PR #39:** public server-authoritative player-inventory mutation facade, server-thread/level guards, native Item Instance State StreamCodec, detached-copy transaction preparation and typed rollback failure.
+- **PR #40:** opt-in development sync probe and client-only observer tests; developer-confirmed real-client update, slot move, same-player reconnect and persistence across full dedicated-server restart.
+- **Docs audit:** synchronized repository status to main `58e43706d5d1bb004baf1b733d3d4b7f102bba99`.
+- **Next:** validated client intent/action path and two-client/shared-context synchronization smoke.

@@ -320,3 +320,17 @@ The current PR branch introduces the first public runtime boundary for player-in
 ### PR #39 automated verification addendum (2026-12-29)
 
 Developer reports `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both `BUILD SUCCESSFUL`; all 11 ModuleRPG GameTests passed (framework: `All 12 required tests passed`). This includes StreamCodec round-trip, public player facade, detached mutation preparation and rollback read-failure coverage. Actual live server-to-client component synchronization and late-join behavior remain unverified; codec serialization coverage alone does not establish client projection.
+
+
+## Implementation update — PR #39/#40 (2026-12-29)
+
+The current implementation adds:
+- `ItemRpgInstanceStateServerService` as the public server-authoritative player-inventory mutation facade;
+- null player, ServerLevel and owning server-thread checks;
+- package-private low-level mutation/transaction services;
+- `ItemRpgInstanceState.STREAM_CODEC` registered with Data Component `networkSynchronized`;
+- detached-copy preparation before live inventory writes and typed rollback failure reporting.
+
+A development-only `/modulerpg syncprobe` plus client-only observer tests exercise the actual local client's inventory. Developer-confirmed smoke passed for server update, slot movement, same-player reconnect and full dedicated-server restart persistence.
+
+The current public facade is player-inventory scoped. It is not yet a general client-request/action protocol, universal container mutation API, or anti-cheat boundary. The next stage must validate client intent on the server and add a two-distinct-client observation scenario.

@@ -348,3 +348,20 @@ The `Expected GameTest collection failure` stack trace is intentional LKG failur
 ## PR #40 — live client synchronization smoke confirmed (2026-12-29)
 
 The dedicated-server + real-client smoke was completed on the stacked PR #40 branch. `/modulerpg syncprobe` created the level-42 component on the server; the real client receive test passed, the slot-move test passed after moving the item from slot 35 to slot 34, and both tests passed again after same-player disconnect/reconnect. This verifies the documented single-client inventory update and reconnect path. A later full dedicated-server + client process restart also retained the level-42 item in the saved player inventory; after the same player logged back in, both client tests passed again. It does not verify a second distinct client, shared-container observation or modified-client security. Automated `clean test` and `runGameTestServer` also passed on the branch; all 11 ModuleRPG GameTests passed.
+
+
+## PR #39/#40 — server facade and real-client synchronization
+
+Automated checks developer-confirmed on both PR branches:
+- `.\gradlew.bat clean test` — BUILD SUCCESSFUL.
+- `.\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL.
+- 11 ModuleRPG GameTests passed; framework summary: All 12 required tests passed.
+
+Additional coverage:
+- Public server facade rejects null player and enforces ServerLevel / owning server thread preconditions.
+- StreamCodec round-trip and invalid-level coverage.
+- Detached mutation preparation and rollback read failure coverage.
+- Client-only event tests inspect the real local player's inventory after server synchronization.
+- Manual smoke checks server update, slot movement, same-player reconnect and persistence after full dedicated-server process restart.
+
+**Coverage boundary:** the real-client smoke covers one player/client. Add a separate two-client/shared-container scenario before claiming multiplayer observer synchronization. Do not treat this as adversarial security or anti-cheat verification.

@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-28):** `main` SHA `d3ebe070c9b1e2294337ed839b237b072feb7a12`, PR #37 merged. Подтверждены 10 ModuleRPG GameTests (`clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`) и ручной dedicated-server stop/restart smoke: chest stack count 5 / level 37 и player inventory stack count 2 / level 23 сохранились после повторного запуска того же `run/world`. Открыты network sync/client projection, runtime server-authority guard, schema migration policy и полный Data Pipeline.
+**Статус main (2026-12-29):** `main` SHA `58e43706d5d1bb004baf1b733d3d4b7f102bba99`, PR #40 merged. PR #39 реализовал server-authoritative player-inventory facade и native Data Component network codec; PR #40 добавил и подтвердил real-client smoke для update, slot move, same-player reconnect и persistence после полного dedicated-server restart. Разработчик подтвердил `clean test` и `runGameTestServer` на PR #39/#40: BUILD SUCCESSFUL, 11 ModuleRPG GameTests passed (framework: All 12 required tests passed). Multi-client observation/shared-container sync и client intent/action path остаются следующими задачами.
 
 ## Принципы планирования
 
@@ -243,3 +243,21 @@ The branch is not yet verified. Local JVM/GameTest results and actual client syn
 ## PR #39 + #40 verification addendum (2026-12-29)
 
 The server-authoritative Item Instance State mutation boundary and live client synchronization smoke are now verified on the stacked PR branches. `clean test` and `runGameTestServer` both passed; all 11 ModuleRPG GameTests passed. A dedicated server and real client confirmed the level-42 component update, slot movement (35 → 34), and same-player reconnect/initial inventory synchronization. This closes the planned single-client inventory sync evidence gap for this prototype. Cross-client observation, shared-container synchronization and modified-client security remain outside the tested scope. PR #39 is merged into `main`; PR #40 is retargeted to `main` and awaits final local verification/review.
+
+
+## M0 — multi-client boundary and validated server action path (следующий этап)
+
+**Цель:** проверить синхронизацию не только на клиенте-владельце инвентаря и закрепить безопасную границу будущих игровых запросов.
+
+Планируемый вертикальный срез:
+1. Сверить точные networking/event APIs NeoForge 26.4.1.5-beta.
+2. Определить минимальный gameplay-neutral client intent: клиент отправляет запрос на действие, но не новое Item Instance State.
+3. На сервере проверить отправителя, slot/stack identity within current inventory context, актуальность запроса и доменные preconditions; мутацию выполнять только через существующую server facade.
+4. Реализовать controlled success/rejection response без доверия к клиентскому payload.
+5. Добавить реальный smoke с двумя независимыми клиентами и общей точкой наблюдения (shared container или эквивалентный сценарий).
+6. Проверить invalid/stale request и отсутствие мутации при отказе; adversarial packet/creative injection тестировать отдельно.
+7. Обновить все профильные контракты и verification evidence после merge.
+
+**Не входит:** Formula Engine M1, боевые эффекты, progression, расширение schema v1 без доменной необходимости, универсальная anti-cheat гарантия.
+
+**Критерий завершения:** automated tests для request validation/rejection и server facade path; dedicated server + два клиента подтверждают согласованное состояние в выбранном shared context; Integrated Server использует тот же server-side execution path.
