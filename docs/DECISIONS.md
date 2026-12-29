@@ -297,7 +297,7 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 ### Открытые вопросы
 
-- **Q-031:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
+- **Q-031:** **Закрыт решением D-092:** индивидуализированный RPG Item Instance всегда имеет `ItemStack count = 1`; разные экземпляры не стакаются даже при полностью совпадающих параметрах. Обычные неиндивидуализированные предметы сохраняют штатную стакуемость.
 - **Q-032:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
 - **Q-033:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
 - **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
@@ -306,3 +306,10 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **Q-037:** Formula Engine references to stat outputs and dependency graph integration.
 
 Подробный аудит: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+
+
+## Подтверждённое решение — 2026-12-30
+
+| ID | Решение |
+|---|---|
+| D-092 | Индивидуализированный RPG Item Instance всегда занимает отдельный `ItemStack` с `count = 1`. Разные экземпляры никогда не объединяются в один стак, даже если их Definition, generated facts, rarity, affixes и effective stats совпадают. Совпадение характеристик не означает тождество Instance ID. Обычные ItemStack без индивидуальной RPG identity сохраняют обычные правила stackability. Перемещение и save/load сохраняют тот же Instance ID; создание нового экземпляра/намеренного клона создаёт новый ID. Split/merge между индивидуализированными экземплярами не допускаются. |
