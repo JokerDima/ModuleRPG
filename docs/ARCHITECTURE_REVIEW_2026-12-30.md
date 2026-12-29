@@ -98,7 +98,7 @@ Copy/move/persistence of the same item should preserve identity; intentional clo
 
 ### 5.5 Conversion
 
-Recommended baseline: conversion reallocates a portion from source channel to target channel rather than duplicating damage. E.g. 50% physical-to-fire leaves 50% physical and makes 50% fire before other modifiers. Multiple conversions, priorities, caps, cycles, flat conversion and stage order remain open and must be typed/tested.
+Recommended baseline, consistent with existing confirmed decision D-036: conversion reallocates a portion from source channel to target channel rather than duplicating damage. E.g. 50% physical-to-fire leaves 50% physical and makes 50% fire before other modifiers. Existing D-066—D-073 also keep conversion and mana payment separate. Multiple conversions, priorities, caps, cycles, flat conversion and stage order remain open and must be typed/tested.
 
 ### 5.6 Catalog boundaries
 
