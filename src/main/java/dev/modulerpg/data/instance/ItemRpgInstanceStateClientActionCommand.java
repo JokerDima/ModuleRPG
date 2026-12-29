@@ -84,7 +84,9 @@ public final class ItemRpgInstanceStateClientActionCommand {
         }
 
         minecraft.player.displayClientMessage(
-                Component.literal("ModuleRPG: no level-42 Nether Star was found in the currently open non-player container."),
+                Component.literal(stale
+                        ? "ModuleRPG: no level-43 probe was found in the currently open non-player container."
+                        : "ModuleRPG: no level-42 probe was found in the currently open non-player container."),
                 false
         );
         return 0;
