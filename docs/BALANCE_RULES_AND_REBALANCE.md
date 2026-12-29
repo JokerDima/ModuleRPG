@@ -208,7 +208,7 @@ Preview должен показывать не только новые знач�
 
 ## 12. Открытые решения перед runtime
 
-- ItemStack identity при count > 1: персонализированные RPG items должны быть non-stackable (count 1) или хранить несколько per-item identities/state entries в одном stack? Copy/split/clone semantics.
+- Identity cardinality is resolved by D-092: each individualized RPG ItemStack is non-stackable (`count = 1`), and distinct instances never merge even when their data is identical. Remaining lifecycle work: enforce this invariant across all mutation boundaries and define intentional clone/creation semantics.
 - Version retention для NEW_GENERATIONS_ONLY и правила удаления старых Definition/Formula versions.
 - Точные формулы conversion: priority, multi-target allocation, cap, cycles, flat/percentage, rounding, resistance ordering.
 - Typed schema и domains для Stats/Mechanics/Effects/Statuses/Actions/Triggers/Rarities/Affixes.
