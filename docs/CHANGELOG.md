@@ -356,7 +356,7 @@
 Earlier PR #50 entries in this changelog are chronological development/verification checkpoints; this merge entry is the final status.
 
 
-## 2026-12-29 — PR #52 implementation started (not yet verified)
+## 2026-12-29 — PR #52 implementation started (historical checkpoint; superseded by merge entry at top)
 
 - Added server datapack Item Definition resource loading on branch `feature/datapack-item-definition-loader`.
 - Added a separate immutable Definition catalog, strict field allowlist, typed Codec decode, resource-ID matching, per-resource diagnostics and unresolved-item validation.
