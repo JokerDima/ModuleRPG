@@ -95,16 +95,16 @@ Item level остаётся техническим тестовым полем, 
 
 | Область | Статус |
 |---|---|
-| Item Profile/Data Map lifecycle | Реализовано; основные M0 lifecycle GameTests есть |
+| Item Profile/Data Map lifecycle | Реализовано; lifecycle GameTests есть |\n| World-scoped Item Profile Overrides | Реализовано и локально проверено (PR #50) |
 | Typed Definition/validation | Реализовано как ограниченный model/validator slice |
 | Persistent Item Instance State v1 | Реализовано; schema migration отсутствует |
 | Inventory transaction | Реализовано с ограниченной rollback guarantee |
 | Server-authoritative player inventory facade | Реализовано |
 | Native Data Component network codec | Реализовано |
 | One-client update/move/reconnect/restart smoke | Проверено вручную |
-| Two-client observation / shared container | Не проверено |
-| General client request/action protocol | Не реализован |
-| Full Data Pipeline / Scanner / multi-source merge | Не реализовано |
+| Two-client observation / shared container | Проверено в узком development-only PR #42 smoke |
+| General client request/action protocol | Не реализован; есть только узкий opt-in development path PR #42 |
+| Full Data Pipeline / Scanner / multi-source merge | Частично: world-scoped Item Profile Overrides реализованы в PR #50; остальное не реализовано |
 | Formula Engine / combat / loot / progression / UI | Не реализовано |
 | Automated disk restart test / CI | Не подтверждено |
 
