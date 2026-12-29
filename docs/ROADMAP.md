@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** `main` SHA `58e43706d5d1bb004baf1b733d3d4b7f102bba99`, PR #40 merged. PR #39 реализовал server-authoritative player-inventory facade и native Data Component network codec; PR #40 добавил и подтвердил real-client smoke для update, slot move, same-player reconnect и persistence после полного dedicated-server restart. Разработчик подтвердил `clean test` и `runGameTestServer` на PR #39/#40: BUILD SUCCESSFUL, 11 ModuleRPG GameTests passed (framework: All 12 required tests passed). Multi-client observation/shared-container sync и client intent/action path остаются следующими задачами.
+**Статус main (2026-12-29):** `main` SHA `d464aaa1ee88ecea7c21613b7534c35bda22f250`, PR #42 merged. PR #42 завершил development-only validated client action path для предмета в открытом non-player container и реальный two-client shared-container observer. На проверенном HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e` разработчик подтвердил `clean test` и `runGameTestServer` (12/12 required GameTests); ручной smoke подтвердил F9 stale rejection, F8 mutation 42 → 43, повторный F9 stale rejection, F10 invalid slot rejection и PASSED observer второго клиента. Проверка ограничена узким тестовым действием и общим сундуком; malicious packet forgery, creative injection и общая anti-cheat гарантия не проверялись.
 
 ## Принципы планирования
 
@@ -45,7 +45,7 @@
 - [x] Первый типизированный Item Definition/Profile validation slice: отдельные ID-типы, Codec model, pure validator, structured diagnostics и JVM tests (PR #26 merged; `clean test` и regression `runGameTestServer` прошли). Это не полный Data Pipeline и не Instance State.
 - [x] Спроектировать и реализовать Item Instance State Data Component/Codec, controlled mutation и safe inventory transaction (PR #28–#35).
 - [x] Проверить player inventory transaction и drop/pickup lifecycle GameTests, а также вручную проверить disk-backed restart persistence chest/player ItemStacks на dedicated server (PR #37 merged; 10 ModuleRPG GameTests passed).
-- [ ] Определить и проверить network Codec/client projection и чёткую server-authoritative mutation boundary.
+- [x] Определить и проверить network Codec/client projection и server-authoritative mutation boundary (PR #39–#42; automated + real-client verification).
 - [ ] Спроектировать migration/unknown-schema recovery до расширения persistent state schema.
 - [ ] Definitions/profiles/instances.
 - [ ] Generated / overrides / review folder layout.
@@ -233,7 +233,9 @@ Next recommended runtime slice: controlled server-side Item Instance State mutat
 The PR #37 closes the player inventory/drop-pickup and manual dedicated-server restart evidence gaps for the current Item Instance State prototype. The automated test commands passed and all 10 ModuleRPG GameTests passed. The manual restart smoke observed chest level 37 / count 5 and player inventory level 23 / count 2 after reopening the same world. Network synchronization/client projection, explicit logical-server enforcement at the mutation entrypoint, and schema migration/unknown-version recovery remain open. PR #37 is merged to `main` as `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
 
 
-## PR #39 branch — server-authoritative Item Instance State (2026-12-29; verification pending)
+## Historical snapshot — PR #39 branch before PR #42 verification (2026-12-29; superseded)
+
+The pending status below records the state before PR #39/#40 verification and before PR #42. It is retained as development history; the current merged implementation and evidence are summarized in the PR #42 section later in this document.
 
 A branch has been prepared from main `49ceac028041eaaf50fb70ac5e994e341c9e50d3` to address the next M0 boundary: a public server-thread-checked player-inventory mutation facade, package-private low-level services, native Data Component network codec registration, detached mutation preparation and rollback read-back exception handling.
 
@@ -245,19 +247,20 @@ The branch is not yet verified. Local JVM/GameTest results and actual client syn
 The server-authoritative Item Instance State mutation boundary and live client synchronization smoke are now verified on the stacked PR branches. `clean test` and `runGameTestServer` both passed; all 11 ModuleRPG GameTests passed. A dedicated server and real client confirmed the level-42 component update, slot movement (35 → 34), and same-player reconnect/initial inventory synchronization. This closes the planned single-client inventory sync evidence gap for this prototype. Cross-client observation, shared-container synchronization and modified-client security remain outside the tested scope. PR #39 is merged into `main`; PR #40 is retargeted to `main` and awaits final local verification/review.
 
 
-## M0 — multi-client boundary and validated server action path (следующий этап)
+## M0 — multi-client boundary and validated server action path (PR #42 merged)
 
-**Цель:** проверить синхронизацию не только на клиенте-владельце инвентаря и закрепить безопасную границу будущих игровых запросов.
+**Статус: реализовано и проверено в пределах development smoke-контракта.** PR #42 добавил server-bound PLAY payload с ограниченными полями (menu slot + client-observed level), server-side resolution текущего open menu/container/slot, sender derivation через `IPayloadContext.player()`, stale-state и slot validation, server-side mutation и opt-in F8/F9/F10 smoke inputs.
 
-Планируемый вертикальный срез:
-1. Сверить точные networking/event APIs NeoForge 26.4.1.5-beta.
-2. Определить минимальный gameplay-neutral client intent: клиент отправляет запрос на действие, но не новое Item Instance State.
-3. На сервере проверить отправителя, slot/stack identity within current inventory context, актуальность запроса и доменные preconditions; мутацию выполнять только через существующую server facade.
-4. Реализовать controlled success/rejection response без доверия к клиентскому payload.
-5. Добавить реальный smoke с двумя независимыми клиентами и общей точкой наблюдения (shared container или эквивалентный сценарий).
-6. Проверить invalid/stale request и отсутствие мутации при отказе; adversarial packet/creative injection тестировать отдельно.
-7. Обновить все профильные контракты и verification evidence после merge.
+**Подтверждённые результаты на PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`:**
+- `clean test` — BUILD SUCCESSFUL;
+- `runGameTestServer` — BUILD SUCCESSFUL, все 12 required GameTests прошли;
+- два клиента держали один сундук открытым;
+- F9 до изменения отклонён как `STALE_STATE`;
+- F8 применил изменение level 42 → 43;
+- второй F9 отклонён как `STALE_STATE`;
+- F10 отклонён как `INVALID_MENU_SLOT`;
+- `m0_item_instance_state_second_client_observes_shared_container_action` — PASSED.
 
-**Не входит:** Formula Engine M1, боевые эффекты, progression, расширение schema v1 без доменной необходимости, универсальная anti-cheat гарантия.
+**Ограничения:** это development-only тестовая операция и один vanilla shared chest. Не подтверждены malicious packet forgery, creative-mode injection, универсальная anti-cheat гарантия, arbitrary third-party container atomicity или универсальный production gameplay action API. Formula Engine M1, боевые эффекты и progression не входят в PR #42.
 
-**Критерий завершения:** automated tests для request validation/rejection и server facade path; dedicated server + два клиента подтверждают согласованное состояние в выбранном shared context; Integrated Server использует тот же server-side execution path.
+**Следующие открытые M0 направления:** schema migration/unknown-schema recovery; полноценный Definitions/Profiles/Instances pipeline, source precedence/merge, loader/validation reports, Registry snapshot и Scanner/Classifier. Перед расширением persistent schema нужно отдельно спроектировать migration/recovery контракт.

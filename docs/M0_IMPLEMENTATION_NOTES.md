@@ -485,8 +485,22 @@ Initial-empty publication-path test PR #24 очищает store и вызыва�
 Статус: PR #26 merged в `main` (`fe982948fd0a4c64bcb4920ab7fe78992ac82354`). Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; оба существующих ModuleRPG GameTests PASSED. Подробности и ограничения записаны в `VERIFICATION.md`.
 
 
-## 2026-12-29 — M0 status after PR #39/#40
+## Historical snapshot — M0 status after PR #39/#40 (superseded by PR #42 addendum)
 
 PR #39 and #40 are merged. The main branch now includes the server-authoritative player-inventory facade, native Data Component network codec, development-only sync probe and client-side observer tests. Developer-confirmed automated checks passed (11 ModuleRPG GameTests; framework All 12 required tests passed), and a real dedicated-server/client smoke passed for update, slot movement, same-player reconnect and full process restart persistence.
 
 Do not overstate the evidence: only one client and one player's inventory were observed. Two-client synchronization, shared-container observation, malicious packet forgery and creative-mode injection remain untested. The next technical slice is a validated server action path accepting client intent plus a two-client observation smoke, not Formula Engine M1.
+
+
+## 2026-12-29 — M0 status after PR #42 (merged)
+
+PR #42 is merged into `main` at `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The development-only validated client action and two-client shared-container observer are implemented and manually verified. The exact tested head was `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`.
+
+Developer-confirmed verification:
+- `.\\gradlew.bat clean test` — BUILD SUCCESSFUL.
+- `.\\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed.
+- Real two-client dedicated-server smoke: F9 stale rejection before mutation; F8 applies 42 → 43; observer client test PASSED; F9 stale rejection after mutation; F10 invalid menu slot 999 rejected.
+
+The request contains only a menu slot and client-observed level. The server derives the sender, resolves the currently open menu/container/slot and computes the new value. The opt-in development path is not a general production action API or anti-cheat boundary. Modified-client packet forgery, creative-mode injection and arbitrary third-party container behavior remain untested.
+
+The next M0 work is not Formula Engine M1 yet: define schema migration/unknown-schema recovery before expanding persistent state, then continue the Definitions/Profiles/Instances data pipeline, source precedence/merge, loader diagnostics and Scanner/Classifier.

@@ -1,4 +1,4 @@
-# Текущий статус проверки (2026-12-28; main d3ebe070c9b1e2294337ed839b237b072feb7a12)
+# Текущий статус проверки (2026-12-29; main d464aaa1ee88ecea7c21613b7534c35bda22f250)
 
 PR #37 merged. Разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; 10 ModuleRPG GameTests PASSED, framework summary `All 11 required tests passed`. Отдельно вручную выполнены два dedicated-server stop/restart наблюдения: сундук сохранил 5 алмазов / level 37, player inventory сохранил 2 алмаза / level 23 после повторного открытия того же `run/world`.
 
@@ -451,3 +451,29 @@ For PR #39 and PR #40 on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
 
 ### Limits
 One player's inventory and one real client were observed. This does not verify a second distinct client, another player's held item, shared-container observation, malicious packet forgery, creative-mode component injection, or a general anti-cheat boundary. The documentation audit itself did not rerun Gradle and does not claim CI status.
+
+
+## PR #42 — validated container action and two-client smoke (2026-12-29; merged)
+
+**Repository status:** PR #42 merged into `main` as `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The tested branch HEAD was `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`; the developer confirmed local HEAD and origin branch matched, with a clean working tree before merge.
+
+**Automated verification (developer-confirmed on the exact PR HEAD):**
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `compileJava` completed.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; all 12 required GameTests passed.
+- The `Expected GameTest collection failure` exception is intentional failure injection in `ItemProfileDataMapGameTests.datapackReloadLifecycle`; that GameTest reported PASSED. It is not a failed GameTest.
+- No GitHub Actions check runs were present for the tested commit. These results are local developer-provided results, not CI evidence.
+
+**Manual two-client dedicated-server smoke (developer-provided logs):**
+1. First client created the level-42 Nether Star probe and moved it into a chest; both clients opened the same chest and kept the container UI open.
+2. F9 before mutation sent expected level 43 while server state was 42; server rejected with `STALE_STATE`.
+3. F8 sent expected level 42; server applied `menuSlot=0, containerSlot=0, level 42 -> 43`.
+4. The second-client observer test `m0_item_instance_state_second_client_observes_shared_container_action` reported PASSED.
+5. F9 after mutation sent expected level 44 while server state was 43; server rejected with `STALE_STATE`.
+6. F10 sent invalid menu slot 999; server rejected with `INVALID_MENU_SLOT`.
+7. Client log confirmed each F9/F8/F9/F10 input was recognized and the request was sent.
+
+**What this establishes:** the development-only server-bound PLAY request path, server-side sender/menu/container/slot resolution, stale-state and invalid-slot rejection, server-side mutation, and a second real client observing the changed Item Instance State through the same vanilla chest.
+
+**What this does not establish:** malicious packet forgery resistance, creative-mode injection protection, a general anti-cheat boundary, universal container transaction atomicity, arbitrary third-party container compatibility, or a production gameplay action API. The smoke path is opt-in via `modulerpg.enableNetworkSmokeTests=true`.
+
+The PR branch was merged only after the above automated and manual evidence was reviewed.
