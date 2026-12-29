@@ -309,10 +309,15 @@ See [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). This is a 
 This section supersedes the earlier generic "next technical step" sequencing until the design questions below are closed. No new runtime implementation or tests should start during this gate.
 
 Required design decisions:
-1. Per-unit RPG Instance identity with ItemStack count > 1, split/merge/clone lifecycle.
+1. ~~Per-unit identity vs stack count~~ — resolved by D-092: every individualized RPG ItemStack has count=1 and cannot stack with another instance. Clone/creation enforcement remains to be specified.
 2. Item Definition vs Item Profile vs Item Instance responsibility and future schema migration/recovery.
 3. Formula Engine integration (no parallel evaluator) and conversion semantics.
 4. Two user-facing rebalance scopes with three technical change classes and old-rule retention for NEW_GENERATIONS_ONLY.
 5. Catalog schema/source precedence and Rebalance Change Request approval/recovery lifecycle.
 
 The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 is documentation-only and is not merged.
+
+
+### Identity decision closed — D-092 (2026-12-30)
+
+Every individualized RPG Item Instance is non-stackable and has `ItemStack count = 1`. Distinct instances never merge even when their data is identical. Non-individualized vanilla stacks remain stackable. The previous count>1/per-unit collection design gate is closed; implementation must enforce the invariant at every creation/mutation boundary and define intentional clone semantics. See [DECISIONS.md](DECISIONS.md) and [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md).
