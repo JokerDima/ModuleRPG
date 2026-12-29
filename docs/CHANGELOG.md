@@ -298,9 +298,9 @@
 - **Next:** validated client intent/action path and two-client/shared-context synchronization smoke.
 
 
-## [Unreleased] — 2026-12-29 — client Item Instance State debug HUD prototype
+## 2026-12-29 — PR #47 merged: client Item Instance State debug HUD
 
-- Added an opt-in client-only F6 overlay for the main-hand ItemStack's Item Instance State.
-- Displays item ID, count, component presence, schema version and level; it does not mutate state or add network traffic.
-- Uses the existing development JVM property and is isolated in one client debug class for easy removal.
-- Compile and in-game verification are pending.
+- PR #47 merged into `main` as `80cdfb5163eb974e18783d211d59dd69179f6de4` (tested head `2918747d4374af4b00d09ec39b14c9908cd27c64`).
+- Added an opt-in, client-only, read-only F6 HUD for the locally observed main-hand ItemStack: item ID, count, component presence, schema version and level.
+- Developer-confirmed `clean test` and `runGameTestServer` succeeded; all 12 required GameTests passed. Manual client checks covered empty hand, missing component, schema-v1 level 42 and F6 toggle; F8/F9/F10 development smoke actions were also exercised.
+- HUD is not an authoritative server display or client/server comparison. No payload, mutation, dependency, platform change or CI pass is claimed.
