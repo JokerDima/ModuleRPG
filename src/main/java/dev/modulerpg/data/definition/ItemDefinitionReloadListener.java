@@ -37,7 +37,7 @@ import net.neoforged.neoforge.resource.ListenerKey;
  */
 public final class ItemDefinitionReloadListener
         extends SimplePreparableReloadListener<ItemDefinitionLoadResult> {
-    public static final String RESOURCE_DIRECTORY = "modulerpg/item_definitions";
+    public static final String RESOURCE_DIRECTORY = "item_definitions";
     public static final ListenerKey<ItemDefinitionReloadListener> KEY = ListenerKey.create(
             Identifier.fromNamespaceAndPath("modulerpg", "item_definitions")
     );
