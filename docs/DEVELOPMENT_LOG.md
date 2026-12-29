@@ -1,3 +1,13 @@
+## 2026-12-29 — Full repository audit after PR #43 (main 590232c)
+
+- **Base:** `590232cdf3199f5868062d31cdd933ad78f60249` (PR #43 merge).
+- **Scope:** current main, recent PR/merge history, M0 runtime source, tests, Gradle/platform files and documentation/evidence consistency.
+- **Findings:** stale current-status blocks remained in README, AGENTS, ROADMAP, AUDIT, VERIFICATION, TESTING and Item Instance State/API notes. They contradicted PR #39–#42 implementation/evidence. Updated status text while retaining historical chronological entries.
+- **Source findings:** Item Instance State schema v1 strict Codec rejects unknown schema; network StreamCodec carries item level with schema v1 implicit; server facade checks player/server thread; inventory transaction rollback is bounded to synchronous restorable slots; PR #42 open-container action is development-only and JVM-property gated.
+- **Platform:** Minecraft 26.4.1, NeoForge 26.4.1.5-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.151; no version changes.
+- **Verification:** PR #42 developer-provided `clean test` and `runGameTestServer` passed (12 required GameTests); two-client manual smoke passed. No Gradle command rerun during this documentation audit. No CI status/check runs found for current merge commit.
+- **Next:** design and experimentally verify schema migration/unknown-schema recovery before extending persistent state, then complete the Data Pipeline. See `REPOSITORY_AUDIT_2026-12-29.md`.
+
 ## 2026-12-28 — PR #38 prepared: full repository audit after PR #37
 
 - **Branch:** `docs/full-audit-after-pr37-2026-12-28`; base `main` `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
