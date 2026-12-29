@@ -310,3 +310,27 @@
 - Added an opt-in, client-only, read-only F6 HUD for the locally observed main-hand ItemStack: item ID, count, component presence, schema version and level.
 - Developer-confirmed `clean test` and `runGameTestServer` succeeded; all 12 required GameTests passed. Manual client checks covered empty hand, missing component, schema-v1 level 42 and F6 toggle; F8/F9/F10 development smoke actions were also exercised.
 - HUD is not an authoritative server display or client/server comparison. No payload, mutation, dependency, platform change or CI pass is claimed.
+
+
+## Unreleased — PR #50 in progress
+
+- Added the first world-scoped Item Profile Override pipeline slice on a feature branch: schema-v1 JSON document, strict parsing, per-record validation diagnostics, field-level inheritance and startup/reload snapshot integration.
+- Added JVM tests and a GameTest for patch merge, invalid-document LKG retention, reload publication and override removal.
+- Not merged and not yet verified on the developer's local Minecraft/Gradle environment.
+
+## 2026-12-29 — PR #50 verification update and missing-file guard
+
+- Hardened optional-file detection: use `Files.notExists` instead of `Files.exists`. Definite absence means no overrides; an indeterminate existence check falls through to file reading, where I/O failure prevents candidate publication and retains LKG.
+- Developer confirmed `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks).
+- Developer confirmed `.\gradlew.bat runGameTestServer`: all 13 required GameTests passed.
+- Manual dedicated-server checks passed: startup loaded the world override; changing diamond sword `base_damage` from 12.0 to 15.0 and issuing `/reload` published revision 3 with 15.0; an empty overrides object then published revision 4 and restored base 7.0. Inherited attack speed remained 1.6; iron sword remained 6.0.
+- Malformed-document LKG retention is covered by the passing GameTest. PR #50 remains open/unmerged; no GitHub Actions run/status is present for the current head. These are local results, not CI results.
+
+- Follow-up gate: the recorded Gradle/GameTest runs predate the final `Files.notExists` guard commit `f95a854`; rerun both automated commands on that exact head before merge.
+
+
+## [Unreleased] — 2026-12-29 — PR #50 final-head verification
+
+- Closed the final-head verification gate after rerunning `clean test` and `runGameTestServer` on `edba4870137a69e44ac4c8007659dd56bb020a86`.
+- Both commands completed successfully; all 13 required GameTests passed, including the world override reload/LKG scenario.
+- Verification is local developer-provided evidence; no GitHub Actions CI result is claimed.

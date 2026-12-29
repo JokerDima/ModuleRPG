@@ -329,3 +329,32 @@ PR #31 — Item Instance State container serialization lifecycle
 - The overlay is gated by the existing `modulerpg.enableNetworkSmokeTests=true` JVM property and is read-only: no payload, mutation or server-side code was added.
 - The displayed state is explicitly client-observed, not server-confirmed. Compare it with server logs when checking a server-side mutation.
 - **Verification pending:** no compile, GameTestServer or live-client result is claimed for this prototype yet. See `docs/CLIENT_DEBUG_HUD.md`.
+
+
+## 2026-12-29 — PR #50 started: world Item Profile Overrides
+
+- User approved the first Data Pipeline vertical slice: world-scoped Item Profile Overrides layered over effective NeoForge Item Data Maps.
+- Working branch: feat/world-item-profile-overrides, based on main checkpoint a019ea35ac23d8221860a870b8bcbbcdd0ec5679.
+- Scope: schema-v1 JSON loader, strict document parsing, record-level validation/diagnostics, field-level merge, immutable snapshot diagnostics, startup/reload integration, unit tests and GameTest.
+- Storage path: <world>/data/modulerpg/item_profile_overrides.json.
+- Verification is pending. No build/test result is claimed at branch preparation time.
+
+## 2026-12-29 — PR #50 local verification and final hardening
+
+- Developer confirmed `.\gradlew.bat clean test`: `BUILD SUCCESSFUL`, 6 actionable tasks.
+- Developer confirmed `.\gradlew.bat runGameTestServer`: all 13 required GameTests passed.
+- Dedicated server startup loaded the world override and logged diamond sword `base_damage=12.0`, inherited `attack_speed=1.6`, and iron sword `base_damage=6.0`.
+- While the server remained online, editing diamond sword damage to 15.0 then issuing `/reload` published snapshot revision 3 with 15.0.
+- Replacing the file with `{"schema_version":1,"overrides":{}}` then issuing `/reload` published revision 4 and restored base damage 7.0.
+- Malformed-document LKG retention was exercised by the automated GameTest; the manual dedicated-server run did not separately inject malformed JSON.
+- Final code hardening changes the optional-file guard from `Files.exists` to `Files.notExists`, so an indeterminate existence check is not treated as an absent override file.
+- PR #50 remains open/unmerged. No GitHub Actions runs/status checks are present for the current head; no CI success is claimed.
+
+
+## 2026-12-29 — PR #50 final-head verification completed
+
+- Developer synchronized `feat/world-item-profile-overrides` to `edba4870137a69e44ac4c8007659dd56bb020a86`.
+- Final-head `.\\gradlew.bat clean test` completed with `BUILD SUCCESSFUL`.
+- Final-head `.\\gradlew.bat runGameTestServer` completed with `BUILD SUCCESSFUL`; all 13 required tests passed, including all 12 named ModuleRPG tests.
+- The intentional malformed-JSON LKG failure injection logged the expected parse exception; `m0_item_profile_world_override_reload_lkg` passed and the prior snapshot was retained.
+- This is local developer-confirmed evidence, not a GitHub Actions CI result. PR #50 remains a separate, unmerged feature branch pending the user's merge action.

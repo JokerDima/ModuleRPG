@@ -406,3 +406,60 @@ Manual check once the branch compiles:
 5. Repeat with a second client observing the same shared container/item when the scenario permits.
 
 The HUD is not a server/client comparison: the server side must be verified independently from server logs. Compile, GameTestServer and live-client verification are pending; do not treat the prototype as tested until results are recorded.
+
+
+## PR #50 — world Item Profile Overrides
+
+Expected automated coverage:
+
+- Single-field patch inherits the absent field from base.
+- Two-field patch replaces both values.
+- Missing base profile, invalid ID, unknown patch field, null, invalid number and empty patch are isolated to their record and diagnosed.
+- Malformed JSON, duplicate JSON keys, unknown root field and unsupported schema version reject the complete document.
+- Missing/removed document restores base values; valid empty overrides document preserves the base catalog.
+- Separate world paths do not share override state.
+- A real GameTest resource reload applies a world override, retains the exact previous snapshot after malformed input, and reverts after file removal.
+
+Manual acceptance after PR #50 is pulled:
+
+1. Start a fresh test world and confirm no override file is required.
+2. Create <world>/data/modulerpg/item_profile_overrides.json with a diamond sword base_damage patch.
+3. Run /reload; verify revision advances and the patched value appears while absent fields retain their base values.
+4. Make the JSON malformed and run /reload; verify a diagnostic appears and the previous snapshot remains active.
+5. Remove the override record/file and run /reload; verify the effective Data Map value returns.
+6. Restart the same world and verify the override file is loaded again.
+
+These are planned acceptance checks, not yet reported as passed.
+
+## PR #50 — developer-confirmed results (2026-12-29)
+
+Automated:
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; 6 actionable tasks.
+- `.\gradlew.bat runGameTestServer` — all 13 required GameTests passed. The world override reload GameTest covers valid patch application, absent-field inheritance, malformed-document LKG retention, and removal/reversion.
+
+Manual dedicated-server:
+1. Startup with a world-file override for `minecraft:diamond_sword` loaded `base_damage=12.0`; absent `attack_speed` inherited 1.6. Iron sword remained 6.0.
+2. While the server remained running, changing the JSON value to 15.0 and issuing `/reload` published snapshot revision 3 with diamond sword 15.0.
+3. Replacing the document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0. Iron sword remained 6.0.
+
+The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. PR #50 remains open/unmerged, and no GitHub Actions run/status is present for its current head.
+
+
+**Final-head gate:** the results above were collected before the final one-line `Files.notExists` hardening commit `f95a854`. Before merge, rerun both commands below on the current PR head and record their output:
+
+~~~powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+~~~
+
+
+## PR #50 — final-head rerun (2026-12-29)
+
+Developer confirmed on branch `feat/world-item-profile-overrides`, HEAD `edba4870137a69e44ac4c8007659dd56bb020a86`:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; Test Framework reported `All 13 required tests passed`.
+- All 12 named ModuleRPG tests were `Passed`, including `m0_item_profile_world_override_reload_lkg`.
+- The malformed-JSON exception in the LKG scenario is intentional test input; the test subsequently passed and the last-known-good snapshot was retained.
+
+This rerun includes the final `Files.notExists` missing-file guard. Results are developer-provided local evidence, not GitHub Actions CI. The earlier dedicated-server startup/reload/reversion smoke remains separate evidence.

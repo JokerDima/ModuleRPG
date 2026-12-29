@@ -498,3 +498,47 @@ The PR branch was merged only after the above automated and manual evidence was 
 A client-only F6 diagnostic overlay was added in a separate development branch. It reads the local main-hand ItemStack component and displays the item ID, count, component presence, schema version and level. It is gated by the existing `modulerpg.enableNetworkSmokeTests=true` property and does not add a payload or server mutation path.
 
 **Verification status:** pending. No Gradle compile/test, GameTestServer or live-client result is claimed for this change. The HUD shows client-observed state only; compare it with server logs to determine whether a server-side mutation reached the client. See [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
+
+
+## PR #50 — world Item Profile Overrides (pending verification)
+
+The implementation branch adds schema-v1 world overrides at <world>/data/modulerpg/item_profile_overrides.json, applied after effective Item Data Maps on server startup and datapack reload.
+
+No local build, JUnit run, GameTest run, client test or dedicated-server persistence smoke has been reported for PR #50 yet. Do not treat source creation or GitHub PR creation as verification.
+
+After the branch is pulled, run:
+
+~~~powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+~~~
+
+Then perform the manual /reload and restart checks listed in TESTING.md. Record exact output and distinguish local developer checks from GitHub Actions status.
+
+## PR #50 — verified local evidence (2026-12-29)
+
+**Developer-confirmed automated results**
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; 6 actionable tasks executed.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; all 13 required GameTests passed, including `m0_item_profile_world_override_reload_lkg`.
+
+**Developer-confirmed dedicated-server results**
+- Startup log: 2 effective item profiles, 0 override diagnostics; diamond sword damage 12.0 and inherited attack speed 1.6; iron sword damage 6.0.
+- Editing the world override file from 12.0 to 15.0 while the server remained online, then issuing `/reload`, published revision 3 with diamond sword damage 15.0.
+- Replacing the override document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
+- Malformed JSON/LKG retention was tested in GameTest, not manually in the dedicated-server session.
+
+**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. PR #50 is open and unmerged, so this implementation is not yet part of `main`.
+
+
+**Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
+
+
+## PR #50 final-head verification — 2026-12-29
+
+Final feature-branch HEAD `edba4870137a69e44ac4c8007659dd56bb020a86` was rechecked by the developer after the `Files.notExists` hardening change:
+
+- `clean test`: `BUILD SUCCESSFUL`.
+- `runGameTestServer`: `BUILD SUCCESSFUL`; all 13 required tests passed, including the world override reload/LKG GameTest and all existing Item Instance State tests.
+- The expected malformed-JSON failure injection logged an exception while retaining the previous snapshot; its enclosing GameTest finished `PASSED`.
+
+This closes the final-head local automated-test gate. No GitHub Actions status is reported for this commit; local verification is not CI. Manual dedicated-server override startup, hot reload and empty-document reversion were separately confirmed earlier on the branch.

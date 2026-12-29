@@ -338,3 +338,17 @@ This section is a historical source/API verification record. **PR #42 was merged
 Developer-confirmed verification on PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both BUILD SUCCESSFUL; all 12 required GameTests passed. A real two-client dedicated-server smoke confirmed a successful shared-chest mutation (level 42 → 43), stale-state rejections before and after mutation, invalid menu slot rejection, and a PASSED second-client observer test.
 
 The result verifies this narrow request/handler/container flow on the exact target version. It does not establish modified-client packet-forgery resistance, creative-mode injection protection, a general anti-cheat boundary, or arbitrary third-party container atomicity.
+
+
+## PR #50 — world override lifecycle integration
+
+Source-level verification for the target NeoForge 26.4.1.5-beta build was performed against its exact source commit 827c61cfc12318b2618280233699b9c28a8983be.
+
+- ServerStartedEvent is the initial publication boundary after the server is started.
+- TagsUpdatedEvent.ServerDataLoad is the datapack/server-data reload boundary. The ModuleRPG listener remains at EventPriority.LOWEST so the effective Data Maps have been applied first.
+- MinecraftServer.getWorldPath(LevelResource.DATA) is the world-scoped data directory used for the override document.
+- These API observations establish the intended integration points; compilation and runtime behavior must still be verified against the project build.
+
+## PR #50 runtime evidence update — 2026-12-29
+
+The exact-version lifecycle/API source review remains tied to NeoForge 26.4.1.5-beta. Developer runtime evidence confirms the integration on the project toolchain: dedicated-server startup loaded the world-scoped override, and a live `/reload` after editing the JSON published the new effective profile without restarting the server. A subsequent empty override document restored the effective Data Map base value. These are local developer-confirmed results; no GitHub Actions run/status is present for the PR head.
