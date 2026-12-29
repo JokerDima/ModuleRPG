@@ -9,6 +9,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.PushbackReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -40,8 +41,15 @@ public final class ItemProfileOverrideLoader {
         }
 
         final JsonElement parsed;
-        try (Reader source = Files.newBufferedReader(documentPath, StandardCharsets.UTF_8);
+        try (Reader fileReader = Files.newBufferedReader(documentPath, StandardCharsets.UTF_8);
+             PushbackReader source = new PushbackReader(fileReader, 1);
              JsonReader reader = new JsonReader(source)) {
+            // UTF-8 BOMs are common in files authored by Windows tools; tolerate one
+            // at the start while keeping the JSON parser strict everywhere else.
+            int firstCharacter = source.read();
+            if (firstCharacter != '\uFEFF' && firstCharacter != -1) {
+                source.unread(firstCharacter);
+            }
             reader.setLenient(false);
             parsed = readStrictValue(reader);
             if (reader.peek() != JsonToken.END_DOCUMENT) {
