@@ -81,4 +81,4 @@
 
 PR #50 слит в `main`: world-scoped Item Profile Overrides schema v1 находятся в `<world>/data/modulerpg/item_profile_overrides.json`. Реализованы startup/reload loading, inheritance отсутствующих полей, строгая проверка документа, изоляция некорректных записей, diagnostics и LKG при ошибке документа. Автоматические проверки на кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` и ручной dedicated-server startup/`/reload`/reversion smoke подтверждены разработчиком. CI для PR #50 не запускался или не предоставил checks.
 
-Следующий крупный этап — продолжение M0 Data Pipeline: спроектировать и реализовать следующий узкий Definitions/Profiles resource-loading slice с детерминированной публикацией и validation diagnostics. Scanner/Classifier и Formula Engine пока не начинать.
+В работе ветка `feature/datapack-item-definition-loader`: серверный datapack loader для Item Definitions с отдельным immutable catalog, строгой проверкой resource ID и typed validation. Ветка ещё не прошла локальную компиляцию и runtime-проверки; до их завершения она не считается частью `main`. Scanner/Classifier и Formula Engine пока не начинать.
