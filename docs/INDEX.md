@@ -12,7 +12,8 @@
 6. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
 7. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [NEOFORGE_API_VERIFICATION](NEOFORGE_API_VERIFICATION.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md), [TESTING](TESTING.md) или [CLIENT_SYNC_SMOKE_TEST](CLIENT_SYNC_SMOKE_TEST.md).
 8. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-9. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — актуальный статус и подтверждённые результаты проверок.
+9. [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md) — полный аудит актуального main, риски и следующие шаги.
+10. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — история аудитов, статус и подтверждённые результаты проверок.
 
 ## Карта документов
 
