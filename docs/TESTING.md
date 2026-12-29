@@ -478,7 +478,7 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 ### Ручной dedicated-server datapack smoke
 
 Создать в активном мире ресурс:
-`run/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/modulerpg/item_definitions/weapons/iron_sword.json`
+`run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/modulerpg/item_definitions/weapons/iron_sword.json`
 
 ```json
 {
@@ -491,7 +491,7 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 }
 ```
 
-Активировать datapack штатным способом и выполнить `/reload`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD; для runtime evidence нужен временный diagnostic output или GameTest accessor. Проверить нужно:
+Активировать datapack штатным способом и выполнить `/reload`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD. Listener логирует размер каталога, каждое загруженное определение (ID, item, base_damage, attack_speed) и диагностики; использовать эти строки как runtime evidence. Проверить нужно:
 - одна валидная запись появилась в listener catalog;
 - вторая Definition с другим ID и тем же `minecraft:iron_sword` сохраняется независимо;
 - unknown item, JSON с неизвестным полем и resource/JSON ID mismatch дают диагностики, не блокируя соседние ресурсы;
