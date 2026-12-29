@@ -485,19 +485,20 @@ The tested code head `edba4870137a69e44ac4c8007659dd56bb020a86` is an ancestor o
 
 ## PR #52 — datapack Item Definition resource loading (implementation branch)
 
-**Статус:** кодовая реализация подготовлена в ветке `feature/datapack-item-definition-loader`; ещё не прошла локальную Gradle-компиляцию, GameTests и ручной dedicated-server smoke. До этих проверок не считать slice завершённым или частью `main`.
+**Статус:** автоматические локальные проверки подтверждены разработчиком на ветке `feature/datapack-item-definition-loader`, head `86ee71d`: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`; все 13 required GameTests прошли. Они являются M0 regression tests, а не специальными GameTests нового listener. Ручной dedicated-server datapack smoke остаётся pending; slice ещё не является частью `main`.
 
 Контракт текущего среза:
 
-- Resource path: `data/<namespace>/modulerpg/item_definitions/<path>.json`.
-- Resource ID для определения: `<namespace>:<path>` (путь после `modulerpg/item_definitions/` и без `.json`).
-- JSON `id` обязан точно совпадать с этим ID; mismatch отклоняет только ресурс.
+- Physical resource path: `data/<namespace>/item_definitions/<path>.json`.
+- ResourceManager directory: `item_definitions`; resource ID имеет вид `<namespace>:item_definitions/<path>.json`.
+- Semantic Definition ID: `<namespace>:<path>` (часть пути после `item_definitions/` и без `.json`).
+- JSON `id` обязан точно совпадать с semantic Definition ID; mismatch отклоняет только ресурс.
 - Используется существующий `ItemRpgDefinition.CODEC` и `ItemRpgDefinitionValidator`; root-поля строго ограничены `id`, `item`, `profile`, profile — `base_damage`, `attack_speed`.
 - Datapack priority для одинакового resource path оставляется штатному `ResourceManager.listResources`: в каталог поступает эффективный ресурс победившего pack.
 - Неизвестная ссылка на item отклоняет только соответствующее определение. Ошибка JSON/shape/unknown field также изолируется на уровне ресурса.
 - Разные Definition IDs могут ссылаться на один Minecraft Item ID и остаются отдельными записями.
 - Дополнительная защита от дублирующихся semantic Definition IDs отклоняет все записи с конфликтующим ID. При точном resource-ID mapping такая коллизия обычно исключена самой адресацией, но проверка оставлена как инвариант каталога.
 - Успешная пустая загрузка даёт пустой каталог. Каталог immutable, детерминированно упорядочен и принадлежит retained listener конкретного поколения `ReloadableServerResources`; глобальный singleton/store не вводится.
-- Неожиданная ошибка prepare не публикует candidate. Сохранение предыдущего активного поколения при полном неуспешном reload требует runtime-проверки на целевой версии.
+- Неожиданная ошибка prepare не публикует candidate. Сохранение предыдущего активного поколения при полном неуспешном reload требует отдельной runtime-проверки.
 
 Вне scope: изменение `ItemProfileSnapshot`, применение definition profile к игровым атрибутам, merge с Item Data Maps/world overrides, общий source-precedence engine, Scanner/Classifier и Formula Engine.
