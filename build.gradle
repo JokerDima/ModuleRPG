@@ -41,11 +41,13 @@ neoForge {
     runs {
         client {
             client()
+            gameDirectory = project.file('run/network-smoke/client')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
         }
         server {
             server()
+            gameDirectory = project.file('run/network-smoke/server')
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
