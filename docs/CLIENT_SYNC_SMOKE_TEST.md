@@ -147,7 +147,7 @@ Use three PowerShell terminals and a local dedicated server.
    .\\gradlew.bat runClient2
    ```
 4. If authentication requires offline mode for this local development test, set `online-mode=false` and `server-ip=127.0.0.1` in `run/network-smoke/server/server.properties`, then restart the server. Do not expose an offline-mode server to a LAN or public network.
-5. Join both clients to `localhost`. Grant operator permission to the first player from the server console if needed.
+5. Join both clients to `127.0.0.1`. Grant operator permission to the first player from the server console if needed.
 6. In the first client, run `/modulerpg syncprobe`; move the level-42 Nether Star from inventory slot 35 into a chest.
 7. Have both clients open the same chest and remain within its usable range. Confirm the second client has the default-enabled observer test `m0_item_instance_state_second_client_observes_shared_container_action` enabled.
 8. In the first client, run `/modulerpg requestprobe`.
