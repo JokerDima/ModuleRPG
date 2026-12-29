@@ -498,7 +498,7 @@ A client-only F6 diagnostic overlay was added in a separate development branch. 
 **Verification status:** pending. No Gradle compile/test, GameTestServer or live-client result is claimed for this change. The HUD shows client-observed state only; compare it with server logs to determine whether a server-side mutation reached the client. See [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).
 
 
-## PR #50 — world Item Profile Overrides (pending verification)
+## PR #50 — world Item Profile Overrides (initial pending state; historical)
 
 The implementation branch adds schema-v1 world overrides at <world>/data/modulerpg/item_profile_overrides.json, applied after effective Item Data Maps on server startup and datapack reload.
 
@@ -525,7 +525,7 @@ Then perform the manual /reload and restart checks listed in TESTING.md. Record 
 - Replacing the override document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
 - Malformed JSON/LKG retention was tested in GameTest, not manually in the dedicated-server session.
 
-**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. PR #50 is open and unmerged, so this implementation is not yet part of `main`.
+**Evidence limits:** these are local developer-confirmed results. The current PR head has no GitHub Actions workflow run or status check; no CI pass is claimed. At this historical checkpoint PR #50 was open and unmerged; the later merge is recorded below.
 
 
 **Final-head rerun required:** the recorded automated runs predate the final one-line `Files.notExists` hardening commit `f95a854`. Repeat `clean test` and `runGameTestServer` on the current PR head before merge. Until then, the latest code change is not yet covered by the reported local test results.
