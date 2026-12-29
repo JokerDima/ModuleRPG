@@ -208,3 +208,13 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - Item Definition catalog is not merged into Item Profile snapshots and does not affect gameplay attributes.
 - World-scoped Item Profile Overrides from PR #50 remain a separate, previously verified pipeline.
 - No GitHub Actions CI pass is claimed. Full source audit after PR #52 remains a follow-up; this addendum reconciles known merge/evidence status only.
+
+
+## 13. Architecture audit after PR #53 — 2026-12-30
+
+- GitHub main HEAD verified as `f9911d611c85feb63175544c0d939f698f006d9b` (PR #53 merge). PR #54 is open and unmerged; it is a documentation-only branch.
+- Source inspection confirms ItemRpgDefinition currently embeds only the minimal ItemRpgProfile (base damage, attack speed); Item Definition Catalog is separate from Item Profile Snapshot; ItemRpgInstanceState schema v1 stores only schema_version and provisional item_level.
+- No RPG Item Instance ID/Definition ID in runtime state, no generation engine, no Formula Engine runtime, no Stat Resolver, no rebalance processor or migration engine.
+- GitHub combined status for main HEAD returned no status entries. No Gradle commands or runtime tests were executed as part of this audit; no new verification is claimed.
+- Architecture corrections: reuse Formula Engine (no second evaluator); separate two user-facing rebalance scopes from generation/formula/schema change classes; make per-unit identity vs stack count a blocking lifecycle decision; clarify conversion non-duplication baseline and open ordering/cap/cycle semantics; distinguish localized terms from runtime catalogs; constrain cache context.
+- Detailed findings and next design gates: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
