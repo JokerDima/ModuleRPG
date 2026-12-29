@@ -289,3 +289,16 @@ PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Ре�
 - [ ] Реализовать rarity/affix/suffix definitions и gameplay consumers отдельными последующими срезами.
 
 **Контракт:** [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Все пункты [x] выше означают согласование/документирование, а не наличие runtime-кода. Этот addendum задаёт текущую архитектурную последовательность для Item Instance Identity/Generation; более ранний follow-up про Definition/Profile resolution остаётся отдельной задачей до применения Definition к effective profiles, но не отменяет необходимость сначала определить per-ItemStack identity и schema migration.
+
+
+## Data-driven stat resolution and rebalance — design direction (2026-12-30)
+
+Before Formula Engine gameplay integration, the item/stat architecture must define:
+- reusable fundamental mechanics and concrete typed Stat/Effect definitions;
+- logical data catalogs for vocabulary, damage channels, mechanics, stats, effects/statuses, actions/triggers, rarities, affixes/suffixes and formulas;
+- dependency-aware effective-stat resolution from persisted per-instance generated facts and versioned rules;
+- explicit change scope: new generations only vs existing instances;
+- reviewable preview/approval for existing-instance balance changes;
+- distinction between rules-snapshot activation/cache invalidation and persisted ItemStack migration.
+
+See [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). This is a design contract only; no resolver, catalog runtime, cache, change-request processor or migration engine is implemented. Exact old-rule retention and full-world migration coverage remain open.
