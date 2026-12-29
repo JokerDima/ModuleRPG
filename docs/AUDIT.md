@@ -126,9 +126,11 @@ Item level остаётся техническим тестовым полем, 
 После каждого крупного PR синхронизировать README, INDEX, ROADMAP, AUDIT, DEVELOPMENT_LOG, VERIFICATION, TESTING и профильные контракты/архитектурные материалы. Статусы всегда разделять на **Реализовано**, **Проверено** и **Запланировано**. Документационный аудит не должен приписывать текущему PR новые тестовые результаты.
 
 
-## 8. Addendum — PR #42 merged into main (2026-12-29)
+## 8. Historical addendum — PR #42 merged into main (2026-12-29)
 
-**Current main at merge:** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42). PR #42 is closed with `merged=true`; merge commit is `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The developer's local main is aligned with `origin/main` and the working tree is clean.
+> Историческая контрольная точка PR #42. Текущий main после PR #43: `590232cdf3199f5868062d31cdd933ad78f60249`; актуальная сводка — раздел 9 и `REPOSITORY_AUDIT_2026-12-29.md`.
+
+**Main immediately after PR #42 merge (historical):** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42). PR #42 is closed with `merged=true`; merge commit is `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The developer's local main is aligned with `origin/main` and the working tree is clean.
 
 ### 8.1 New implementation slice
 
