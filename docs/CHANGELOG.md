@@ -327,3 +327,10 @@
 - Malformed-document LKG retention is covered by the passing GameTest. PR #50 remains open/unmerged; no GitHub Actions run/status is present for the current head. These are local results, not CI results.
 
 - Follow-up gate: the recorded Gradle/GameTest runs predate the final `Files.notExists` guard commit `f95a854`; rerun both automated commands on that exact head before merge.
+
+
+## [Unreleased] — 2026-12-29 — PR #50 final-head verification
+
+- Closed the final-head verification gate after rerunning `clean test` and `runGameTestServer` on `edba4870137a69e44ac4c8007659dd56bb020a86`.
+- Both commands completed successfully; all 13 required GameTests passed, including the world override reload/LKG scenario.
+- Verification is local developer-provided evidence; no GitHub Actions CI result is claimed.
