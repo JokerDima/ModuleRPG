@@ -29,7 +29,10 @@ public final class ItemRpgInstanceStateServerService {
             return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.INVALID_PLAYER);
         }
 
-        var server = player.serverLevel().getServer();
+        var server = player.getServer();
+        if (server == null) {
+            return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.INVALID_PLAYER);
+        }
         if (!server.isSameThread()) {
             return rejected(ItemRpgInstanceStateInventoryTransactionResult.Reason.NOT_SERVER_THREAD);
         }
