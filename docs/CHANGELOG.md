@@ -312,7 +312,7 @@
 - HUD is not an authoritative server display or client/server comparison. No payload, mutation, dependency, platform change or CI pass is claimed.
 
 
-## Unreleased — PR #50 in progress
+## PR #50 development checkpoint (historical; superseded by merge entry below)
 
 - Added the first world-scoped Item Profile Override pipeline slice on a feature branch: schema-v1 JSON document, strict parsing, per-record validation diagnostics, field-level inheritance and startup/reload snapshot integration.
 - Added JVM tests and a GameTest for patch merge, invalid-document LKG retention, reload publication and override removal.
