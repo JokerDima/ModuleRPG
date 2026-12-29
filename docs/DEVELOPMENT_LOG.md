@@ -232,3 +232,16 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added JVM StreamCodec round-trip/invalid-level tests and extended GameTests for facade use, detached mutation preparation and rollback read failure.
 - **Verification pending:** no local `clean test`, `runGameTestServer`, integrated-client synchronization or dedicated-server test has yet been reported for this branch. No compile/runtime success is claimed.
 - **Evidence boundary:** the StreamCodec unit test verifies wire encode/decode only. Actual server-to-client component update and late-join synchronization still require client-capable integration verification. The facade currently exposes player-inventory mutation only. Container rollback remains bounded to synchronous slot-based containers whose touched slot contents can be restored; arbitrary third-party Container side effects are not guaranteed atomic.
+
+
+## 2026-12-29 — PR #39 automated verification confirmed; client sync smoke remains open
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/39
+- **Branch:** `feat/m0-server-authoritative-instance-state-2026-12-29`; based on main `49ceac028041eaaf50fb70ac5e994e341c9e50d3`.
+- **Developer-provided local verification:** `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- **GameTests:** all 11 ModuleRPG tests PASSED; framework summary: `All 12 required tests passed` (11 ModuleRPG tests plus one Minecraft default test).
+- **New PR #39 coverage passed:** StreamCodec round-trip and invalid non-positive decoded level; player inventory mutation through the public server facade and null-player rejection; detached mutation preparation preserving the original source; rollback read-back exception mapped to typed `ROLLBACK_FAILED`.
+- **Regression coverage passed:** inventory placement/capacity/rollback, player drop/pickup, ItemStack lifecycle, container save/load and Item Profile Data Map lifecycle.
+- **Expected log:** `Expected GameTest collection failure` is intentional LKG failure injection; `m0_item_profile_datapack_reload_lifecycle` itself reports PASSED.
+- **Evidence boundary:** compilation, JVM tests and headless GameTests are verified. The StreamCodec test does not prove live server-to-client component synchronization, late-join synchronization or integrated-client behavior. Those remain open for a client-capable smoke test. No actual client sync success is claimed.
+- **Code correction history:** the initial facade used unavailable ServerPlayer accessors (`serverLevel()`, then `getServer()`); the final compiling implementation obtains the server from the player's `ServerLevel`. The final source is verified by the successful developer build above.
