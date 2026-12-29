@@ -195,3 +195,15 @@ Explain trace показывает реальные вычисления:
 - сценарии комплексного баланса на production Formula Engine.
 
 M1 считается готовым, когда формулы data-driven, типизированы, имеют explain trace, проходят обязательные safety/semantic checks, воспроизводимы в тестах и не допускают неограниченного вычисления. Formula Builder — отдельный M1.5, использующий ту же модель выражений и те же проверки.
+
+
+## 12. Integration addendum — Stat Resolver is not a second Formula Engine (2026-12-30)
+
+Future RPG item/stat resolution must reuse this Formula Engine rather than introduce a parallel expression evaluator.
+
+- Formula Engine owns typed expression trees, operations, semantic/safety validation, execution, explain trace and immutable formula publication.
+- Stat/Definition Resolver resolves Definition IDs and persisted instance facts into typed Formula Engine inputs.
+- Dependency graph describes stat/formula output dependencies and determines affected downstream outputs; it does not duplicate formula arithmetic.
+- Effective Stat Snapshot is derived output keyed by relevant instance/rules revisions and required context, not persistent authority.
+
+Conversion, DoT and other reusable mechanics should be represented through supported typed Core operations and data definitions. JSON may select/configure supported operations; it must not introduce arbitrary executable code. Exact conversion allocation/order/caps/cycle semantics remain open in BALANCE_RULES_AND_REBALANCE.md.
