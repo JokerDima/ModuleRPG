@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 
 /** Pure catalog assembly and semantic validation, independent of ResourceManager and server state. */
 public final class ItemDefinitionCatalogLoader {
-    private static final String RESOURCE_PREFIX = "modulerpg/item_definitions/";
+    private static final String RESOURCE_PREFIX = "item_definitions/";
     private static final String JSON_SUFFIX = ".json";
     private static final Set<String> ROOT_FIELDS = Set.of("id", "item", "profile");
     private static final Set<String> PROFILE_FIELDS = Set.of("base_damage", "attack_speed");
