@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-29):** `main` SHA `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (PR #40 merged). M0 включает typed Item Definition/validation, persistent ItemStack Data Component schema v1, controlled mutation и inventory transaction, server-authoritative player-inventory facade, native Data Component network codec и проверенный real-client sync smoke (обновление, перенос слота, reconnect и persistence после полного dedicated-server restart). Проверен один клиент и inventory одного игрока; multi-client observation, shared-container sync и adversarial client requests не проверены. Item level остаётся provisional и не влияет на gameplay/balance. Полный Data Pipeline, Formula Engine, combat, loot, progression, UI и CI не завершены/не подтверждены.
+> **Текущее состояние (2026-12-29):** `main` SHA `d464aaa1ee88ecea7c21613b7534c35bda22f250` (PR #42 merged). M0 включает typed Item Definition/validation, persistent ItemStack Data Component schema v1, controlled mutation и inventory transaction, server-authoritative player-inventory facade, native Data Component network codec, real-client sync/persistence smoke и development-only validated client action для открытого контейнера. PR #42 подтвердил на двух клиентах успешное изменение общего контейнера (42 → 43), stale-state rejection и invalid-menu-slot rejection. Item level остаётся provisional и не влияет на gameplay/balance. Не проверены malicious packet forgery, creative-mode injection и универсальная anti-cheat граница. Полный Data Pipeline, Formula Engine, combat, loot, progression, UI и CI не завершены/не подтверждены.
 
 ## Цель проекта
 
@@ -60,7 +60,7 @@
 - [x] Ручной dedicated `runServer` stop/restart smoke: state сохранился в сундуке и инвентаре игрока (PR #37; локально подтверждено).
 - [x] Server-authoritative player-inventory mutation facade и native Data Component network codec (PR #39).
 - [x] Real-client update, slot-move, same-player reconnect и restart persistence smoke для одного игрока (PR #40).
-- [ ] Multi-client observation/shared-container synchronization и validated client intent/action path.\n- [ ] Реализация полного data pipeline и Scanner/Classifier.
+- [x] Multi-client shared-container observation и development-only validated client intent/action smoke (PR #42; automated и ручная проверка пройдены).
 - [ ] Реализация Formula Engine и тестового стенда баланса.
 - [ ] Реализация предметов, характеристик, боя, лута и прогрессии.
 
