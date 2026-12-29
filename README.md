@@ -82,7 +82,7 @@
 
 PR #52 слит в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Datapack Item Definition loader загружает ресурсы из `data/<namespace>/item_definitions/<path>.json` в отдельный immutable catalog. Проверены валидная загрузка, повторная публикация через `/reload`, изоляция malformed JSON и unresolved item reference. Каталог не изменяет M0 Item Profile snapshot и пока не имеет gameplay consumer.
 
-Следующий архитектурный шаг — контракт RPG Item Instance Identity & Generation Model. Согласованный baseline описывает per-ItemStack Definition ID/Instance ID, типизированные характеристики и единый механизм числовой генерации с тремя стратегиями. См. [ITEM_INSTANCE_GENERATION_MODEL.md](docs/ITEM_INSTANCE_GENERATION_MODEL.md). Это пока документационный контракт, не runtime-реализация.
+Текущий приоритет — закрыть архитектурные design gates до следующего runtime PR. Повторный аудит main и PR #54 зафиксирован в [ARCHITECTURE_REVIEW_2026-12-30.md](docs/ARCHITECTURE_REVIEW_2026-12-30.md). Item Instance identity/stack lifecycle, Definition/Profile/Instance boundaries, migration/recovery, Formula Engine integration и rebalance semantics требуют согласования; runtime не начинать до закрытия этих вопросов. [ITEM_INSTANCE_GENERATION_MODEL.md](docs/ITEM_INSTANCE_GENERATION_MODEL.md) и [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md) описывают текущее направление, не runtime-реализацию.
 
 
 ### Data-driven stats and rebalance design
