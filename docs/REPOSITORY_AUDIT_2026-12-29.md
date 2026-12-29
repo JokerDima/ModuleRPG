@@ -169,3 +169,15 @@ git status
 ```
 
 Затем можно начинать отдельный технический PR по schema compatibility после согласования его конкретного контракта.
+
+
+## 13. Post-merge reconciliation after PR #47 (2026-12-29)
+
+- PR #47 (`feat(client): add isolated Item Instance State debug HUD`) merged into `main` at `80cdfb5163eb974e18783d211d59dd69179f6de4`; tested PR head was `2918747d4374af4b00d09ec39b14c9908cd27c64`.
+- Changed files: `docs/CHANGELOG.md`, `docs/CLIENT_DEBUG_HUD.md`, `docs/DEVELOPMENT_LOG.md`, `docs/INDEX.md`, `docs/TESTING.md`, `docs/VERIFICATION.md`, and `src/main/java/dev/modulerpg/client/debug/ItemInstanceStateDebugHud.java`.
+- HUD is client-only, read-only, F6-toggled, gated by `modulerpg.enableNetworkSmokeTests=true`, and displays only the locally observed main-hand ItemStack state. It does not add payloads, server handlers, persistence, mutation, dependencies or platform changes.
+- Developer-confirmed local evidence on the PR head: `.\\gradlew.bat clean test` succeeded; `.\\gradlew.bat runGameTestServer` succeeded with 12/12 required GameTests passed; manual client checks covered empty hand, iron sword with absent component, Nether Star with component schema v1 / level 42, and F6 toggle. RunClient smoke also recorded F8 level 42→43, F9 `STALE_STATE`, and F10 invalid-menu rejection.
+- The `Expected GameTest collection failure` log is intentional failure injection in the datapack reload LKG test; that test passed. The runClient summary reported client component receive and observer test cases PASSED, but this does not establish a new live two-client session. The separate live two-client shared-chest smoke remains the PR #42 evidence.
+- GitHub combined status and push workflow runs for merge commit #47 were empty; no CI success is claimed. Tests were run locally on the PR head before merge.
+- PR #47 does not change the existing schema v1 migration/recovery gap, Data Pipeline incompleteness, Scanner/Classifier, Formula Engine or gameplay systems. HUD is diagnostic only, not an authoritative server/client comparison or security boundary.
+- Documentation status was reconciled across README, ROADMAP, INDEX, DEVELOPMENT_LOG, VERIFICATION, TESTING, CHANGELOG, CLIENT_DEBUG_HUD and this audit. No architecture contract or platform baseline changed.
