@@ -275,3 +275,17 @@ PR #31 — Item Instance State container serialization lifecycle
 
 ### Evidence boundaries / next step
 Проверен один игрок и его собственный inventory. Не проверены два независимых клиента, shared-container observation, malicious packet forgery, creative injection или общая anti-cheat граница. Следующий технический этап — validated client intent/action path и two-client synchronization smoke. Документационный аудит после PR #40 выполнен отдельным PR.
+
+
+## 2026-12-29 — PR #42 merged: validated container action and two-client synchronization
+
+- **PR:** [#42](https://github.com/JokerDima/ModuleRPG/pull/42), merged into `main`.
+- **Merge commit / current main at merge:** `d464aaa1ee88ecea7c21613b7534c35bda22f250`.
+- **Verified head:** `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`; local and origin branch SHAs matched and the working tree was clean before merge.
+- **Automated checks (developer-confirmed on that exact head):** `.\\gradlew.bat clean test` — BUILD SUCCESSFUL; `.\\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed. The `Expected GameTest collection failure` log is intentional failure injection in the LKG datapack reload test; the GameTest itself passed.
+- **Two-client smoke:** both clients opened the same chest. F9 was rejected with `STALE_STATE` before mutation; F8 applied `menuSlot=0, containerSlot=0, level 42 -> 43`; F9 was rejected again with `STALE_STATE`; F10 was rejected with `INVALID_MENU_SLOT` for slot 999.
+- **Observer:** `m0_item_instance_state_second_client_observes_shared_container_action` reported PASSED on the observing client.
+- **Implementation boundary:** the request carries only menu slot and observed level; server derives sender from `IPayloadContext.player()`, resolves current menu/container/slot and computes the new level server-side. The whole path is gated by `modulerpg.enableNetworkSmokeTests=true`.
+- **GitHub checks:** no GitHub Actions check runs were present for this commit; automated results above are local developer-provided results, not CI.
+- **Evidence boundary:** this proves the narrow development-only action and vanilla shared-chest observer flow. It does not prove arbitrary modified-client resistance, creative-mode injection protection, universal anti-cheat, or atomicity for arbitrary third-party containers.
+- **Documentation synchronization:** this entry accompanies the documentation audit PR based on the merged `main`.
