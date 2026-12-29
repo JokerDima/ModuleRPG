@@ -31,8 +31,8 @@ in ordinary production launches unless the opt-in system property is explicitly 
 Run from the repository root:
 
 ```powershell
-..\gradlew.bat clean test
-..\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 These checks do not replace the real client smoke test below.
@@ -46,7 +46,7 @@ Use two PowerShell terminals.
 Terminal 1:
 
 ```powershell
-..\gradlew.bat runServer
+.\gradlew.bat runServer
 ```
 
 Wait until the server reports that it is ready. For a local development server, if authentication prevents the dev client from joining, set `online-mode=false` in
@@ -57,7 +57,7 @@ Wait until the server reports that it is ready. For a local development server, 
 Terminal 2:
 
 ```powershell
-..\gradlew.bat runClient
+.\gradlew.bat runClient
 ```
 
 Join `localhost`. Grant operator permission from the server console:
