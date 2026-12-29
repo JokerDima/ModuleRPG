@@ -172,4 +172,4 @@ NeoForge tests:
 - The file belongs to one world save. No global config or client-side authority is introduced.
 - The runtime snapshot publishes the effective profiles and deterministic diagnostics together.
 
-This is the schema contract for PR #50, not evidence of a merged or locally verified implementation.
+This schema contract is implemented by PR #50, merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. The developer confirmed `clean test`, all 13 required GameTests and dedicated-server startup/reload/reversion smoke on the final runtime code head. This implementation evidence does not imply that the broader Definitions/Profiles/Instances pipeline, Scanner/Classifier or universal source merge is complete.
