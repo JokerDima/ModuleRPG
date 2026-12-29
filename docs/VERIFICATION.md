@@ -397,3 +397,17 @@ The branch introduces a server-thread-checked player-inventory facade, package-p
 **Pending:** developer has not yet reported `clean test` or `runGameTestServer` results. Actual client synchronization and late-join behavior are also not yet verified. The StreamCodec unit test is only a serialization contract test, not a client/server integration test.
 
 No build, GameTest, integrated-server or dedicated-server success is claimed for this branch at this point.
+
+
+## PR #39 — automated verification confirmed (2026-12-29)
+
+**Branch:** `feat/m0-server-authoritative-instance-state-2026-12-29`; base main `49ceac028041eaaf50fb70ac5e994e341c9e50d3`.
+
+Developer-provided local verification on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- 11 ModuleRPG GameTests PASSED; framework summary: `All 12 required tests passed` (including one Minecraft default test).
+- New rollback read-failure, public player-facade, detached mutation and StreamCodec tests passed with the regression suite.
+
+The `Expected GameTest collection failure` trace is intentional LKG failure injection; the parent Item Profile lifecycle GameTest reports PASSED. Actual live server-to-client synchronization, late-join synchronization and integrated-client behavior remain unverified. A StreamCodec round-trip is not an actual client/server session.
