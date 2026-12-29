@@ -1,3 +1,10 @@
+## 2026-12-29 — PR #48 merged: post-PR #47 documentation reconciliation
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/48; merged into `main` as `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3`.
+- Documentation-only follow-up after runtime PR #47. Reconciled README, ROADMAP, INDEX, TESTING, VERIFICATION, CHANGELOG, DEVELOPMENT_LOG, CLIENT_DEBUG_HUD, AUDIT and repository audit.
+- Corrected the HUD verification status from pending to developer-confirmed, and recorded the exact local test/manual evidence and its boundaries.
+- No Java source, Gradle configuration, dependencies, platform versions or runtime behavior changed. No Gradle tests rerun; no CI pass claimed.
+
 ## 2026-12-29 — PR #47 merged: client Item Instance State debug HUD
 
 - **PR:** https://github.com/JokerDima/ModuleRPG/pull/47; merged into `main` as `80cdfb5163eb974e18783d211d59dd69179f6de4`.
