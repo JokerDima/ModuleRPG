@@ -13,7 +13,7 @@ PR #54 is not ready to merge as the final architecture record without correction
 1. Formula Engine vs Stat Resolver responsibilities were not sharply separated.
 2. Two user-facing balance scopes concealed three materially different change classes.
 3. NEW_GENERATIONS_ONLY requires old rule/definition version retention; this dependency was mentioned but not made an operational contract.
-4. Unique per-item identity conflicts with a stack count greater than one unless stack semantics are defined.
+4. Unique per-item identity conflicts with a stack count greater than one; user has now resolved this by requiring count=1 for every individualized RPG item.
 5. Conversion semantics need a non-duplication baseline and explicit ordering/cap/cycle questions.
 6. Catalog categories need clearer boundaries: localized vocabulary is not necessarily a runtime catalog; effect/status and action/trigger are related but distinct concepts.
 7. Cache guidance needed to separate stable derived stats from rapidly changing combat context.
@@ -131,7 +131,7 @@ The current M0 Definition model embeds a small ItemRpgProfile. Future richer RPG
 
 ## 7. Remaining blocking decisions before runtime
 
-1. Per-unit identity vs non-stackable individualized items; copy/split/merge/clone lifecycle.
+1. Definition/Profile/Instance responsibilities and schema migration/recovery.
 2. Item Instance State schema migration and unknown-schema recovery.
 3. Definition/Profile responsibility and precedence, including whether ItemRpgProfile is a base equipment profile, a legacy M0 layer, or an input to the future instance generator.
 4. Definition/Formula version pinning and retention for new-only scope.
@@ -145,7 +145,7 @@ The current M0 Definition model embeds a small ItemRpgProfile. Future richer RPG
 
 ## 8. Next sequence (design only)
 
-1. Resolve the blocking identity/stack and copy/split rules.
+1. Define clone/creation and mutation-boundary enforcement for the confirmed count=1 identity invariant.
 2. Resolve Definition vs Profile vs Instance responsibilities and schema migration.
 3. Specify Formula Engine integration and conversion semantics.
 4. Specify version retention and the three technical rebalance classes under the two user-facing scopes.
@@ -153,4 +153,9 @@ The current M0 Definition model embeds a small ItemRpgProfile. Future richer RPG
 6. Specify Rebalance Change Request lifecycle and migration coverage/recovery.
 7. Only after these contracts are reviewed, plan implementation slices.
 
-No runtime code or tests should start before the user confirms the outstanding architecture decisions. This audit is a documentation review, not an implementation or verification run.
+The user has confirmed D-092: individualized RPG items are always count=1 and never stack with other instances, even when their data is identical. This closes the stack-cardinality blocker. Remaining lifecycle work includes enforcing count=1 at all mutation boundaries and defining intentional clone/creation behavior. Other architecture gates remain open. This audit is a documentation review, not an implementation or verification run.
+
+
+## 9. Confirmed decision after user review — D-092
+
+Individualized RPG Item Instances are strictly non-stackable (`ItemStack count = 1`). Different Instance IDs must never merge, including when every visible and generated parameter matches. Ordinary non-individualized stacks remain stackable. This makes one stack component sufficient to identify one RPG instance. Move/save/load preserves identity; new generation or intentional clone mints a new ID. Runtime enforcement and clone ingress semantics remain unimplemented.
