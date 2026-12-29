@@ -168,3 +168,24 @@ Seed и provenance полезны для диагностики и воспро�
 - runtime generation, affix/rarity engine, Formula Engine или gameplay integration.
 
 Любой переход от предложенного baseline к runtime требует отдельного design review, implementation PR и подтверждённых тестов.
+
+
+## 12. Audit addendum — identity and stack lifecycle (2026-12-30)
+
+Уникальный Instance ID на каждый индивидуализированный предмет нельзя однозначно хранить в одном Data Component на ItemStack с count > 1: один компонент относится ко всему stack, а не к каждой единице внутри него.
+
+До реализации нужно выбрать одну из моделей:
+1. Индивидуализированное RPG-экипирование всегда имеет count 1 / non-stackable; либо
+2. Один ItemStack может содержать несколько per-unit instance records с определёнными split/merge правилами.
+
+Это не косметическая деталь, а blocking persistence invariant. Перемещение, сохранение/загрузка и обычное копирование ссылки на тот же предмет сохраняют его Instance ID. Создание намеренного клона или нового сгенерированного предмета создаёт новый ID. Split/merge не должны незаметно дублировать или терять identity. Текущая schema v1 не содержит Instance ID/Definition ID; добавление требует migration/unknown-schema recovery и network codec contract.
+
+**Статус:** открыто до runtime. Направление «каждый индивидуальный RPG предмет имеет уникальную identity» согласовано; count/copy/split/merge semantics не согласованы.
+
+## 13. Audit addendum — generation and rebalance boundaries (2026-12-30)
+
+Изменение generation Definition, которое затрагивает только будущие диапазоны/стратегии, не переписывает старые generated facts. Если пользователь выбирает применение изменения ко всем старым экземплярам, требуется явная migration policy, которая преобразует существующие факты, сохраняя индивидуальные различия по заранее определённому правилу.
+
+Изменение формулы effective stat — отдельная операция: generated facts сохраняются, а derived output и зависимые значения пересчитываются по применимой rules revision. См. [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
+
+Числовые стратегии CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET остаются рекомендуемым typed baseline; точная семантика integer/fractional widths, rounding и numeric domains требует design review до кода.
