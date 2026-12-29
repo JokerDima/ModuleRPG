@@ -77,6 +77,12 @@ public final class ProfileSnapshotLifecycle {
                 snapshot.itemProfiles().size(),
                 snapshot.diagnostics().size()
         );
+        snapshot.itemProfiles().forEach((itemId, profile) -> ModuleRPG.LOGGER.info(
+                "[ModuleRPG] Effective item profile {} base_damage={}, attack_speed={}",
+                itemId,
+                profile.baseDamage(),
+                profile.attackSpeed()
+        ));
         snapshot.diagnostics().forEach(diagnostic -> ModuleRPG.LOGGER.warn(
                 "[ModuleRPG] Item profile override diagnostic {} for item {} at '{}'",
                 diagnostic.code(),
