@@ -39,6 +39,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
     static int sendRequest(boolean stale, boolean invalidSlot) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) {
+            ModuleRPG.LOGGER.info("[ModuleRPG] Container smoke input ignored: no active client player/world");
             return 0;
         }
 
@@ -46,6 +47,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
             ClientPacketDistributor.sendToServer(
                     new ItemRpgInstanceStateContainerActionRequest(999, PROBE_LEVEL)
             );
+            ModuleRPG.LOGGER.info("[ModuleRPG] F10 smoke request sent: deliberately invalid menu slot 999");
             return 1;
         }
 
@@ -57,19 +59,33 @@ public final class ItemRpgInstanceStateClientActionCommand {
             }
 
             ItemStack stack = slot.getItem();
-            int targetLevel = stale ? PROBE_LEVEL + 1 : PROBE_LEVEL;
-            if (!isProbe(stack, targetLevel)) {
+            if (!isProbe(stack, PROBE_LEVEL)
+                    && !(stale && isProbe(stack, PROBE_LEVEL + 1))) {
                 continue;
             }
 
-            int expectedLevel = stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).itemLevel();
+            int observedLevel = stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).itemLevel();
+            int expectedLevel = stale ? observedLevel + 1 : observedLevel;
             ClientPacketDistributor.sendToServer(new ItemRpgInstanceStateContainerActionRequest(
                     menuSlot,
-                    stale ? expectedLevel + 1 : expectedLevel
+                    expectedLevel
             ));
+            ModuleRPG.LOGGER.info(
+                    "[ModuleRPG] {} smoke request sent: menuSlot={}, observedLevel={}, expectedLevel={}",
+                    stale ? "F9 stale-state" : "F8 apply",
+                    menuSlot,
+                    observedLevel,
+                    expectedLevel
+            );
             return 1;
         }
 
+        ModuleRPG.LOGGER.info(
+                "[ModuleRPG] {} smoke request not sent: no Nether Star probe at level {}{} in the currently open non-player container",
+                stale ? "F9 stale-state" : "F8 apply",
+                PROBE_LEVEL,
+                stale ? " or " + (PROBE_LEVEL + 1) : ""
+        );
         return 0;
     }
 
