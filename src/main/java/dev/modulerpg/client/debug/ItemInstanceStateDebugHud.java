@@ -5,14 +5,15 @@ import dev.modulerpg.ModuleRPG;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 
 /**
  * Temporary, client-only diagnostic overlay for observing synchronized item components.
@@ -41,7 +42,7 @@ public final class ItemInstanceStateDebugHud {
     }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
+    public static void onRenderHud(RenderHudEvent.Post event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY) || !visible) {
             return;
         }
@@ -52,14 +53,14 @@ public final class ItemInstanceStateDebugHud {
         }
 
         ItemStack stack = minecraft.player.getMainHandItem();
-        GuiGraphics gui = event.getGuiGraphics();
+        GuiGraphicsExtractor gui = event.getGuiGraphics();
 
         int left = 6;
         int top = 6;
         int width = 320;
         int lineHeight = 11;
         int height = 70;
-        gui.fill(left, top, left + width, top + height, 0xB010141A);
+        gui.fill(GuiPipeline.DEFAULT, left, top, left + width, top + height, 0xB010141A);
 
         draw(gui, "ModuleRPG / Item State Debug", left + 6, top + 5, 0xFF80D8FF);
 
@@ -87,7 +88,7 @@ public final class ItemInstanceStateDebugHud {
                 left + 6, top + 19 + lineHeight * 3, 0xFFAAAAAA);
     }
 
-    private static void draw(GuiGraphics gui, String text, int x, int y, int color) {
-        gui.drawString(Minecraft.getInstance().font, text, x, y, color, false);
+    private static void draw(GuiGraphicsExtractor gui, String text, int x, int y, int color) {
+        gui.text(Minecraft.getInstance().font, text, x, y, color);
     }
 }
