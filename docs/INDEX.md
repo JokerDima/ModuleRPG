@@ -71,3 +71,8 @@ Definition catalog не объединён с effective Item Profile snapshot и
 ## Текущий архитектурный контракт
 
 - [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) — согласованный baseline идентичности RPG Item Instance, генерации диапазонов, модификаторов, редкости и persistence. Документ не означает runtime-реализацию.
+
+
+## Data-driven RPG stats and rebalance
+
+- [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md) — фундаментальные механики и конкретные Stat Definitions, каталоги терминов/эффектов/действий/редкостей, граф зависимостей, Stat Resolver, cache и подтверждаемый Rebalance Change Request для применения изменений к существующим предметам.
