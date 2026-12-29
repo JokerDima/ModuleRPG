@@ -376,3 +376,11 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Added [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md): reusable fundamental mechanics vs concrete typed stats, data-driven catalogs, dependency-aware Stat Resolver, derived cache baseline, and explicit new-only/all-existing rebalance scope.
 - Defined reviewable Rebalance Change Request with diff, preview, validation, administrator approval and audit; distinguished rules-snapshot activation from migrations that rewrite persisted instance facts.
 - Recorded confirmed direction and open implementation questions in DECISIONS.md. No runtime code or migration engine was added.
+
+
+## 2026-12-30 — Architecture audit and contract corrections
+
+- Audited main `f9911d6`, PR #54 and current source data models; recorded evidence boundaries and unimplemented scope in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+- Clarified Formula Engine vs Stat Resolver responsibilities; separated two user-facing rebalance scopes from three technical change classes.
+- Added stack-count/unique-identity lifecycle blocker, conversion semantics baseline, catalog boundaries, cache context constraints and corrected illustrative arithmetic.
+- No runtime code or tests changed/run.
