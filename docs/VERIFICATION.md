@@ -1,11 +1,8 @@
-# Текущий статус проверки (2026-12-29; main 02c7b08f47c5144cab698496f64020b90adec3be)
+# Текущий статус проверки (2026-12-29; main 032041266e3262ab7ffeb60d939afa5e5c56cb47)
 
-Последний runtime merge — PR #50, world-scoped Item Profile Overrides поверх effective Item Data Maps. На проверенном кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke отдельно подтвердил загрузку override при старте, изменение значения 12.0 → 15.0 через `/reload` и возврат к base 7.0 после загрузки валидного пустого документа. PR head `5c3385897ddc06093be1a326c8626e2e6db33981` содержит только последующие документационные изменения.
+Последний runtime merge — PR #52, datapack Item Definition loader. На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid Definition load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, а также чистую публикацию после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; перечисленные GameTests — M0 regression suite. CI pass не заявляется.
 
-PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`. GitHub Actions status/checks и workflow runs для PR #50 отсутствовали; CI pass не заявляется. Malformed-document LKG retention проверен GameTest, но не отдельным ручным dedicated-server сценарием. Отдельный restart после редактирования override не зафиксирован.
-
-Предыдущие PR #42/#47 evidence остаются актуальными в своих ограниченных пределах: PR #42 подтвердил узкий development-only two-client shared-container action; PR #47 добавил read-only client F6 HUD. Ни один из этих тестов не доказывает общую anti-cheat защиту, arbitrary third-party container atomicity, crash recovery или production multiplayer.
-
+PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Definition catalog остаётся отдельным от effective Item Profile snapshot и пока не влияет на gameplay attributes.
 ## PR #42 — validated development container action and two-client smoke (verified; merged)
 
 - Exact tested head: `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`.
@@ -552,11 +549,14 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - GitHub Actions checks/runs were absent. All listed verification is local developer-provided evidence, not CI.
 
 
-## PR #52 — datapack Item Definition loader (branch under verification)
+## PR #52 — datapack Item Definition loader (verified; merged)
 
-Implementation branch: `feature/datapack-item-definition-loader`, based on main `0642bbd309741c4331926a339b63853f0c37c0f0`.
-
-- Source code and JVM tests have been added, but no Gradle command has yet been run against this branch.
-- No GameTest, dedicated-server smoke, datapack priority check, reload-removal check or failed-reload retention check is claimed.
-- Draft PR [#52](https://github.com/JokerDima/ModuleRPG/pull/52) is open; no changes are in `main`.
-- Required local verification: `clean test`, `runGameTestServer`, then the manual resource reload scenarios documented in [TESTING.md](TESTING.md).
+- Merge commit: `032041266e3262ab7ffeb60d939afa5e5c56cb47`; tested code head: `86ee71d`.
+- Developer-confirmed ` .\\gradlew.bat clean test`: BUILD SUCCESSFUL.
+- Developer-confirmed ` .\\gradlew.bat runGameTestServer`: BUILD SUCCESSFUL; all 13 required GameTests passed. These are M0 regression tests; no dedicated GameTest for the new Item Definition reload listener was added.
+- Dedicated-server smoke used `run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/item_definitions/weapons/iron_sword.json`.
+- Startup discovered the datapack and published one valid Definition with zero diagnostics; `/reload` republished the same catalog.
+- An unresolved item reference was isolated while the valid sibling remained; malformed JSON was isolated with `definition_resource.invalid_json`; the unresolved item used `definition_resource.unresolved_item_reference`.
+- After deleting invalid resources and reloading, the catalog returned to one Definition and zero diagnostics. Effective M0 Item Profile snapshot remained separate and unchanged.
+- Not verified: conflicting resource-path priority across two packs, full resource reload failure/LKG across generations, and dedicated listener GameTest.
+- No GitHub Actions checks/runs are claimed; evidence is developer-provided local verification.
