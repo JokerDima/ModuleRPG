@@ -419,3 +419,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added blocking identity/stack count and split/merge questions; clarified conversion and catalog boundaries; corrected arithmetic examples.
 - Added [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
 - Documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run. No CI pass is claimed.
+
+
+## 2026-12-30 — D-092 confirmed: individualized RPG items are non-stackable
+
+- User confirmed every individualized RPG Item Instance must occupy a separate ItemStack with `count = 1`.
+- Different instances never stack together, even if their definitions and all generated/effective parameters are identical; identity is not inferred from value equality.
+- Ordinary non-individualized ItemStacks remain stackable.
+- Updated DECISIONS, Item Instance State, generation model, architecture review, README, Roadmap and audit. The previous count>1 identity blocker is closed.
+- Runtime schema/behavior is unchanged; no code or tests were added/run. Creation, clone and mutation-boundary enforcement remain future implementation requirements.
