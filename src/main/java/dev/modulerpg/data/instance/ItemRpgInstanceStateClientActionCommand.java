@@ -71,7 +71,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
                     menuSlot,
                     stale ? expectedLevel + 1 : expectedLevel
             ));
-            minecraft.player.displayClientMessage(
+            minecraft.gui.getChat().addClientSystemMessage(
                     Component.literal(stale
                             ? "ModuleRPG: sent an intentionally stale request; the server should reject it."
                             : "ModuleRPG: sent a container action request; observe this container from the second client.")
@@ -79,7 +79,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
             return 1;
         }
 
-        minecraft.player.displayClientMessage(
+        minecraft.gui.getChat().addClientSystemMessage(
                 Component.literal(stale
                         ? "ModuleRPG: no level-43 probe was found in the currently open non-player container."
                         : "ModuleRPG: no level-42 probe was found in the currently open non-player container.")
