@@ -438,7 +438,7 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 
 ## 10. Реализуемый первый вертикальный срез: world Item Profile Overrides
 
-**Статус:** согласованный scope PR #50; до merge и локальных проверок не считается реализованным или проверенным.
+**Статус:** реализовано и merged в `main` через PR #50 (`02c7b08f47c5144cab698496f64020b90adec3be`); локальные automated и dedicated-server checks подтверждены разработчиком. Это только первый world-scoped override slice, не полный Data Pipeline.
 
 - Base — эффективные ItemRpgProfile из NeoForge Item Data Maps после штатного datapack priority.
 - World override document: <world>/data/modulerpg/item_profile_overrides.json.
@@ -464,18 +464,20 @@ Rebuild не перезаписывает Overrides. Preview/dry-run досту�
 
 PR #50 не реализует Scanner/Classifier, универсальную систему источников, редактор/команды, изменение gameplay attributes или миграции beyond schema v1.
 
-## PR #50 implementation and verification status — 2026-12-29
+## PR #50 implementation and verification status — merged 2026-12-29
 
-The first world-scoped Item Profile Override vertical slice is implemented on the PR #50 feature branch, not yet in `main`. The runtime file is `<world>/data/modulerpg/item_profile_overrides.json`, schema v1.
+PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. The world-scoped Item Profile Override slice is implemented at `<world>/data/modulerpg/item_profile_overrides.json`, schema v1.
 
-Developer-confirmed evidence:
-- `clean test`: BUILD SUCCESSFUL; 6 actionable tasks.
-- `runGameTestServer`: all 13 required tests passed, including world override reload/LKG behavior.
+Developer-confirmed evidence on final runtime code head `edba4870137a69e44ac4c8007659dd56bb020a86`:
+- `clean test`: BUILD SUCCESSFUL.
+- `runGameTestServer`: BUILD SUCCESSFUL; all 13 required tests passed, including world override reload/LKG behavior.
 - Dedicated-server startup loaded diamond sword `base_damage=12.0`, inherited `attack_speed=1.6`, and iron sword `base_damage=6.0`.
 - Without restarting the server, changing the override to 15.0 then issuing `/reload` published revision 3 with diamond sword 15.0.
-- Replacing the document with a valid empty overrides object then issuing `/reload` published revision 4 and restored diamond sword base damage 7.0; iron sword remained 6.0.
-- Malformed-document LKG retention is verified by the passing GameTest, not by a separate manual malformed-file exercise.
+- A valid empty overrides document followed by `/reload` published revision 4 and restored base damage 7.0; iron sword remained 6.0.
+- Malformed-document LKG retention was verified by GameTest, not by a separate manual malformed-file exercise.
 
 The missing-file check uses `Files.notExists`: only definite non-existence is treated as an absent optional document. If existence cannot be determined, loading proceeds and an I/O failure prevents candidate publication, retaining the last-known-good snapshot.
 
-PR #50 remains open and unmerged. No GitHub Actions workflow run or status check is reported for its current head.
+The tested code head `edba4870137a69e44ac4c8007659dd56bb020a86` is an ancestor of PR head `5c3385897ddc06093be1a326c8626e2e6db33981`; subsequent changes were documentation-only. No GitHub Actions workflow run or status check was present. These are local developer-confirmed results, not CI.
+
+**Scope boundary:** PR #50 does not implement Scanner/Classifier, universal multi-source merge, Generated/Review workflow, a general Definitions/Profiles/Instances loader, editor/commands, gameplay attribute application or migrations beyond schema v1.
