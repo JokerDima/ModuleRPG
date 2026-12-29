@@ -1,8 +1,8 @@
-# ModuleRPG — исторический аудит после PR #40 (дополнение PR #42 ниже)
+# ModuleRPG — полный аудит после PR #43 (исторические срезы PR #40/#42 ниже)
 
 **Дата:** 2026-12-29  
-**Историческая база аудита:** `main`, commit `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (merge PR #40). Текущая база после PR #42: `d464aaa1ee88ecea7c21613b7534c35bda22f250`; актуальное дополнение приведено в разделе 8.  
-**Область:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
+**Текущая база:** `main`, commit `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43). Историческая база PR #40 и addendum PR #42 сохранены ниже; полный текущий аудит и документационные сверки — `REPOSITORY_AUDIT_2026-12-29.md`.  
+**Область исторического аудита:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Текущая контрольная точка PR #43 добавлена в разделе 9; подробный аудит — `REPOSITORY_AUDIT_2026-12-29.md`. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
 
 ## 1. Итог
 
@@ -126,9 +126,11 @@ Item level остаётся техническим тестовым полем, 
 После каждого крупного PR синхронизировать README, INDEX, ROADMAP, AUDIT, DEVELOPMENT_LOG, VERIFICATION, TESTING и профильные контракты/архитектурные материалы. Статусы всегда разделять на **Реализовано**, **Проверено** и **Запланировано**. Документационный аудит не должен приписывать текущему PR новые тестовые результаты.
 
 
-## 8. Addendum — PR #42 merged into main (2026-12-29)
+## 8. Historical addendum — PR #42 merged into main (2026-12-29)
 
-**Current main at merge:** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42). PR #42 is closed with `merged=true`; merge commit is `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The developer's local main is aligned with `origin/main` and the working tree is clean.
+> Историческая контрольная точка PR #42. Текущий main после PR #43: `590232cdf3199f5868062d31cdd933ad78f60249`; актуальная сводка — раздел 9 и `REPOSITORY_AUDIT_2026-12-29.md`.
+
+**Main immediately after PR #42 merge (historical):** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42). PR #42 is closed with `merged=true`; merge commit is `d464aaa1ee88ecea7c21613b7534c35bda22f250`. The developer's local main is aligned with `origin/main` and the working tree is clean.
 
 ### 8.1 New implementation slice
 
@@ -159,3 +161,15 @@ The previous sections describe the PR #40 baseline and remain as a historical sn
 ### 8.4 Next M0 work
 
 Do not move to Formula Engine M1 merely because the network smoke is complete. Prioritize a reviewed schema migration/unknown-schema recovery contract before extending persistent Item Instance State, then continue the Definitions/Profiles/Instances pipeline, source precedence/merge, loader diagnostics and Scanner/Classifier.
+
+
+## 9. Полный аудит после PR #43 — текущая контрольная точка (2026-12-29)
+
+- Текущий main: `590232cdf3199f5868062d31cdd933ad78f60249`; PR #43 merged.
+- PR #42 implementation/evidence остаются актуальными; PR #43 не менял runtime.
+- Исправлены устаревшие current-status блоки, которые ссылались на `d464aaa` или утверждали, что networking/server-authority ещё отсутствуют. Исторические записи оставлены с явным разграничением статуса.
+- Source inspection подтвердил schema v1 strict Codec, implicit schema version in StreamCodec, package-private mutation primitive, server-thread facade, bounded slot transaction rollback и opt-in development-only open-container action.
+- На текущем merge commit GitHub combined status не содержит checks; CI pass не заявляется.
+- Gradle-команды в рамках этого аудита не запускались. Все PR #42 результаты — developer-provided evidence на exact PR head.
+- Следующий технический приоритет: schema compatibility/recovery contract и эксперимент с реальным decode failure; затем Data Pipeline.
+- Подробная матрица, риски и границы: [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).

@@ -1,3 +1,10 @@
+## 2026-12-29 — Full repository audit after PR #43
+
+- Reconcile documentation with `main` `590232cdf3199f5868062d31cdd933ad78f60249`.
+- Correct stale current-status statements after PR #39–#42; retain historical PR records.
+- Add `REPOSITORY_AUDIT_2026-12-29.md` with source findings, evidence boundaries, open risks and next-step order.
+- Documentation-only: no Java/runtime, tests, Gradle configuration, dependencies or platform versions changed. No tests rerun; no CI pass claimed.
+
 ## 2026-12-28 — PR #38: full documentation audit after PR #37
 
 - Reconcile main at `d3ebe070c9b1e2294337ed839b237b072feb7a12` and record PR #37 as merged.
