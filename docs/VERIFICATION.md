@@ -558,5 +558,5 @@ Implementation branch: `feature/datapack-item-definition-loader`, based on main 
 
 - Source code and JVM tests have been added, but no Gradle command has yet been run against this branch.
 - No GameTest, dedicated-server smoke, datapack priority check, reload-removal check or failed-reload retention check is claimed.
-- No PR has been opened yet and no changes are in `main`.
+- Draft PR [#52](https://github.com/JokerDima/ModuleRPG/pull/52) is open; no changes are in `main`.
 - Required local verification: `clean test`, `runGameTestServer`, then the manual resource reload scenarios documented in [TESTING.md](TESTING.md).
