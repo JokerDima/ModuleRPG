@@ -70,7 +70,7 @@ Definition catalog не объединён с effective Item Profile snapshot и
 
 ## Текущий архитектурный контракт
 
-- [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) — согласованный baseline идентичности RPG Item Instance, генерации диапазонов, модификаторов, редкости и persistence. Документ не означает runtime-реализацию.
+- [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) — согласованный baseline идентичности RPG Item Instance (D-092: строго count=1, non-stackable), генерации диапазонов, модификаторов, редкости и persistence. Документ не означает runtime-реализацию.
 
 
 ## Data-driven RPG stats and rebalance
