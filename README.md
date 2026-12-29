@@ -82,4 +82,9 @@
 
 PR #52 слит в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Datapack Item Definition loader загружает ресурсы из `data/<namespace>/item_definitions/<path>.json` в отдельный immutable catalog. Проверены валидная загрузка, повторная публикация через `/reload`, изоляция malformed JSON и unresolved item reference. Каталог не изменяет M0 Item Profile snapshot и пока не имеет gameplay consumer.
 
-Следующий технический шаг — определить контракт связи Definition → Profile и field-level resolution с уже существующими Item Data Maps и world overrides. Не объединять эти источники до фиксации precedence/ownership правил.
+Текущий приоритет — закрыть архитектурные design gates до следующего runtime PR. Повторный аудит main и PR #54 зафиксирован в [ARCHITECTURE_REVIEW_2026-12-30.md](docs/ARCHITECTURE_REVIEW_2026-12-30.md). Подтверждено D-092: каждый индивидуализированный RPG Item Instance — отдельный non-stackable ItemStack (`count = 1`), даже если параметры совпадают. Остаются Definition/Profile/Instance boundaries, migration/recovery, Formula Engine integration и rebalance semantics; runtime не начинать до закрытия остальных design gates. [ITEM_INSTANCE_GENERATION_MODEL.md](docs/ITEM_INSTANCE_GENERATION_MODEL.md) и [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md) описывают текущее направление, не runtime-реализацию.
+
+
+### Data-driven stats and rebalance design
+
+The agreed design direction separates reusable fundamental mechanics from concrete typed stat/effect definitions, uses stable data-driven catalogs (terms, damage types, mechanics, stats, effects/statuses, actions, rarities, affixes and formulas), and computes effective stats through a dependency-aware resolver. Balance changes must explicitly choose new generations only or existing instances too; changes affecting existing instances require a reviewable preview/approval workflow. This is architecture documentation, not runtime implementation. See [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md).

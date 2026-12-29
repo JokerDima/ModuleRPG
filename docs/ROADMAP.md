@@ -275,3 +275,49 @@ PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Ре�
 ## M0 follow-up after PR #52
 
 Следующий срез должен закрыть архитектурный контракт между Definition и Profile: какие поля являются declarative definition, какие дают effective item profile, как разрешаются ссылки, и где будут зафиксированы source precedence и field-level merge. До этого не применять Definition profile к runtime-атрибутам, не вводить общий универсальный loader и не начинать Scanner/Classifier или Formula Engine.
+
+## Архитектурный addendum — Item Instance Identity & Generation Model (2026-12-30)
+
+- [x] Согласовать направление: RPG Definition назначается конкретному ItemStack; один Minecraft Item может представлять множество разных RPG Item Instances.
+- [x] Зафиксировать baseline единого numeric-generation mechanism с per-parameter стратегиями CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET.
+- [x] Разделить generation range, stored stat interval и combat roll range.
+- [x] Зафиксировать принципы modifier types, пересекающихся диапазонов редкости, сохранения generated facts и separation Definition / Instance / Effective Stats.
+- [ ] Спроектировать точную schema/migration/unknown-schema recovery для Item Instance State до расширения schema v1.
+- [ ] Утвердить copy/split/clone/creation lifecycle semantics и тесты уникальности Instance ID.
+- [ ] Реализовать typed Stat Definitions и общий numeric-generation mechanism.
+- [ ] Реализовать сохранение generated state и тесты persistence/network.
+- [ ] Реализовать rarity/affix/suffix definitions и gameplay consumers отдельными последующими срезами.
+
+**Контракт:** [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Все пункты [x] выше означают согласование/документирование, а не наличие runtime-кода. Этот addendum задаёт текущую архитектурную последовательность для Item Instance Identity/Generation; более ранний follow-up про Definition/Profile resolution остаётся отдельной задачей до применения Definition к effective profiles, но не отменяет необходимость сначала определить per-ItemStack identity и schema migration.
+
+
+## Data-driven stat resolution and rebalance — design direction (2026-12-30)
+
+Before Formula Engine gameplay integration, the item/stat architecture must define:
+- reusable fundamental mechanics and concrete typed Stat/Effect definitions;
+- logical data catalogs for vocabulary, damage channels, mechanics, stats, effects/statuses, actions/triggers, rarities, affixes/suffixes and formulas;
+- dependency-aware effective-stat resolution from persisted per-instance generated facts and versioned rules;
+- explicit change scope: new generations only vs existing instances;
+- reviewable preview/approval for existing-instance balance changes;
+- distinction between rules-snapshot activation/cache invalidation and persisted ItemStack migration.
+
+See [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). This is a design contract only; no resolver, catalog runtime, cache, change-request processor or migration engine is implemented. Exact old-rule retention and full-world migration coverage remain open.
+
+
+## Architecture freeze gate after review — 2026-12-30
+
+This section supersedes the earlier generic "next technical step" sequencing until the design questions below are closed. No new runtime implementation or tests should start during this gate.
+
+Required design decisions:
+1. ~~Per-unit identity vs stack count~~ — resolved by D-092: every individualized RPG ItemStack has count=1 and cannot stack with another instance. Clone/creation enforcement remains to be specified.
+2. Item Definition vs Item Profile vs Item Instance responsibility and future schema migration/recovery.
+3. Formula Engine integration (no parallel evaluator) and conversion semantics.
+4. Two user-facing rebalance scopes with three technical change classes and old-rule retention for NEW_GENERATIONS_ONLY.
+5. Catalog schema/source precedence and Rebalance Change Request approval/recovery lifecycle.
+
+The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 is a documentation-only architecture review and does not add runtime implementation.
+
+
+### Identity decision closed — D-092 (2026-12-30)
+
+Every individualized RPG Item Instance is non-stackable and has `ItemStack count = 1`. Distinct instances never merge even when their data is identical. Non-individualized vanilla stacks remain stackable. The previous count>1/per-unit collection design gate is closed; implementation must enforce the invariant at every creation/mutation boundary and define intentional clone semantics. See [DECISIONS.md](DECISIONS.md) and [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md).

@@ -66,3 +66,18 @@
 На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
 Definition catalog не объединён с effective Item Profile snapshot и пока не влияет на gameplay. Общий source precedence/merge, Scanner/Classifier и Formula Engine остаются открытыми. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
+
+
+## Текущий архитектурный контракт
+
+- [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) — согласованный baseline идентичности RPG Item Instance (D-092: строго count=1, non-stackable), генерации диапазонов, модификаторов, редкости и persistence. Документ не означает runtime-реализацию.
+
+
+## Data-driven RPG stats and rebalance
+
+- [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md) — фундаментальные механики и конкретные Stat Definitions, каталоги терминов/эффектов/действий/редкостей, граф зависимостей, Stat Resolver, cache и подтверждаемый Rebalance Change Request для применения изменений к существующим предметам.
+
+
+## Актуальный архитектурный аудит (2026-12-30)
+
+- [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md) — повторная проверка main и PR #54, найденные противоречия, исправления, границы доказательств и блокирующие решения.

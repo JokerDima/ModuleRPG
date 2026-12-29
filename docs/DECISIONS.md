@@ -234,6 +234,82 @@
 | D-050 | Ошибки структуры документа (malformed JSON, duplicate keys, unknown root fields, unsupported schema version) сохраняют LKG snapshot целиком; ошибки отдельной записи изолируются и диагностируются без блокировки остальных корректных записей. |
 
 
-## PR #52 — implementation baseline (pending verification)
+## PR #52 — implementation baseline (historical; merged and verified as recorded above)
 
 The current implementation branch introduces a server-generation-scoped Item Definition catalog loaded from `data/<namespace>/modulerpg/item_definitions/<path>.json`. Its resource-derived Definition ID must equal the JSON `id`; the existing typed Codec and validator are reused. The catalog remains separate from Item Profile snapshots, and multiple Definition IDs may point to one Minecraft item. Invalid individual resources are diagnosed and isolated. This is an implementation baseline pending local compile/runtime review, not a finalized project-wide source-precedence decision.
+
+## DECISION BASELINE — RPG Item Instance Identity & Generation (2026-12-30)
+
+**Статус:** согласованное направление архитектуры; детали сериализованной schema и runtime API остаются открытыми.
+
+1. RPG Definition назначается конкретному ItemStack, а не только Minecraft Item ID. Один Minecraft Item может представлять разные RPG-предметы.
+2. Каждый RPG Item Instance имеет отдельный стабильный Instance ID и Definition ID. Уникальность ID не равна гарантии неповторяющихся характеристик.
+3. Генерация и хранение фактов экземпляра отделены от вычисления Effective Stats.
+4. Для числовых характеристик применяется единый typed generation mechanism с выбираемой на уровне параметра стратегией: CENTERED_RANGE, FIXED_RANGE или RANGE_OFFSET.
+5. Generation range, stored stat interval и combat roll range — разные понятия и не должны смешиваться.
+6. Поддерживаются концептуально multiplicative, flat additive и relative/percentage modifiers; их порядок, домены и caps должны быть определены явно.
+7. Диапазоны редкостей могут пересекаться; редкость не гарантирует превосходство по каждой отдельной базовой характеристике.
+8. Сгенерированные значения сохраняются; Seed/provenance не являются единственным источником истины. Изменение конфигурации/алгоритма не меняет существующие экземпляры автоматически.
+9. До расширения Item Instance State schema v1 обязательны migration и unknown-schema recovery design.
+
+Подробный контракт и ограничения: [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Этот baseline не утверждает конкретный баланс, боевые формулы или готовую реализацию.
+
+
+## Data-driven stats and balance changes — 2026-12-30
+
+### Подтверждённое направление
+
+- **D-085:** Фундаментальная механика отделяется от конкретной характеристики/эффекта. Например, общая механика physical-to-magic conversion переиспользуется конкретными характеристиками physical-to-fire conversion и physical-to-water conversion; конкретные параметры ссылаются на общий механизм и задают типизированные source/target channels и значения.
+- **D-086:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values могут пересчитываться при изменении правил.
+- **D-087:** Изменение баланса должно поддерживать явный scope: только новые генерации либо также существующие экземпляры. Изменение, применяемое к существующим предметам и способное изменить их эффективные характеристики, требует reviewable change request, preview/validation и явного подтверждения уполномоченного администратора.
+- **D-088:** Игровые определения типов урона, фундаментальных механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул должны быть data-driven и ссылаться через устойчивые namespaced IDs. Логический словарь игровых терминов/слов допускается как отдельный каталог, если он нужен механикам; отображаемые названия и описания локализуются отдельно. «Таблицы» — логическая модель данных, не требование SQL/отдельной DB.
+
+### Рекомендуемый baseline (ещё требует runtime-прототипа)
+
+- **B-037:** Типизированный Stat Resolver вычисляет effective stats из persisted generated facts и immutable rules snapshot. Формулы образуют валидируемый граф зависимостей; изменение узла пересчитывает его downstream-зависимости, а независимые параметры остаются неизменными.
+- **B-038:** Ограниченный derived-result cache с rules revision/invalidation используется только после корректной реализации resolver и подтверждения профилированием. Cache не является источником истины; explain trace формируется по запросу.
+- **B-039:** Rebalance Change Request содержит diff, scope, зависимости, preview, validation, approval и audit status. Если меняется только формула, применение к существующим предметам может быть переключением активного rules snapshot и инвалидированием cache, без записи в каждый ItemStack. Изменение persisted facts/schema требует отдельной idempotent crash-recoverable migration.
+
+### Открытые вопросы
+
+- **Q-027:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
+- **Q-028:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
+- **Q-029:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
+- **Q-030:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
+
+Полный проектный контракт: [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). Runtime не реализован.
+
+
+## Architecture audit corrections — 2026-12-30
+
+### Подтверждённые направления (не runtime)
+
+- **D-089:** Для каждого индивидуализированного RPG Item Instance требуется собственная стабильная identity. Это не определяет автоматически поведение ItemStack count > 1; stack/split/merge/copy lifecycle остаётся открытым и блокирует schema implementation.
+- **B-040:** Для процентной conversion рекомендуемый baseline — перераспределять долю source damage в target channel, а не дублировать её. Точный порядок нескольких conversions, caps, cycles, rounding и взаимодействие с mitigation требуют отдельного контракта.
+
+### Рекомендуемый baseline
+
+- **B-041:** Для индивидуализированных RPG предметов count 1/non-stackable — простейшая безопасная модель identity; альтернативная per-unit state collection в одном stack возможна, но требует более сложной split/merge реализации. Не выбирать без пользовательского решения.
+- **B-042:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
+- **B-043:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
+- **B-044:** Stat/Definition Resolver должен переиспользовать Formula Engine как единый evaluator; Resolver отвечает за разрешение Definition/Instance inputs и dependency graph, но не создаёт второй formula language/runtime.
+- **B-045:** Два пользовательских rebalance scope (new generations only / existing instances too) технически классифицируются как generation-definition change, formula/rules change или persisted schema/semantic change; для каждого класса выбирается свой механизм применения.
+
+### Открытые вопросы
+
+- **Q-031:** **Закрыт решением D-092:** индивидуализированный RPG Item Instance всегда имеет `ItemStack count = 1`; разные экземпляры не стакаются даже при полностью совпадающих параметрах. Обычные неиндивидуализированные предметы сохраняют штатную стакуемость.
+- **Q-032:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
+- **Q-033:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
+- **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
+- **Q-035:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
+- **Q-036:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
+- **Q-037:** Formula Engine references to stat outputs and dependency graph integration.
+
+Подробный аудит: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+
+
+## Подтверждённое решение — 2026-12-30
+
+| ID | Решение |
+|---|---|
+| D-092 | Индивидуализированный RPG Item Instance всегда занимает отдельный `ItemStack` с `count = 1`. Разные экземпляры никогда не объединяются в один стак, даже если их Definition, generated facts, rarity, affixes и effective stats совпадают. Совпадение характеристик не означает тождество Instance ID. Обычные ItemStack без индивидуальной RPG identity сохраняют обычные правила stackability. Перемещение и save/load сохраняют тот же Instance ID; создание нового экземпляра/намеренного клона создаёт новый ID. Split/merge между индивидуализированными экземплярами не допускаются. |

@@ -362,3 +362,32 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Added a separate immutable Definition catalog, strict field allowlist, typed Codec decode, resource-ID matching, per-resource diagnostics and unresolved-item validation.
 - Added JVM test coverage for core catalog assembly and validation cases.
 - No Gradle tests, GameTests or manual server reload checks have yet been run on this branch. Draft PR #52 is open; it has not been merged or released.
+
+## 2026-12-30 — Item Instance Identity & Generation Model (design baseline)
+
+- Добавлен архитектурный контракт per-ItemStack Definition/Instance identity.
+- Зафиксирован общий механизм числовой генерации с тремя стратегиями: CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET.
+- Разделены генерация параметров экземпляра, сохранённые интервалы характеристик и возможный боевой random roll.
+- Runtime-реализация не входит в этот документационный срез.
+
+
+## 2026-12-30 — Data-driven stat resolution and rebalance design
+
+- Added [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md): reusable fundamental mechanics vs concrete typed stats, data-driven catalogs, dependency-aware Stat Resolver, derived cache baseline, and explicit new-only/all-existing rebalance scope.
+- Defined reviewable Rebalance Change Request with diff, preview, validation, administrator approval and audit; distinguished rules-snapshot activation from migrations that rewrite persisted instance facts.
+- Recorded confirmed direction and open implementation questions in DECISIONS.md. No runtime code or migration engine was added.
+
+
+## 2026-12-30 — Architecture audit and contract corrections
+
+- Audited main `f9911d6`, PR #54 and current source data models; recorded evidence boundaries and unimplemented scope in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+- Clarified Formula Engine vs Stat Resolver responsibilities; separated two user-facing rebalance scopes from three technical change classes.
+- Added stack-count/unique-identity lifecycle blocker, conversion semantics baseline, catalog boundaries, cache context constraints and corrected illustrative arithmetic.
+- No runtime code or tests changed/run.
+
+
+## 2026-12-30 — D-092: count-one individualized RPG identity
+
+- Confirmed each individualized RPG Item Instance is non-stackable (`ItemStack count = 1`).
+- Distinct instances never merge even when their data is identical; ordinary non-individualized stacks remain stackable.
+- Documented the invariant and remaining creation/clone/mutation enforcement work. No runtime implementation or tests changed.

@@ -390,3 +390,41 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added JVM tests for valid definitions, multiple definitions targeting one item, unresolved item references, ID mismatch, unknown fields, invalid shapes/values, empty catalog and deterministic diagnostics.
 - Updated pipeline/API/testing/verification/roadmap docs with the implementation contract and unverified status.
 - **Not yet verified:** no Gradle compilation/test, GameTest or live datapack reload has been run on this branch. Opened draft [PR #52](https://github.com/JokerDima/ModuleRPG/pull/52); nothing has been merged.
+
+## 2026-12-30 — Item Instance Identity & Generation Model baseline
+
+- Зафиксировано согласованное направление per-ItemStack RPG Definition assignment и уникального Instance ID.
+- Описан единый typed numeric-generation mechanism с CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET, применяемыми независимо для каждого параметра.
+- Разделены generation range, stored stat interval и combat roll range; описаны модификаторы, пересекающиеся диапазоны редкости и persistence generated facts.
+- Добавлен [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md); обновлены README, INDEX, ROADMAP, DECISIONS и DATA_PIPELINE.
+- Это документационный PR. Runtime, schema migration, generation engine и gameplay effects не реализованы и не проверены.
+
+
+## 2026-12-30 — Data-driven stat resolution and rebalance direction
+
+- Зафиксировано разделение фундаментальных переиспользуемых механик и конкретных typed Stat/Effect Definitions.
+- Добавлены логические каталоги терминов, типов урона, механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул; физическая DB/SQL реализация не предполагается.
+- Описаны dependency graph, Stat Resolver, производные effective stats и ограниченный revision-based cache.
+- Зафиксирован выбор scope изменения баланса: только новые генерации или существующие экземпляры; для существующих — preview, validation, approval и audit request.
+- Разделены dynamic formula/rules update и реальная persisted-instance migration. Добавлен [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
+- Документационный change only; runtime и проверки не выполнялись.
+
+
+## 2026-12-30 — Repeat architecture audit and PR #54 corrections
+
+- Rechecked GitHub main HEAD `f9911d611c85feb63175544c0d939f698f006d9b`, PR #54 state/head and changed-file list.
+- Inspected current source data models for Item Definition, Item Profile, Item Instance State and loaders; confirmed schema v1 still stores only provisional item level and no per-item identity.
+- Reviewed generation, balance, Formula Engine, Data Pipeline, Item Instance State, README, Roadmap and decision records for contradictory or underspecified claims.
+- Corrected the balance contract: Formula Engine remains the single evaluator; Stat Resolver is orchestration; two user-facing rebalance scopes map to generation/formula/schema technical classes; new-only requires old rule retention; formula-only apply-to-all need not rewrite ItemStacks; persisted-fact changes require migration.
+- Added blocking identity/stack count and split/merge questions; clarified conversion and catalog boundaries; corrected arithmetic examples.
+- Added [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+- Documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run. No CI pass is claimed.
+
+
+## 2026-12-30 — D-092 confirmed: individualized RPG items are non-stackable
+
+- User confirmed every individualized RPG Item Instance must occupy a separate ItemStack with `count = 1`.
+- Different instances never stack together, even if their definitions and all generated/effective parameters are identical; identity is not inferred from value equality.
+- Ordinary non-individualized ItemStacks remain stackable.
+- Updated DECISIONS, Item Instance State, generation model, architecture review, README, Roadmap and audit. The previous count>1 identity blocker is closed.
+- Runtime schema/behavior is unchanged; no code or tests were added/run. Creation, clone and mutation-boundary enforcement remain future implementation requirements.
