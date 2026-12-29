@@ -3,38 +3,29 @@ package dev.modulerpg.data.instance;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Controlled operations for changing persistent RPG state on an ItemStack.
+ * Low-level ItemStack mutation primitive.
  *
- * <p>Callers are responsible for invoking this service only in an
- * authoritative server-side gameplay context. This service does not perform
- * inventory insertion or synchronization; on success the caller owns both
- * returned stacks and must place them safely.</p>
+ * <p>Package-private by design: gameplay code must enter through
+ * {@link ItemRpgInstanceStateServerService}, which enforces the server-thread
+ * boundary and performs the inventory transaction.</p>
  */
-public final class ItemRpgInstanceStateMutationService {
+final class ItemRpgInstanceStateMutationService {
     private ItemRpgInstanceStateMutationService() {}
 
     /**
-     * Adjusts the level on exactly one item.
+     * Prepares a one-item state change without mutating the supplied source.
      *
-     * <p>All validation is completed before the source stack is split or
-     * modified. On rejection, the source is unchanged. On success with a
-     * source count greater than one, one item is split from the source and
-     * receives the new state; the source object remains the unchanged-state
-     * remainder. For a source count of one, that stack receives the new state
-     * and the remainder is empty.</p>
-     *
-     * @param source source stack; must contain an existing ModuleRPG state
-     * @param delta signed level adjustment; zero is rejected
-     * @return applied result with the changed item and remainder, or a
-     *         rejection reason without modifying the source
+     * <p>On success, both returned stacks are detached copies. The changed
+     * stack contains exactly one item; the remainder is empty for a
+     * single-item source and otherwise contains the untouched old-state
+     * remainder. The caller must commit both stacks transactionally.</p>
      */
-    public static ItemRpgInstanceStateMutationResult adjustItemLevel(ItemStack source, int delta) {
+    static ItemRpgInstanceStateMutationResult adjustItemLevel(ItemStack source, int delta) {
         if (source == null || source.isEmpty()) {
             return new ItemRpgInstanceStateMutationResult.Rejected(
                     ItemRpgInstanceStateMutationResult.Reason.EMPTY_SOURCE
             );
         }
-
         if (delta == 0) {
             return new ItemRpgInstanceStateMutationResult.Rejected(
                     ItemRpgInstanceStateMutationResult.Reason.ZERO_DELTA
@@ -57,27 +48,22 @@ public final class ItemRpgInstanceStateMutationService {
                     ItemRpgInstanceStateMutationResult.Reason.LEVEL_OVERFLOW
             );
         }
-
         if (nextLevel < 1) {
             return new ItemRpgInstanceStateMutationResult.Rejected(
                     ItemRpgInstanceStateMutationResult.Reason.LEVEL_BELOW_MINIMUM
             );
         }
 
-        // Construct the new value before touching the source stack.
         ItemRpgInstanceState newState = ItemRpgInstanceState.atLevel(nextLevel);
+        ItemStack changedStack = source.copyWithCount(1);
+        changedStack.set(component, newState);
 
-        final ItemStack changedStack;
-        final ItemStack remainder;
+        ItemStack remainder = ItemStack.EMPTY;
         if (source.getCount() > 1) {
-            changedStack = source.split(1);
-            remainder = source;
-        } else {
-            changedStack = source;
-            remainder = ItemStack.EMPTY;
+            remainder = source.copy();
+            remainder.shrink(1);
         }
 
-        changedStack.set(component, newState);
         return new ItemRpgInstanceStateMutationResult.Applied(
                 changedStack,
                 remainder,

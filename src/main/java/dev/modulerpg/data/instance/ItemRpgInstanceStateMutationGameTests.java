@@ -7,20 +7,16 @@ import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.GameTest;
 
-/**
- * Verifies controlled Item Instance State mutations and stack isolation.
- */
+/** Verifies controlled Item Instance State mutations and detached stack preparation. */
 final class ItemRpgInstanceStateMutationGameTests {
     private ItemRpgInstanceStateMutationGameTests() {}
 
     @GameTest
     @EmptyTemplate
-    @TestHolder(
-            value = "m0_item_instance_state_mutation_lifecycle",
+    @TestHolder(value = "m0_item_instance_state_mutation_lifecycle",
             title = "M0 item instance state mutation lifecycle",
-            description = "Checks one-item isolation, level boundaries and atomic rejection.",
-            enabledByDefault = true
-    )
+            description = "Checks one-item isolation, level boundaries, detached preparation and atomic rejection.",
+            enabledByDefault = true)
     static void mutationLifecycle(DynamicTest test) {
         test.onGameTest(helper -> {
             var component = ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get();
@@ -45,13 +41,16 @@ final class ItemRpgInstanceStateMutationGameTests {
                     "The original stack should retain the other three items");
             helper.assertValueEqual(multiApplied.remainder().get(component), originalState,
                     "The remainder should retain the original state");
-            helper.assertFalse(
-                    ItemStack.isSameItemSameComponents(multiApplied.changedStack(), multiApplied.remainder()),
-                    "Stacks with different RPG levels must not be component-compatible"
-            );
+            helper.assertValueEqual(source.getCount(), 4,
+                    "Preparing a mutation must not change the live source count");
+            helper.assertValueEqual(source.get(component), originalState,
+                    "Preparing a mutation must not change the live source component");
+            helper.assertFalse(ItemStack.isSameItemSameComponents(multiApplied.changedStack(), multiApplied.remainder()),
+                    "Stacks with different RPG levels must not be component-compatible");
 
             ItemStack single = new ItemStack(Items.DIAMOND);
-            single.set(component, ItemRpgInstanceState.atLevel(5));
+            ItemRpgInstanceState singleOriginal = ItemRpgInstanceState.atLevel(5);
+            single.set(component, singleOriginal);
             ItemRpgInstanceStateMutationResult singleResult =
                     ItemRpgInstanceStateMutationService.adjustItemLevel(single, -2);
             helper.assertTrue(singleResult instanceof ItemRpgInstanceStateMutationResult.Applied,
@@ -65,52 +64,27 @@ final class ItemRpgInstanceStateMutationGameTests {
                     "Single-item mutation should not produce a remainder");
             helper.assertValueEqual(singleApplied.changedStack().get(component).itemLevel(), 3,
                     "Single-item mutation did not apply the negative delta");
+            helper.assertValueEqual(single.get(component), singleOriginal,
+                    "Preparing a single-item mutation must not change the live source");
 
             ItemStack missingState = new ItemStack(Items.DIAMOND, 3);
-            assertRejectedWithoutMutation(
-                    helper,
-                    missingState,
-                    1,
-                    ItemRpgInstanceStateMutationResult.Reason.MISSING_STATE,
-                    3,
-                    null
-            );
+            assertRejectedWithoutMutation(helper, missingState, 1,
+                    ItemRpgInstanceStateMutationResult.Reason.MISSING_STATE, 3, null);
 
             ItemStack zeroDelta = new ItemStack(Items.DIAMOND, 3);
             zeroDelta.set(component, ItemRpgInstanceState.atLevel(4));
-            ItemRpgInstanceState zeroDeltaState = zeroDelta.get(component);
-            assertRejectedWithoutMutation(
-                    helper,
-                    zeroDelta,
-                    0,
-                    ItemRpgInstanceStateMutationResult.Reason.ZERO_DELTA,
-                    3,
-                    zeroDeltaState
-            );
+            assertRejectedWithoutMutation(helper, zeroDelta, 0,
+                    ItemRpgInstanceStateMutationResult.Reason.ZERO_DELTA, 3, zeroDelta.get(component));
 
             ItemStack belowMinimum = new ItemStack(Items.DIAMOND, 3);
             belowMinimum.set(component, ItemRpgInstanceState.atLevel(1));
-            ItemRpgInstanceState minimumState = belowMinimum.get(component);
-            assertRejectedWithoutMutation(
-                    helper,
-                    belowMinimum,
-                    -1,
-                    ItemRpgInstanceStateMutationResult.Reason.LEVEL_BELOW_MINIMUM,
-                    3,
-                    minimumState
-            );
+            assertRejectedWithoutMutation(helper, belowMinimum, -1,
+                    ItemRpgInstanceStateMutationResult.Reason.LEVEL_BELOW_MINIMUM, 3, belowMinimum.get(component));
 
             ItemStack overflow = new ItemStack(Items.DIAMOND, 3);
             overflow.set(component, ItemRpgInstanceState.atLevel(Integer.MAX_VALUE));
-            ItemRpgInstanceState maximumState = overflow.get(component);
-            assertRejectedWithoutMutation(
-                    helper,
-                    overflow,
-                    1,
-                    ItemRpgInstanceStateMutationResult.Reason.LEVEL_OVERFLOW,
-                    3,
-                    maximumState
-            );
+            assertRejectedWithoutMutation(helper, overflow, 1,
+                    ItemRpgInstanceStateMutationResult.Reason.LEVEL_OVERFLOW, 3, overflow.get(component));
 
             ItemRpgInstanceStateMutationResult emptyResult =
                     ItemRpgInstanceStateMutationService.adjustItemLevel(ItemStack.EMPTY, 1);
@@ -129,8 +103,7 @@ final class ItemRpgInstanceStateMutationGameTests {
             int delta,
             ItemRpgInstanceStateMutationResult.Reason expectedReason,
             int expectedCount,
-            ItemRpgInstanceState expectedState
-    ) {
+            ItemRpgInstanceState expectedState) {
         ItemRpgInstanceStateMutationResult result =
                 ItemRpgInstanceStateMutationService.adjustItemLevel(source, delta);
         helper.assertTrue(result instanceof ItemRpgInstanceStateMutationResult.Rejected,
@@ -138,20 +111,15 @@ final class ItemRpgInstanceStateMutationGameTests {
         if (!(result instanceof ItemRpgInstanceStateMutationResult.Rejected rejected)) {
             throw new AssertionError("Expected rejected mutation: " + expectedReason);
         }
-        helper.assertValueEqual(rejected.reason(), expectedReason,
-                "Unexpected mutation rejection reason");
+        helper.assertValueEqual(rejected.reason(), expectedReason, "Unexpected mutation rejection reason");
         helper.assertValueEqual(source.getCount(), expectedCount,
                 "Rejected mutation changed the source stack count");
         if (expectedState != null) {
-            helper.assertValueEqual(
-                    source.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
-                    expectedState,
-                    "Rejected mutation changed the source state"
-            );
+            helper.assertValueEqual(source.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
+                    expectedState, "Rejected mutation changed the source state");
         } else {
             helper.assertFalse(source.has(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
-                    "Rejected mutation attached state to a vanilla stack"
-            );
+                    "Rejected mutation attached state to a vanilla stack");
         }
     }
 }

@@ -5,6 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import java.math.BigDecimal;
 
@@ -56,6 +59,19 @@ public record ItemRpgInstanceState(int schemaVersion, int itemLevel) {
                     .fieldOf("item_level")
                     .forGetter(ItemRpgInstanceState::itemLevel)
     ).apply(instance, ItemRpgInstanceState::new));
+
+    /**
+     * Network projection for the currently supported schema.
+     *
+     * <p>The schema version is implicit in this wire format. A future schema
+     * change must version or replace this codec before changing its payload.</p>
+     */
+    public static final StreamCodec<ByteBuf, ItemRpgInstanceState> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT,
+                    ItemRpgInstanceState::itemLevel,
+                    ItemRpgInstanceState::atLevel
+            );
 
     public ItemRpgInstanceState {
         if (schemaVersion != CURRENT_SCHEMA_VERSION) {
