@@ -358,3 +358,14 @@ PR #31 — Item Instance State container serialization lifecycle
 - Final-head `.\\gradlew.bat runGameTestServer` completed with `BUILD SUCCESSFUL`; all 13 required tests passed, including all 12 named ModuleRPG tests.
 - The intentional malformed-JSON LKG failure injection logged the expected parse exception; `m0_item_profile_world_override_reload_lkg` passed and the prior snapshot was retained.
 - This is local developer-confirmed evidence, not a GitHub Actions CI result. PR #50 remains a separate, unmerged feature branch pending the user's merge action.
+
+## 2026-12-29 — PR #50 merged: world-scoped Item Profile Overrides
+
+- PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`; tested PR head was `5c3385897ddc06093be1a326c8626e2e6db33981`, with final code verification on `edba4870137a69e44ac4c8007659dd56bb020a86`.
+- Implemented schema-v1 world-local Item Profile Overrides at `<world>/data/modulerpg/item_profile_overrides.json`, layered over effective NeoForge Item Data Maps.
+- Developer-confirmed on `edba487`: `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both completed BUILD SUCCESSFUL; all 13 required GameTests passed.
+- Dedicated-server smoke confirmed startup loading (diamond sword damage 12.0, inherited attack speed 1.6, iron sword 6.0), live `/reload` update to 15.0, and valid empty-document reversion to base 7.0.
+- Malformed-document LKG retention is covered by the passing GameTest; it was not separately injected in the manual dedicated-server session. A separate process restart after editing the override was not recorded.
+- Four docs-only commits followed the tested code head; no runtime code changed after local automated verification.
+- No GitHub Actions check run or status was present for PR #50; these are local developer-provided results, not CI.
+- Remaining scope: this is not the full Data Pipeline, general multi-source merge, Generated/Review workflow, Scanner/Classifier, Formula Engine or gameplay integration.
