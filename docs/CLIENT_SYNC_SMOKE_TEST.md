@@ -169,3 +169,18 @@ These can be tested with the chest still open. F9 works with the probe at either
 If F8 or F9 cannot find a matching probe in the currently open non-player container, the client log explicitly says that no request was sent. This distinguishes a local probe-selection problem from a network or server-handler problem.
 
 These are intentional development diagnostics, not production gameplay commands. This smoke verifies a narrow server-authoritative action boundary and one shared vanilla container. It does not establish general anti-cheat protection, arbitrary third-party container atomicity, or every multiplayer visibility rule.
+
+
+## Developer-confirmed two-client execution evidence — PR #42 (2026-12-29)
+
+The developer ran the procedure on the tested PR head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`. Both clients kept the same chest open throughout the key sequence.
+
+Observed server log, in order:
+- `Container action rejected for Dev: menuSlot=0, expectedLevel=43, reason=STALE_STATE` — F9 before mutation.
+- `Container action applied for Dev: menuSlot=0, containerSlot=0, level 42 -> 43` — F8 success.
+- `Container action rejected for Dev: menuSlot=0, expectedLevel=44, reason=STALE_STATE` — F9 after mutation.
+- `Container action rejected for Dev: menuSlot=999, expectedLevel=42, reason=INVALID_MENU_SLOT` — F10 invalid slot.
+
+Client log confirmed the F9/F8/F9/F10 inputs were recognized and each request was sent. The observing client reported `m0_item_instance_state_second_client_observes_shared_container_action` as PASSED.
+
+This is developer-provided runtime evidence for the narrow development-only shared-chest flow. It is not a malicious-packet, creative-mode-injection, general anti-cheat, or arbitrary third-party container test.
