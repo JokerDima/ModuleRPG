@@ -288,4 +288,4 @@ PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Ре�
 - [ ] Реализовать сохранение generated state и тесты persistence/network.
 - [ ] Реализовать rarity/affix/suffix definitions и gameplay consumers отдельными последующими срезами.
 
-**Контракт:** [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Все пункты [x] выше означают согласование/документирование, а не наличие runtime-кода.
+**Контракт:** [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Все пункты [x] выше означают согласование/документирование, а не наличие runtime-кода. Этот addendum задаёт текущую архитектурную последовательность для Item Instance Identity/Generation; более ранний follow-up про Definition/Profile resolution остаётся отдельной задачей до применения Definition к effective profiles, но не отменяет необходимость сначала определить per-ItemStack identity и schema migration.
