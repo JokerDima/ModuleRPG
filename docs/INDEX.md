@@ -59,10 +59,10 @@
 
 ## Текущее состояние
 
-На 2026-12-29 актуальная база `main` — `58e43706d5d1bb004baf1b733d3d4b7f102bba99` (PR #40 merged). M0 включает Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction, server-authoritative player-inventory facade и native network codec. Для PR #39 и #40 разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; 11 ModuleRPG GameTests прошли, framework summary: All 12 required tests passed.
+На 2026-12-29 актуальная база `main` — `d464aaa1ee88ecea7c21613b7534c35bda22f250` (PR #42 merged). M0 включает Item Profile/Data Map lifecycle, typed Item Definition/validation, persistent Item Instance State schema v1, controlled mutation, safe inventory transaction, server-authoritative player-inventory facade, native Data Component network codec и development-only validated action для предмета в открытом non-player container.
 
-Реальный dedicated-server/client smoke подтвердил server→client update, slot movement, same-player reconnect и сохранение состояния player inventory после полного перезапуска процесса. Доказательство ограничено одним игроком и его inventory: второй независимый клиент, shared-container observation и adversarial client requests не проверены. См. [CLIENT_SYNC_SMOKE_TEST.md](CLIENT_SYNC_SMOKE_TEST.md) и [AUDIT.md](AUDIT.md).
+PR #42 прошёл локальные `clean test` и `runGameTestServer` (12/12 required GameTests) и ручной dedicated-server smoke с двумя клиентами: stale-state rejection, успешное изменение 42 → 43, invalid-menu-slot rejection и PASSED observer второго клиента в общем сундуке. GitHub Actions check runs для проверенного commit отсутствовали; результаты тестов предоставлены разработчиком.
 
-Item level остаётся provisional test field без gameplay/balance effect. Полный Data Pipeline, Formula Engine, combat, loot, progression, UI, schema migration и CI не завершены/не подтверждены.
+Smoke ограничен одной development-only операцией и vanilla shared chest. Он не подтверждает malicious packet forgery resistance, creative-mode injection protection или общую anti-cheat границу. Item level остаётся provisional test field без gameplay/balance effect. Полный Data Pipeline, schema migration, Formula Engine, combat, loot, progression, UI и CI не завершены/не подтверждены.
 
-**Следующий технический этап:** multi-client synchronization boundary и validated server action path, принимающий намерение клиента, а не готовое состояние предмета.
+**Следующие M0 задачи:** schema migration/unknown-schema recovery и полноценный Definitions/Profiles/Instances data pipeline с loader, merge, diagnostics и Scanner/Classifier. См. [ROADMAP.md](ROADMAP.md), [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) и [CLIENT_SYNC_SMOKE_TEST.md](CLIENT_SYNC_SMOKE_TEST.md).
