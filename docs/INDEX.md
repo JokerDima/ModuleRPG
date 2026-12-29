@@ -61,7 +61,7 @@
 
 ## Текущее состояние
 
-На 2026-12-29 актуальный `main` — `80cdfb5163eb974e18783d211d59dd69179f6de4` (merge PR #47). PR #47 добавил development-only read-only F6 HUD, который отображает Item Instance State локального main-hand ItemStack. HUD gated JVM property `modulerpg.enableNetworkSmokeTests=true`; он не отправляет payload, не меняет ItemStack и не показывает authoritative server value.
+На 2026-12-29 актуальный documentation checkpoint `main` — `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3` (merge PR #48, docs-only); последний runtime merge — PR #47 `80cdfb5163eb974e18783d211d59dd69179f6de4`. PR #47 добавил development-only read-only F6 HUD, который отображает Item Instance State локального main-hand ItemStack. HUD gated JVM property `modulerpg.enableNetworkSmokeTests=true`; он не отправляет payload, не меняет ItemStack и не показывает authoritative server value.
 
 На PR #47 HEAD разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`, 12/12 required GameTests passed. Реальный client smoke проверил empty hand, iron sword без компонента, Nether Star с component schema v1 / level 42 и F6 toggle. В runClient логе F8 применил 42→43, F9 получил `STALE_STATE`, F10 был отклонён как invalid menu action; framework сообщил PASSED для client component receive и shared-container observer cases. Это не следует трактовать как новый полноценный live two-client session: отдельный ручной two-client shared-chest smoke подтверждён в PR #42.
 
