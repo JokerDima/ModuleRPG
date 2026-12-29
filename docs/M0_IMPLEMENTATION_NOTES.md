@@ -485,7 +485,7 @@ Initial-empty publication-path test PR #24 очищает store и вызыва�
 Статус: PR #26 merged в `main` (`fe982948fd0a4c64bcb4920ab7fe78992ac82354`). Разработчик подтвердил `clean test` и `runGameTestServer` — обе команды `BUILD SUCCESSFUL`; оба существующих ModuleRPG GameTests PASSED. Подробности и ограничения записаны в `VERIFICATION.md`.
 
 
-## 2026-12-29 — M0 status after PR #39/#40
+## Historical snapshot — M0 status after PR #39/#40 (superseded by PR #42 addendum)
 
 PR #39 and #40 are merged. The main branch now includes the server-authoritative player-inventory facade, native Data Component network codec, development-only sync probe and client-side observer tests. Developer-confirmed automated checks passed (11 ModuleRPG GameTests; framework All 12 required tests passed), and a real dedicated-server/client smoke passed for update, slot movement, same-player reconnect and full process restart persistence.
 
