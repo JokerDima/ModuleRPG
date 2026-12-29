@@ -233,7 +233,9 @@ Next recommended runtime slice: controlled server-side Item Instance State mutat
 The PR #37 closes the player inventory/drop-pickup and manual dedicated-server restart evidence gaps for the current Item Instance State prototype. The automated test commands passed and all 10 ModuleRPG GameTests passed. The manual restart smoke observed chest level 37 / count 5 and player inventory level 23 / count 2 after reopening the same world. Network synchronization/client projection, explicit logical-server enforcement at the mutation entrypoint, and schema migration/unknown-version recovery remain open. PR #37 is merged to `main` as `d3ebe070c9b1e2294337ed839b237b072feb7a12`.
 
 
-## PR #39 branch — server-authoritative Item Instance State (2026-12-29; verification pending)
+## Historical snapshot — PR #39 branch before PR #42 verification (2026-12-29; superseded)
+
+The pending status below records the state before PR #39/#40 verification and before PR #42. It is retained as development history; the current merged implementation and evidence are summarized in the PR #42 section later in this document.
 
 A branch has been prepared from main `49ceac028041eaaf50fb70ac5e994e341c9e50d3` to address the next M0 boundary: a public server-thread-checked player-inventory mutation facade, package-private low-level services, native Data Component network codec registration, detached mutation preparation and rollback read-back exception handling.
 
