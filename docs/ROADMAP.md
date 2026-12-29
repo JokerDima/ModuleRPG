@@ -315,7 +315,7 @@ Required design decisions:
 4. Two user-facing rebalance scopes with three technical change classes and old-rule retention for NEW_GENERATIONS_ONLY.
 5. Catalog schema/source precedence and Rebalance Change Request approval/recovery lifecycle.
 
-The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 is documentation-only and is not merged.
+The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 is a documentation-only architecture review and does not add runtime implementation.
 
 
 ### Identity decision closed — D-092 (2026-12-30)
