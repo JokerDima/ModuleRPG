@@ -2,7 +2,7 @@
 
 **Дата:** 2026-12-29  
 **Текущая база:** `main`, commit `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43). Историческая база PR #40 и addendum PR #42 сохранены ниже; полный текущий аудит и документационные сверки — `REPOSITORY_AUDIT_2026-12-29.md`.  
-**Область:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
+**Область исторического аудита:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Текущая контрольная точка PR #43 добавлена в разделе 9; подробный аудит — `REPOSITORY_AUDIT_2026-12-29.md`. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
 
 ## 1. Итог
 
