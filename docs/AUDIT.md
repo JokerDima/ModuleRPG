@@ -173,3 +173,11 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - Gradle-команды в рамках этого аудита не запускались. Все PR #42 результаты — developer-provided evidence на exact PR head.
 - Следующий технический приоритет: schema compatibility/recovery contract и эксперимент с реальным decode failure; затем Data Pipeline.
 - Подробная матрица, риски и границы: [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
+
+
+## 10. Текущий статус после PR #47 (2026-12-29)
+
+- PR #47 merged в `main` как `80cdfb5163eb974e18783d211d59dd69179f6de4`; добавлен client-only read-only F6 HUD для локально наблюдаемого Item Instance State в main hand.
+- На tested head `2918747d4374af4b00d09ec39b14c9908cd27c64` разработчик подтвердил `clean test`, `runGameTestServer` (12/12 required GameTests) и ручной client HUD smoke: empty hand, item без компонента, Nether Star schema v1 / level 42, F6 toggle. F8/F9/F10 development smoke также проверен.
+- HUD не является authoritative server display или client/server comparison. Результаты PR #47 локальные, до merge; GitHub Actions status/workflow runs на merge commit отсутствуют.
+- Полный актуальный статус и reconciliation после PR #47 отражены в `REPOSITORY_AUDIT_2026-12-29.md` и `VERIFICATION.md`. Исторические разделы этого файла выше не переписываются задним числом.
