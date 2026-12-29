@@ -238,3 +238,8 @@ The PR #37 closes the player inventory/drop-pickup and manual dedicated-server r
 A branch has been prepared from main `49ceac028041eaaf50fb70ac5e994e341c9e50d3` to address the next M0 boundary: a public server-thread-checked player-inventory mutation facade, package-private low-level services, native Data Component network codec registration, detached mutation preparation and rollback read-back exception handling.
 
 The branch is not yet verified. Local JVM/GameTest results and actual client synchronization/late-join smoke remain required. Do not mark the M0 network/server-authority work complete based only on the presence of a StreamCodec.
+
+
+## PR #39 + #40 verification addendum (2026-12-29)
+
+The server-authoritative Item Instance State mutation boundary and live client synchronization smoke are now verified on the stacked PR branches. `clean test` and `runGameTestServer` both passed; all 11 ModuleRPG GameTests passed. A dedicated server and real client confirmed the level-42 component update, slot movement (35 → 34), and same-player reconnect/initial inventory synchronization. This closes the planned single-client inventory sync evidence gap for this prototype. Cross-client observation, shared-container synchronization and modified-client security remain outside the tested scope. PR #39 and #40 remain unmerged until their review/merge sequence is completed.
