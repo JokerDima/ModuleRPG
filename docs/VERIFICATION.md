@@ -1,8 +1,12 @@
-# Текущий статус проверки (2026-12-29; main 590232cdf3199f5868062d31cdd933ad78f60249)
+# Текущий статус проверки (2026-12-29; main 80cdfb5163eb974e18783d211d59dd69179f6de4)
 
-PR #43 — documentation-only audit merge; он не добавлял runtime-код и не запускал новые тесты. Последние подтверждённые runtime checks относятся к PR #42 exact head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: developer-confirmed `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, 12 required GameTests passed. Двухклиентский dedicated-server smoke подтвердил F9 `STALE_STATE` до и после F8 mutation 42→43, F10 `INVALID_MENU_SLOT` и PASSED observer второго клиента в общем vanilla chest.
+PR #47 добавил development-only client F6 HUD. На PR #47 HEAD разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL` и `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; GameTestServer сообщил `12 GAME TESTS COMPLETE` и `All 12 required tests passed`. Проверены пустая рука, iron sword без компонента, Nether Star с component schema v1 / level 42 и F6 show/hide. В runClient smoke F8 применил изменение 42→43, F9 был отклонён с `STALE_STATE`, F10 — как invalid menu action; Test Framework сообщил PASSED для client component receive и observer test case.
 
-Это локальные developer-provided результаты, а не CI. GitHub combined status на merge commit `590232c` не содержит статусов/checks. В рамках полного документационного аудита Gradle-команды не запускались. Не подтверждены malicious packet forgery, creative-mode injection, general anti-cheat, arbitrary third-party container atomicity, crash recovery, backup restore, schema migration и production multiplayer.
+В GameTest логе `Expected GameTest collection failure` — намеренная failure injection в datapack reload lifecycle test; соответствующий тест завершился PASSED. RunClient запуск сам по себе не был полным GameTest прогоном: отдельный `runGameTestServer` завершился успешно со всеми 12 required tests.
+
+Отдельный полноценный ручной two-client dedicated-server shared-chest smoke ранее подтверждён в PR #42. Не следует приписывать новый live two-client session логам PR #47 `runClient`.
+
+Все эти результаты — локальные developer-provided проверки на PR #47 HEAD до merge, а не GitHub Actions CI. На merge commit `80cdfb5163eb974e18783d211d59dd69179f6de4` GitHub status checks и workflow runs отсутствуют; CI pass не заявляется. Не подтверждены forged packet resistance, creative-mode injection, general anti-cheat, arbitrary third-party container atomicity, crash recovery, backup restore, schema migration и production multiplayer.
 
 ## PR #42 — validated development container action and two-client smoke (verified; merged)
 
