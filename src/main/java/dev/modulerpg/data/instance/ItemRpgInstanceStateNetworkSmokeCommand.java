@@ -4,6 +4,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,7 +33,11 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
 
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("modulerpg")
                 .then(Commands.literal("syncprobe")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(
+                                new PermissionCheck.Require(
+                                        new Permission.HasCommandLevel(PermissionLevel.byId(2))
+                                )
+                        ))
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
 
