@@ -522,3 +522,17 @@ A Definition is assigned to a concrete ItemStack. Multiple RPG Item Instances ba
 Numeric generation uses one shared typed mechanism with three per-parameter strategies: CENTERED_RANGE, FIXED_RANGE and RANGE_OFFSET. Generation range, stored stat interval and combat roll range are separate concepts. Generated facts are persisted; a seed is diagnostic/reproducibility metadata, not the sole source of truth.
 
 Full contract: [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). This is a design baseline only. Runtime implementation, schema migration, unknown-schema recovery, modifier ordering and gameplay integration remain pending.
+
+
+## Architecture review addendum — preserve M0 data boundaries (2026-12-30)
+
+The future data-driven RPG stat catalogs do not replace the current M0 data sources and must not be merged into one generic map by assumption.
+
+- Item Definition Catalog describes available declarative definitions and is currently keyed by RPG Definition ID.
+- Item Profile Snapshot is an effective M0 profile keyed by Minecraft Item ID, with world-scoped Item Profile Overrides applied through its existing pipeline.
+- Item Instance State v1 is a separate per-ItemStack component and currently stores only provisional item level.
+- Future generated per-instance facts and effective stat resolution are not implemented.
+
+The current ItemRpgDefinition embeds the minimal ItemRpgProfile (base damage and attack speed). Its future relationship to richer RPG Definition/Stat data must be decided explicitly. Definition → Profile precedence, field-level merge and source precedence remain separate M0 architecture work; PR #54 does not implement them.
+
+Future catalogs should reuse the existing Formula Engine for expressions. Stat Resolver is an orchestration/resolution layer, not a second formula language/runtime. Physical resource layout and precedence for the future catalogs remain open.
