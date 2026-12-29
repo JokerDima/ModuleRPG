@@ -324,7 +324,7 @@
 - Developer confirmed `.\gradlew.bat clean test`: `BUILD SUCCESSFUL` (6 actionable tasks).
 - Developer confirmed `.\gradlew.bat runGameTestServer`: all 13 required GameTests passed.
 - Manual dedicated-server checks passed: startup loaded the world override; changing diamond sword `base_damage` from 12.0 to 15.0 and issuing `/reload` published revision 3 with 15.0; an empty overrides object then published revision 4 and restored base 7.0. Inherited attack speed remained 1.6; iron sword remained 6.0.
-- Malformed-document LKG retention is covered by the passing GameTest. PR #50 remains open/unmerged; no GitHub Actions run/status is present for the current head. These are local results, not CI results.
+- Malformed-document LKG retention is covered by the passing GameTest. At this historical checkpoint PR #50 was still open; no GitHub Actions run/status was present. These are local results, not CI results; the later merge is recorded below.
 
 - Follow-up gate: the recorded Gradle/GameTest runs predate the final `Files.notExists` guard commit `f95a854`; rerun both automated commands on that exact head before merge.
 
