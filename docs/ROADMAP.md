@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** `main` SHA `d464aaa1ee88ecea7c21613b7534c35bda22f250`, PR #42 merged. PR #42 завершил development-only validated client action path для предмета в открытом non-player container и реальный two-client shared-container observer. На проверенном HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e` разработчик подтвердил `clean test` и `runGameTestServer` (12/12 required GameTests); ручной smoke подтвердил F9 stale rejection, F8 mutation 42 → 43, повторный F9 stale rejection, F10 invalid slot rejection и PASSED observer второго клиента. Проверка ограничена узким тестовым действием и общим сундуком; malicious packet forgery, creative injection и общая anti-cheat гарантия не проверялись.
+**Статус main (2026-12-29):** `main` SHA `590232cdf3199f5868062d31cdd933ad78f60249` (PR #43 merged). PR #42 завершил development-only validated client action и two-client shared-container smoke. На проверенном PR #42 HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e` разработчик подтвердил `clean test` и `runGameTestServer` (12/12 required GameTests); ручной smoke подтвердил F9 stale rejection до/после изменения, F8 mutation 42→43, F10 invalid menu slot и PASSED observer второго клиента. GitHub Actions CI не подтверждён. Проверка ограничена opt-in development action и vanilla shared chest; malicious packet forgery, creative injection, general anti-cheat и arbitrary third-party container atomicity не проверялись. Полный аудит — `REPOSITORY_AUDIT_2026-12-29.md`.
 
 ## Принципы планирования
 
