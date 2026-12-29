@@ -61,12 +61,8 @@
 
 ## Текущее состояние
 
-На 2026-12-29 актуальный `main` — merge commit PR #50 `02c7b08f47c5144cab698496f64020b90adec3be`; PR #50 merged. Это первый реализованный вертикальный срез Data Pipeline поверх effective NeoForge Item Data Maps: world-local schema-v1 JSON, startup/reload loading, field inheritance, strict document validation, per-record diagnostics и LKG retention.
+На 2026-12-29 актуальный `main` — merge commit PR #52 `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
 
-На кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` — обе команды завершились BUILD SUCCESSFUL; все 13 required GameTests прошли. Отдельный dedicated-server smoke подтвердил startup override, hot reload значения 12.0 → 15.0 и reversion к base 7.0 через пустой overrides document. Последующие коммиты до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` меняли только документацию. GitHub Actions checks/runs для PR #50 отсутствовали; CI pass не заявляется.
+На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
-PR #50 не реализует Scanner/Classifier, общий multi-source merge, Generated/Review workflow, универсальный Definitions/Profiles/Instances loader, Formula Engine или gameplay integration. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной незакрытой задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md), [AUDIT.md](AUDIT.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).
-
-## Current implementation branch
-
-The next M0 resource-loading slice is tracked on `feature/datapack-item-definition-loader`. See [DATA_PIPELINE.md](DATA_PIPELINE.md) for the Definition catalog contract, [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) for source-level reload API notes, and [TESTING.md](TESTING.md) for the pending local verification gate. This branch is not yet verified or merged.
+Definition catalog не объединён с effective Item Profile snapshot и пока не влияет на gameplay. Общий source precedence/merge, Scanner/Classifier и Formula Engine остаются открытыми. Schema migration/unknown-schema recovery для Item Instance State также остаётся отдельной задачей. См. [ROADMAP.md](ROADMAP.md), [DATA_PIPELINE.md](DATA_PIPELINE.md), [TESTING.md](TESTING.md), [VERIFICATION.md](VERIFICATION.md) и [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md).

@@ -1,3 +1,15 @@
+## 2026-12-29 — PR #52 merged: datapack Item Definition resource loading
+
+- PR #52 merged into `main` as `032041266e3262ab7ffeb60d939afa5e5c56cb47`; local `main` was fast-forwarded to the same commit and the working tree was clean.
+- Added a server-generation-scoped immutable Item Definition catalog loaded from datapack resources at `data/<namespace>/item_definitions/<path>.json`. The loader reuses the existing typed Codec and validator, checks resource ID against semantic Definition ID, validates item references and isolates invalid resources with deterministic diagnostics.
+- Developer-confirmed automated checks on code head `86ee71d`: `clean test` — BUILD SUCCESSFUL; `runGameTestServer` — BUILD SUCCESSFUL; all 13 required M0 GameTests passed. These are regression tests, not dedicated coverage of the new reload listener.
+- Dedicated-server manual smoke: one valid definition loaded at startup and after `/reload`; unknown item reference and malformed JSON were independently isolated while the valid sibling remained; after removing invalid files and reloading, catalog returned to one definition / zero diagnostics.
+- M0 Item Profile snapshot remained separate and unchanged; applying Item Definitions to effective profiles/gameplay is not implemented.
+- No GitHub Actions checks/runs are claimed. This is developer-provided local evidence.
+- Next architectural gate: define Definition → Profile resolution and source precedence before applying definitions or building a general multi-source pipeline.
+
+---
+
 ## 2026-12-29 — PR #48 merged: post-PR #47 documentation reconciliation
 
 - **PR:** https://github.com/JokerDima/ModuleRPG/pull/48; merged into `main` as `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3`.

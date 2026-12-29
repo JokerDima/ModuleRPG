@@ -1,8 +1,7 @@
-# ModuleRPG — полный аудит после PR #43 (исторические срезы PR #40/#42 ниже)
+# ModuleRPG — полный аудит после PR #43 (исторический аудит; актуальное состояние дополнено ниже)
 
-**Дата:** 2026-12-29  
-**Текущая база:** `main`, commit `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43). Историческая база PR #40 и addendum PR #42 сохранены ниже; полный текущий аудит и документационные сверки — `REPOSITORY_AUDIT_2026-12-29.md`.  
-**Область исторического аудита:** GitHub repository/tree, PR history #38–#40, runtime/test source tree, ключевые документы и developer-provided verification evidence. Текущая контрольная точка PR #43 добавлена в разделе 9; подробный аудит — `REPOSITORY_AUDIT_2026-12-29.md`. Это документальный аудит; Gradle-команды в рамках аудита повторно не запускались.
+**Исходная дата:** 2026-12-29  
+**Исходная база:** `main`, commit `590232cdf3199f5868062d31cdd933ad78f60249`. Этот документ сохраняет исторические findings; актуальный статус после PR #52 добавлен в разделе 12. Полный source audit после PR #52 ещё не выполнялся.
 
 ## 1. Итог
 
@@ -182,7 +181,7 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - HUD не является authoritative server display или client/server comparison. Результаты PR #47 локальные, до merge; GitHub Actions status/workflow runs на merge commit отсутствуют.
 - Полный актуальный статус и reconciliation после PR #47 отражены в `REPOSITORY_AUDIT_2026-12-29.md` и `VERIFICATION.md`. Исторические разделы этого файла выше не переписываются задним числом.
 
-## 11. Current status after PR #50 merge (2026-12-29)
+## 11. Current status after PR #50 merge (2026-12-29; superseded by section 12)
 
 - Current `main`: PR #50 merge commit `02c7b08f47c5144cab698496f64020b90adec3be`.
 - PR #50 implements the first world-scoped Item Profile Override slice over effective NeoForge Item Data Maps. It is limited to schema v1, world-local file storage, startup/reload loading, strict document validation, per-record diagnostics, partial-field inheritance and LKG retention.
@@ -198,3 +197,14 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - Formula Engine, combat, loot, progression and gameplay UI: not implemented.
 
 **Next technical priority (proposal, not an approved architecture decision):** continue M0 with a narrow ModuleRPG-owned Item Definition/Profile datapack resource loader and deterministic immutable snapshot, after reviewing existing typed models and exact-version NeoForge resource lifecycle. Keep general Scanner/Classifier and Formula Engine out of scope until the loader, validation and source contracts are stable. Design Item Instance State migration/recovery before any persistent schema expansion.
+
+
+## 12. Post-merge status after PR #52 (2026-12-29)
+
+- Current `main`: PR #52 merge commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`.
+- Added datapack Item Definition loader and separate immutable server-generation-scoped catalog at `data/<namespace>/item_definitions/<path>.json`.
+- Automated local evidence on code head `86ee71d`: `clean test` and `runGameTestServer` succeeded; all 13 required M0 GameTests passed. The new listener has no dedicated GameTest.
+- Dedicated-server smoke verified valid load, reload, malformed JSON and unresolved item-reference isolation, and catalog restoration after invalid resources were removed.
+- Item Definition catalog is not merged into Item Profile snapshots and does not affect gameplay attributes.
+- World-scoped Item Profile Overrides from PR #50 remain a separate, previously verified pipeline.
+- No GitHub Actions CI pass is claimed. Full source audit after PR #52 remains a follow-up; this addendum reconciles known merge/evidence status only.

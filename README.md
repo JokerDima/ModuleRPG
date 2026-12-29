@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-29):** актуальный `main` включает PR #50 (world-scoped Item Profile Overrides), merge commit `02c7b08f47c5144cab698496f64020b90adec3be`. PR #50 добавил schema-v1 override-файл на уровне мира поверх effective NeoForge Item Data Maps: загрузка при старте сервера и после datapack reload, field-level inheritance, строгую валидацию, per-record diagnostics и last-known-good retention при ошибке документа. На проверенном кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL, все 13 required GameTests прошли; dedicated-server smoke подтвердил startup load, изменение 12.0 → 15.0 через `/reload` и возврат к base 7.0 через пустой документ. Последующие изменения до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` были документационными. GitHub Actions checks/runs для PR #50 отсутствовали; CI pass не заявляется. Полный Data Pipeline, Scanner/Classifier, универсальный multi-source merge, Formula Engine и gameplay-системы ещё не реализованы. Item level остаётся provisional и не влияет на gameplay/balance. Полный аудит: [REPOSITORY_AUDIT_2026-12-29.md](docs/REPOSITORY_AUDIT_2026-12-29.md).
+> **Текущее состояние (2026-12-29):** актуальный `main` включает PR #52, merge commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 реализованы world-scoped Item Profile Overrides schema v1 и отдельный server-generation-scoped datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed Codec/validation, immutable catalog и per-resource diagnostics. На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, повторную публикацию через `/reload`, изоляцию malformed JSON и unresolved item reference, а также восстановление чистого каталога после удаления некорректных ресурсов. CI pass не заявляется. Definition catalog пока не применяется к effective Item Profiles или gameplay attributes. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine и RPG gameplay-системы ещё не реализованы.
 
 ## Цель проекта
 
@@ -62,6 +62,7 @@
 - [x] Real-client update, slot-move, same-player reconnect и restart persistence smoke для одного игрока (PR #40).
 - [x] Multi-client shared-container observation и development-only validated client intent/action smoke (PR #42; automated и ручная проверка пройдены).
 - [x] Первый world-scoped Item Profile Overrides vertical slice поверх effective Item Data Maps (PR #50; 13 required GameTests и dedicated-server startup/reload/reversion smoke подтверждены разработчиком).
+- [x] Datapack Item Definition resource loader с отдельным immutable catalog, typed validation и per-resource diagnostics (PR #52; `clean test`, 13 required regression GameTests и dedicated-server startup/reload/invalid-resource smoke подтверждены разработчиком).
 - [ ] Реализация полного data pipeline и Scanner/Classifier.
 - [ ] Реализация Formula Engine и тестового стенда баланса.
 - [ ] Реализация предметов, характеристик, боя, лута и прогрессии.
@@ -79,6 +80,6 @@
 
 ## Текущая работа
 
-PR #50 слит в `main`: world-scoped Item Profile Overrides schema v1 находятся в `<world>/data/modulerpg/item_profile_overrides.json`. Реализованы startup/reload loading, inheritance отсутствующих полей, строгая проверка документа, изоляция некорректных записей, diagnostics и LKG при ошибке документа. Автоматические проверки на кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` и ручной dedicated-server startup/`/reload`/reversion smoke подтверждены разработчиком. CI для PR #50 не запускался или не предоставил checks.
+PR #52 слит в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Datapack Item Definition loader загружает ресурсы из `data/<namespace>/item_definitions/<path>.json` в отдельный immutable catalog. Проверены валидная загрузка, повторная публикация через `/reload`, изоляция malformed JSON и unresolved item reference. Каталог не изменяет M0 Item Profile snapshot и пока не имеет gameplay consumer.
 
-Открыт draft [PR #52](https://github.com/JokerDima/ModuleRPG/pull/52): серверный datapack loader для Item Definitions с отдельным immutable catalog, строгой проверкой resource ID и typed validation. PR ещё не прошёл локальную компиляцию и runtime-проверки; до их завершения он не считается частью `main`. Scanner/Classifier и Formula Engine пока не начинать.
+Следующий технический шаг — определить контракт связи Definition → Profile и field-level resolution с уже существующими Item Data Maps и world overrides. Не объединять эти источники до фиксации precedence/ownership правил.

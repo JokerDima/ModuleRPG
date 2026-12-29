@@ -1,3 +1,13 @@
+## 2026-12-29 — PR #52 merged: datapack Item Definition resource loading
+
+- PR #52 merged into `main` as `032041266e3262ab7ffeb60d939afa5e5c56cb47`.
+- Added server-generation-scoped datapack Item Definition loading from `data/<namespace>/item_definitions/<path>.json`, separate immutable catalog publication, strict resource-ID/definition-ID matching, typed validation, unresolved item-reference diagnostics and per-resource failure isolation.
+- Developer-confirmed `clean test` and `runGameTestServer` succeeded on code head `86ee71d`; all 13 required M0 GameTests passed. Dedicated-server smoke confirmed valid load, `/reload`, malformed/unresolved resource isolation and clean catalog restoration.
+- Definition catalog does not currently feed effective Item Profiles or gameplay attributes.
+- No GitHub Actions CI pass is claimed.
+
+---
+
 ## 2026-12-29 — PR #48 merged: post-PR #47 documentation reconciliation
 
 - PR #48 merged into `main` as `9f984f0583be8b1d03ced9d6d09fb5f66f660cc3`.
@@ -346,7 +356,7 @@
 Earlier PR #50 entries in this changelog are chronological development/verification checkpoints; this merge entry is the final status.
 
 
-## 2026-12-29 — PR #52 implementation started (not yet verified)
+## 2026-12-29 — PR #52 implementation started (historical checkpoint; superseded by merge entry at top)
 
 - Added server datapack Item Definition resource loading on branch `feature/datapack-item-definition-loader`.
 - Added a separate immutable Definition catalog, strict field allowlist, typed Codec decode, resource-ID matching, per-resource diagnostics and unresolved-item validation.

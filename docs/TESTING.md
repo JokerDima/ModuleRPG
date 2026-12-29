@@ -1,9 +1,8 @@
-# Текущий статус проверок (2026-12-29; main 02c7b08f47c5144cab698496f64020b90adec3be)
+# Текущий статус проверок (2026-12-29; main 032041266e3262ab7ffeb60d939afa5e5c56cb47)
 
-Последний runtime/test slice — PR #50, world-scoped Item Profile Overrides schema v1. Разработчик подтвердил на кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86`: `clean test` и `runGameTestServer` — BUILD SUCCESSFUL, все 13 required GameTests прошли. Dedicated-server smoke подтвердил startup load, hot reload через `/reload` (12.0 → 15.0) и reversion к base 7.0 через валидный пустой документ. PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`; дальнейшие изменения до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` были docs-only.
+Последний runtime/test slice — PR #52, datapack Item Definition loader. На кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Это M0 regression suite: отдельного GameTest для нового Item Definition reload listener нет. Dedicated-server smoke подтвердил valid resource load, повторную публикацию через `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. CI pass не заявляется.
 
-GitHub Actions checks/runs отсутствовали; CI pass не заявляется. LKG на malformed JSON проверен GameTest, но не отдельным ручным dedicated-server сценарием. Отдельный процессный restart после редактирования override не зафиксирован. См. ниже PR #50 verification record.
-
+Предыдущий PR #50 evidence остаётся актуальным: 13 required GameTests и dedicated-server startup/reload/reversion smoke для world-scoped Item Profile Overrides. Подробности ниже.
 ## PR #42 — validated development container action and two-client smoke (verified)
 
 - `clean test` — `BUILD SUCCESSFUL`; `runGameTestServer` — `BUILD SUCCESSFUL`; 12 required GameTests passed.
@@ -464,43 +463,23 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 - No GitHub Actions checks/runs were present; no CI result is claimed.
 
 
-## PR #52 — datapack Item Definition loader (automated checks passed; manual smoke pending)
+## PR #52 — datapack Item Definition loader (verified; merged)
 
-Ветка: `feature/datapack-item-definition-loader`, локально проверенный кодовый head `86ee71d`.
+Ветка: `feature/datapack-item-definition-loader`; проверенный кодовый head `86ee71d`, merge commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`.
 
-Разработчик подтвердил:
-- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; исправление resource path устранило 4 падения `ItemDefinitionCatalogLoaderTest`.
-- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; все 13 required GameTests прошли. Это regression coverage прежних M0 механик; отдельного GameTest для нового Item Definition reload listener пока нет.
-- Логи с намеренными LKG failure injections содержат ERROR stack traces, но соответствующие M0 tests завершились PASSED.
+### Automated checks
 
-### Ручной dedicated-server datapack smoke
+- ` .\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- ` .\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; все 13 required GameTests прошли.
+- Это M0 regression suite; отдельного GameTest, который непосредственно проверяет новый retained reload listener, нет.
+- Намеренные LKG failure-injection ERROR traces в существующих M0 тестах ожидаемы; соответствующие tests завершились PASSED.
 
-Gradle run configuration `server` использует game directory `run/network-smoke/server`. Для активного мира `world` физический datapack resource path должен быть:
+### Manual dedicated-server datapack smoke
+
+Проверенный physical resource path:
 
 `run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/item_definitions/weapons/iron_sword.json`
 
-Обрати внимание: между namespace `modulerpg` и `item_definitions` нет дополнительного каталога `modulerpg`. ResourceManager ищет directory `item_definitions`; его resource ID будет `modulerpg:item_definitions/weapons/iron_sword.json`, а semantic Definition ID в JSON — `modulerpg:weapons/iron_sword`.
+Подтверждено: datapack обнаружен; valid resource дал каталог из 1 Definition и 0 diagnostics; `/reload` повторно опубликовал каталог; неизвестная item-ссылка была изолирована при сохранении валидной sibling Definition; malformed JSON был изолирован с diagnostic `definition_resource.invalid_json`; после удаления ошибочных файлов и `/reload` снова опубликован каталог из 1 Definition и 0 diagnostics. M0 Item Profile snapshot остался отдельным и не изменился.
 
-Пример файла:
-
-```json
-{
-  "id": "modulerpg:weapons/iron_sword",
-  "item": "minecraft:iron_sword",
-  "profile": {
-    "base_damage": 7.0,
-    "attack_speed": 1.6
-  }
-}
-```
-
-Создать каталог и файл до запуска dedicated server либо при остановленном сервере. Запустить `server`, затем активировать pack командой `/datapack enable "file/mrpg-definition-smoke"` (если pack не активирован автоматически) и выполнить `/reload`. Проверить строки в `run/network-smoke/server/logs/latest.log`. Каталог пока не имеет gameplay consumer и не пишет значения в HUD.
-
-Последовательность проверок:
-1. Одна валидная запись: лог сообщает `1 definitions and 0 diagnostics` и печатает `modulerpg:weapons/iron_sword -> item=minecraft:iron_sword`.
-2. Добавить второй файл `weapons/iron_sword_heavy.json` с ID `modulerpg:weapons/iron_sword_heavy`, тем же item и другим profile; после `/reload` должны быть две записи.
-3. Добавить соседние отдельные ресурсы с неизвестным item, неизвестным JSON-полем и несовпадающим JSON `id`; валидные записи должны сохраниться, а для ошибочных появиться diagnostics.
-4. Удалить один валидный файл и выполнить `/reload`; соответствующая запись должна исчезнуть. Удалить все файлы и reload — успешный пустой каталог.
-5. (Отдельный pack-priority сценарий) Положить одинаковый resource path в два datapack с разными значениями; после reload должен примениться ресурс из pack с более высоким штатным приоритетом.
-
-Не симулировать полный reload failure простым удалением/повреждением одного definition JSON: listener изолирует ошибки отдельных ресурсов и публикует каталог с diagnostics. Failure/LKG для общего reload — отдельный runtime сценарий, не обязательный для первого smoke. До завершения ручного smoke PR #52 не считать полностью проверенным и не сливать.
+**Не проверено:** отдельный GameTest для listener, конфликтующий resource path/priority в двух datapack, полный неуспешный Minecraft resource reload и LKG между поколениями при таком полном reload. CI не подтверждён.

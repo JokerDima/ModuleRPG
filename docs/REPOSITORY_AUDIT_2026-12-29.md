@@ -203,3 +203,16 @@ git status
 5. Start Formula Engine M1 only after M0 data contracts and loading lifecycle are stable.
 
 This audit addendum is documentation-only. No new build, GameTest or runtime verification was performed during this reconciliation; it records existing developer-provided evidence and the observed GitHub merge state.
+
+
+## 15. Post-merge addendum after PR #52 (2026-12-29)
+
+PR #52 merged into `main` as `032041266e3262ab7ffeb60d939afa5e5c56cb47`. It adds a datapack Item Definition loader and a separate immutable catalog scoped to one retained server-resource generation. Physical resources use `data/<namespace>/item_definitions/<path>.json`; semantic Definition ID is derived from the resource path and must match JSON `id`.
+
+Developer-confirmed local evidence on code head `86ee71d`:
+- `clean test` — BUILD SUCCESSFUL.
+- `runGameTestServer` — BUILD SUCCESSFUL; all 13 required M0 GameTests passed. The new reload listener does not yet have a dedicated GameTest.
+- Dedicated-server startup and `/reload` smoke loaded one valid definition. An unknown item reference and malformed JSON were independently isolated while the valid sibling remained. Removing invalid resources and reloading restored a one-definition, zero-diagnostic catalog.
+- The existing M0 Item Profile snapshot remained separate and unchanged by Definition loading.
+
+This addendum updates merge and evidence status; it is not a full source audit of PR #52. It does not establish cross-generation LKG behavior after a complete resource reload failure, cross-pack priority behavior, or application of Definition data to effective Item Profiles/gameplay. No GitHub Actions CI pass is claimed.
