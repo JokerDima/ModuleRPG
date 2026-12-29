@@ -509,3 +509,16 @@ The tested code head `edba4870137a69e44ac4c8007659dd56bb020a86` is an ancestor o
 `run/network-smoke/server/world/datapacks/mrpg-definition-smoke/data/modulerpg/item_definitions/weapons/iron_sword.json`
 
 На dedicated server datapack был обнаружен; каталог из 1 Definition и 0 diagnostics публиковался при старте и после `/reload`. Неизвестная item-ссылка и malformed JSON независимо изолировались, валидная sibling Definition сохранялась. После удаления ошибочных файлов и `/reload` снова опубликован каталог из 1 Definition и 0 diagnostics. M0 Item Profile snapshot остался отдельным и неизменным.
+
+## Item Instance Identity & Generation Model — agreed design baseline (2026-12-30)
+
+The next M0 contract separates three existing/new responsibilities:
+- Item Definition Catalog: available RPG definitions, keyed by RPG Definition ID.
+- Item Profile Snapshot: effective profile keyed by Minecraft Item ID.
+- Item Instance State: per-ItemStack RPG identity and persisted generated facts.
+
+A Definition is assigned to a concrete ItemStack. Multiple RPG Item Instances based on the same Minecraft Item may reference different Definition IDs. The catalog and profile snapshot must not be collapsed into one store.
+
+Numeric generation uses one shared typed mechanism with three per-parameter strategies: CENTERED_RANGE, FIXED_RANGE and RANGE_OFFSET. Generation range, stored stat interval and combat roll range are separate concepts. Generated facts are persisted; a seed is diagnostic/reproducibility metadata, not the sole source of truth.
+
+Full contract: [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). This is a design baseline only. Runtime implementation, schema migration, unknown-schema recovery, modifier ordering and gameplay integration remain pending.
