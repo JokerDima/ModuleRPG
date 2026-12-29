@@ -108,6 +108,9 @@ public final class ItemProfileOverrideLoader {
             final Identifier itemId;
             try {
                 itemId = Identifier.parse(entry.getKey());
+                if (!itemId.toString().equals(entry.getKey())) {
+                    throw new IllegalArgumentException("Item ID must use its canonical namespaced form");
+                }
             } catch (RuntimeException exception) {
                 diagnostics.add(diagnostic(
                         ItemProfileOverrideDiagnostic.Code.INVALID_ITEM_ID,

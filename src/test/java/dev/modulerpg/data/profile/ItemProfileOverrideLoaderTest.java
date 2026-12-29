@@ -19,9 +19,11 @@ class ItemProfileOverrideLoaderTest {
 
     private static final Identifier DIAMOND_SWORD = Identifier.parse("minecraft:diamond_sword");
     private static final Identifier IRON_SWORD = Identifier.parse("minecraft:iron_sword");
+    private static final Identifier GOLDEN_SWORD = Identifier.parse("minecraft:golden_sword");
     private static final Map<Identifier, ItemRpgProfile> BASE = Map.of(
             DIAMOND_SWORD, new ItemRpgProfile(7.0, 1.6),
-            IRON_SWORD, new ItemRpgProfile(6.0, 1.6)
+            IRON_SWORD, new ItemRpgProfile(6.0, 1.6),
+            GOLDEN_SWORD, new ItemRpgProfile(5.0, 1.6)
     );
 
     @Test
@@ -64,7 +66,8 @@ class ItemProfileOverrideLoaderTest {
                     "minecraft:diamond_sword": { "base_damage": 10.0 },
                     "minecraft:iron_sword": { "base_damage": null },
                     "minecraft:apple": { "base_damage": 3.0 },
-                    "minecraft:stone": { "base_damage": 2.0, "unknown": 1 }
+                    "minecraft:golden_sword": { "base_damage": 2.0, "unknown": 1 },
+                    "not a valid item id": { "base_damage": 1.0 }
                   }
                 }
                 """);
@@ -73,7 +76,7 @@ class ItemProfileOverrideLoaderTest {
 
         assertEquals(new ItemRpgProfile(10.0, 1.6), result.itemProfiles().get(DIAMOND_SWORD));
         assertEquals(BASE.get(IRON_SWORD), result.itemProfiles().get(IRON_SWORD));
-        assertEquals(3, result.diagnostics().size());
+        assertEquals(4, result.diagnostics().size());
         assertTrue(result.diagnostics().stream().anyMatch(d ->
                 d.code() == ItemProfileOverrideDiagnostic.Code.NULL_VALUE
                         && IRON_SWORD.equals(d.itemId())));
@@ -81,6 +84,8 @@ class ItemProfileOverrideLoaderTest {
                 d.code() == ItemProfileOverrideDiagnostic.Code.MISSING_BASE_PROFILE));
         assertTrue(result.diagnostics().stream().anyMatch(d ->
                 d.code() == ItemProfileOverrideDiagnostic.Code.UNKNOWN_FIELD));
+        assertTrue(result.diagnostics().stream().anyMatch(d ->
+                d.code() == ItemProfileOverrideDiagnostic.Code.INVALID_ITEM_ID));
     }
 
     @Test
