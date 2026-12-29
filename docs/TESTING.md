@@ -427,7 +427,7 @@ Manual acceptance after PR #50 was pulled:
 - Malformed-document LKG behavior is covered by GameTest, not a separate manual dedicated-server exercise.
 - A separate stop/restart after editing the override file was not recorded.
 
-## PR #50 — developer-confirmed results (2026-12-29)
+## PR #50 — developer-confirmed results (2026-12-29; pre-merge checkpoint)
 
 Automated:
 - `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`; 6 actionable tasks.
@@ -438,10 +438,10 @@ Manual dedicated-server:
 2. While the server remained running, changing the JSON value to 15.0 and issuing `/reload` published snapshot revision 3 with diamond sword 15.0.
 3. Replacing the document with a valid empty overrides object and issuing `/reload` published revision 4 and restored diamond sword base damage 7.0. Iron sword remained 6.0.
 
-The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. PR #50 remains open/unmerged, and no GitHub Actions run/status is present for its current head.
+The manual run did not separately test malformed JSON or a process restart after editing; malformed-document LKG behavior is covered by GameTest. These are local developer results, not CI. At this checkpoint PR #50 was still open; no GitHub Actions run/status was present for its head. The subsequent merge is recorded in the post-merge section.
 
 
-**Final-head gate:** the results above were collected before the final one-line `Files.notExists` hardening commit `f95a854`. Before merge, rerun both commands below on the current PR head and record their output:
+**Historical final-head gate:** at this checkpoint the results above predated the one-line `Files.notExists` hardening commit `f95a854`. The later final-head rerun is recorded below.
 
 ~~~powershell
 .\gradlew.bat clean test
