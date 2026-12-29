@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Development-only client command for sending validated container action intents. */
-@EventBusSubscriber(modid = ModuleRPG.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ModuleRPG.MODID, value = Dist.CLIENT)
 public final class ItemRpgInstanceStateClientActionCommand {
     private static final String ENABLE_PROPERTY = "modulerpg.enableNetworkSmokeTests";
     private static final int PROBE_LEVEL = 42;
@@ -47,9 +47,8 @@ public final class ItemRpgInstanceStateClientActionCommand {
             ClientPacketDistributor.sendToServer(
                     new ItemRpgInstanceStateContainerActionRequest(999, PROBE_LEVEL)
             );
-            minecraft.player.displayClientMessage(
-                    Component.literal("ModuleRPG: sent an intentionally invalid menu-slot request; inspect the server log."),
-                    false
+            minecraft.gui.getChat().addClientSystemMessage(
+                    Component.literal("ModuleRPG: sent an intentionally invalid menu-slot request; inspect the server log.")
             );
             return 1;
         }
@@ -75,8 +74,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
             minecraft.player.displayClientMessage(
                     Component.literal(stale
                             ? "ModuleRPG: sent an intentionally stale request; the server should reject it."
-                            : "ModuleRPG: sent a container action request; observe this container from the second client."),
-                    false
+                            : "ModuleRPG: sent a container action request; observe this container from the second client.")
             );
             return 1;
         }
@@ -84,8 +82,7 @@ public final class ItemRpgInstanceStateClientActionCommand {
         minecraft.player.displayClientMessage(
                 Component.literal(stale
                         ? "ModuleRPG: no level-43 probe was found in the currently open non-player container."
-                        : "ModuleRPG: no level-42 probe was found in the currently open non-player container."),
-                false
+                        : "ModuleRPG: no level-42 probe was found in the currently open non-player container.")
         );
         return 0;
     }
