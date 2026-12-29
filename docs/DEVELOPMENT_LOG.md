@@ -253,5 +253,5 @@ PR #31 — Item Instance State container serialization lifecycle
 - **Automated checks on the current branch:** `clean test` and `runGameTestServer` both `BUILD SUCCESSFUL`; all 11 ModuleRPG GameTests passed (`All 12 required tests passed` in the framework summary).
 - **Live smoke:** dedicated server `/modulerpg syncprobe` created a level-42 Nether Star in slot 35; client receive test PASSED; after moving the item to slot 34, slot-move test PASSED.
 - **Reconnect:** after disconnect/reconnect with the same player and retained item, both client tests PASSED again.
-- **Evidence boundary:** real network observation is confirmed for one client's own player inventory and reconnect path. A second distinct client, shared-container observation and modified-client packet-forgery resistance remain untested.
-- **Repository state:** PR #39 and PR #40 are still open Draft PRs; no merge is recorded by this entry.
+- **Evidence boundary:** real network observation is confirmed for one client's own player inventory, reconnect path and persistence across a full dedicated-server restart. A second distinct client, shared-container observation and modified-client packet-forgery resistance remain untested.
+- **Repository state:** PR #39 merged into `main` (merge commit `bf9278e6c9cbbc70253b2dee6e8fecf9ed09489a`). PR #40 remains open and is retargeted to `main`.
