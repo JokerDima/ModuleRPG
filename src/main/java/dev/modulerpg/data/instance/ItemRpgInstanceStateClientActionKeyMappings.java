@@ -1,39 +1,31 @@
 package dev.modulerpg.data.instance;
 
-import dev.modulerpg.ModuleRPG;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.modulerpg.ModuleRPG;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import org.lwjgl.glfw.GLFW;
 
 /** Development-only keyboard triggers for container action network smoke tests. */
-@EventBusSubscriber(
-        modid = ModuleRPG.MODID,
-        value = Dist.CLIENT,
-        bus = EventBusSubscriber.Bus.MOD
-)
+@EventBusSubscriber(modid = ModuleRPG.MODID, value = Dist.CLIENT)
 public final class ItemRpgInstanceStateClientActionKeyMappings {
     private static final String ENABLE_PROPERTY = "modulerpg.enableNetworkSmokeTests";
 
     public static final KeyMapping REQUEST_PROBE = new KeyMapping(
             "key.modulerpg.requestprobe",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_F8,
+            InputConstants.KEY_F8,
             KeyMapping.Category.MISC
     );
     public static final KeyMapping REQUEST_STALE_PROBE = new KeyMapping(
             "key.modulerpg.requestprobe_stale",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_F9,
+            InputConstants.KEY_F9,
             KeyMapping.Category.MISC
     );
     public static final KeyMapping REQUEST_INVALID_SLOT_PROBE = new KeyMapping(
             "key.modulerpg.requestprobe_invalid_slot",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_F10,
+            InputConstants.KEY_F10,
             KeyMapping.Category.MISC
     );
 
