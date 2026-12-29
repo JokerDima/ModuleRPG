@@ -6,23 +6,19 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Applies an Item Instance State level change to a container without exposing
- * a detached changed stack to the caller.
+ * Package-private inventory transaction primitive used by the server facade.
  *
- * <p>The operation plans placement on copies before touching live slots. For
- * a multi-item source, the changed one-item stack is placed into a compatible
- * destination stack or an empty slot; the source slot keeps the old-state
- * remainder. For a single-item source, the changed stack replaces its source
- * slot and no destination is required.</p>
- *
- * <p>Callers must invoke this service in the authoritative server context.
- * The container is expected to provide synchronous slot semantics through
- * {@link Container#setItem(int, ItemStack)}.</p>
+ * <p>The transaction plans placement on copies before touching live slots.
+ * It is intended for containers with synchronous, slot-based
+ * {@link Container#setItem(int, ItemStack)} semantics and restorable slot
+ * contents. PlayerInventory and the tested vanilla chest/container paths are
+ * covered; arbitrary third-party Container implementations are not promised
+ * to be fully atomic.</p>
  */
-public final class ItemRpgInstanceStateInventoryTransactionService {
+final class ItemRpgInstanceStateInventoryTransactionService {
     private ItemRpgInstanceStateInventoryTransactionService() {}
 
-    public static ItemRpgInstanceStateInventoryTransactionResult adjustItemLevel(
+    static ItemRpgInstanceStateInventoryTransactionResult adjustItemLevel(
             Container container,
             int sourceSlot,
             int delta
@@ -51,7 +47,7 @@ public final class ItemRpgInstanceStateInventoryTransactionService {
 
         ItemRpgInstanceState previousState = liveSource.get(component);
         ItemRpgInstanceStateMutationResult mutation =
-                ItemRpgInstanceStateMutationService.adjustItemLevel(liveSource.copy(), delta);
+                ItemRpgInstanceStateMutationService.adjustItemLevel(liveSource, delta);
         if (mutation instanceof ItemRpgInstanceStateMutationResult.Rejected rejected) {
             return rejected(switch (rejected.reason()) {
                 case EMPTY_SOURCE -> ItemRpgInstanceStateInventoryTransactionResult.Reason.EMPTY_SOURCE;
@@ -88,8 +84,6 @@ public final class ItemRpgInstanceStateInventoryTransactionService {
         }
 
         try {
-            // Destination first: the live source remains untouched until the
-            // changed item has a confirmed destination.
             if (destinationSlot != sourceSlot) {
                 container.setItem(destinationSlot, destinationAfter.copy());
             }
@@ -121,7 +115,6 @@ public final class ItemRpgInstanceStateInventoryTransactionService {
     }
 
     private static Placement findPlacement(Container container, int sourceSlot, ItemStack changedStack) {
-        // Prefer merging into an existing stack with exactly matching item and components.
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             if (slot == sourceSlot || !container.canPlaceItem(slot, changedStack)) {
                 continue;
@@ -141,7 +134,6 @@ public final class ItemRpgInstanceStateInventoryTransactionService {
             }
         }
 
-        // Otherwise use the first eligible empty slot.
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             if (slot == sourceSlot || !container.getItem(slot).isEmpty()
                     || !container.canPlaceItem(slot, changedStack)) {
@@ -169,7 +161,11 @@ public final class ItemRpgInstanceStateInventoryTransactionService {
             restored = false;
         }
         for (Map.Entry<Integer, ItemStack> entry : before.entrySet()) {
-            if (!sameStack(container.getItem(entry.getKey()), entry.getValue())) {
+            try {
+                if (!sameStack(container.getItem(entry.getKey()), entry.getValue())) {
+                    restored = false;
+                }
+            } catch (RuntimeException rollbackReadFailure) {
                 restored = false;
             }
         }

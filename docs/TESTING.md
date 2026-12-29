@@ -310,3 +310,36 @@ The new GameTests exercise the container transaction boundary above `ItemRpgInst
 - injected source-slot commit failure after destination placement → touched slots are restored and the result reports `COMMIT_FAILED_ROLLED_BACK`.
 
 **Verification is pending** until the developer runs `.gradlew.bat clean test` and `.gradlew.bat runGameTestServer` on the PR branch. These tests do not establish disk-backed world restart persistence or dedicated-server behavior.
+
+
+## PR #39 branch — server authority, network codec and transaction hardening (verification pending)
+
+Expected local commands on `feat/m0-server-authoritative-instance-state-2026-12-29`:
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
+```
+
+New/extended coverage on the branch:
+
+- JVM StreamCodec round trip for schema-v1 Item Instance State and rejection of a non-positive decoded level.
+- Player inventory GameTest now enters through the public server facade, and checks null-player rejection.
+- Mutation GameTest verifies that preparing changed/remainder stacks does not mutate the original source object.
+- Inventory transaction GameTest injects an exception during rollback read-back and expects a typed `ROLLBACK_FAILED` result.
+- Existing placement, capacity, rollback, player drop/pickup and Data Map lifecycle GameTests remain regression coverage.
+
+**Not covered by these commands alone:** actual live server-to-client component synchronization, late-join synchronization, integrated-client rendering, or a fresh dedicated-server client session. Those require a client-capable integration/manual smoke test. No result is claimed until the developer supplies local command output.
+
+
+## PR #39 — automated verification confirmed (2026-12-29)
+
+Developer-provided local results on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- 11 ModuleRPG GameTests PASSED; framework summary: `All 12 required tests passed` (11 ModuleRPG tests plus one Minecraft default test).
+- New StreamCodec round-trip, public player-facade, detached mutation preparation and rollback read-failure tests passed.
+- Existing inventory placement/capacity/rollback, player drop/pickup and Data Map lifecycle tests passed.
+
+The `Expected GameTest collection failure` stack trace is intentional LKG failure injection; its parent Item Profile lifecycle test reports PASSED. Actual live server-to-client component synchronization, late-join synchronization and integrated-client behavior remain unverified; the StreamCodec unit test is not a client/server integration test.

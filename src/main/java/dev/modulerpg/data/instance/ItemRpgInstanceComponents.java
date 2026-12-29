@@ -8,7 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Persistent ItemStack data components owned by ModuleRPG.
+ * Persistent and network-synchronized ItemStack data components owned by ModuleRPG.
  */
 public final class ItemRpgInstanceComponents {
     private static final DeferredRegister.DataComponents COMPONENTS =
@@ -17,7 +17,9 @@ public final class ItemRpgInstanceComponents {
     public static final Supplier<DataComponentType<ItemRpgInstanceState>> ITEM_INSTANCE_STATE =
             COMPONENTS.registerComponentType(
                     "item_instance_state",
-                    builder -> builder.persistent(ItemRpgInstanceState.CODEC)
+                    builder -> builder
+                            .persistent(ItemRpgInstanceState.CODEC)
+                            .networkSynchronized(ItemRpgInstanceState.STREAM_CODEC)
             );
 
     private ItemRpgInstanceComponents() {}

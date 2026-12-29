@@ -1,5 +1,6 @@
 package dev.modulerpg.data.instance;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -11,9 +12,7 @@ import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.GameTest;
 import net.neoforged.testframework.gametest.GameTestPlayer;
 
-/**
- * Exercises Item Instance State through player inventory and item-entity lifecycle paths.
- */
+/** Exercises Item Instance State through server-authoritative player lifecycle paths. */
 final class ItemRpgInstanceStatePlayerLifecycleGameTests {
     private ItemRpgInstanceStatePlayerLifecycleGameTests() {}
 
@@ -22,18 +21,23 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
     @TestHolder(
             value = "m0_item_instance_state_player_inventory_transaction",
             title = "M0 item instance state player inventory transaction",
-            description = "Checks the inventory transaction service against a ticking survival GameTest player inventory.",
+            description = "Checks the public server-authoritative facade against a ticking survival GameTest player inventory.",
             enabledByDefault = true
     )
     static void playerInventoryTransaction(DynamicTest test) {
         test.onGameTest(helper -> {
+            var nullPlayerResult = ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(null, 0, 1);
+            helper.assertTrue(nullPlayerResult instanceof ItemRpgInstanceStateInventoryTransactionResult.Rejected rejected
+                            && rejected.reason() == ItemRpgInstanceStateInventoryTransactionResult.Reason.INVALID_PLAYER,
+                    "A missing player must be rejected before inventory access");
+
             GameTestPlayer player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL)
                     .moveToCentre();
             var inventory = player.getInventory();
             inventory.setItem(0, statefulDiamonds(4, 7));
 
             ItemRpgInstanceStateInventoryTransactionResult result =
-                    ItemRpgInstanceStateInventoryTransactionService.adjustItemLevel(inventory, 0, 2);
+                    ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(player, 0, 2);
 
             helper.assertTrue(result instanceof ItemRpgInstanceStateInventoryTransactionResult.Applied,
                     "Player inventory transaction should apply when a free slot exists");
@@ -57,7 +61,7 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
     @TestHolder(
             value = "m0_item_instance_state_drop_pickup",
             title = "M0 item instance state drop and pickup",
-            description = "Checks that the persistent component survives Player.drop and subsequent vanilla pickup.",
+            description = "Checks that the persistent and network-synchronized component survives Player.drop and vanilla pickup.",
             enabledByDefault = true
     )
     static void dropAndPickup(DynamicTest test) {
@@ -80,8 +84,6 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
                     "Player.drop did not preserve the Item Instance State component"
             );
 
-            // Keep the entity in pickup range. Vanilla's normal pickup delay is
-            // intentionally left intact so the test exercises the real lifecycle.
             dropped.setPos(player.getX(), player.getY(), player.getZ());
 
             helper.startSequence()
@@ -103,10 +105,7 @@ final class ItemRpgInstanceStatePlayerLifecycleGameTests {
         });
     }
 
-    private static ItemStack findStackWithState(
-            GameTestPlayer player,
-            ItemRpgInstanceState expectedState
-    ) {
+    private static ItemStack findStackWithState(GameTestPlayer player, ItemRpgInstanceState expectedState) {
         var inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);

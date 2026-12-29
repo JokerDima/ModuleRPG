@@ -11,28 +11,23 @@ import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.GameTest;
 
-/**
- * Exercises the inventory transaction boundary for Item Instance State mutation.
- */
+/** Exercises inventory placement, capacity and rollback boundaries. */
 final class ItemRpgInstanceStateInventoryTransactionGameTests {
     private ItemRpgInstanceStateInventoryTransactionGameTests() {}
 
     @GameTest
     @EmptyTemplate
-    @TestHolder(
-            value = "m0_item_instance_state_inventory_transaction_placement",
+    @TestHolder(value = "m0_item_instance_state_inventory_transaction_placement",
             title = "M0 item instance state inventory transaction placement",
             description = "Checks source remainder, empty-slot placement, compatible-stack merge and single-item replacement.",
-            enabledByDefault = true
-    )
+            enabledByDefault = true)
     static void placementLifecycle(DynamicTest test) {
         test.onGameTest(helper -> {
             BlockPos chestPos = new BlockPos(1, 1, 1);
             helper.setBlock(chestPos, Blocks.CHEST.defaultBlockState());
             ChestBlockEntity chest = helper.getBlockEntity(chestPos, ChestBlockEntity.class);
 
-            ItemStack source = statefulDiamonds(4, 7);
-            chest.setItem(0, source);
+            chest.setItem(0, statefulDiamonds(4, 7));
             ItemRpgInstanceStateInventoryTransactionResult placed =
                     ItemRpgInstanceStateInventoryTransactionService.adjustItemLevel(chest, 0, 2);
             helper.assertTrue(placed instanceof ItemRpgInstanceStateInventoryTransactionResult.Applied,
@@ -60,8 +55,6 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
             assertStack(helper, chest.getItem(2), 2, 7, "Second source remainder");
             assertStack(helper, chest.getItem(3), 3, 9, "Merged destination stack");
 
-            // A count-one source needs no extra slot and can be changed even
-            // when every other slot is occupied.
             chest.setItem(4, statefulDiamonds(1, 7));
             for (int slot = 5; slot < chest.getContainerSize(); slot++) {
                 chest.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
@@ -84,28 +77,24 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
 
     @GameTest
     @EmptyTemplate
-    @TestHolder(
-            value = "m0_item_instance_state_inventory_transaction_capacity",
+    @TestHolder(value = "m0_item_instance_state_inventory_transaction_capacity",
             title = "M0 item instance state inventory transaction capacity",
             description = "Checks full-inventory rejection and unchanged source/destination stacks.",
-            enabledByDefault = true
-    )
+            enabledByDefault = true)
     static void capacityRejection(DynamicTest test) {
         test.onGameTest(helper -> {
             BlockPos chestPos = new BlockPos(1, 1, 1);
             helper.setBlock(chestPos, Blocks.CHEST.defaultBlockState());
             ChestBlockEntity chest = helper.getBlockEntity(chestPos, ChestBlockEntity.class);
 
-            ItemStack original = statefulDiamonds(4, 7);
-            chest.setItem(0, original);
+            chest.setItem(0, statefulDiamonds(4, 7));
             for (int slot = 1; slot < chest.getContainerSize(); slot++) {
                 chest.setItem(slot, statefulDiamonds(64, 7));
             }
 
             ItemRpgInstanceStateInventoryTransactionResult result =
                     ItemRpgInstanceStateInventoryTransactionService.adjustItemLevel(chest, 0, 1);
-            assertRejected(helper, result,
-                    ItemRpgInstanceStateInventoryTransactionResult.Reason.NO_CAPACITY);
+            assertRejected(helper, result, ItemRpgInstanceStateInventoryTransactionResult.Reason.NO_CAPACITY);
             assertStack(helper, chest.getItem(0), 4, 7, "Source after full-inventory rejection");
             for (int slot = 1; slot < chest.getContainerSize(); slot++) {
                 assertStack(helper, chest.getItem(slot), 64, 7, "Occupied slot after rejection " + slot);
@@ -118,12 +107,10 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
 
     @GameTest
     @EmptyTemplate
-    @TestHolder(
-            value = "m0_item_instance_state_inventory_transaction_rollback",
+    @TestHolder(value = "m0_item_instance_state_inventory_transaction_rollback",
             title = "M0 item instance state inventory transaction rollback",
             description = "Injects a source-slot write failure after destination placement and verifies rollback.",
-            enabledByDefault = true
-    )
+            enabledByDefault = true)
     static void commitRollback(DynamicTest test) {
         test.onGameTest(helper -> {
             FailingSimpleContainer container = new FailingSimpleContainer(3);
@@ -150,6 +137,34 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
         });
     }
 
+    @GameTest
+    @EmptyTemplate
+    @TestHolder(value = "m0_item_instance_state_inventory_transaction_rollback_read_failure",
+            title = "M0 item instance state rollback read failure",
+            description = "A rollback verification read exception is converted into a typed rollback failure.",
+            enabledByDefault = true)
+    static void rollbackReadFailure(DynamicTest test) {
+        test.onGameTest(helper -> {
+            FailingRollbackReadContainer container = new FailingRollbackReadContainer();
+            ItemStack originalSource = statefulDiamonds(4, 7);
+            container.setItem(0, originalSource.copy());
+            container.failNextSourceWrite = true;
+
+            ItemRpgInstanceStateInventoryTransactionResult result =
+                    ItemRpgInstanceStateInventoryTransactionService.adjustItemLevel(container, 0, 2);
+
+            assertRejected(helper, result, ItemRpgInstanceStateInventoryTransactionResult.Reason.ROLLBACK_FAILED);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(container.getItem(0), originalSource)
+                            && container.getItem(0).getCount() == originalSource.getCount(),
+                    "The source slot should still contain its original stack");
+            helper.assertTrue(container.getItem(1).isEmpty(),
+                    "The destination slot should have been restored despite the verification read failure");
+
+            test.pass();
+            helper.succeed();
+        });
+    }
+
     private static ItemStack statefulDiamonds(int count, int level) {
         ItemStack stack = new ItemStack(Items.DIAMOND, count);
         stack.set(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(), ItemRpgInstanceState.atLevel(level));
@@ -158,26 +173,18 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
 
     private static void assertStack(
             net.neoforged.testframework.gametest.ExtendedGameTestHelper helper,
-            ItemStack stack,
-            int expectedCount,
-            int expectedLevel,
-            String context
-    ) {
+            ItemStack stack, int expectedCount, int expectedLevel, String context) {
         helper.assertValueEqual(stack.getCount(), expectedCount, context + ": incorrect count");
         helper.assertTrue(stack.has(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()),
                 context + ": missing Item Instance State component");
-        helper.assertValueEqual(
-                stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).itemLevel(),
-                expectedLevel,
-                context + ": incorrect item level"
-        );
+        helper.assertValueEqual(stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).itemLevel(),
+                expectedLevel, context + ": incorrect item level");
     }
 
     private static void assertRejected(
             net.neoforged.testframework.gametest.ExtendedGameTestHelper helper,
             ItemRpgInstanceStateInventoryTransactionResult result,
-            ItemRpgInstanceStateInventoryTransactionResult.Reason expectedReason
-    ) {
+            ItemRpgInstanceStateInventoryTransactionResult.Reason expectedReason) {
         helper.assertTrue(result instanceof ItemRpgInstanceStateInventoryTransactionResult.Rejected,
                 "Expected transaction rejection: " + expectedReason);
         if (!(result instanceof ItemRpgInstanceStateInventoryTransactionResult.Rejected rejected)) {
@@ -188,18 +195,34 @@ final class ItemRpgInstanceStateInventoryTransactionGameTests {
 
     private static final class FailingSimpleContainer extends SimpleContainer {
         private boolean failNextSourceWrite;
-
-        private FailingSimpleContainer(int size) {
-            super(size);
-        }
-
-        @Override
-        public void setItem(int slot, ItemStack stack) {
+        private FailingSimpleContainer(int size) { super(size); }
+        @Override public void setItem(int slot, ItemStack stack) {
             if (slot == 0 && failNextSourceWrite) {
                 failNextSourceWrite = false;
                 throw new IllegalStateException("Injected source-slot write failure");
             }
             super.setItem(slot, stack);
+        }
+    }
+
+    private static final class FailingRollbackReadContainer extends SimpleContainer {
+        private boolean failNextSourceWrite;
+        private boolean failNextRead;
+        private FailingRollbackReadContainer() { super(3); }
+        @Override public void setItem(int slot, ItemStack stack) {
+            if (slot == 0 && failNextSourceWrite) {
+                failNextSourceWrite = false;
+                failNextRead = true;
+                throw new IllegalStateException("Injected source-slot write failure");
+            }
+            super.setItem(slot, stack);
+        }
+        @Override public ItemStack getItem(int slot) {
+            if (failNextRead) {
+                failNextRead = false;
+                throw new IllegalStateException("Injected rollback read failure");
+            }
+            return super.getItem(slot);
         }
     }
 }
