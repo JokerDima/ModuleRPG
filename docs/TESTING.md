@@ -1,4 +1,4 @@
-# Текущий статус проверок (2026-12-28; main d3ebe070c9b1e2294337ed839b237b072feb7a12)
+# Текущий статус проверок (2026-12-29; main d464aaa1ee88ecea7c21613b7534c35bda22f250)
 
 PR #37 merged. На проверенной ветке PR #37 разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests PASSED, framework: `All 11 required tests passed`. Ручной dedicated-server stop/restart smoke подтвердил сохранение Item Instance State в сундуке и player inventory после повторного открытия того же мира. Подробная матрица и evidence boundaries — в [AUDIT.md](AUDIT.md) и [VERIFICATION.md](VERIFICATION.md).
 
@@ -365,3 +365,21 @@ Additional coverage:
 - Manual smoke checks server update, slot movement, same-player reconnect and persistence after full dedicated-server process restart.
 
 **Coverage boundary:** the real-client smoke covers one player/client. Add a separate two-client/shared-container scenario before claiming multiplayer observer synchronization. Do not treat this as adversarial security or anti-cheat verification.
+
+
+## PR #42 — validated container action and two-client shared-container observer
+
+Automated checks were run by the developer on PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`:
+- `.\\gradlew.bat clean test` — BUILD SUCCESSFUL.
+- `.\\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed.
+- The logged `Expected GameTest collection failure` is intentional LKG failure injection; its parent lifecycle GameTest passed.
+
+Manual dedicated-server test used two real clients connected to the same server, with both clients keeping the same chest open:
+- F9 before F8: server rejected stale expected level with `STALE_STATE`.
+- F8: server applied the action to chest slot 0, level 42 → 43.
+- Observer client: `m0_item_instance_state_second_client_observes_shared_container_action` PASSED.
+- F9 after F8: server rejected stale expected level with `STALE_STATE`.
+- F10: server rejected menu slot 999 with `INVALID_MENU_SLOT`.
+- Client diagnostics confirmed F9/F8/F9/F10 recognition and payload submission.
+
+**Interpretation:** this verifies one narrow development-only server action and vanilla shared-container synchronization to a second client. It is not adversarial packet testing, creative-mode injection testing, a general anti-cheat guarantee, or proof of universal third-party container atomicity. No GitHub Actions check runs were present; these are local developer-run checks.
