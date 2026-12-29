@@ -3,6 +3,7 @@ package dev.modulerpg;
 import com.mojang.logging.LogUtils;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceStateNetworkSmokeCommand;
+import dev.modulerpg.data.instance.ItemRpgInstanceStateNetwork;
 import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import dev.modulerpg.data.profile.ProfileSnapshotLifecycle;
 import net.minecraft.resources.Identifier;
@@ -30,6 +31,7 @@ public class ModuleRPG {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ItemRpgDataMaps::register);
         ItemRpgInstanceComponents.register(modEventBus);
+        modEventBus.addListener(ItemRpgInstanceStateNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStarted);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
