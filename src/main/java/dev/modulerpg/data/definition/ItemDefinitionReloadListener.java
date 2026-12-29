@@ -3,7 +3,6 @@ package dev.modulerpg.data.definition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonIOException;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
@@ -64,7 +63,7 @@ public final class ItemDefinitionReloadListener
                 .forEach(entry -> {
                     try (Reader reader = entry.getValue().openAsReader()) {
                         parsedResources.put(entry.getKey(), JsonParser.parseReader(reader));
-                    } catch (IOException | JsonParseException | JsonIOException | IllegalStateException exception) {
+                    } catch (IOException | JsonParseException | IllegalStateException exception) {
                         diagnostics.add(new ItemDefinitionResourceDiagnostic(
                                 ItemDefinitionResourceDiagnostic.Code.INVALID_JSON,
                                 entry.getKey(),
