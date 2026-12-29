@@ -2,25 +2,25 @@
 
 ## Purpose
 
-This is a manual integration smoke test for the real Minecraft client/server connection. It supplements, but does not replace, the JVM \`StreamCodec\` test and server-side GameTests.
+This is a manual integration smoke test for the real Minecraft client/server connection. It supplements, but does not replace, the JVM `StreamCodec` test and server-side GameTests.
 
 The test uses:
-- the production \`ItemRpgInstanceStateServerService\` facade to mutate a server-owned player inventory stack;
-- the registered \`DataComponentType.networkSynchronized\` codec;
+- the production `ItemRpgInstanceStateServerService` facade to mutate a server-owned player inventory stack;
+- the registered `DataComponentType.networkSynchronized` codec;
 - a client-only NeoForge Test Framework event test that reads the local client's inventory after normal network processing.
 
-A \`GameTestPlayer\` is intentionally not used as evidence of client synchronization. NeoForge's test framework creates it with an \`EmbeddedChannel\`/mock connection, not a real game client.
+A `GameTestPlayer` is intentionally not used as evidence of client synchronization. NeoForge's test framework creates it with an `EmbeddedChannel`/mock connection, not a real game client.
 
 ## Development-only probe command
 
-The command \`/modulerpg syncprobe\` is registered only when the JVM system property
-\`modulerpg.enableNetworkSmokeTests=true\` is present. The Gradle \`client\` and \`server\`
+The command `/modulerpg syncprobe` is registered only when the JVM system property
+`modulerpg.enableNetworkSmokeTests=true` is present. The Gradle `client` and `server`
 run configurations set this property and use separate directories under
-\`run/network-smoke/\`.
+`run/network-smoke/`.
 
 The command requires permission level 2 (operator). It overwrites player inventory slot 35
 (the last slot of the main inventory) with a Nether Star carrying level 41, then invokes
-\`ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(player, 35, 1)\`.
+`ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(player, 35, 1)`.
 The expected server-owned result is level 42.
 
 The command is a development diagnostic only. It is not a gameplay API and is not registered
@@ -30,10 +30,10 @@ in ordinary production launches unless the opt-in system property is explicitly 
 
 Run from the repository root:
 
-\`\`\`powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
-\`\`\`
+```powershell
+..\gradlew.bat clean test
+..\gradlew.bat runGameTestServer
+```
 
 These checks do not replace the real client smoke test below.
 
@@ -45,41 +45,41 @@ Use two PowerShell terminals.
 
 Terminal 1:
 
-\`\`\`powershell
-.\\gradlew.bat runServer
-\`\`\`
+```powershell
+..\gradlew.bat runServer
+```
 
-Wait until the server reports that it is ready. For a local development server, if authentication prevents the dev client from joining, set \`online-mode=false\` in
-\`run/network-smoke/server/server.properties\` and restart the server. Keep this server bound to localhost; do not expose an offline-mode server to the public internet.
+Wait until the server reports that it is ready. For a local development server, if authentication prevents the dev client from joining, set `online-mode=false` in
+`run/network-smoke/server/server.properties` and restart the server. Keep this server bound to localhost; do not expose an offline-mode server to the public internet.
 
 ### 2. Start the client and connect
 
 Terminal 2:
 
-\`\`\`powershell
-.\\gradlew.bat runClient
-\`\`\`
+```powershell
+..\gradlew.bat runClient
+```
 
-Join \`localhost\`. Grant operator permission from the server console:
+Join `localhost`. Grant operator permission from the server console:
 
-\`\`\`text
+```text
 op <your-player-name>
-\`\`\`
+```
 
 The client-only event tests are enabled by default. They observe the actual client-side
-\`LocalPlayer\` inventory on \`ClientTickEvent.Post\`; they do not read the server's inventory.
+`LocalPlayer` inventory on `ClientTickEvent.Post`; they do not read the server's inventory.
 
 ### 3. Verify initial server-to-client update
 
 In the connected client chat, run:
 
-\`\`\`text
+```text
 /modulerpg syncprobe
-\`\`\`
+```
 
 Expected:
 - the server command reports that the probe was created;
-- client test \`m0_item_instance_state_client_receives_server_component\` changes to PASSED;
+- client test `m0_item_instance_state_client_receives_server_component` changes to PASSED;
 - the client has received a Nether Star with Item Instance State level 42 in inventory slot 35.
 
 The test only passes after the local client-side ItemStack contains the expected component value.
@@ -89,7 +89,7 @@ The test only passes after the local client-side ItemStack contains the expected
 Open the inventory and move the probe Nether Star from slot 35 to slot 34.
 
 Expected:
-- client test \`m0_item_instance_state_client_observes_inventory_slot_move\` changes to PASSED only after the local client inventory reports level 42 in slot 34.
+- client test `m0_item_instance_state_client_observes_inventory_slot_move` changes to PASSED only after the local client inventory reports level 42 in slot 34.
 
 This checks that the component remains attached while the server accepts and synchronizes a normal inventory slot move.
 
