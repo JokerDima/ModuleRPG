@@ -1,3 +1,10 @@
+## 2026-12-29 — PR #44 merged and post-merge audit follow-up
+
+- PR #44 merged into `main` at `cc2ffff18619a6e95ce1225dc074f5fed98710ac`.
+- Updated current-main pointers in README and ROADMAP; clarified the audit document's original source-audit base (`590232c`) versus the latest documentation-only merge (`cc2ffff`).
+- Rechecked 19 key files after merge, including docs and Gradle configuration. Historical PR #42/PR #43 references remain as historical records; they are not current-main claims.
+- No runtime code or platform configuration changed; no Gradle tests rerun; no CI success claimed.
+
 ## 2026-12-29 — Full repository audit after PR #43
 
 - Reconcile documentation with `main` `590232cdf3199f5868062d31cdd933ad78f60249`.
