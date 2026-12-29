@@ -45,6 +45,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
         }
+        client2 {
+            client()
+            gameDirectory = project.file('run/network-smoke/client2')
+            programArgument '--username=ModuleRPGSecond'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
+        }
         server {
             server()
             gameDirectory = project.file('run/network-smoke/server')
