@@ -1,8 +1,15 @@
-# Текущий статус проверок (2026-12-29; main d464aaa1ee88ecea7c21613b7534c35bda22f250)
+# Текущий статус проверок (2026-12-29; main 590232cdf3199f5868062d31cdd933ad78f60249)
 
-PR #37 merged. На проверенной ветке PR #37 разработчик подтвердил `.\\gradlew.bat clean test` и `.\\gradlew.bat runGameTestServer` как `BUILD SUCCESSFUL`; все 10 ModuleRPG GameTests PASSED, framework: `All 11 required tests passed`. Ручной dedicated-server stop/restart smoke подтвердил сохранение Item Instance State в сундуке и player inventory после повторного открытия того же мира. Подробная матрица и evidence boundaries — в [AUDIT.md](AUDIT.md) и [VERIFICATION.md](VERIFICATION.md).
+Последний проверенный runtime/test срез — PR #42 exact head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`: developer confirmed `clean test` и `runGameTestServer` как `BUILD SUCCESSFUL`; 12 required GameTests прошли. Ручной two-client smoke проверил F9 stale rejection до/после изменения, F8 level 42→43, F10 invalid menu slot 999 и second-client observer в общем vanilla chest. PR #43 — документационный аудит, runtime/test source не менял.
 
-Это не подтверждает network sync/client projection, runtime server-authority enforcement, schema migration, crash recovery, CI или production multiplayer. В рамках документального аудита после PR #37 тесты повторно не запускались.
+Это developer-provided local evidence, не CI. В рамках аудита на main `590232c` Gradle-команды не повторялись; GitHub Actions CI status не подтверждён. Smoke не покрывает forged payloads, creative injection, general anti-cheat, arbitrary third-party containers, crash recovery или production multiplayer.
+
+## PR #42 — validated development container action and two-client smoke (verified)
+
+- `clean test` — `BUILD SUCCESSFUL`; `runGameTestServer` — `BUILD SUCCESSFUL`; 12 required GameTests passed.
+- F9 stale request rejected before mutation; F8 applied 42→43; F9 rejected stale request after mutation; F10 menu slot 999 rejected as `INVALID_MENU_SLOT`.
+- Second-client observer `m0_item_instance_state_second_client_observes_shared_container_action` PASSED.
+- Tests were run by the developer on PR head `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`; no GitHub Actions checks were present.
 
 ## PR #37 — player inventory, item-entity lifecycle and disk persistence (verified; merged to main)
 
