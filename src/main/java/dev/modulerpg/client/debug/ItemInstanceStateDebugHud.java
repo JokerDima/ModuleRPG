@@ -56,9 +56,9 @@ public final class ItemInstanceStateDebugHud {
 
         int left = 6;
         int top = 6;
-        int width = 230;
+        int width = 320;
         int lineHeight = 11;
-        int height = 58;
+        int height = 70;
         gui.fill(left, top, left + width, top + height, 0xB010141A);
 
         draw(gui, "ModuleRPG / Item State Debug", left + 6, top + 5, 0xFF80D8FF);
