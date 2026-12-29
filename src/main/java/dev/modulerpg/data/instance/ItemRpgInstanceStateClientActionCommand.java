@@ -1,9 +1,7 @@
 package dev.modulerpg.data.instance;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.modulerpg.ModuleRPG;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
