@@ -237,3 +237,19 @@
 ## PR #52 — implementation baseline (pending verification)
 
 The current implementation branch introduces a server-generation-scoped Item Definition catalog loaded from `data/<namespace>/modulerpg/item_definitions/<path>.json`. Its resource-derived Definition ID must equal the JSON `id`; the existing typed Codec and validator are reused. The catalog remains separate from Item Profile snapshots, and multiple Definition IDs may point to one Minecraft item. Invalid individual resources are diagnosed and isolated. This is an implementation baseline pending local compile/runtime review, not a finalized project-wide source-precedence decision.
+
+## DECISION BASELINE — RPG Item Instance Identity & Generation (2026-12-30)
+
+**Статус:** согласованное направление архитектуры; детали сериализованной schema и runtime API остаются открытыми.
+
+1. RPG Definition назначается конкретному ItemStack, а не только Minecraft Item ID. Один Minecraft Item может представлять разные RPG-предметы.
+2. Каждый RPG Item Instance имеет отдельный стабильный Instance ID и Definition ID. Уникальность ID не равна гарантии неповторяющихся характеристик.
+3. Генерация и хранение фактов экземпляра отделены от вычисления Effective Stats.
+4. Для числовых характеристик применяется единый typed generation mechanism с выбираемой на уровне параметра стратегией: CENTERED_RANGE, FIXED_RANGE или RANGE_OFFSET.
+5. Generation range, stored stat interval и combat roll range — разные понятия и не должны смешиваться.
+6. Поддерживаются концептуально multiplicative, flat additive и relative/percentage modifiers; их порядок, домены и caps должны быть определены явно.
+7. Диапазоны редкостей могут пересекаться; редкость не гарантирует превосходство по каждой отдельной базовой характеристике.
+8. Сгенерированные значения сохраняются; Seed/provenance не являются единственным источником истины. Изменение конфигурации/алгоритма не меняет существующие экземпляры автоматически.
+9. До расширения Item Instance State schema v1 обязательны migration и unknown-schema recovery design.
+
+Подробный контракт и ограничения: [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md). Этот baseline не утверждает конкретный баланс, боевые формулы или готовую реализацию.
