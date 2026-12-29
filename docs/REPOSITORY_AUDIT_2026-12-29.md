@@ -1,14 +1,14 @@
 # ModuleRPG — полный аудит репозитория
 
 **Дата:** 2026-12-29  
-**Исходная проверенная база:** `main` / `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43); документационный follow-up PR #44 merged в `cc2ffff18619a6e95ce1225dc074f5fed98710ac`.  
+**Исходная проверенная база:** `main` / `590232cdf3199f5868062d31cdd933ad78f60249` (merge PR #43); документационный follow-up PR #44 merged в `cc2ffff18619a6e95ce1225dc074f5fed98710ac`; PR #45 merged в `6634e18a257a7a0b43571ec5d4718d0e66b6bcce`.  
 **Предыдущая база:** `d464aaa1ee88ecea7c21613b7534c35bda22f250` (merge PR #42).  
 **Область исходного аудита:** GitHub main, история PR #1–#43, merge state, ключевые Java runtime/test-классы M0, Gradle/platform configuration, verification evidence и согласованность документации. PR #44 — документационный follow-up по результатам повторной проверки.  
 **Тип аудита:** read-only source/repository audit + документационные исправления. Runtime код и зависимости не менялись; Gradle-команды в рамках аудита не запускались.
 
 ## 1. Итог
 
-PR #43 слит в `main` на исходной базе `590232c`; затем PR #44 с документационным follow-up слит в `main` как `cc2ffff18619a6e95ce1225dc074f5fed98710ac`. PR #42–#44 отмечены GitHub как merged. Combined GitHub status и workflow runs для `cc2ffff` не содержат результатов — CI success не заявляется. Локальное дерево после merge PR #44 пользователем ещё не подтверждено.
+PR #43 слит в `main` на исходной базе `590232c`; затем PR #44 с документационным follow-up слит в `main` как `cc2ffff18619a6e95ce1225dc074f5fed98710ac`, а PR #45 обновил текущие указатели документации (merge `6634e18a257a7a0b43571ec5d4718d0e66b6bcce`). PR #42–#44 отмечены GitHub как merged. Combined GitHub status и workflow runs для `cc2ffff` не содержат результатов — CI success не заявляется. Локальное дерево после merge PR #44 пользователем ещё не подтверждено.
 
 Главная находка — документационная рассинхронизация после PR #43: несколько верхних статусных блоков всё ещё называли `d464aaa` актуальным main, а `AGENTS.md`, `docs/VERIFICATION.md` и `docs/TESTING.md` сохраняли утверждения до PR #39–#42. Эти статусы синхронизированы; исторические записи не переписывались задним числом.
 
@@ -149,7 +149,15 @@ Developer-provided evidence для PR #42 exact head `8dea2281d163ba51c0d9238f9f
 - GitHub combined status и workflow runs на `cc2ffff` пусты. Gradle tests не запускались, поскольку PR #44 документационный.
 - Рабочее дерево локального клона после merge не проверено: требуется `git pull --ff-only` и `git status` на стороне пользователя.
 
-## 11. После merge
+## 11. Последняя документационная сверка после PR #45
+
+- PR #45 merged successfully at `6634e18a257a7a0b43571ec5d4718d0e66b6bcce`; он изменил только README, ROADMAP, CHANGELOG и этот audit report.
+- README/ROADMAP теперь различают исходный source-audit baseline (`590232c`) и post-merge documentation checkpoint (`cc2ffff`); PR #45 зафиксирован как последующий documentation-only merge.
+- PR #44 и #45 не меняли runtime, Gradle, dependencies или платформенные версии.
+- GitHub status/workflow results на PR #44/#45 отсутствуют; CI success не заявляется.
+- Пользовательский локальный clone после этих merge ещё должен быть fast-forward обновлён и проверен.
+
+## 12. После merge
 
 После слияния PR локально выполнить:
 
