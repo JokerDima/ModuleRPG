@@ -285,8 +285,6 @@ The current implementation branch introduces a server-generation-scoped Item Def
 ### Подтверждённые направления (не runtime)
 
 - **D-089:** Для каждого индивидуализированного RPG Item Instance требуется собственная стабильная identity. Это не определяет автоматически поведение ItemStack count > 1; stack/split/merge/copy lifecycle остаётся открытым и блокирует schema implementation.
-- **D-090:** Stat resolution должна переиспользовать общий Formula Engine. Отдельный Stat Resolver может разрешать Definition/Instance inputs и dependency graph, но не должен создавать второй evaluator/formula language.
-- **D-091:** Изменение баланса имеет два пользовательских scope: только новые генерации или применение к существующим экземплярам. Внутри scope система различает generation-definition changes, formula/rules changes и persisted schema/semantic changes, поскольку способы применения различны.
 - **B-040:** Для процентной conversion рекомендуемый baseline — перераспределять долю source damage в target channel, а не дублировать её. Точный порядок нескольких conversions, caps, cycles, rounding и взаимодействие с mitigation требуют отдельного контракта.
 
 ### Рекомендуемый baseline
@@ -294,6 +292,8 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **B-041:** Для индивидуализированных RPG предметов count 1/non-stackable — простейшая безопасная модель identity; альтернативная per-unit state collection в одном stack возможна, но требует более сложной split/merge реализации. Не выбирать без пользовательского решения.
 - **B-042:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
 - **B-043:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
+- **B-044:** Stat/Definition Resolver должен переиспользовать Formula Engine как единый evaluator; Resolver отвечает за разрешение Definition/Instance inputs и dependency graph, но не создаёт второй formula language/runtime.
+- **B-045:** Два пользовательских rebalance scope (new generations only / existing instances too) технически классифицируются как generation-definition change, formula/rules change или persisted schema/semantic change; для каждого класса выбирается свой механизм применения.
 
 ### Открытые вопросы
 
