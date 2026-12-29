@@ -1,10 +1,8 @@
-# Текущий статус проверок (2026-12-29; main 80cdfb5163eb974e18783d211d59dd69179f6de4)
+# Текущий статус проверок (2026-12-29; main 02c7b08f47c5144cab698496f64020b90adec3be)
 
-Последний runtime/test срез — PR #47 HEAD `2918747d4374af4b00d09ec39b14c9908cd27c64`, merged в `main` как `80cdfb5163eb974e18783d211d59dd69179f6de4`. Разработчик подтвердил `clean test` — `BUILD SUCCESSFUL`; `runGameTestServer` — `BUILD SUCCESSFUL`, 12/12 required GameTests passed. В настоящем клиенте проверены HUD для empty hand, iron sword без компонента и Nether Star schema v1 / level 42, а также F6 toggle. В runClient smoke F8 применил 42→43, F9 получил `STALE_STATE`, F10 был отклонён; Framework сообщил PASSED для client component receive и observer test case.
+Последний runtime/test slice — PR #50, world-scoped Item Profile Overrides schema v1. Разработчик подтвердил на кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86`: `clean test` и `runGameTestServer` — BUILD SUCCESSFUL, все 13 required GameTests прошли. Dedicated-server smoke подтвердил startup load, hot reload через `/reload` (12.0 → 15.0) и reversion к base 7.0 через валидный пустой документ. PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`; дальнейшие изменения до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` были docs-only.
 
-`runClient` не заменяет `runGameTestServer`: в первом логе часть GameTests была Not Processed, затем отдельный GameTestServer прогон прошёл все 12 required tests. `Expected GameTest collection failure` — ожидаемая failure injection для LKG datapack reload test; сам тест PASSED.
-
-Полноценный live two-client shared-chest smoke подтверждён отдельно в PR #42. Результаты PR #47 — локальные developer-provided evidence, не CI. GitHub Actions status/workflow runs на merge commit #47 отсутствуют. Forged payloads, creative injection, general anti-cheat, arbitrary third-party containers, crash recovery, backup restore, schema migration и production multiplayer не подтверждены.
+GitHub Actions checks/runs отсутствовали; CI pass не заявляется. LKG на malformed JSON проверен GameTest, но не отдельным ручным dedicated-server сценарием. Отдельный процессный restart после редактирования override не зафиксирован. См. ниже PR #50 verification record.
 
 ## PR #42 — validated development container action and two-client smoke (verified)
 
@@ -420,16 +418,14 @@ Expected automated coverage:
 - Separate world paths do not share override state.
 - A real GameTest resource reload applies a world override, retains the exact previous snapshot after malformed input, and reverts after file removal.
 
-Manual acceptance after PR #50 is pulled:
+Manual acceptance after PR #50 was pulled:
 
-1. Start a fresh test world and confirm no override file is required.
-2. Create <world>/data/modulerpg/item_profile_overrides.json with a diamond sword base_damage patch.
-3. Run /reload; verify revision advances and the patched value appears while absent fields retain their base values.
-4. Make the JSON malformed and run /reload; verify a diagnostic appears and the previous snapshot remains active.
-5. Remove the override record/file and run /reload; verify the effective Data Map value returns.
-6. Restart the same world and verify the override file is loaded again.
-
-These are planned acceptance checks, not yet reported as passed.
+- Confirmed: world-file override is loaded at dedicated-server startup.
+- Confirmed: editing diamond sword damage from 12.0 to 15.0 and issuing `/reload` publishes the new value without restarting the server.
+- Confirmed: a valid empty overrides document followed by `/reload` restores the effective base value 7.0.
+- Confirmed: absent attack_speed inherits 1.6 and iron sword remains 6.0.
+- Malformed-document LKG behavior is covered by GameTest, not a separate manual dedicated-server exercise.
+- A separate stop/restart after editing the override file was not recorded.
 
 ## PR #50 — developer-confirmed results (2026-12-29)
 
@@ -463,3 +459,12 @@ Developer confirmed on branch `feat/world-item-profile-overrides`, HEAD `edba487
 - The malformed-JSON exception in the LKG scenario is intentional test input; the test subsequently passed and the last-known-good snapshot was retained.
 
 This rerun includes the final `Files.notExists` missing-file guard. Results are developer-provided local evidence, not GitHub Actions CI. The earlier dedicated-server startup/reload/reversion smoke remains separate evidence.
+
+## PR #50 — post-merge verification status
+
+PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final runtime code was tested on `edba4870137a69e44ac4c8007659dd56bb020a86`; the later commits through PR head `5c3385897ddc06093be1a326c8626e2e6db33981` changed documentation only.
+
+- `clean test`: BUILD SUCCESSFUL.
+- `runGameTestServer`: BUILD SUCCESSFUL; all 13 required tests passed, including world override reload/LKG and existing Item Instance State regression coverage.
+- Dedicated-server smoke: startup override loaded; `/reload` hot-updated 12.0 → 15.0; valid empty document restored base 7.0.
+- No GitHub Actions checks/runs were present; no CI result is claimed.
