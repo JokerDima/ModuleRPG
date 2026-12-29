@@ -311,3 +311,8 @@ The current PR branch introduces the first public runtime boundary for player-in
 **Verification pending:** the branch adds a StreamCodec JVM round-trip test and GameTest coverage for the public player facade, detached mutation preparation and rollback read failure. These tests have not yet been run by the developer. A codec round trip is not proof of live server-to-client synchronization; actual client update and late-join behavior remain to be verified with a client-capable run.
 
 **Container boundary:** transaction rollback is best-effort for synchronous slot-based containers with restorable slot contents. It is not a universal atomicity guarantee for arbitrary third-party Container implementations.
+
+
+### PR #39 automated verification addendum (2026-12-29)
+
+Developer reports `.\\gradlew.bat clean test` and `.\\gradlew.bat runGameTestServer` both `BUILD SUCCESSFUL`; all 11 ModuleRPG GameTests passed (framework: `All 12 required tests passed`). This includes StreamCodec round-trip, public player facade, detached mutation preparation and rollback read-failure coverage. Actual live server-to-client component synchronization and late-join behavior remain unverified; codec serialization coverage alone does not establish client projection.
