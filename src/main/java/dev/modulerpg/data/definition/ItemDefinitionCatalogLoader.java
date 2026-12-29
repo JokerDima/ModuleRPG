@@ -4,12 +4,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.resources.Identifier;
 
 /** Pure catalog assembly and semantic validation, independent of ResourceManager and server state. */
@@ -35,22 +34,25 @@ public final class ItemDefinitionCatalogLoader {
                 .sorted(Map.Entry.comparingByKey(java.util.Comparator.comparing(Identifier::toString)))
                 .forEach(entry -> decodeResource(entry.getKey(), entry.getValue(), decodedByResource, diagnostics));
 
-        Map<RpgDefinitionId, List<Map.Entry<Identifier, ItemRpgDefinition>>> byDefinitionId = new HashMap<>();
-        decodedByResource.entrySet().forEach(entry ->
-                byDefinitionId.computeIfAbsent(entry.getValue().id(), ignored -> new ArrayList<>()).add(entry));
+        ValidationResult validation = ItemRpgDefinitionValidator.validate(
+                decodedByResource.values(),
+                definition -> registeredItemIds.contains(definition.value())
+        );
+        Set<RpgDefinitionId> duplicateIds = validation.diagnostics().stream()
+                .filter(diagnostic -> diagnostic.code() == DiagnosticCode.DUPLICATE_DEFINITION_ID)
+                .map(RpgDiagnostic::definitionId)
+                .collect(Collectors.toSet());
 
-        Set<RpgDefinitionId> duplicateIds = new HashSet<>();
-        byDefinitionId.forEach((id, entries) -> {
-            if (entries.size() > 1) {
-                duplicateIds.add(id);
-                entries.forEach(entry -> diagnostics.add(new ItemDefinitionResourceDiagnostic(
+        duplicateIds.forEach(id -> decodedByResource.forEach((resourceId, definition) -> {
+            if (definition.id().equals(id)) {
+                diagnostics.add(new ItemDefinitionResourceDiagnostic(
                         ItemDefinitionResourceDiagnostic.Code.DUPLICATE_DEFINITION_ID,
-                        entry.getKey(),
+                        resourceId,
                         id,
                         "id"
-                )));
+                ));
             }
-        });
+        }));
 
         Map<RpgDefinitionId, ItemRpgDefinition> accepted = new LinkedHashMap<>();
         decodedByResource.forEach((resourceId, definition) -> {
