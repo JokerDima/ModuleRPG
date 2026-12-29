@@ -1,6 +1,6 @@
 # Client Item Instance State Debug HUD
 
-**Status:** development-only prototype, isolated from server and item-state services.
+**Status:** merged in PR #47; development-only diagnostic HUD, isolated from server and item-state services. Verified locally on PR #47 head.
 
 ## Purpose
 
@@ -39,4 +39,13 @@ It uses the existing Item Instance State component and client input/render event
 
 ## Verification status
 
-The source has been added as a prototype. It has not yet been compiled or run against the local development environment. The first verification must include `.\gradlew.bat clean test`, `.\gradlew.bat runGameTestServer`, and a real client check with F6 plus a server-side state change. Record actual results before calling the HUD verified.
+Developer-confirmed on PR #47 head `2918747d4374af4b00d09ec39b14c9908cd27c64` before merge:
+
+- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; 12/12 required GameTests passed.
+- Real client checks: empty hand, iron sword with component absent, Nether Star with component present (schema v1, level 42), and F6 show/hide.
+- RunClient development smoke: F8 applied level 42→43, F9 was rejected as `STALE_STATE`, and F10 invalid menu action was rejected.
+
+The datapack reload test intentionally logs `Expected GameTest collection failure` to verify last-known-good retention; the test itself passed. The runClient test summary also reported PASSED for client component receive and the observer test case, but it should not be described as a new live two-client session. A separate real two-client shared-chest smoke was confirmed in PR #42.
+
+These are local developer-run checks, not CI. GitHub status checks and workflow runs were absent for merge commit `80cdfb5163eb974e18783d211d59dd69179f6de4`.
