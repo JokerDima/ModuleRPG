@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** PR #50 — последний runtime merge, commit `02c7b08f47c5144cab698496f64020b90adec3be`. Он добавил world-scoped Item Profile Overrides schema v1 поверх effective NeoForge Item Data Maps. На проверенном кодовом head `edba4870137a69e44ac4c8007659dd56bb020a86` разработчик подтвердил `clean test`, `runGameTestServer` (13/13 required GameTests) и dedicated-server startup/`/reload`/reversion smoke. Последующие коммиты до PR head `5c3385897ddc06093be1a326c8626e2e6db33981` были docs-only. GitHub Actions checks/runs отсутствовали; CI pass не заявляется. PR #47 F6 HUD и PR #42 server-bound two-client smoke остаются частью main; ограничения их доказательств описаны в аудите.
+**Статус main (2026-12-29):** PR #52 — последний runtime merge, commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 есть world-scoped Item Profile Overrides schema v1 и отдельный server-generation-scoped datapack Item Definition catalog. На кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` (13/13 required GameTests); dedicated-server smoke подтвердил valid resource load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, и чистую повторную публикацию после удаления ошибочных ресурсов. CI pass не заявляется. Definition catalog пока не влияет на effective Item Profiles/gameplay; общий source precedence и merge не реализованы.
 
 ## Принципы планирования
 
@@ -49,6 +49,7 @@
 - [ ] Спроектировать migration/unknown-schema recovery до расширения persistent state schema.
 - [ ] Definitions/profiles/instances.
 - [x] Первый world-scoped Item Profile Overrides slice schema v1 поверх effective Item Data Maps (PR #50 merged; local tests и dedicated-server startup/reload/reversion smoke подтверждены).
+- [x] Отдельный datapack Item Definition loader/catalog с typed validation и изоляцией ошибочных ресурсов (PR #52 merged; local JVM tests, M0 regression GameTests и dedicated-server reload smoke подтверждены).
 - [ ] Общая Generated / Overrides / Review folder layout и workflow за пределами world Item Profile Overrides.
 - [ ] Приоритеты источников и field-level merge.
 - [ ] Загрузчик данных, schema validation и отчёты.
@@ -267,22 +268,10 @@ The server-authoritative Item Instance State mutation boundary and live client s
 **Следующие открытые M0 направления:** schema migration/unknown-schema recovery; полноценный Definitions/Profiles/Instances pipeline, source precedence/merge, loader/validation reports, Registry snapshot и Scanner/Classifier. Перед расширением persistent schema нужно отдельно спроектировать migration/recovery контракт.
 
 
-## Current state after PR #50 merge — 2026-12-29
+## Current state after PR #52 merge — 2026-12-29
 
-PR #50 merged в `main` как `02c7b08f47c5144cab698496f64020b90adec3be`. Реализован и проверен только первый вертикальный срез: world-scoped Item Profile Overrides поверх effective Item Data Maps. Подробные контракты, тестовые evidence и ограничения см. в `DATA_PIPELINE.md`, `TESTING.md` и `VERIFICATION.md`.
+PR #52 merged в `main` как `032041266e3262ab7ffeb60d939afa5e5c56cb47`. Реализованы два независимых data-loading контура: Item Profile Data Maps + world overrides и datapack Item Definition catalog. Второй каталог не сливается с Item Profile snapshot и не меняет игровые атрибуты. Автоматические и ручные evidence перечислены в `TESTING.md` и `VERIFICATION.md`.
 
-**Оставшиеся M0 направления:**
-- Definitions/Profiles/Instances resource loading и registry/snapshot model за пределами текущего Item Data Map + world override пути.
-- Общие source precedence и field-level merge rules для дополнительных источников.
-- Generated/Review storage, diagnostics и явное принятие scanner candidates.
-- Registry snapshot и read-only Scanner/Classifier для предметов, существ и зачарований.
-- Schema migration/unknown-schema recovery contract для persistent Item Instance State до расширения его schema.
+## M0 follow-up after PR #52
 
-**Рекомендуемый следующий технический срез (предложение для согласования, не принятое решение):** узкий datapack resource loader для ModuleRPG-owned Item Definitions/Profiles с exact resource ID rules, строгой typed validation, deterministic diagnostics и immutable per-server snapshot publication. Сначала сверить существующие модели и NeoForge 26.4.1.5-beta resource lifecycle; не вводить общий универсальный framework преждевременно.
-
-Formula Engine M1 начинать только после устойчивых M0 data contracts и проверенного data-loading pipeline.
-
-
-## M0 follow-up — PR #52 implementation branch
-
-A dedicated datapack Item Definition loader is being implemented on `feature/datapack-item-definition-loader`, based on main `0642bbd`. The intended output is an immutable catalog separate from effective Item Profiles. The branch is not yet locally compiled or runtime-verified; do not mark the Data Pipeline complete. Next gate is developer-run `clean test`, `runGameTestServer`, and the datapack reload smoke in [TESTING.md](TESTING.md).
+Следующий срез должен закрыть архитектурный контракт между Definition и Profile: какие поля являются declarative definition, какие дают effective item profile, как разрешаются ссылки, и где будут зафиксированы source precedence и field-level merge. До этого не применять Definition profile к runtime-атрибутам, не вводить общий универсальный loader и не начинать Scanner/Classifier или Formula Engine.
