@@ -32,8 +32,8 @@ import net.neoforged.neoforge.resource.ListenerKey;
  * Loads ModuleRPG-owned item definitions for one server resource generation.
  *
  * <p>The listener instance is retained by that generation's ReloadableServerResources.
- * A failed vanilla resource reload therefore leaves the previously active generation
- * (and its catalog) in place; no process-global last-known-good state is needed.</p>
+ * The candidate is assigned only in apply; no process-global catalog or cross-server
+ * last-known-good store is introduced.</p>
  */
 public final class ItemDefinitionReloadListener
         extends SimplePreparableReloadListener<ItemDefinitionLoadResult> {
@@ -145,5 +145,16 @@ public final class ItemDefinitionReloadListener
             ProfilerFiller profiler
     ) {
         this.result = candidate;
+        dev.modulerpg.ModuleRPG.LOGGER.info(
+                "[ModuleRPG] Published Item Definition catalog with {} definitions and {} diagnostics",
+                candidate.catalog().definitions().size(),
+                candidate.diagnostics().size()
+        );
+        candidate.diagnostics().forEach(diagnostic -> dev.modulerpg.ModuleRPG.LOGGER.warn(
+                "[ModuleRPG] Item Definition diagnostic {} for resource {} at '{}'",
+                diagnostic.code().id(),
+                diagnostic.resourceId(),
+                diagnostic.fieldPath()
+        ));
     }
 }
