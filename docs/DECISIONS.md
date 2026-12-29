@@ -272,10 +272,10 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 ### Открытые вопросы
 
-- **Q-037:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
-- **Q-033:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
-- **Q-034:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
-- **Q-035:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
+- **Q-027:** Как хранить/удалять старые версии правил для режима NEW_GENERATIONS_ONLY и как version pinning сочетается с глобальными исправлениями.
+- **Q-028:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
+- **Q-029:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
+- **Q-030:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
 
 Полный проектный контракт: [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md). Runtime не реализован.
 
@@ -297,8 +297,8 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 ### Открытые вопросы
 
-- **Q-036:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
-- **Q-037:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
+- **Q-031:** Identity lifecycle для stack count > 1, split, merge, clone, creative copy, loot generation и transfer.
+- **Q-032:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
 - **Q-033:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
 - **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
 - **Q-035:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
