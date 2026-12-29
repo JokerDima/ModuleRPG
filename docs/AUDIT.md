@@ -218,3 +218,12 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - GitHub combined status for main HEAD returned no status entries. No Gradle commands or runtime tests were executed as part of this audit; no new verification is claimed.
 - Architecture corrections: reuse Formula Engine (no second evaluator); separate two user-facing rebalance scopes from generation/formula/schema change classes; make per-unit identity vs stack count a blocking lifecycle decision; clarify conversion non-duplication baseline and open ordering/cap/cycle semantics; distinguish localized terms from runtime catalogs; constrain cache context.
 - Detailed findings and next design gates: [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
+
+
+## 14. User-confirmed identity decision D-092 — 2026-12-30
+
+- User confirmed that each individualized RPG Item Instance occupies its own `ItemStack count = 1`.
+- Distinct instances must never stack together, even when all parameters and generated values match; identity is independent of stat equality.
+- Ordinary non-individualized ItemStacks remain stackable.
+- This closes the former per-unit count>1 vs non-stackable design blocker. Runtime schema v1 remains unchanged; no count enforcement or Instance ID implementation is claimed.
+- Move/save/load preserves identity; new generation/intentional clone creates a new ID. Creative, command, loot and third-party mutation enforcement remain design/implementation work.
