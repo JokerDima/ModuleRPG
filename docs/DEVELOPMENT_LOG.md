@@ -301,3 +301,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - **GitHub checks:** no GitHub Actions check runs were present for this commit; automated results above are local developer-provided results, not CI.
 - **Evidence boundary:** this proves the narrow development-only action and vanilla shared-chest observer flow. It does not prove arbitrary modified-client resistance, creative-mode injection protection, universal anti-cheat, or atomicity for arbitrary third-party containers.
 - **Documentation synchronization:** this entry accompanies the documentation audit PR based on the merged `main`.
+
+
+## 2026-12-29 — Client Item Instance State Debug HUD prototype
+
+- Added an isolated client-only overlay in `dev.modulerpg.client.debug.ItemInstanceStateDebugHud`.
+- F6 toggles the overlay; it reads the local player's main-hand ItemStack and displays item registry ID, count, component presence, schema version and item level.
+- The overlay is gated by the existing `modulerpg.enableNetworkSmokeTests=true` JVM property and is read-only: no payload, mutation or server-side code was added.
+- The displayed state is explicitly client-observed, not server-confirmed. Compare it with server logs when checking a server-side mutation.
+- **Verification pending:** no compile, GameTestServer or live-client result is claimed for this prototype yet. See `docs/CLIENT_DEBUG_HUD.md`.

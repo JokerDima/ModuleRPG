@@ -487,3 +487,10 @@ One player's inventory and one real client were observed. This does not verify a
 **What this does not establish:** malicious packet forgery resistance, creative-mode injection protection, a general anti-cheat boundary, universal container transaction atomicity, arbitrary third-party container compatibility, or a production gameplay action API. The smoke path is opt-in via `modulerpg.enableNetworkSmokeTests=true`.
 
 The PR branch was merged only after the above automated and manual evidence was reviewed.
+
+
+## 2026-12-29 — Client Item Instance State Debug HUD prototype
+
+A client-only F6 diagnostic overlay was added in a separate development branch. It reads the local main-hand ItemStack component and displays the item ID, count, component presence, schema version and level. It is gated by the existing `modulerpg.enableNetworkSmokeTests=true` property and does not add a payload or server mutation path.
+
+**Verification status:** pending. No Gradle compile/test, GameTestServer or live-client result is claimed for this change. The HUD shows client-observed state only; compare it with server logs to determine whether a server-side mutation reached the client. See [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md).

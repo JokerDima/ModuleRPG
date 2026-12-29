@@ -296,3 +296,11 @@
 - **PR #40:** opt-in development sync probe and client-only observer tests; developer-confirmed real-client update, slot move, same-player reconnect and persistence across full dedicated-server restart.
 - **Docs audit:** synchronized repository status to main `58e43706d5d1bb004baf1b733d3d4b7f102bba99`.
 - **Next:** validated client intent/action path and two-client/shared-context synchronization smoke.
+
+
+## [Unreleased] — 2026-12-29 — client Item Instance State debug HUD prototype
+
+- Added an opt-in client-only F6 overlay for the main-hand ItemStack's Item Instance State.
+- Displays item ID, count, component presence, schema version and level; it does not mutate state or add network traffic.
+- Uses the existing development JVM property and is isolated in one client debug class for easy removal.
+- Compile and in-game verification are pending.
