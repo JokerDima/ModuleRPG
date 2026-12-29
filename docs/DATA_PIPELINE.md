@@ -1,6 +1,6 @@
 # ModuleRPG — Data Pipeline Architecture
 
-**Статус:** архитектурный baseline M0; готов к проектированию вертикального среза. Не подтверждает реализованный runtime и не замораживает конкретные NeoForge API.
+**Статус:** архитектурный baseline M0; PR #52 реализует первый datapack Definition loader prototype в отдельной ветке, ожидает локальной компиляции и runtime-проверки.
 **Дата:** 2026-12-28
 **Целевая среда:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 **Связанные документы:** [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) — следующий минимальный контракт ID/schema/value/validation/provenance; [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md), [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ENTITY_MODEL.md](ENTITY_MODEL.md), [TESTING.md](TESTING.md), [DECISIONS.md](DECISIONS.md).
