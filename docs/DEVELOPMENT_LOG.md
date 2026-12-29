@@ -1,3 +1,15 @@
+## 2026-12-29 — PR #47 merged: client Item Instance State debug HUD
+
+- **PR:** https://github.com/JokerDima/ModuleRPG/pull/47; merged into `main` as `80cdfb5163eb974e18783d211d59dd69179f6de4`.
+- **Tested head:** `2918747d4374af4b00d09ec39b14c9908cd27c64`.
+- Added an opt-in, client-only, read-only F6 HUD for the main-hand ItemStack's locally observed Item Instance State. It shows item registry ID, count, component presence, schema version and item level; empty hand and absent component are explicit.
+- HUD is gated by `modulerpg.enableNetworkSmokeTests=true`; no payload, server handler, item mutation, persistent data, dependency or platform version was added.
+- Developer confirmed `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`; `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; all 12 required GameTests passed.
+- Manual client checks: empty hand, iron sword with component absent, Nether Star with component present / schema v1 / level 42, and F6 show/hide. RunClient smoke also recorded F8 mutation 42→43, F9 stale-state rejection and F10 invalid-menu rejection.
+- In the runClient test summary, client component receive and shared-container observer cases reported PASSED; this is not described as a new live two-client session. A separate live two-client shared-chest smoke was already confirmed for PR #42.
+- `Expected GameTest collection failure` in datapack reload coverage is intentional LKG failure injection; the parent test passed.
+- GitHub Actions status/workflow runs for merge commit #47 were absent; no CI pass is claimed. Verification evidence was produced locally on the PR head before merge.
+
 ## 2026-12-29 — Full repository audit after PR #43 (main 590232c)
 
 - **Base:** `590232cdf3199f5868062d31cdd933ad78f60249` (PR #43 merge).
