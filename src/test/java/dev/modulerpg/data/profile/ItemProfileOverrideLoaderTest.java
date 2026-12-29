@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -134,6 +135,20 @@ class ItemProfileOverrideLoaderTest {
 
         assertThrows(ItemProfileOverrideDocumentException.class,
                 () -> ItemProfileOverrideLoader.load(file, BASE));
+    }
+
+    @Test
+    void acceptsUtf8BomAtTheStartOfTheDocument() throws IOException {
+        Path file = tempDir.resolve("item_profile_overrides.json");
+        Files.writeString(file, "\uFEFF" + """
+                { "schema_version": 1, "overrides": {
+                  "minecraft:diamond_sword": { "base_damage": 11.0 }
+                } }
+                """, StandardCharsets.UTF_8);
+
+        ItemProfileOverrideLoadResult result = ItemProfileOverrideLoader.load(file, BASE);
+
+        assertEquals(11.0, result.itemProfiles().get(DIAMOND_SWORD).baseDamage());
     }
 
     @Test
