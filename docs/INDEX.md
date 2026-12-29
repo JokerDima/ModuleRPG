@@ -26,6 +26,7 @@
 | [M0_DATA_CONTRACT.md](M0_DATA_CONTRACT.md) | Минимальный следующий контракт M0: registry/definition IDs, schema versioning, typed values, validation, diagnostics и provenance |
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Архитектурный контракт ItemStack RPG state: identity, Data Components, stack lifecycle, versioning и миграции |
 | [CLIENT_SYNC_SMOKE_TEST.md](CLIENT_SYNC_SMOKE_TEST.md) | Ручная проверка реальной client/server передачи Item Instance State и повторного подключения |
+| [CLIENT_DEBUG_HUD.md](CLIENT_DEBUG_HUD.md) | Изолированный client-only HUD для наблюдения Item Instance State на клиенте |
 | [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) | Проверка исходников точной NeoForge 26.4.1.5-beta: reload lifecycle, registries, Data Maps, storage, networking и GameTests |
 | [M0_IMPLEMENTATION_NOTES.md](M0_IMPLEMENTATION_NOTES.md) | Рабочие заметки M0, результаты независимого ревью, риски и вопросы для проверки |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, рекомендуемых baseline и открытых вопросов |
