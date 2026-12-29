@@ -111,6 +111,24 @@ class ItemProfileOverrideLoaderTest {
     }
 
     @Test
+    void attackSpeedMustBeFiniteAndPositiveInAnOverride() throws IOException {
+        Path file = write("""
+                {
+                  "schema_version": 1,
+                  "overrides": {
+                    "minecraft:diamond_sword": { "attack_speed": 0.0 }
+                  }
+                }
+                """);
+
+        ItemProfileOverrideLoadResult result = ItemProfileOverrideLoader.load(file, BASE);
+
+        assertEquals(BASE, result.itemProfiles());
+        assertEquals(ItemProfileOverrideDiagnostic.Code.INVALID_VALUE, result.diagnostics().getFirst().code());
+        assertEquals("attack_speed", result.diagnostics().getFirst().fieldPath());
+    }
+
+    @Test
     void malformedJsonRejectsTheWholeDocument() throws IOException {
         Path file = write("{ \"schema_version\": 1, \"overrides\": {");
 
