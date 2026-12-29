@@ -36,7 +36,7 @@ public final class ItemRpgInstanceStateNetwork {
         if (result instanceof ItemRpgInstanceStateInventoryTransactionResult.Applied applied) {
             ModuleRPG.LOGGER.info(
                     "[ModuleRPG] Container action applied for {}: menuSlot={}, containerSlot={}, level {} -> {}",
-                    player.getGameProfile().name(),
+                    player.getName().getString(),
                     request.menuSlot(),
                     applied.sourceSlot(),
                     applied.previousState().itemLevel(),
