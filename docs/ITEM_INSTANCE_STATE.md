@@ -338,3 +338,12 @@ The current implementation adds:
 A development-only `/modulerpg syncprobe` plus client-only observer tests exercise the actual local client's inventory. Developer-confirmed smoke passed for server update, slot movement, same-player reconnect and full dedicated-server restart persistence.
 
 The current public facade is player-inventory scoped. It is not yet a general client-request/action protocol, universal container mutation API, or anti-cheat boundary. The next stage must validate client intent on the server and add a two-distinct-client observation scenario.
+
+
+## Architecture review addendum — per-unit identity and future schema (2026-12-30)
+
+The current runtime schema v1 remains unchanged and contains only `schema_version` and provisional `item_level`. It has no RPG Definition ID, unique Instance ID, generated stat values, rarity, affixes or generation provenance.
+
+The agreed future direction requires identity per individualized RPG item. A single ItemStack component cannot assign a different identity to each unit when stack count is greater than one. Before schema expansion, the project must decide whether individualized RPG equipment is non-stackable (count 1) or whether a stack can contain a per-unit state collection with explicit split/merge semantics. Move/save/load must preserve identity; intentional clone/new generation must mint a new identity; split/merge must not duplicate or lose IDs.
+
+No schema v2 is specified here. Migration, unknown-schema recovery, invalid-state handling and network codec/client projection compatibility remain prerequisites. See [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) and [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md).
