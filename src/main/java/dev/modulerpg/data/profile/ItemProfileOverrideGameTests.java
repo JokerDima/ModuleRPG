@@ -79,8 +79,9 @@ final class ItemProfileOverrideGameTests {
             } finally {
                 try {
                     Files.deleteIfExists(overrideFile);
-                } catch (IOException exception) {
-                    throw new UncheckedIOException("Could not remove the world override fixture", exception);
+                    server.reloadResources(server.getPackRepository().getSelectedIds()).join();
+                } catch (IOException | RuntimeException exception) {
+                    throw new RuntimeException("Could not restore the world override fixture", exception);
                 }
             }
         });
