@@ -362,3 +362,10 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Added a separate immutable Definition catalog, strict field allowlist, typed Codec decode, resource-ID matching, per-resource diagnostics and unresolved-item validation.
 - Added JVM test coverage for core catalog assembly and validation cases.
 - No Gradle tests, GameTests or manual server reload checks have yet been run on this branch. Draft PR #52 is open; it has not been merged or released.
+
+## 2026-12-30 — Item Instance Identity & Generation Model (design baseline)
+
+- Добавлен архитектурный контракт per-ItemStack Definition/Instance identity.
+- Зафиксирован общий механизм числовой генерации с тремя стратегиями: CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET.
+- Разделены генерация параметров экземпляра, сохранённые интервалы характеристик и возможный боевой random roll.
+- Runtime-реализация не входит в этот документационный срез.
