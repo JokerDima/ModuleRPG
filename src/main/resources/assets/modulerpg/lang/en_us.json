@@ -1,1 +1,6 @@
-{ "modulerpg.title": "ModuleRPG" }
+{
+  "modulerpg.title": "ModuleRPG",
+  "key.modulerpg.requestprobe": "ModuleRPG: Apply container probe (F8)",
+  "key.modulerpg.requestprobe_stale": "ModuleRPG: Send stale probe (F9)",
+  "key.modulerpg.requestprobe_invalid_slot": "ModuleRPG: Send invalid-slot probe (F10)"
+}

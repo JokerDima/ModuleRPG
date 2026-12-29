@@ -27,6 +27,10 @@ public sealed interface ItemRpgInstanceStateInventoryTransactionResult
         COMMIT_FAILED_ROLLED_BACK,
         ROLLBACK_FAILED,
         INVALID_PLAYER,
-        NOT_SERVER_THREAD
+        NOT_SERVER_THREAD,
+        INVALID_MENU,
+        INVALID_MENU_SLOT,
+        PLAYER_INVENTORY_SLOT,
+        STALE_STATE
     }
 }

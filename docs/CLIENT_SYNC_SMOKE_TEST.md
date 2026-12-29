@@ -113,3 +113,59 @@ This proves the reconnect/late-login path for the same player account. It is not
 - This probe does not attempt malicious packet forgery or creative-mode component injection. It does not establish a general anti-cheat boundary against arbitrary modified clients.
 - It does not yet test a second distinct client observing another player's held item or a shared container.
 - **Status:** the documented one-client smoke path, same-player reconnect, and saved-player-inventory persistence across a full dedicated-server restart are verified by developer-provided server/client logs and test statuses. The evidence remains limited to one player's inventory; it does not cover a second distinct client, shared-container observation, modified-client packet forgery, or a general anti-cheat boundary.
+
+## Validated client intent and two-client shared-container smoke (PR #42)
+
+This additional development-only path exercises a real client-to-server custom PLAY payload. The request contains only:
+- the slot index in the sender's currently open menu;
+- the item level the sender observed (optimistic stale-state check).
+
+The server derives the sender from `IPayloadContext.player()`, resolves the current open menu and backing container/slot itself, rejects the player's own inventory slots, checks that the menu is still valid, verifies the current Item Instance State equals the observed level, and computes the next level server-side. The client never sends a player identifier, ItemStack, resulting level, or arbitrary container reference.
+
+The smoke-test input is available only in development runs with `modulerpg.enableNetworkSmokeTests=true`. The registered key mappings are handled from NeoForge's raw `InputEvent.Key` event rather than polling `KeyMapping.consumeClick()` on client ticks. This lets the smoke inputs be recognized while a chest screen is open, without opening chat:
+- **F8** — request level 42 → 43 for the probe in the currently open non-player container;
+- **F9** — deliberately send an out-of-date expected level for a probe currently at level 42 or 43; server must reject with `STALE_STATE`;
+- **F10** — deliberately send menu slot 999; server must reject with `INVALID_MENU_SLOT`.
+
+The bindings can be changed under Options → Controls → Key Binds → Misc. The client log records whether an input was received, whether a matching probe was found, and whether a request was sent. The server writes the action outcome and typed rejection reason to its log. The real client observer test `m0_item_instance_state_second_client_observes_shared_container_action` passes only after that client sees level 43 in a non-player container slot.
+
+The client command equivalents remain available for diagnostics, but commands are not suitable for the success/rejection steps while the chest must remain open because opening chat can close the active container screen.
+
+### Two-client procedure
+
+Use three PowerShell terminals and a local dedicated server.
+
+1. Terminal 1 — start server:
+   ```powershell
+   .\gradlew.bat runServer
+   ```
+2. Terminal 2 — start first client:
+   ```powershell
+   .\gradlew.bat runClient
+   ```
+3. Terminal 3 — start second client with its isolated game directory and distinct offline username:
+   ```powershell
+   .\gradlew.bat runClient2
+   ```
+4. If authentication requires offline mode for this local development test, set `online-mode=false` and `server-ip=127.0.0.1` in `run/network-smoke/server/server.properties`, then restart the server. Do not expose an offline-mode server to a LAN or public network.
+5. Join both clients to `127.0.0.1`. Grant operator permission to the first player from the server console if needed.
+6. In the first client, run `/modulerpg syncprobe`; move the level-42 Nether Star from inventory slot 35 into a chest.
+7. Have both clients open the same chest and remain within its usable range. Confirm the observer test `m0_item_instance_state_second_client_observes_shared_container_action` is enabled on the observing client.
+8. While both clients keep the chest open, press **F8** on the first client. Do not open chat for this action.
+
+Expected success:
+- Client log reports that the F8 request was sent with a menu slot and observed level.
+- Server log reports `Container action applied`, with level 42 → 43.
+- Both clients observe the changed item through the vanilla shared-container synchronization path.
+- The observing client's observer test reports PASSED only after its own local open-container view contains level 43.
+
+### Rejection checks
+
+These can be tested with the chest still open. F9 works with the probe at either level 42 or 43, so it can be run independently of F8.
+
+- Press **F9** on client one. The client log must confirm that a stale request was sent; the server log must report `reason=STALE_STATE`; no mutation transaction is called.
+- Press **F10** on client one. The client log must confirm that the invalid-slot request was sent; the server log must report `reason=INVALID_MENU_SLOT`; no container slot is changed.
+
+If F8 or F9 cannot find a matching probe in the currently open non-player container, the client log explicitly says that no request was sent. This distinguishes a local probe-selection problem from a network or server-handler problem.
+
+These are intentional development diagnostics, not production gameplay commands. This smoke verifies a narrow server-authoritative action boundary and one shared vanilla container. It does not establish general anti-cheat protection, arbitrary third-party container atomicity, or every multiplayer visibility rule.
