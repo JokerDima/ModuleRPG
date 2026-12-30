@@ -442,7 +442,7 @@ PR #31 — Item Instance State container serialization lifecycle
 ## 2026-12-30 — PR #55 merged and main reconciled
 
 - PR #55 `docs: consolidate RPG systems master design` merged successfully.
-- Merge commit / current main HEAD: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
+- Merge commit: `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`; current main HEAD after PR #56: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
 - PR #55 added the cross-system master design and synchronized README, INDEX, SPEC, DECISIONS, ROADMAP, AUDIT, CHANGELOG, and relevant profile-document pointers.
 - Post-merge GitHub verification: PR state closed, `merged=true`, main ref points to the merge SHA. Combined status has zero entries and check-runs count is zero; CI pass is not claimed.
 - No runtime source/build configuration changed in PR #55. No Gradle build, unit tests, GameTests or gameplay smoke were run after merge.
