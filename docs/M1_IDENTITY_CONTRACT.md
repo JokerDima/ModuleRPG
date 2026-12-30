@@ -88,6 +88,19 @@ Confirmed scope: one registry per Minecraft world. Worlds hosted by the same ser
 
 The registry is not intended to duplicate every generated property. The ItemStack remains the carrier of portable instance facts. Registry metadata and persistence mechanism must be chosen after examining exact NeoForge/Minecraft APIs and save lifecycle.
 
+### 4.2.1 Access strategy — agreed design direction, implementation details open
+
+The registry must expose one logical interface to gameplay code and support two access strategies without changing identity/lifecycle rules:
+
+- **Full ACTIVE load:** load all ACTIVE IDs and the minimum validation metadata into an in-memory index when the world becomes available. This is the preferred initial operating mode because single-player/local worlds are the primary project scenario and frequent identity checks should avoid disk I/O.
+- **Partial/lazy access:** keep a bounded in-memory cache/index and resolve non-cached IDs through the persistent store. This remains a supported future mode for large dedicated servers.
+
+The two strategies are alternatives behind the same registry interface, not separate identity systems. RETIRED IDs remain persistent and must be checked when issuing a new ID; they do not need to be loaded wholesale into memory for ordinary ACTIVE-item validation. The implementation must prevent a new UUID from colliding with either state.
+
+This is an agreed architectural direction, not a commitment to implement both modes immediately. The first implementation is expected to use full ACTIVE loading unless target-version measurements or lifecycle constraints show a concrete problem. No arbitrary item-count threshold is defined yet; do not invent one before profiling.
+
+Storage remains undecided. SQLite and Minecraft/NeoForge world-persistent mechanisms such as SavedData are candidates to compare against exact 26.4.1.5-beta lifecycle, dependency packaging, transaction/crash behavior, backup/restore, and expected scale. Separate category files are not selected at this stage.
+
 Retirement policy is not fully settled. Keeping a compact retired-ID tombstone avoids reissuing an ID while a stale copy might remain in an unloaded chunk/container. Whether tombstones can ever be compacted is open. Do not silently delete retired IDs merely because the item is not currently loaded.
 
 ### 4.3 Creation transaction
@@ -180,7 +193,7 @@ Current source audit also found no production Definition assignment or generated
 ## 7. Open design questions (must be resolved before implementation)
 
 1. Which UUIDv7 generator implementation/API is available on Java 25 and allowed by project dependency policy?
-2. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
+2. Which persistent storage backend should own ACTIVE/RETIRED records (compare SQLite with Minecraft/NeoForge SavedData and, if still justified, categorized files)?
 3. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
 4. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
 5. What happens when an item breaks due to vanilla durability?
@@ -188,6 +201,7 @@ Current source audit also found no production Definition assignment or generated
 7. Can retired tombstones ever be compacted, and under what proof?
 8. How are internal defensive ItemStack copies distinguished from intentional gameplay clones?
 9. What exact load events and hooks exist for player inventory, block containers, item entities, entity equipment and third-party containers?
+10. What configuration/measurement criteria, if any, should trigger switching from full ACTIVE loading to partial/lazy access?
 
 ## 8. Acceptance criteria for the design (not implementation)
 
