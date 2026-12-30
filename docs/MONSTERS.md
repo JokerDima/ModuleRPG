@@ -114,3 +114,8 @@ Core поддерживает смешанные атаки с независи�
 - **Быстрый:** усиливает скорость/уклонение, но может снижать защиту.
 
 Свойства не обязаны иметь симметричный бонус и штраф. Их взаимодействия, совместимость и стоимость входят в систему модификаторов и explain trace.
+
+
+## Consolidated cross-system context
+
+For the current cross-system decisions and open questions affecting this document, see [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). This profile document remains authoritative for its detailed local contract; the master document provides shared context and does not imply runtime implementation.

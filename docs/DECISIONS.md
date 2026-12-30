@@ -313,3 +313,50 @@ The current implementation branch introduces a server-generation-scoped Item Def
 | ID | Решение |
 |---|---|
 | D-092 | Индивидуализированный RPG Item Instance всегда занимает отдельный `ItemStack` с `count = 1`. Разные экземпляры никогда не объединяются в один стак, даже если их Definition, generated facts, rarity, affixes и effective stats совпадают. Совпадение характеристик не означает тождество Instance ID. Обычные ItemStack без индивидуальной RPG identity сохраняют обычные правила stackability. Перемещение и save/load сохраняют тот же Instance ID; создание нового экземпляра/намеренного клона создаёт новый ID. Split/merge между индивидуализированными экземплярами не допускаются. |
+
+
+## Consolidated RPG system decisions and open questions — 2026-12-30
+
+### Confirmed directions
+
+| ID | Decision / direction |
+|---|---|
+| D-093 | Item Level, Rarity and Quality are independent axes. Item Level and Rarity may use different per-stat policies; neither should be collapsed into one scalar or assumed to monotonically dominate every stat. Quality remains a separate axis where enabled. |
+| D-094 | Mastery is a hidden item-specific potential/progression direction. Potential and any generated threshold are fixed at Instance creation; identification never rerolls them. Meaningful-use validation and anti-farm rules are required. Ownership/transfer semantics remain open. |
+| D-095 | Identification has a basic and a deep information tier. Both reveal existing facts only and must not mutate or reroll generated state. Basic identification reveals practical item identity and ordinary properties; deep identification reveals hidden properties including Mastery potential/progress where applicable. Knowledge scope/storage remain open. |
+| D-096 | Item Level progression should remain available to eligible items. Initial configurable cap direction is Player Level plus a default allowance of 2 levels; this is not a strict Item Level <= Player Level rule. Exact cap timing and penalty formulas remain open. |
+| D-097 | Echo appearance chance and Echo power retention are separate parameters. Echo is at most one selected residual property/power fragment, not a copy of the complete item. A deliberate ritual path must enforce at most one attempt per source Instance ID. |
+| D-098 | Elemental Interaction is distinct from Elemental Resistance. Light/Dark are conflicting directions, but the scope of exclusivity is unresolved. The proposed Fire/Water/Nature/Air relationship matrix is provisional and must not be treated as final balance. |
+| D-099 | A shared Control Resistance/Tenacity stat may cover multiple control effects, but typed control categories can have different coefficients and rules. High resistance or immunity may be category-specific; blanket immunity to all control is not implied. |
+| D-100 | Affix/suffix synergies are a valid design direction across one item, equipped items and active effects/skills, but must have explicit source counting, compatibility, caps/soft caps and explainability to prevent unbounded scaling. |
+| D-101 | Passive Item Level progression is intended to be predictable and deterministic; Mutagens are the player-choice/experimental path. Mastery and Echo have distinct roles and must not be collapsed into the same upgrade mechanic. |
+| D-102 | Monster modifier generation is a separate subsystem from Item Instance State. It may reuse Core primitives and typed mechanics but requires its own context, compatibility, budget, lifecycle and presentation rules. |
+
+### Recommended baseline
+
+| ID | Baseline |
+|---|---|
+| B-046 | Monster Modifier Budget must account for mechanical impact (CC, summon, healing, immunity, resource drain), not only numeric stat totals. |
+| B-047 | Elemental interactions, control categories and affix synergies should be represented as typed rules with stable namespaced IDs, explicit ordering/stacking and diagnostics, not name-based hardcoded conditionals. |
+| B-048 | Identification should be modeled as a knowledge/projection layer over immutable item facts; player-specific knowledge should not require duplicating or mutating the authoritative generated item payload. The final persistence model remains open. |
+| B-049 | Echo creation and salvage should be modeled as explicit, idempotent item operations with provenance and a durable one-attempt guard keyed by source Instance ID. |
+| B-050 | Monster generation should extend existing Minecraft entity behavior through narrow adapters/events where possible rather than replacing vanilla AI wholesale. |
+
+### Open questions
+
+- **Q-038:** Does Mastery belong to the item, its current owner/character, the original owner, or a hybrid relationship? What happens on trade, transfer, death, clone or ownership change?
+- **Q-039:** Is Identification knowledge personal per player, shared server-wide, or configurable/hybrid? Where is it persisted and how can it be shared?
+- **Q-040:** What exact level cap timing and formula apply to Player Level + configurable allowance? How do requirement deficits combine, and what happens to items generated above the current player cap?
+- **Q-041:** Can Echo arise from natural durability exhaustion, ritual dismantling, or both? How does last-stand/damaged state affect eligibility?
+- **Q-042:** What is the Echo payload/provenance schema, property-selection weighting, minimum usefulness guarantee, failure outcome and retention scaling?
+- **Q-043:** At what scope are Light and Dark mutually exclusive (affix, item, effect source, character build or other)?
+- **Q-044:** What is the final elemental interaction matrix, magnitude, directionality, priority, caps, cycles and ordering relative to resistance/mitigation?
+- **Q-045:** What are the Control Resistance categories, per-category coefficients, duration/strength formula, diminishing returns and boss immunity rules?
+- **Q-046:** How are affix/suffix synergies counted across items/effects/skills, how do duplicates and evolutions interact, and what are the soft/hard caps?
+- **Q-047:** What is the monster modifier taxonomy (Affix/Suffix/Mutation), budget weights for mechanics, count/compatibility exclusions and region/level/role constraints?
+- **Q-048:** What are the exact basic/deep identification recipes, stations, material costs and profession hooks while keeping basic identification accessible?
+- **Q-049:** Which facts can Mutagens change, what costs/risks/failure outcomes apply, and how do Mutagens interact with Potential, Echo, Rarity and existing-item rebalance?
+- **Q-050:** How do Item Level, Rarity and Quality each affect every stat family, effect eligibility, generation budget and downstream formulas without collapsing into a single scalar?
+- **Q-051:** How are natural item destruction, ritual dismantling, guaranteed salvage and Echo-attempt state persisted atomically and recovered after interruption?
+
+Подробная сводка и контекст: [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). Эти записи фиксируют направления, а не окончательные числовые настройки или runtime-реализацию.

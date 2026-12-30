@@ -222,3 +222,8 @@ Preview должен показывать не только новые знач�
 ## 13. Статус реализации
 
 Этот документ — архитектурное направление и проектный контракт. Он не утверждает наличие runtime Stat Resolver, dependency graph, catalogs, cache, Rebalance Change Request processor, migration engine или gameplay formulas. Согласование концепции не заменяет schema/API design, implementation PR и подтверждённые тесты.
+
+
+## Consolidated cross-system context
+
+For the current cross-system decisions and open questions affecting this document, see [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). This profile document remains authoritative for its detailed local contract; the master document provides shared context and does not imply runtime implementation.

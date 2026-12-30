@@ -450,3 +450,17 @@ config/modulerpg/
 Тип/стихия магического компонента, его стоимость и восстановление маны задаются отдельно. Конверсия урона и оплата маны — независимые операции: первая определяет тип и доли урона, вторая — может ли магическая часть быть выполнена. Если сконвертированная доля не прошла проверку маны, она не возвращается в физический урон; остаётся только несконвертированная физическая доля. Элементальные профили могут сочетать высокое сопротивление собственной стихии, конверсию части физических атак в стихийный магический урон, запас маны и регенерацию.
 
 Здоровье не получает скрытого бонуса только от раритета: оно формируется базовым профилем, характеристиками, экипировкой и явными модификаторами. Существа могут специализироваться на уклонении, броне, сопротивлениях, магическом щите, ресурсах или экипировке. Экипировка существа учитывается отдельным источником характеристик. Раритет расширяет допустимое число/сложность аффиксов и суффиксов; они могут быть положительными, отрицательными или смешанными, включая дебафы самому существу.
+
+
+## 2026-12-30 — Consolidated progression and knowledge clarification
+
+The authoritative current direction for Item Level, Rarity, Quality, Mastery, Identification, Echo and related progression is consolidated in [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). This addendum clarifies older draft wording:
+
+- Item Level, Rarity and Quality are independent axes; they must not be collapsed into one scalar. Rarity is not a guaranteed monotonic multiplier for every stat.
+- The initial Item Level cap direction is Player Level plus a configurable allowance (default +2), not merely +2 from the item's original level and not a strict Item Level <= Player Level rule.
+- Mastery is separate from Item Level and has hidden potential fixed at item generation; threshold and ownership scope remain open. Older references to a default ten-step mastery scale are historical draft material, not a finalized threshold.
+- Basic and deep Identification reveal already-generated facts and never reroll or modify them. Knowledge scope/storage remain open.
+- Echo chance and power retention are separate values. Historical rarity percentages are illustrative retention proposals, not Echo appearance chances or final balance.
+- The elemental relationship matrix is provisional; Control Resistance and synergy rules require typed categories and caps.
+
+Where earlier sections of this draft use different shorthand or older numeric examples, this dated clarification and the latest explicit user decision take precedence. No runtime behavior is implied.

@@ -428,3 +428,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - Ordinary non-individualized ItemStacks remain stackable.
 - Updated DECISIONS, Item Instance State, generation model, architecture review, README, Roadmap and audit. The previous count>1 identity blocker is closed.
 - Runtime schema/behavior is unchanged; no code or tests were added/run. Creation, clone and mutation-boundary enforcement remain future implementation requirements.
+
+
+## 2026-12-30 — Consolidated RPG systems design
+
+- Rechecked repository main after PR #54; GitHub confirmed PR #54 was merged at `34794bd3e4752ec776f087fe828640257bb4fd41`.
+- Consolidated available project discussion context and repository architecture into [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md).
+- Recorded independent Item Level/Rarity/Quality axes; hidden Mastery; basic/deep Identification; Item Level progression cap direction; Echo chance vs power retention; provisional elemental interactions; typed Control Resistance; bounded affix/suffix synergies; deterministic passive progression vs Mutagens; and a separate monster modifier generator.
+- Added decision directions D-093—D-102 and open questions Q-038—Q-051; reconciled older SPEC wording where it could be read as conflicting.
+- Documentation only. No runtime code, Gradle build, tests or gameplay smoke were run. No CI result is claimed.
