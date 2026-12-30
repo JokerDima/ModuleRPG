@@ -163,7 +163,7 @@ For an item definition/instance that supports rune sockets, persistent instance 
 - generated socket capacity for this particular instance;
 - which rune, if any, is installed in each occupied socket position.
 
-All sockets are universal and have no socket-specific type, element or specialization. A socket position is placement data, not a restriction on rune eligibility. The generated capacity is not interchangeable with the number of installed runes and must not be rerolled on load. The exact field schema and installation/removal transaction rules remain open.
+All sockets are universal and have no socket-specific type, element or specialization. A socket position is placement data; the slot itself adds no rune-type restriction. The generated capacity is not interchangeable with the number of installed runes and must not be rerolled on load. The exact field schema and installation/removal transaction rules remain open.
 
 This persistence requirement does not define rune-combination effects. Effects triggered by the co-presence or sequence of runes, rune synergies, elemental interaction/amplification matrices and the set system are deferred to separate design stages. M1 must preserve the facts needed for future rules without inventing those rules now.
 
