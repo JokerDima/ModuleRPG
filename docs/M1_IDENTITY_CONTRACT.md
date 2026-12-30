@@ -303,3 +303,10 @@ Use Minecraft's native custom item name/anvil naming capability rather than inve
 ### Explicitly unresolved eligibility boundary
 
 The user-described Unique rarity-transition examples begin at Uncommon. Whether Common items can become Unique at all, and if so whether they can only remain Common or can advance to Uncommon, has not been specified. Do not infer eligibility or a transition table for Common items.
+
+
+## Current instance state and generation provenance
+
+An RPG Item Instance has one current persisted state. Do not create a second immutable copy of the complete item as it existed immediately after generation, and do not maintain a per-item history of previous states or formula results. The current state contains the generated facts that must persist, together with mutable progression and installed modifications.
+
+An original generation-rules identifier/version may be retained as compact diagnostic metadata to help explain the item's origin. It is not used by runtime calculations, restoration, rollback or formula selection; retaining it does not require old formula implementations to remain available. Balance application scope (new generations only vs existing instances too) is selected by the main administrator. World backups before balance changes and restore from those backups are administrator responsibilities, not an item-core feature.
