@@ -74,3 +74,6 @@
 ## Item Update Pipeline
 
 Рабочий дизайн и тестовая матрица находятся в [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md). D-116—D-122 фиксируют пользовательские правила; B-051—B-058 — технические baseline, требующие проверки. Очередь запросов, UUID identity и балансная ревизия пока не реализованы.
+
+
+| [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md) | Уточнённые результаты аудита, provenance исходников и поэтапный план crash-consistency эксперимента |
