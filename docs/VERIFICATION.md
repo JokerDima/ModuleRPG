@@ -641,3 +641,12 @@ Details: [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFEC
 - Exact local generated sources have not yet been inspected; vanilla save-method call graph remains pending.
 
 Details: [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
+
+
+## Save lifecycle audit — evidence provenance correction (2026-12-30)
+
+The complete NeoForge IOUtilities.java source was pasted by the user and directly reviewed. Its atomicWrite writes a temporary sibling file, calls FileChannel.force(true), then attempts ATOMIC_MOVE with REPLACE_EXISTING fallback. The supplied method has no explicit parent-directory fsync and does not provide a multi-file transaction.
+
+The user confirmed successful local extraction of two vanilla source ZIPs, but did not attach the ZIPs. Their contents have therefore not been independently reviewed in this session. Previously stated vanilla method-body details remain provisional pending attachment and line-by-line inspection. See [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
+
+No runtime harness, delayed-write experiment, abrupt process termination test or crash-recovery verification has been run. No persistence backend has been selected. Existing clean restart evidence is not evidence of cross-owner crash consistency.
