@@ -437,3 +437,20 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **Q-072:** Возможности начального сканирования одиночного мира без принудительной загрузки всех чанков.
 
 Полный рабочий контракт и тестовая матрица: [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md). Все пункты выше — дизайн; runtime pipeline не реализован.
+
+
+## Crash consistency — technical design gate (2026-12-30)
+
+**Status:** open technical architecture; no persistence backend selected.
+
+- **CC-01 (open):** Is ItemStack the canonical current-state owner, or may a transactional world database become authoritative?
+- **CC-02 (open):** Does the exact Minecraft 26.4.1 / NeoForge 26.4.1.5-beta save lifecycle expose a usable durability barrier for a SavedData journal + ItemStack receipt?
+- **CC-03 (open):** If no barrier exists, is retained redo/recovery state acceptable, or should SQLite be evaluated as the canonical store?
+- **CC-04 (open):** What receipt/recovery-snapshot retention and compaction policy is safe?
+- **CC-05 (open):** Which operations have external participants (consumed items/resources, entity spawns, third-party storage) and what transaction scope do they require?
+
+**Proposed backend-independent baseline, not frozen:** stable operation ID, per-item monotonic sequence, one in-flight operation per Instance UUID, typed/versioned payload, pure preparation, guarded state replacement, duplicate sequence as no-op and sequence gaps deferred/diagnosed. This sequence is distinct from the global balance revision.
+
+**Analysis:** [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) compares SavedData journal + ItemStack receipt, retained redo journal and a transactional canonical store. It lists crash windows and a deterministic crash-injection matrix.
+
+The exact target-version API audit confirms SavedData dirty marking and server-save scope, but does not prove cross-owner write ordering or a durable barrier. The analysis recommends prototyping the least invasive option first and rejecting it if crash injection cannot prove the guarantee. No runtime code or crash-recovery tests are implemented.
