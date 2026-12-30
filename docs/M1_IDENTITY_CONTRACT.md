@@ -52,6 +52,7 @@ The following are direct user decisions and must be preserved:
 8. Constant polling of every item is not desired. Prefer event-driven checks and checks at meaningful operation boundaries.
 9. Normal orderly shutdown/restart must preserve item identity and state.
 10. A world backup restore is an administrator-controlled rollback boundary. ModuleRPG does not reconcile post-backup events into the restored world. Registry and item data are expected to roll back together as part of the same world backup.
+11. Instance ID uniqueness is scoped to one Minecraft world. Each world has its own registry and identity domain, even when several worlds are hosted by one server. Core does not define cross-world or cross-server item transfer; such transfer may be implemented separately, potentially by another mod.
 
 ## 4. Proposed technical baseline (not yet frozen)
 
@@ -68,13 +69,12 @@ A server-side generator must still handle same-millisecond bursts and clock roll
 
 Open:
 - UUIDv7 library/API availability on Java 25 and project dependency policy;
-- uniqueness scope: one world, one server installation, or another explicitly defined scope;
 - whether generator state must persist across orderly restart (recommended if monotonic ordering is required, though UUID collision resistance does not itself require it);
-- multi-server/world copy semantics.
+- exact semantics when a complete world save is copied or cloned by an administrator (each resulting world is an independent identity domain; cross-world portability is out of scope for Core).
 
 ### 4.2 Registry purpose
 
-Recommended: world-scoped registry in server-owned persistent data, with two logical states:
+Confirmed scope: one registry per Minecraft world. Worlds hosted by the same server remain independent identity domains. Recommended registry states:
 
 - `ACTIVE`: ID is assigned to an existing/known instance; store only metadata required for lifecycle and conflict checks.
 - `RETIRED`: ID has been permanently consumed/destroyed/disassembled; do not issue it again.
@@ -156,6 +156,8 @@ Operations that transform an item into another item must explicitly specify whet
 | Loot generation | Server mints ID at instance creation | Confirmed direction; generation boundary open |
 | Creative/commands/third-party copy | Not guaranteed universally; detect/block where controlled | Scope limitation |
 | Backup restore | Restore item and registry to same backup point; no forward reconciliation | Confirmed user scope |
+| Multiple worlds on one server | Each world uses its own registry and identity domain | Confirmed; no shared cross-world registry |
+| Cross-world/server transfer | Not provided by Core | Confirmed scope boundary; separate integration/mod may define it |
 
 ## 6. Relationship to existing M0
 
@@ -170,8 +172,8 @@ Current source audit also found no production Definition assignment or generated
 
 ## 7. Open design questions (must be resolved before implementation)
 
-1. What is the exact uniqueness scope: per world save, per server installation, or another scope?
-2. Is UUIDv7 accepted, and what exact generator implementation/dependency is allowed?
+1. Is UUIDv7 accepted, and what exact generator implementation/dependency is allowed?
+2. Must generator state persist across orderly restart, or is collision resistance sufficient without strict monotonicity?
 3. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
 4. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
 5. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
