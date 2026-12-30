@@ -58,18 +58,21 @@ The following are direct user decisions and must be preserved:
 
 ### 4.1 ID format and generator
 
-Candidate: UUIDv7 generated exclusively by the logical server.
+**User decision: UUIDv7 is accepted as the Instance ID format.** The logical server is the only authority allowed to generate Instance IDs.
 
 Rationale:
-- globally collision-resistant identifier with time ordering characteristics;
-- no client-supplied IDs;
-- simpler than inventing a timestamp-plus-counter wire format.
+- its timestamp component gives useful time ordering and can help with diagnostics/auditing of instance creation;
+- its random component provides a very large identifier space and makes accidental collisions extraordinarily unlikely;
+- it avoids inventing a custom timestamp-plus-counter identifier format.
 
-A server-side generator must still handle same-millisecond bursts and clock rollback monotonically. A timestamp and sequence can be generator internals, but UUIDv7 itself must not be treated as proof that an item is authentic or unique.
+Security boundary:
+- UUIDv7 is an identifier, not an authenticity proof or anti-copy mechanism. Copying an ItemStack also copies its UUID; the world registry and server-side lifecycle/claim validation must detect conflicting live claimants.
+- The timestamp is useful metadata, not proof of when or where an item was legitimately created. Do not rely on it to prevent forgery or duplication.
+- Do not add a custom persisted counter solely to make UUIDv7 a security mechanism. Any monotonic generator policy is a separate implementation choice.
 
-Open:
-- UUIDv7 library/API availability on Java 25 and project dependency policy;
-- whether generator state must persist across orderly restart (recommended if monotonic ordering is required, though UUID collision resistance does not itself require it);
+Still open:
+- exact UUIDv7 generator implementation/API available on Java 25 and project dependency policy;
+- whether the generator must guarantee monotonic ordering across same-millisecond bursts or clock rollback, and whether any state must persist across orderly restart;
 - exact semantics when a complete world save is copied or cloned by an administrator (each resulting world is an independent identity domain; cross-world portability is out of scope for Core).
 
 ### 4.2 Registry purpose
@@ -172,8 +175,8 @@ Current source audit also found no production Definition assignment or generated
 
 ## 7. Open design questions (must be resolved before implementation)
 
-1. Is UUIDv7 accepted, and what exact generator implementation/dependency is allowed?
-2. Must generator state persist across orderly restart, or is collision resistance sufficient without strict monotonicity?
+1. Which UUIDv7 generator implementation/API is available on Java 25 and allowed by project dependency policy?
+2. Must the generator guarantee monotonic ordering across same-millisecond bursts or clock rollback, and must any generator state persist across orderly restart?
 3. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
 4. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
 5. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
