@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** PR #52 — последний runtime merge, commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 есть world-scoped Item Profile Overrides schema v1 и отдельный server-generation-scoped datapack Item Definition catalog. На кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` (13/13 required GameTests); dedicated-server smoke подтвердил valid resource load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, и чистую повторную публикацию после удаления ошибочных ресурсов. CI pass не заявляется. Definition catalog пока не влияет на effective Item Profiles/gameplay; общий source precedence и merge не реализованы.
+**Статус main (2026-12-30):** PR #55 merged; current main is `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 consolidated the RPG systems design and reconciled project documentation; no runtime source or tests changed. The M0 runtime baseline and evidence remain as recorded in VERIFICATION.md and TESTING.md. GitHub reports no check runs/statuses for the PR #55 merge commit; CI success is not claimed.
 
 ## Принципы планирования
 
@@ -315,7 +315,7 @@ Required design decisions:
 4. Two user-facing rebalance scopes with three technical change classes and old-rule retention for NEW_GENERATIONS_ONLY.
 5. Catalog schema/source precedence and Rebalance Change Request approval/recovery lifecycle.
 
-The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 is a documentation-only architecture review and does not add runtime implementation.
+The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md). The current runtime status remains the PR #52 baseline; PR #54 and PR #55 are documentation-only architecture/design updates and do not add runtime implementation.
 
 
 ### Identity decision closed — D-092 (2026-12-30)
@@ -337,3 +337,10 @@ The next phase remains architecture closure, not broad runtime implementation. P
 7. Complete rebalance request persistence/permissions/preview/approval/recovery.
 
 Do not mark any of these systems implemented based on this documentation update. Runtime work should start only after the relevant contracts are explicitly reviewed and agreed.
+
+
+## Post-merge актуализация — PR #55 (2026-12-30)
+
+PR #55 merged into `main` as `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. The consolidated architecture is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); D-093—D-102, B-046—B-050 and Q-038—Q-051 are recorded in DECISIONS.md. This merge is documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run after the merge; GitHub check runs/statuses are absent. Do not treat the new systems as implemented.
+
+Next step remains design-gate closure in the master design, prioritizing Definition/Profile/Instance and persistence contracts, generation arithmetic/versioning, Mastery/Identification ownership and storage, Echo lifecycle, combat interaction ordering, monster modifier budget, and rebalance approvals/recovery.

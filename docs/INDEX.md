@@ -6,15 +6,15 @@
 
 1. [README](../README.md) — коротко о проекте и текущем статусе.
 2. [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — единая сводная архитектура предметов, прогрессии, Mastery, Identification, Echo, стихий, контроля, синергий, монстров и rebalance.
-2. [AGENTS.md](../AGENTS.md) — рабочие правила для агентов и разработчиков, требования к изменениям и проверкам.
-3. [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — понятный обзор концепции, систем и игрового цикла.
-4. [DECISIONS.md](DECISIONS.md) — что подтверждено, что является baseline, а что ещё открыто.
-5. [SPEC.md](SPEC.md) — сводная функциональная спецификация.
-6. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
-7. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [NEOFORGE_API_VERIFICATION](NEOFORGE_API_VERIFICATION.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md), [TESTING](TESTING.md) или [CLIENT_SYNC_SMOKE_TEST](CLIENT_SYNC_SMOKE_TEST.md).
-8. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-9. [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md) — полный аудит актуального main, риски и следующие шаги.
-10. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — история аудитов, статус и подтверждённые результаты проверок.
+3. [AGENTS.md](../AGENTS.md) — рабочие правила для агентов и разработчиков, требования к изменениям и проверкам.
+4. [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — понятный обзор концепции, систем и игрового цикла.
+5. [DECISIONS.md](DECISIONS.md) — что подтверждено, что является baseline, а что ещё открыто.
+6. [SPEC.md](SPEC.md) — сводная функциональная спецификация.
+7. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
+8. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [NEOFORGE_API_VERIFICATION](NEOFORGE_API_VERIFICATION.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md), [TESTING](TESTING.md) или [CLIENT_SYNC_SMOKE_TEST](CLIENT_SYNC_SMOKE_TEST.md).
+9. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
+10. [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md) — полный аудит актуального main, риски и следующие шаги.
+11. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — история аудитов, статус и подтверждённые результаты проверок.
 
 ## Карта документов
 
@@ -62,7 +62,7 @@
 
 ## Текущее состояние
 
-На 2026-12-30 актуальный `main` — merge commit PR #54 `34794bd3e4752ec776f087fe828640257bb4fd41`. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
+На 2026-12-30 актуальный `main` — merge commit PR #55 `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 добавил консолидированный master design и актуализировал решения/проектные документы; runtime-код не менялся. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
 
 На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
@@ -87,3 +87,11 @@ Definition catalog не объединён с effective Item Profile snapshot и
 ## Консолидированный дизайн
 
 [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — актуальная сводная точка входа для целостного понимания RPG-систем. Она не заменяет профильные контракты и не является доказательством реализации. При изменениях сначала синхронизировать master design, DECISIONS и затронутые профильные документы.
+
+
+## Post-merge актуализация — PR #55
+
+- Текущий main: `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1` (PR #55 merged).
+- Master design: [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md).
+- Новые проектные направления: D-093—D-102; baseline B-046—B-050; открытые вопросы Q-038—Q-051.
+- PR #55 documentation-only; после merge Gradle/tests не запускались. GitHub check runs/statuses отсутствуют; CI pass не заявляется.
