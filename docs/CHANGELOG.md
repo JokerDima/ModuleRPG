@@ -403,7 +403,7 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 
 ## 2026-12-30 — PR #55 merged; post-merge documentation reconciliation
 
-- PR #55 merged into `main` as `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
+- PR #55 merged into `main` as `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`.
 - Consolidated RPG system architecture is now part of main in `docs/RPG_SYSTEMS_MASTER_DESIGN.md`.
 - Updated current-main pointers and verification boundaries in README, INDEX, ROADMAP, AUDIT, DEVELOPMENT_LOG, VERIFICATION and TESTING.
 - Documentation-only. No runtime source/build configuration changed; no Gradle/test/runtime command was run after merge. No CI pass is claimed because GitHub reports zero check runs and zero status entries.
