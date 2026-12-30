@@ -32,7 +32,7 @@ Recommended: persist portable instance facts on the ItemStack using a typed Data
 - Definition ID;
 - generation outcome/facts (exact generated values, selected affixes and other rolled facts);
 - item level/progression facts where required;
-- provenance or generation metadata only where a defined use exists.
+- optional original generation-rules identifier/version for diagnostics only; it must not be a runtime formula selector or a recovery/rollback mechanism.
 
 Do not persist values that are deterministically derived from stable inputs unless cache/version requirements justify it. Do not duplicate vanilla durability.
 
@@ -113,7 +113,7 @@ A restored backup is authoritative. The world is expected to restore:
 - generator state if persisted;
 - any related world-scoped metadata.
 
-ModuleRPG does not retain post-backup history to merge forward into the restored world. If an item created after the backup disappears, it may be generated again through ordinary gameplay. This is accepted within the stated scope.
+ModuleRPG does not retain post-backup history to merge forward into the restored world. If an item created after the backup disappears, it may be generated again through ordinary gameplay. This is accepted within the stated scope. Balance-change backups and world restoration are the administrator's operational responsibility; Core does not provide a separate per-item balance rollback mechanism.
 
 ### Orderly shutdown/restart
 
@@ -155,7 +155,7 @@ An item's state may change repeatedly during play due to generation/build change
 
 Mastery progression mutates the existing instance and preserves its UUID. Filling mastery stages does not itself increase item parameters. Any completion reward is a separate design rule and must not be confused with the progression scale. Its effects must respect the rarity/Unique model documented in the identity contract.
 
-A chronological history of rarity changes, upgrades, ownership or other events is not required for the first implementation. Do not store a full per-item event history in the identity registry. The registry stores identity/lifecycle facts needed for uniqueness and validation; current mutable gameplay state belongs to the ItemStack component. Optional diagnostic/creation metadata may be added only for a concrete need.
+A chronological history of rarity changes, upgrades, ownership or other events is not required for the first implementation. Do not store a full per-item event history in the identity registry. The registry stores identity/lifecycle facts needed for uniqueness and validation; current mutable gameplay state belongs to the ItemStack component. Optional diagnostic/creation metadata may be added only for a concrete need. An original generation-rules identifier/version, if retained, is diagnostic only; Core does not keep a second immutable generation snapshot, per-item formula history or item-level rollback data.
 
 ## 3.5 Rarity and Unique state persistence considerations
 
