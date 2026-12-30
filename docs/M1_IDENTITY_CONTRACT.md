@@ -276,10 +276,10 @@ The ordinary rarity outcome must be considered when determining its budget and r
 | Mythic | Purple | User-provided mapping |
 | Legendary | Gold/yellow | User-provided mapping |
 | Unique status | Red | Additional status color; exact UI composition with base rarity color is open |
-| Magical / Enchanted | Does not change ordinary rarity color | Mana-consuming item category with a separate word pool; compatibility with Unique remains open |
+| Magical / Enchanted | Does not change ordinary rarity color | Mana-consuming item category with a separate word pool; compatible with Unique, which requires ordinary rarity Rare or higher |
 | Runic | Not decided | Separate rarity/development category; color has not been confirmed |
 
-Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical/Enchanted and Runic are now distinguished as separate item classifications: Runic is explicitly incompatible with Magical and Unique; Magical/Enchanted compatibility with Unique remains open. The exact relationship between the Magical category and the ordinary rarity ladder, and the Runic display color, remain open.
+Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical/Enchanted and Runic are now distinguished as separate item classifications: Runic is explicitly incompatible with Magical and Unique and does not receive Mastery; Magical/Enchanted is compatible with Unique, which requires ordinary rarity Rare or higher. The exact relationship between the Magical category and the ordinary rarity ladder, and the Runic display color, remain open.
 
 ## 4.9 Item categories, word pools and rune sockets
 
@@ -287,10 +287,10 @@ The following distinctions are confirmed:
 
 - Ordinary rarity ladder: Common, Uncommon, Rare, Mythic, Legendary.
 - Ordinary-rarity items use the ordinary affix/suffix word category.
-- Magical/Enchanted items use a separate affix/suffix word category. Using the magical properties of such an item consumes mana in addition to stamina and any other applicable resources. Whether Magical and Unique may coexist is still open; do not infer compatibility from the Runic exclusion.
+- Magical/Enchanted items use a separate affix/suffix word category. Using the magical properties of such an item consumes mana in addition to stamina and any other applicable resources. Magical and Unique may coexist; Unique eligibility begins at ordinary rarity Rare or higher.
 - Runic is a separate rarity/development category. A Runic item receives no ordinary affixes/suffixes, cannot be Magical, and cannot be Unique. Its progression is through runes and rune sockets.
 - Ordinary non-Runic items generally have no more than two rune sockets. Runic items have a configurable generated socket count, default range 3..7. The count is a category-internal value/rarity signal; it is not the number of runes already installed.
-- Exact slot generation/availability, rune installation/removal rules, and whether Runic items can have Mastery remain open unless separately confirmed.
+- Exact slot generation/availability, rune installation/removal rules, and Runic items do not receive Mastery. Their separate progression branch is determined by starting values, item level and installed runes.
 
 ## 4.10 User-named items
 
