@@ -25,7 +25,7 @@ The M0 Item Instance State prototype has no Instance ID and still has legacy tes
 
 - The registry is an identity/lifecycle authority, not a full item event-history database.
 - One current RPG state belongs to the ItemStack component; it contains persistent generated facts and mutable progression. No second immutable generation snapshot or per-item change history is required. An original generation-rules identifier/version may be kept for diagnostics only.
-- Mastery is optional and is expected to involve deliberate, resource-costly discovery/unlocking; exact mechanics remain open.
+- Mastery is optional and, when present, is generated for the item instance at creation and persisted with its total stage count and progress. It is not created/unlocked by a recipe or identification scroll. The deep identification scroll only reveals whether it exists and its current threshold/progress; meaningful-use progression rules and any completion reward remain separate design questions.
 - Ordinary rarity and Unique are separate dimensions. Unique adds benefits on top of ordinary rarity; transition constraints and proposed colors are recorded in the identity contract.
 - Native Minecraft custom item naming is the initial naming direction; naming does not define identity.
 - Rune sockets are universal capacity/placement slots; generated capacity and installed rune placement are persistent instance facts. Rune combinations, rune synergies, elemental interaction matrices and detailed set mechanics are deferred beyond the current M1 task.
