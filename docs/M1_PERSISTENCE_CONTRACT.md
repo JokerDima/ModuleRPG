@@ -172,3 +172,11 @@ For an item definition/instance that supports rune sockets, persistent instance 
 All sockets are universal and have no socket-specific type, element or specialization. A socket position is placement data; the slot itself adds no rune-type restriction. The generated capacity is not interchangeable with the number of installed runes and must not be rerolled on load. The exact field schema and installation/removal transaction rules remain open.
 
 This persistence requirement does not define rune-combination effects. Effects triggered by the co-presence or sequence of runes, rune synergies, elemental interaction/amplification matrices and the set system are deferred to separate design stages. M1 must preserve the facts needed for future rules without inventing those rules now.
+
+## 3.7 Global balance changes and persisted facts
+
+Every balance change has global scope: it applies to all existing RPG Item Instances and all future generations. There is no new-items-only mode and no administrator-selectable scope. Existing instances must use the currently active balance/formula rules after the change; derived values are recalculated from the one current persisted instance state and those active rules.
+
+This does not authorize silently rerolling an item's individual generated facts, replacing its identity, or erasing mutable progression. The original generation-rules identifier/version, if stored, is diagnostic metadata only and must not pin an old formula. Old formula implementations are not required to remain available. If a future rule/schema change cannot interpret an existing persisted fact, the required migration or compatibility behavior must be designed explicitly; it must not be solved by silently selecting the old formula or rerolling the item.
+
+The administrator is responsible for a world backup before a balance change and for restoring that backup if necessary. Core does not provide per-item rollback snapshots or formula history. The technical process that discovers and updates every instance across online/offline player inventories, containers, entities, unloaded world data and mod-owned storage remains an open design task.
