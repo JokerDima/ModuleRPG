@@ -260,19 +260,18 @@ The current implementation branch introduces a server-generation-scoped Item Def
 ### Подтверждённое направление
 
 - **D-085:** Фундаментальная механика отделяется от конкретной характеристики/эффекта. Например, общая механика physical-to-magic conversion переиспользуется конкретными характеристиками physical-to-fire conversion и physical-to-water conversion; конкретные параметры ссылаются на общий механизм и задают типизированные source/target channels и значения.
-- **D-086:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values могут пересчитываться при изменении правил в соответствии с явно выбранной административной политикой.
-- **D-087:** Главный администратор выбирает scope изменения баланса: только новые генерации либо также существующие экземпляры. Технический механизм применения должен соответствовать выбранному scope; детали массового перерасчёта и переходных случаев остаются предметом отдельного проектирования.
+- **D-086:** Итоговые характеристики RPG Item Instance являются производными результатами вычисления по сохранённым индивидуальным generated facts и применимым правилам. Сохранённые факты генерации не должны случайно перегенерироваться при reload/restart; derived values пересчитываются при изменении применимых правил.
+- **D-087 (superseded by D-115):** Изменение баланса применяется ко всем существующим RPG Item Instances и всем будущим генерациям. Выбора scope нет.
 - **D-088:** Игровые определения типов урона, фундаментальных механик, характеристик, эффектов/статусов, действий/триггеров, редкостей, аффиксов/суффиксов и формул должны быть data-driven и ссылаться через устойчивые namespaced IDs. Логический словарь игровых терминов/слов допускается как отдельный каталог, если он нужен механикам; отображаемые названия и описания локализуются отдельно. «Таблицы» — логическая модель данных, не требование SQL/отдельной DB.
 
 ### Рекомендуемый baseline (ещё требует runtime-прототипа)
 
 - **B-037:** Типизированный Stat Resolver вычисляет effective stats из persisted generated facts и immutable rules snapshot. Формулы образуют валидируемый граф зависимостей; изменение узла пересчитывает его downstream-зависимости, а независимые параметры остаются неизменными.
 - **B-038:** Ограниченный derived-result cache с rules revision/invalidation используется только после корректной реализации resolver и подтверждения профилированием. Cache не является источником истины; explain trace формируется по запросу.
-- **B-039 (superseded in part by D-114):** Rebalance workflow should make the selected administrator scope and expected impact explicit. Do not assume formula-version pinning, automatic per-item history, or rollback support inside Item Instance state. Any preview/validation and operational workflow must remain proportionate to the chosen change; persisted schema migrations are a separate concern.
+- **B-039 (superseded by D-115):** Rebalance workflow must apply balance changes globally to all existing and future RPG items. Do not assume formula-version pinning, automatic per-item history, or rollback support inside Item Instance state; world backup and restore are administrator responsibilities.
 
 ### Открытые вопросы
 
-- **Q-027:** Для режима NEW_GENERATIONS_ONLY как именно сохраняется поведение уже существующих предметов при их последующих изменениях, если старые формулы не обязаны поддерживаться.
 - **Q-028:** Какие изменения требуют миграции persisted facts, а какие достаточно пересчитать динамически; как покрыть offline inventories, containers, entities и mod-owned storage.
 - **Q-029:** Формат и физическое размещение catalogs/change requests, permissions, preview, approval, rollback и частичные migration recovery.
 - **Q-030:** Полный typed schema для mechanics, stats, effects/statuses/actions, rarities, affixes и formulas; правила единиц, округления, интервалов и циклов.
@@ -293,13 +292,12 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **B-042:** Vocabulary/display names должны использовать стабильные IDs плюс обычные localization resources; отдельный runtime vocabulary catalog создавать только при функциональной необходимости.
 - **B-043:** Cache применять только к bounded derived results после профилирования; не кешировать произвольные attacker/target/environment-dependent результаты без строгой context key/invalidation model.
 - **B-044:** Stat/Definition Resolver должен переиспользовать Formula Engine как единый evaluator; Resolver отвечает за разрешение Definition/Instance inputs и dependency graph, но не создаёт второй formula language/runtime.
-- **B-045:** Два пользовательских rebalance scope (new generations only / existing instances too) технически классифицируются как generation-definition change, formula/rules change или persisted schema/semantic change; для каждого класса выбирается свой механизм применения.
+- **B-045 (superseded by D-115):** Generation-definition, formula/rules and persisted schema/semantic changes may require different technical mechanisms, but every balance change has global scope and applies to all existing and future RPG items.
 
 ### Открытые вопросы
 
 - **Q-031:** **Закрыт решением D-092:** индивидуализированный RPG Item Instance всегда имеет `ItemStack count = 1`; разные экземпляры не стакаются даже при полностью совпадающих параметрах. Обычные неиндивидуализированные предметы сохраняют штатную стакуемость.
 - **Q-032:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
-- **Q-033:** Поведение существующего предмета при последующей мутации в режиме NEW_GENERATIONS_ONLY; старые формулы не обязаны сохраняться, поэтому не вводить version pinning как скрытое требование.
 - **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
 - **Q-035:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
 - **Q-036:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
@@ -379,7 +377,8 @@ The current implementation branch introduces a server-generation-scoped Item Def
 | D-111 | Волшебный предмет использует отдельную категорию пулов аффиксов/суффиксов и расходует ману при предусмотренном использовании дополнительно к стамине и иным применимым ресурсам. Волшебный не является ступенью обычной редкости и совместим с Уникальным. Уникальность возможна начиная с Редкой обычной редкости. |
 | D-112 | Если предмет получает шкалу Mastery, её общее число ступеней генерируется один раз для экземпляра из настраиваемого целочисленного min..max (например, 5..7 → 5/6/7; 10..10 → 10). Общее число ступеней и текущий прогресс сохраняются в состоянии экземпляра. Уникальные и Рунные предметы Mastery не получают. Рунные предметы развиваются через стартовые значения, уровень и вложенные руны. |
 | D-113 | Все рунные слоты универсальны: слот не имеет собственного типа, стихии или специализации и не ограничивает допустимую руну. Слоты задают только вместимость и позицию установки. Комбинации рун, активация эффектов по набору или последовательности рун и их взаимное взаимодействие не входят в текущую задачу и проектируются отдельно. |
-| D-114 | У RPG Item Instance одно актуальное сохраняемое состояние; отдельный неизменяемый Generation Snapshot и история промежуточных состояний не требуются. Версия/идентификатор первоначальных правил генерации может сохраняться только как диагностическая метаинформация: она не участвует в игровых расчётах, восстановлении или откате и не обязывает поддерживать старые формулы. Главный администратор выбирает, применять ли изменение баланса только к новым предметам или также к существующим. Резервные копии мира перед изменением баланса и восстановление из них — ответственность администратора, не отдельная система отката предметов в Core. |
+| D-114 | У RPG Item Instance одно актуальное сохраняемое состояние; отдельный неизменяемый Generation Snapshot и история промежуточных состояний не требуются. Версия/идентификатор первоначальных правил генерации может сохраняться только как диагностическая метаинформация: она не участвует в игровых расчётах, восстановлении или откате и не обязывает поддерживать старые формулы. Резервные копии мира перед изменением баланса и восстановление из них — ответственность администратора, не отдельная система отката предметов в Core. |
+| D-115 | Любое изменение баланса применяется ко всем существующим RPG Item Instances и ко всем будущим генерациям. Режима «только новые предметы» и административного выбора scope нет. Существующие предметы должны быть пересчитаны/обновлены в рамках глобального изменения баланса. Перед таким изменением администратор отвечает за резервную копию мира; Core не предоставляет отдельный механизм отката предметов. |
 
 ### Открытые вопросы
 
@@ -392,6 +391,6 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **Q-058:** Может ли Обычный предмет стать Уникальным; если да, какая для него допустимая результирующая обычная редкость и вероятности? Пользовательские примеры переходов пока начинаются с Необычного.
 - **Q-059:** Правила комбинаций рун: эффекты от совместного наличия определённых рун, эффекты от последовательности, пересечения комбинаций и приоритеты. Это отдельный будущий этап; универсальность слотов уже подтверждена.
 - **Q-060:** Матрица взаимодействия стихий, включая взаимное усиление/ослабление и реакции. До отдельного проектирования не выводить такие эффекты автоматически из наличия нескольких стихий.
-- **Q-061:** При выборе NEW_GENERATIONS_ONLY определить поведение старого предмета, если его собственное состояние позднее меняется и для пересчёта потребовалась бы уже новая формула; старые формулы не обязаны сохраняться ради этого режима.
+
 
 Эти решения уточняют дизайн, но не означают, что механики реализованы. Подробные identity/persistence правила и оговорки находятся в M1_IDENTITY_CONTRACT.md и M1_PERSISTENCE_CONTRACT.md.
