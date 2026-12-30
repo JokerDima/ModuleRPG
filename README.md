@@ -110,3 +110,8 @@ Current main is PR #59 merge fc053c9b6206dd8936845d449da4adb1f3b0704a. This docu
 ## Item Update Pipeline — persistence investigation
 
 PR #61 merged as `5008763f71ed57faf40e881a773226c0dc6c1315`. The user permits SQLite as a fallback canonical store only if Option A fails the reliability gate; SQLite is not selected in advance. The first target-version save-lifecycle audit tranche is recorded in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](docs/ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md): distinct persistence owners and asynchronous writes are confirmed, but no cross-owner durability barrier is proven. The next step is a delayed-write/flush runtime experiment. No pipeline runtime implementation or crash test exists.
+
+
+## Save lifecycle investigation — evidence boundary update (2026-12-30)
+
+The full NeoForge IOUtilities.java source was reviewed directly. The two vanilla source archives were extracted locally by the developer, but the archive files were not attached for independent method-body review. Vanilla save-lifecycle conclusions discussed before that review are provisional. The evidence boundary and staged experiment plan are documented in [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](docs/ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md). No runtime harness or crash test has been run; no persistence backend has been selected.
