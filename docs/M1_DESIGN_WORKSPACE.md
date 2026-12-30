@@ -43,3 +43,12 @@ The request/response update mechanism is tracked separately in [ITEM_UPDATE_PIPE
 - crash consistency between ItemStack state and world journal is a critical unresolved gate.
 
 The design is not runtime implementation. Do not begin the queue implementation until exact-version lifecycle and crash-recovery behavior are demonstrated by tests.
+
+
+## Item Update Pipeline — crash consistency gate (2026-12-30)
+
+The next technical gate is documented in [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). The central issue is independent persistence of ItemStack Data Components and the world/server operation journal. A journal acknowledgement may otherwise become durable before the ItemStack update, losing an accepted mutation.
+
+Three options are compared: (A) SavedData journal + ItemStack receipt, (B) redo journal retaining enough state to repair stale stacks, and (C) transactional canonical store (e.g. SQLite) with ItemStack projection. The provisional investigation order starts with A but does not approve it without an exact save-lifecycle audit and crash-injection proof. If the durability barrier cannot be demonstrated, an explicit B-vs-C architecture decision is required.
+
+No runtime implementation or crash-recovery tests have started. Do not begin the request queue until source-of-truth ownership, acknowledgement durability and receipt compaction are resolved.
