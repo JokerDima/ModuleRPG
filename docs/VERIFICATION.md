@@ -631,3 +631,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - No runtime code changed, no Gradle/GameTest/crash test was run, and no persistence backend was selected.
 
 Details: [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+
+## Exact source provenance — 2026-12-30
+
+- Verified NeoForge pinned source commit `827c61cfc12318b2618280233699b9c28a8983be` declares Minecraft 26.4.1, NeoForm version 1 and Java 25.
+- Verified official NeoForm tag `v26.4.1-1` resolves to `fd68c702096a2a8bfc168a23b73ed31e5a038070`, commit message `Update to 26.4.1`.
+- Inspected ModDevGradle source showing `createMinecraftArtifacts` generates a `gameSourcesWithNeoForge` artifact under `build/moddev/artifacts`; NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
+- Exact local generated sources have not yet been inspected; vanilla save-method call graph remains pending.
+
+Details: [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
