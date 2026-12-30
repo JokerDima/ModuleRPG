@@ -51,6 +51,10 @@ It should not become a second full copy of every item's generated properties. Ex
 
 An in-memory index/cache may accelerate lookups and event processing. It is derived from persisted world data and must not become a competing source of truth. Cache invalidation and server lifecycle ownership must be explicit.
 
+**Agreed design direction:** the registry abstraction must support both (a) full loading of ACTIVE IDs into memory and (b) partial/lazy access through a bounded cache plus indexed persistent lookups. These are access strategies over one logical registry, not different identity models. The initial implementation is expected to use full ACTIVE loading because single-player/local worlds are the primary scenario; partial/lazy access is retained as a future mode for large dedicated servers. This does not define a numeric threshold or require both modes in the first implementation.
+
+RETIRED records remain persistent and must be consulted when minting/checking a candidate new ID, but need not all be loaded into memory for routine validation of an already-active item. Storage backend remains open: SQLite, Minecraft/NeoForge SavedData, and categorized files must be compared against exact target-version lifecycle, dependency packaging, transactional behavior, backup/restore and scale before selection.
+
 ## 4. Persistence invariants
 
 1. ItemStack serialization preserves Instance ID and all required persistent facts.
@@ -121,7 +125,7 @@ The project does not promise recovery beyond what the underlying Minecraft save 
 
 ## 8. Open questions
 
-1. Exact registry persistence mechanism and ownership lifecycle in NeoForge 26.4.1.5-beta.
+1. Exact registry persistence backend and ownership lifecycle in NeoForge 26.4.1.5-beta (SQLite vs SavedData; categorized files remain an alternative to assess, not a selected design).
 2. Exact schema layout and which facts belong on ItemStack vs registry.
 3. Migration policy and unknown future schema behavior.
 4. Invalid-state quarantine UX and whether the vanilla carrier remains usable.
@@ -129,6 +133,7 @@ The project does not promise recovery beyond what the underlying Minecraft save 
 6. Whether generator state is persisted and what monotonicity guarantee is actually needed.
 7. Exact network codec strategy for the richer state.
 8. How registry transitions coordinate with crafting, disassembly, destruction and transfer.
+9. What evidence/scale criteria should trigger a switch from full ACTIVE loading to partial/lazy access.
 
 ## 9. Design exit criteria
 
