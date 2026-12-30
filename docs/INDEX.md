@@ -13,7 +13,8 @@
 7. [ARCHITECTURE.md](ARCHITECTURE.md) — технические контракты и предполагаемое устройство Core.
 8. Профильный документ задачи: [DATA_PIPELINE](DATA_PIPELINE.md), [NEOFORGE_API_VERIFICATION](NEOFORGE_API_VERIFICATION.md), [M0_IMPLEMENTATION_NOTES](M0_IMPLEMENTATION_NOTES.md), [MONSTERS](MONSTERS.md), [ENTITY_MODEL](ENTITY_MODEL.md), [BALANCE](BALANCE.md), [CONFIGURATION_UX](CONFIGURATION_UX.md), [TESTING](TESTING.md) или [CLIENT_SYNC_SMOKE_TEST](CLIENT_SYNC_SMOKE_TEST.md).
 9. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-10. [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md) — полный аудит актуального main, риски и следующие шаги.
+10. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — source audit текущего main, runtime boundaries и M1 blockers.
+11. [REPOSITORY_AUDIT_2026-12-29.md](REPOSITORY_AUDIT_2026-12-29.md) — исторический аудит и предыдущая контрольная точка.
 11. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [CHANGELOG.md](CHANGELOG.md) — история аудитов, статус и подтверждённые результаты проверок.
 
 ## Карта документов
@@ -100,3 +101,8 @@ Definition catalog не объединён с effective Item Profile snapshot и
 ## Актуальная контрольная точка — PR #56
 
 Текущий `main`: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` (PR #56 merged). PR #56 — documentation-only reconciliation после PR #55; runtime baseline не менялся. Текущие проверки не запускались; GitHub check runs/status entries отсутствуют. Для фактического состояния и границ evidence см. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [TESTING.md](TESTING.md).
+
+
+## Source audit checkpoint — PR #57
+
+Текущий `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`. Read-only source audit: [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md). Главный M1 blocker — переход от provisional Item Instance State v1 без Instance ID к D-092 count-one identity contract; текущие prototype tests ещё проверяют stack/split/merge поведение и не являются acceptance criteria для individualized items. Свежих Gradle/GameTest/runtime checks не проводили.

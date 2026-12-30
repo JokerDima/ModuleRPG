@@ -579,3 +579,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - GitHub check-runs count is zero; combined status contains zero entries. No CI success is claimed.
 - Latest recorded local runtime evidence remains the PR #52 datapack loader verification, scoped to tested code head `86ee71d`. It is historical evidence, not a fresh run against current main.
 - This update is a documentation reconciliation, not a new source-level implementation audit.
+
+
+## Current-main source audit — PR #57 (2026-12-30)
+
+- Audited current `main` HEAD: `405e1a1fc620d32b50d82ca51eac084545a72128`.
+- PR #57 is documentation-only; no runtime source or test source changed.
+- This audit was read-only. No Gradle build, unit tests, GameTests or gameplay smoke were run.
+- GitHub check-runs count is zero and combined status has zero entries; no CI success is claimed.
+- Historical PR #52 evidence remains tied to tested code head `86ee71d`; it is not fresh verification of current main.
+- Source findings and M1 blockers are recorded in [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).

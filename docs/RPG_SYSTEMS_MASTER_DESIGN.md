@@ -414,3 +414,8 @@ This document is part of main after PR #55 merge commit `d5ad7e513db40d2caf8f677
 ## Current repository checkpoint — PR #56
 
 This design document is included in `main` at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` after PR #56. PR #56 changed documentation only; it did not implement any system described here. No fresh build, unit test, GameTest or runtime smoke was run after this merge. The implementation/evidence boundary remains defined by VERIFICATION.md and TESTING.md.
+
+
+## Source-audit reconciliation — PR #57 (2026-12-30)
+
+The current repository baseline is `405e1a1fc620d32b50d82ca51eac084545a72128`; see [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) for a read-only source audit. The key implementation boundary is D-092: individualized RPG instances must have ItemStack count 1 and distinct instances must never merge, even when all other properties match. The current Item Instance State v1 prototype has no Instance ID and its existing stack/split/merge behavior is not enforcement of D-092. It must be treated as legacy prototype behavior until the M1 identity schema and all lifecycle boundaries are implemented and tested. No RPG systems described in this document were implemented by PR #57.

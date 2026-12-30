@@ -492,3 +492,10 @@ PR #55 merged into main at `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1` and change
 ## Current-main checkpoint — PR #56 (2026-12-30)
 
 PR #56 merged at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` and changed documentation only. No Gradle build, unit tests, GameTests or gameplay smoke were run after this merge. GitHub reports zero check runs and zero status entries for the merge commit; no CI pass is claimed. Existing evidence remains historical and scoped to the exact tested code heads recorded above, especially PR #52 head `86ee71d`; do not present it as fresh verification of current main.
+
+
+## Current-main source-audit boundary — PR #57 (2026-12-30)
+
+Audited current main: `405e1a1fc620d32b50d82ca51eac084545a72128`. The read-only source audit is in [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md). No Gradle build, unit tests, GameTests or runtime smoke were executed for this audit. Existing PR #52 test evidence remains historical and tied to tested code head `86ee71d`.
+
+The source contains 12 named ModuleRPG GameTests across Item Profile/Data Map, overrides, Item Instance State lifecycle, mutation, inventory transaction and player lifecycle. Current Item Instance State tests include legacy multi-count state-bearing stack and compatible-stack merge behavior; they do not prove D-092. M1 acceptance tests must explicitly enforce count=1 and prohibit merging different Instance IDs.

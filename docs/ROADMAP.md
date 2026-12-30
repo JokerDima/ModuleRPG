@@ -349,3 +349,8 @@ Next step remains design-gate closure in the master design, prioritizing Definit
 ## Контрольная точка после PR #56 — 2026-12-30
 
 Текущий `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #56 завершил документационную синхронизацию после PR #55; runtime-код не менялся. Следующий технический этап не следует считать начатым: текущие M0 runtime slices и их evidence остаются прежними, свежие Gradle/GameTest/runtime проверки на этом main не запускались. Перед новым runtime PR выполнить source audit по текущему SHA и закрыть design gates из master design.
+
+
+## Контрольная точка после PR #57 и source audit — 2026-12-30
+
+Текущий `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`. Source audit: [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md). M0 data-loading slices остаются раздельными; production Definition → ItemStack → generated Instance pipeline отсутствует. Перед Formula Engine M1 должен закрыть persisted identity contract: Instance ID, count=1, clone/copy semantics, no split/merge, save/load/transfer preservation and recovery. Текущие GameTests stateful stack split/merge относятся к старому prototype без Instance ID и должны быть пересмотрены, а не механически перенесены в M1. Fresh verification не запускалась.

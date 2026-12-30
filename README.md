@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-30):** актуальный `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`, merge commit PR #56. PR #55 и #56 — документационные изменения; runtime-код не менялся. M0 включает world-scoped Item Profile Overrides schema v1, отдельный datapack Item Definition catalog и Item Instance State prototype. Для PR #52 ранее подтверждены локальные `clean test`, `runGameTestServer` (13 required GameTests) и dedicated-server datapack smoke; эти результаты относятся к проверенному коду PR #52, а не являются повторной проверкой всего текущего main. На merge commit PR #56 GitHub не сообщает check runs/statuses; CI pass не заявляется. Полная RPG-генерация предметов, Formula Engine, mastery, identification, Echo, elemental interaction, control resistance, synergies, mutagens и monster modifier generator остаются проектными, не реализованными системами.
+> **Текущее состояние (2026-12-30):** актуальный `main` — `405e1a1fc620d32b50d82ca51eac084545a72128`, merge commit PR #57. Последний runtime slice — PR #52; его локальные тесты и dedicated-server smoke остаются историческим evidence для точного тестированного code head, не свежей проверкой текущего main. Source audit текущего main зафиксирован в [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md): M0 data-loading/snapshot slices реализованы, но Definition/Profile/Instance пока не образуют production generation pipeline. Важный блокер M1: D-092 требует индивидуализированные предметы count=1 и запрет merge разных Instance ID, тогда как текущий prototype без Instance ID и его GameTests сохраняют legacy stack/split/merge поведение. Formula Engine, Stat Resolver и остальные RPG системы остаются не реализованными. На merge commit PR #57 GitHub сообщает ноль check runs и ноль status entries; CI pass не заявляется. Gradle/GameTest/runtime повторно не запускались.
 
 ## Цель проекта
 
@@ -94,3 +94,8 @@ The agreed design direction separates reusable fundamental mechanics from concre
 
 
 **Актуализация после PR #56 (2026-12-30):** текущий `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #56 синхронизировал документацию после PR #55; оба PR не меняли runtime. Для текущего main GitHub сообщает ноль check runs и ноль status entries. Последнее локальное runtime evidence остаётся привязанным к проверенным кодовым head PR #52; актуальная main-ветка после документационных merge не была повторно проверена Gradle/GameTest/runtime-командами.
+
+
+## Source audit checkpoint — 2026-12-30
+
+Current `main` is `405e1a1fc620d32b50d82ca51eac084545a72128` (PR #57). The read-only source audit and M1 blockers are recorded in [docs/SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md). No runtime source was changed and no tests were rerun.

@@ -415,3 +415,11 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Reconciled current-main SHA references across project entry points and verification records.
 - PR #56 is documentation-only (9 files; 80 additions, 20 deletions); no runtime/build/test source changed.
 - No Gradle, unit test, GameTest or gameplay smoke was run after merge. GitHub reports zero check runs and zero status entries; no CI pass is claimed.
+
+
+## 2026-12-30 — PR #57 merged; source audit recorded
+
+- PR #57 merged into `main` as `405e1a1fc620d32b50d82ca51eac084545a72128`.
+- Added a read-only source audit covering M0 runtime boundaries and the M1 identity blocker.
+- Clarified that D-092 count-one/unique-instance enforcement is not implemented by the provisional no-ID Item Instance State v1; current stack/split/merge tests are legacy prototype coverage.
+- Documentation-only; no runtime code changed and no tests were rerun. No CI pass is claimed.
