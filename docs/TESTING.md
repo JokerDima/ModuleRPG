@@ -499,3 +499,40 @@ PR #56 merged at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` and changed document
 Audited current main: `405e1a1fc620d32b50d82ca51eac084545a72128`. The read-only source audit is in [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md). No Gradle build, unit tests, GameTests or runtime smoke were executed for this audit. Existing PR #52 test evidence remains historical and tied to tested code head `86ee71d`.
 
 The source contains 12 named ModuleRPG GameTests across Item Profile/Data Map, overrides, Item Instance State lifecycle, mutation, inventory transaction and player lifecycle. Current Item Instance State tests include legacy multi-count state-bearing stack and compatible-stack merge behavior; they do not prove D-092. M1 acceptance tests must explicitly enforce count=1 and prohibit merging different Instance IDs.
+
+
+## Item Update Pipeline — planned acceptance tests (2026-12-30)
+
+Design contract: [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md).
+
+The pipeline is **not implemented**, so the following are planned tests, not current passing tests.
+
+### Current-main baseline
+
+- Current main after PR #59: `fc053c9b6206dd8936845d449da4adb1f3b0704a`.
+- The current M0 Item Instance State has no UUID and stores only schema version + item level.
+- Existing M0 tests intentionally include multi-count state-bearing stacks and component-compatible merges; these are legacy prototype tests and conflict with the future D-092 individualized-item invariant.
+- No current test covers global balance revision, durable request queue, retries, ordered operations, duplicate delivery, UUID conflict quarantine or crash recovery.
+- The last recorded successful M0 runtime/test evidence is historical PR #52 evidence on its exact tested head; it is not a fresh verification of PR #59 main.
+
+### First executable test tranche after contracts are implemented
+
+1. **Pure JVM:** typed request validation, operation ID uniqueness, per-item ordering, duplicate request suppression, retry budget/due time, queue codec round-trip and deterministic preparation without mutating source state.
+2. **Pure JVM:** balance coalescing to latest revision while preserving the order of personal operations.
+3. **GameTest:** count-one UUID-bearing ItemStack persists UUID + applied balance revision through codec/container save-load; vanilla stacks without UUID are ignored.
+4. **GameTest:** stale balance is applied before ModuleRPG RPG-stat access; transient failure follows the retry policy; exhausted retry budget blocks RPG actions but preserves the item.
+5. **GameTest:** same operation delivered twice applies once; two distinct operations on one UUID execute in order.
+6. **GameTest:** duplicate UUID claimants are both blocked without destroying or silently rewriting either claimant.
+7. **Dedicated server:** restart with queued/prepared/applied-but-unacknowledged operations; verify recovery without lost or duplicate mutations.
+8. **Storage integration:** player inventory, online/offline player data, loaded/unloaded chunk containers, entities, dropped items and third-party adapter/opaque-storage boundary.
+
+### Baseline commands for the existing code
+
+Run these on the exact checked-out branch before adding runtime changes:
+
+```powershell
+.\\gradlew.bat clean test
+.\\gradlew.bat runGameTestServer
+```
+
+Record the full commit SHA, Java version, command output, number/names of passing GameTests and any failures. These commands only regression-test the current M0 implementation; they do not test the not-yet-implemented Item Update Pipeline.
