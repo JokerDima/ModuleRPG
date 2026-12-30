@@ -276,10 +276,10 @@ The ordinary rarity outcome must be considered when determining its budget and r
 | Mythic | Purple | User-provided mapping |
 | Legendary | Gold/yellow | User-provided mapping |
 | Unique status | Red | Additional status color; exact UI composition with base rarity color is open |
-| Magical | Does not change the rarity color | User-provided rule; meaning/interaction needs definition |
-| Runic | Pink (tentative) | User explicitly marked as a question; not confirmed |
+| Magical / Enchanted | Does not change ordinary rarity color | Mana-consuming item category with a separate word pool; compatibility with Unique remains open |
+| Runic | Not decided | Separate rarity/development category; color has not been confirmed |
 
-Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical and Runic are not yet fully defined in the classification model, so their interaction with ordinary rarity and Unique remains open.
+Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical/Enchanted and Runic are now distinguished as separate item classifications: Runic is explicitly incompatible with Magical and Unique; Magical/Enchanted compatibility with Unique remains open. The exact relationship between the Magical category and the ordinary rarity ladder, and the Runic display color, remain open.
 
 ## 4.9 Item categories, word pools and rune sockets
 
