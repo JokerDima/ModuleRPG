@@ -34,6 +34,12 @@ The target-version API audit records:
 
 The API audit was source-level. It did not establish write ordering or crash atomicity across player data, chunk/entity data and SavedData. See `NEOFORGE_API_VERIFICATION.md` and its exact NeoForge source commit reference.
 
+### External risk signal requiring reproduction
+
+A public Mojira report, [MC-314624](https://bugs.mojang.com/browse/MC-314624), is marked **Unconfirmed** and lists Minecraft 26.4.1 as affected. The report describes `/save-all flush` potentially returning before a previous asynchronous SavedData write has finished, due to a pending-write future not being joined when no new dirty entry is scheduled.
+
+This is not treated as a confirmed platform defect or as proof of the exact NeoForge 26.4.1.5-beta behavior. It is, however, directly relevant to the proposed durability-barrier investigation: we must not use a successful `save-all flush` response as proof of durable completion until the issue is reproduced or ruled out against the exact target build. The prototype should include a delayed SavedData write and verify whether the server's flush completion waits for it.
+
 ## 3. Required operation model
 
 Regardless of storage backend, the following semantics are recommended:
