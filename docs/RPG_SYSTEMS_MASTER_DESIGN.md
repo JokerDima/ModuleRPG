@@ -361,7 +361,7 @@ Before implementing the full RPG Item Instance schema:
 - Instance ID uniqueness scope and all clone/creation/mutation boundaries;
 - schema migration, unknown future schema, Codec failure recovery/quarantine and preservation;
 - generation strategy semantics, interval/sample distinction, arithmetic and rounding;
-- behavior of an existing item that is later mutated while NEW_GENERATIONS_ONLY is active, without mandatory retention of old formula implementations.
+
 
 Before implementing progression and identity knowledge:
 - Mastery ownership and transfer behavior;
