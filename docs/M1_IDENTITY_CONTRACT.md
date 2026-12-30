@@ -1,0 +1,202 @@
+# M1 Identity Contract — design workspace
+
+**Status:** проектный рабочий документ; не frozen contract и не runtime implementation.  
+**Created:** 2026-12-30  
+**Base:** `main` at `08dbcc6f1f8378a0c2b602ebd0960e87b3a1cdcf` (PR #58 merge).  
+**Platform:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
+
+> Этот документ переносит в репозиторий текущие согласованные правила и вопросы из обсуждения. Статус каждого пункта указан явно. Открытые вопросы нельзя молча превращать в требования реализации.
+
+## 1. Purpose and scope
+
+Define identity and lifecycle semantics for individualized RPG Item Instances before implementing M1. The goal is correct identity, state preservation and server-authoritative processing during normal gameplay and orderly server restart. This is not a Minecraft server backup, anti-cheat or arbitrary third-party-mod containment project.
+
+In scope:
+- Instance ID creation and uniqueness scope;
+- server authority and registry responsibilities;
+- ItemStack count-one and no-merge invariant;
+- copy/clone/split/merge and lifecycle transitions;
+- load-time and operation-time validation;
+- duplicate detection and conflict handling;
+- destruction/retirement;
+- diagnostics and acceptance tests.
+
+Out of scope:
+- absolute prevention of duplication through arbitrary commands, creative tools, world editors, hostile mods or direct save-file manipulation;
+- backup orchestration and recovery of events after a restored backup;
+- full generated-stat schema, Formula Engine, combat and balance;
+- cross-server transfer unless separately specified.
+
+## 2. Terms
+
+- **Minecraft Item:** registered item type.
+- **ItemStack:** Minecraft carrier of item type, count and components.
+- **RPG Definition:** data describing what may be generated.
+- **RPG Item Instance:** one individualized generated item with a distinct identity and persistent facts.
+- **Instance ID:** server-issued identifier of one RPG Item Instance.
+- **Active registry:** world-scoped server record of currently active/known Instance IDs and the minimum metadata needed for validation.
+- **Retired ID:** an ID whose instance was deliberately destroyed/consumed/disassembled and must not be reissued.
+- **Duplicate/conflict:** two independently existing item carriers claim the same Instance ID, outside a recognized atomic transfer/copy lifecycle.
+
+## 3. Confirmed user rules
+
+The following are direct user decisions and must be preserved:
+
+1. Every individualized RPG Item Instance has its own identity.
+2. Every individualized RPG Item Instance is represented by an ItemStack with `count = 1`.
+3. Two different individualized instances never stack, even if all generated/effective properties are identical.
+4. Ordinary movement, ownership changes and serialization preserve the same Instance ID.
+5. A genuinely new item instance, including an intentional clone, receives a new Instance ID.
+6. Item Definition describes what may be generated; Item Instance stores the exact generated outcome. Generation is not silently rerun during ordinary load or transfer.
+7. The server is authoritative. A client requests an action; it does not authoritatively assign or change identity or persisted facts.
+8. Constant polling of every item is not desired. Prefer event-driven checks and checks at meaningful operation boundaries.
+9. Normal orderly shutdown/restart must preserve item identity and state.
+10. A world backup restore is an administrator-controlled rollback boundary. ModuleRPG does not reconcile post-backup events into the restored world. Registry and item data are expected to roll back together as part of the same world backup.
+
+## 4. Proposed technical baseline (not yet frozen)
+
+### 4.1 ID format and generator
+
+Candidate: UUIDv7 generated exclusively by the logical server.
+
+Rationale:
+- globally collision-resistant identifier with time ordering characteristics;
+- no client-supplied IDs;
+- simpler than inventing a timestamp-plus-counter wire format.
+
+A server-side generator must still handle same-millisecond bursts and clock rollback monotonically. A timestamp and sequence can be generator internals, but UUIDv7 itself must not be treated as proof that an item is authentic or unique.
+
+Open:
+- UUIDv7 library/API availability on Java 25 and project dependency policy;
+- uniqueness scope: one world, one server installation, or another explicitly defined scope;
+- whether generator state must persist across orderly restart (recommended if monotonic ordering is required, though UUID collision resistance does not itself require it);
+- multi-server/world copy semantics.
+
+### 4.2 Registry purpose
+
+Recommended: world-scoped registry in server-owned persistent data, with two logical states:
+
+- `ACTIVE`: ID is assigned to an existing/known instance; store only metadata required for lifecycle and conflict checks.
+- `RETIRED`: ID has been permanently consumed/destroyed/disassembled; do not issue it again.
+
+The registry is not intended to duplicate every generated property. The ItemStack remains the carrier of portable instance facts. Registry metadata and persistence mechanism must be chosen after examining exact NeoForge/Minecraft APIs and save lifecycle.
+
+Retirement policy is not fully settled. Keeping a compact retired-ID tombstone avoids reissuing an ID while a stale copy might remain in an unloaded chunk/container. Whether tombstones can ever be compacted is open. Do not silently delete retired IDs merely because the item is not currently loaded.
+
+### 4.3 Creation transaction
+
+Proposed ordering:
+1. Server validates the creation request and all generation inputs.
+2. Server generates a candidate ID.
+3. Server checks that it is not present in ACTIVE or RETIRED.
+4. Server reserves/registers the ID before exposing the item.
+5. Server constructs the count-one ItemStack and its persistent facts.
+6. Server publishes the item through a controlled destination operation.
+7. If publication fails, apply a defined compensation/retirement policy; never expose an unregistered item or reuse an ambiguous ID.
+
+Exact atomicity and crash behavior need design against Minecraft save boundaries. A crash between reservation and publication may leave an orphan reservation; this is safer than reusing an ID but needs an admin/diagnostic policy.
+
+### 4.4 Validation and performance
+
+Recommended event-driven validation points:
+- server-side creation;
+- item load/rehydration when an owning container/chunk/entity becomes active;
+- entry into a controlled inventory/container transaction where identity matters;
+- every RPG mutation/action that reads or changes instance facts;
+- explicit clone/craft/disassembly/destruction operations.
+
+Do not continuously scan every inventory or perform disk I/O per item move. Use an in-memory index backed by world persistence; keep mutations on the owning server thread.
+
+Important: loading the same serialized stack through a legitimate transfer or temporary lifecycle overlap must not automatically be treated as a duplicate. Validation needs a defined ownership/transfer protocol and must distinguish one logical item moving between carriers from two independently live copies.
+
+A load-time observation is not automatically proof of a duplicate. The design must define when a carrier becomes an independently active claimant and how unload/removal/transfer releases or changes the prior claim.
+
+### 4.5 Duplicate handling
+
+Confirmed direction: duplicate identities must not be allowed to participate as two independent RPG instances.
+
+Proposed safe behavior:
+- record a diagnostic conflict with Instance ID and available location/context;
+- deny RPG mutations, upgrades, trades or other identity-sensitive operations on conflicting claimants;
+- do not silently reroll stats, assign a low/default state, or choose an arbitrary claimant as original;
+- keep ordinary vanilla behavior intact as far as technically possible;
+- provide an administrator resolution path later.
+
+Open: quarantine both claimants versus deny only identity-sensitive actions while retaining vanilla item behavior; how to identify both locations if one is unloaded; whether a conflict can be resolved automatically when one claimant is proven to be a transient transfer copy. Do not destroy either item automatically.
+
+### 4.6 Retirement
+
+When an item is legitimately destroyed, consumed, or disassembled with no surviving RPG instance:
+- remove it from ACTIVE;
+- record its ID as RETIRED (recommended baseline);
+- do not permit that ID to be issued again.
+
+Operations that transform an item into another item must explicitly specify whether they preserve identity, retire the old identity and mint a new one, or produce multiple new instances. No generic assumption is allowed.
+
+## 5. Lifecycle matrix — initial design
+
+| Operation | Identity rule | Status / unresolved point |
+|---|---|---|
+| Server generation | Server mints new ID; count=1 | Confirmed direction; transaction details open |
+| Save/load same world | Preserve ID and facts | Confirmed |
+| Orderly server restart | Preserve ID and registry state | Confirmed |
+| Move between player slots | Preserve ID | Confirmed |
+| Player ↔ chest/container | Preserve ID | Confirmed; exact transfer event hooks open |
+| Drop ↔ pickup | Preserve ID | Confirmed |
+| Dimension change | Preserve ID | Confirmed direction; implementation path to verify |
+| Player death / keepInventory / drop | Preserve ID for the surviving item | Exact vanilla paths to test |
+| Split individualized stack | Invalid because count must remain 1 | Confirmed invariant |
+| Merge two RPG instances | Forbidden, regardless of equal stats | Confirmed |
+| Copy via explicit game mechanic | New independent ID | Confirmed |
+| Raw ItemStack copy used internally for transaction/rollback | Must not mint a new identity | Technical distinction to define |
+| Crafting consumes one or more instances | Recipe-specific identity outcome | Open |
+| Disassembly | Retire consumed input ID(s); output identity policy per recipe | Open |
+| Durability reaches zero / item breaks | Retire if the instance is truly destroyed | Confirm exact break lifecycle and component semantics |
+| Trade / ownership transfer | Preserve ID | Confirmed direction |
+| Loot generation | Server mints ID at instance creation | Confirmed direction; generation boundary open |
+| Creative/commands/third-party copy | Not guaranteed universally; detect/block where controlled | Scope limitation |
+| Backup restore | Restore item and registry to same backup point; no forward reconciliation | Confirmed user scope |
+
+## 6. Relationship to existing M0
+
+The current M0 Item Instance State v1 is provisional and does not implement this contract:
+- it has no Instance ID;
+- existing prototype/GameTests include state-bearing stacks with count greater than one;
+- legacy split/merge behavior must not be treated as M1 acceptance criteria.
+
+M1 must revise or replace those tests for individualized instances. Preserve vanilla stack behavior for non-individualized items.
+
+Current source audit also found no production Definition assignment or generated-item lifecycle. M1 identity work must not assume these already exist.
+
+## 7. Open design questions (must be resolved before implementation)
+
+1. What is the exact uniqueness scope: per world save, per server installation, or another scope?
+2. Is UUIDv7 accepted, and what exact generator implementation/dependency is allowed?
+3. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
+4. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
+5. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
+6. What happens when an item breaks due to vanilla durability?
+7. What is the user-visible/admin behavior for a confirmed duplicate?
+8. Can retired tombstones ever be compacted, and under what proof?
+9. How are internal defensive ItemStack copies distinguished from intentional gameplay clones?
+10. What exact load events and hooks exist for player inventory, block containers, item entities, entity equipment and third-party containers?
+
+## 8. Acceptance criteria for the design (not implementation)
+
+The contract is ready for implementation only when:
+- identity and uniqueness scope are explicit;
+- creation/registration ordering and failure behavior are explicit;
+- transfer vs duplicate semantics are explicit;
+- lifecycle matrix has no ambiguous operation in the first implementation slice;
+- persistence and migration behavior are specified in the companion persistence contract;
+- conflict behavior does not corrupt vanilla items;
+- exact target-version APIs and event coverage have been verified;
+- tests are specified for count-one, no-merge, save/restart, movement, clone, duplicate detection and conflict handling.
+
+## 9. Evidence and references
+
+- `docs/SOURCE_AUDIT_2026-12-30.md` — current-main source audit and M0 limitations.
+- `docs/ITEM_INSTANCE_STATE.md` — historical/provisional M0 Item Instance State contract; parts of its older stack identity recommendation are superseded for individualized instances by D-092 and this design work.
+- `docs/ITEM_INSTANCE_GENERATION_MODEL.md` — generated-item baseline and D-092.
+- `docs/RPG_SYSTEMS_MASTER_DESIGN.md` — consolidated RPG design.
+- `docs/NEOFORGE_API_VERIFICATION.md` — exact-version API evidence (must be rechecked for M1 lifecycle hooks).
