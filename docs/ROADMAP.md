@@ -341,7 +341,7 @@ Do not mark any of these systems implemented based on this documentation update.
 
 ## Post-merge актуализация — PR #55 (2026-12-30)
 
-PR #55 merged into `main` as `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. The consolidated architecture is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); D-093—D-102, B-046—B-050 and Q-038—Q-051 are recorded in DECISIONS.md. This merge is documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run after the merge; GitHub check runs/statuses are absent. Do not treat the new systems as implemented.
+PR #55 merged into `main` as `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. The consolidated architecture is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); D-093—D-102, B-046—B-050 and Q-038—Q-051 are recorded in DECISIONS.md. This merge is documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run after the merge; GitHub check runs/statuses are absent. Do not treat the new systems as implemented.
 
 Next step remains design-gate closure in the master design, prioritizing Definition/Profile/Instance and persistence contracts, generation arithmetic/versioning, Mastery/Identification ownership and storage, Echo lifecycle, combat interaction ordering, monster modifier budget, and rebalance approvals/recovery.
 
