@@ -145,3 +145,20 @@ Before implementation:
 - migration/unknown-schema/error policy is specified;
 - server mutation and client sync boundaries are specified;
 - exact target-version APIs and test strategy are verified.
+
+
+## 3.4 Mutable RPG state, mastery and history boundary
+
+The ItemStack component is expected to carry the **current** RPG-owned state of the same instance, not a full event log. Candidate mutable fields include generated values, ordinary rarity, Unique status, affixes/suffixes, item-level progression, optional mastery state and other RPG progression. The final schema and field ownership remain open.
+
+An item's state may change repeatedly during play due to generation/build changes, level progression, wear and other mechanics. These state changes do not mint a new Instance ID while the logical item remains the same. Mastery is optional and not available to every item; unlocking/revealing mastery eligibility is intended to require a deliberate recipe and meaningful resource cost. Exact discovery/cost/eligibility rules are game-design questions.
+
+Applying mastery mutates the existing instance and preserves its UUID. It must not be treated as a new item or silently reroll all previous generated facts. Its effects must respect the rarity/Unique model documented in the identity contract.
+
+A chronological history of rarity changes, upgrades, ownership or other events is not required for the first implementation. Do not store a full per-item event history in the identity registry. The registry stores identity/lifecycle facts needed for uniqueness and validation; current mutable gameplay state belongs to the ItemStack component. Optional diagnostic/creation metadata may be added only for a concrete need.
+
+## 3.5 Rarity and Unique state persistence considerations
+
+Ordinary rarity and Unique status are separate dimensions. Unique adds benefits to the ordinary rarity outcome; it does not replace that rarity. The persisted current state must retain enough information to reproduce the same effective values after save/load without rerolling. The design must decide whether it needs both the rarity before Unique evaluation and the resulting ordinary rarity as separate facts, plus an explicit Unique flag/status. Exact schema, budgets, multipliers and probability tables remain open; see the identity contract.
+
+Minecraft's native custom item name should be preferred for player-assigned names in the initial design. Naming is not identity and does not replace UUID. Magical/Runic classification and exact display-color composition remain unresolved presentation/schema questions.
