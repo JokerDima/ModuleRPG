@@ -121,3 +121,24 @@ Please supply these exact files from the same source JAR:
 - `net/minecraft/world/level/chunk/storage/EntityStorage.java`
 
 The first three determine the server flush/save call graph and the pending SavedData future behavior. The last two establish player/entity write completion and failure handling. After these are reviewed, select the smallest deterministic delayed-write test seam. No production hooks should be added before that review.
+
+## 9. Directly reviewed save-orchestration findings — 2026-12-30
+
+The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. Direct findings are recorded in ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md, section 10.
+
+Priority experiment cases:
+1. Reproduce the empty-dirty SavedDataStorage.scheduleSave() path while an earlier pendingWriteFuture is held. The supplied source returns a completed future before consulting that pending chain when no new dirty data exists.
+2. Inject IOException into SavedDataStorage.tryWrite(). Verify that the task/future reports normal completion despite the logged failure, and verify the dirty flag was cleared before the write.
+3. Hold PlayerData temp-file write/replacement and compare completion/error behavior. The supplied PlayerDataStorage catches and logs exceptions; it contains no explicit fsync.
+4. Hold EntityStorage region writes and test flush() -> SimpleRegionStorage.synchronize() -> IOWorker, including exceptional completion.
+5. Only then test cross-owner ItemStack receipt + journal recovery. Do not treat a successful method return as durable acknowledgement unless the test proves what it waits for and what errors escape.
+
+The MC-314624 mechanism is now confirmed at source level in the supplied SavedDataStorage body, rather than merely an unverified hypothesis. Exact-runtime reproduction on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta remains pending.
+
+### Updated evidence boundary
+
+- Directly reviewed from user-supplied source: ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile, RegionFileStorage, ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage, plus NeoForge IOUtilities.
+- The sources were pasted in chat; they have not been independently re-extracted and compared against the generated source JAR in this session.
+- ChunkMap full method bodies and exact all-writes barrier/error semantics remain to be inspected.
+- No Gradle build, unit test, GameTest, delayed-write test, abrupt process termination test or runtime crash-recovery test was run as part of this source review.
+- No persistence backend selected; Option A remains unproven, and SQLite remains an allowed fallback rather than a selected design.

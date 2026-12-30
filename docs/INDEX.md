@@ -77,3 +77,7 @@
 
 
 | [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md) | Уточнённые результаты аудита, provenance исходников и поэтапный план crash-consistency эксперимента |
+
+## Save lifecycle investigation — current findings
+
+The direct source review now includes server-level orchestration, player persistence, entity storage and SavedData. The key source-level finding is the empty-dirty SavedDataStorage.scheduleSave() path that can bypass an outstanding write future, plus swallowed write IOExceptions after dirty flags are cleared. See [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) and [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md). Runtime reproduction and ChunkMap completion/error review remain open.

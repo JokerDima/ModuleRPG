@@ -547,3 +547,12 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - The ordinary in-region write path writes chunk bytes before updating the region header. No universal filesystem/power-loss guarantee is inferred.
 - Updated the save-lifecycle audit and experiment plan. Remaining exact sources: MinecraftServer, ChunkMap, SavedDataStorage, PlayerDataStorage and EntityStorage.
 - No runtime/test code or hooks added; no Gradle/GameTest/crash test run; no persistence backend selected.
+
+## 2026-12-30 — expanded save-lifecycle source audit
+
+- Reviewed user-supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage; consolidated them with the previously reviewed chunk-region/IOWorker and NeoForge IOUtilities sources.
+- Confirmed at source level that SavedDataStorage.scheduleSave() returns a completed future when no new dirty tags exist, without joining an already pending write chain. saveAndJoin() delegates to that method. Also confirmed tryWrite() swallows IOException and collectDirtyTagsToSave() clears dirty flags before asynchronous writes complete.
+- Confirmed player NBT is written through a temporary file and safe replacement with .dat_old backup, while PlayerDataStorage catches/logs exceptions; stats and advancements are separate save calls.
+- Confirmed EntityStorage.storeEntities() does not wait for its asynchronous write; EntityStorage.flush() joins SimpleRegionStorage.synchronize().
+- Recorded ServerLevel save order and LevelEvent.Save placement, without treating the event as a cross-owner commit.
+- Updated the save audit and experiment plan. Source review only: no runtime reproduction, Gradle build, tests or crash-injection test was run; ChunkMap completion/error semantics remain open; no backend selected.
