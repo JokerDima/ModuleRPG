@@ -31,7 +31,7 @@ Definition описывает, что допустимо создать. Instanc
 - RPG Definition ID;
 - версию формата сохранённого instance state;
 - сохранённые результаты генерации, необходимые для неизменности предмета;
-- при необходимости generation algorithm/config provenance для диагностики и воспроизведения.
+- при наличии конкретной диагностической необходимости — идентификатор/версия первоначальных правил генерации как метаданные только для диагностики. Эти метаданные не являются входом игровых расчётов и не гарантируют воспроизводимость результата.
 
 Связь Definition → ItemStack является per-instance, а не глобальной привязкой к Minecraft Item ID. Несколько Definition ID могут ссылаться на один Minecraft Item ID; разные ItemStack этого типа могут иметь разные Definition ID.
 
@@ -125,13 +125,19 @@ Rarity, quality и level — отдельные входы/факторы:
 
 Это иллюстрации нейминга, не утверждённый полный каталог. Stat Definition должен описывать тип значения, единицы, допустимые диапазоны, stacking/aggregation и, если применимо, направление/канал преобразования. Отображаемые названия и локализация отделены от ID.
 
+### 7.1 Category-specific generation facts
+
+- Ordinary-rarity items draw affixes/suffixes from the ordinary word category. Magical items use a separate word category and pay mana for applicable magical use, in addition to stamina and other applicable resources. Magical and Unique may coexist; Unique eligibility begins at ordinary rarity Rare or higher.
+- Runic is a separate rarity/development category: no ordinary affixes/suffixes, no Magical or Unique status. Its rune-slot count is generated per instance from configurable min..max, with a default range of 3..7. Other item categories generally have no more than two rune slots. All rune slots are universal: no slot has its own rune type, element or specialization; a slot defines capacity and installation position only. The generated slot count is an instance fact, not the number of runes installed. Installed rune identities and their slot positions are instance state and must survive save/load. Rune combinations (co-presence or sequence-based effects), rune-to-rune synergies and elemental interaction matrices are deferred; this generation model does not define them.
+- If an instance receives Mastery, its total number of stages is sampled once from configurable integer min..max and persisted together with current progress. For example, 5..7 yields 5, 6 or 7; 10..10 yields 10. Mastery is independent of Item Level and filling its stages does not itself change item parameters. Unique and Runic instances do not receive Mastery. Runic progression is separate and depends on starting values, item level and installed runes.
+
 ## 8. Persistence, determinism и версии
 
 Генерация выполняется при создании RPG Item Instance, а не при каждом чтении tooltip, загрузке мира или ударе. Конкретные сгенерированные значения/интервалы и выбранные модификаторы сохраняются в instance state.
 
-Seed и provenance полезны для диагностики и воспроизведения, но одного Seed недостаточно как единственного источника истины: изменение алгоритма, конфигурации или RNG implementation не должно менять существующие предметы. Уже сгенерированные факты должны оставаться доступными напрямую.
+Seed/provenance не являются источником истины и не нужны для восстановления или воспроизведения. Если сохраняется идентификатор/версия первоначальных правил, он служит только диагностике; конкретные сгенерированные факты сохраняются непосредственно.
 
-Изменение Definition или generation config влияет на будущие экземпляры, но не переписывает существующие автоматически. Изменение старых экземпляров возможно только через отдельную явную миграцию/мутацию с определённой версией и правилами.
+Изменения Definition, generation config и применимых формул/балансных правил имеют глобальный scope: они должны учитываться для всех существующих RPG Item Instances и всех будущих генераций. Для существующих экземпляров это означает обновление/пересчёт по актуальным правилам, а не сохранение старой формулы по версии первоначальной генерации. При этом сохранённые индивидуальные generated facts не перегенерируются молча: меняются только те persisted facts, которые по смыслу требуют явной миграции/операции, а производные значения пересчитываются из текущего состояния и актуальных правил. Конкретный механизм обнаружения и обновления всех экземпляров, включая offline players, containers, entities и mod-owned storage, остаётся отдельной задачей проектирования.
 
 До расширения persistent Item Instance State schema необходимо спроектировать migration, unknown-schema recovery, invalid-state handling и совместимость network Codec/client projection. Текущий schema v1 нельзя расширять без этого контракта.
 
@@ -153,7 +159,7 @@ Seed и provenance полезны для диагностики и воспро�
 3. Определить typed Stat Definition и numeric domains.
 4. Реализовать общий numeric-generation mechanism с тремя стратегиями и unit/property tests.
 5. Определить modifier pipeline и порядок применения.
-6. Добавить immutable generated-state snapshot и тесты persistence/split/copy/network.
+6. Добавить единое актуальное instance state с сохранёнными generated facts и изменяемыми полями; не вводить отдельный immutable Generation Snapshot или per-item event history.
 7. Только затем вводить реальные rarity/affix/suffix definitions и gameplay consumers.
 
 ## 11. Что не утверждено этим документом
@@ -182,9 +188,13 @@ Seed и provenance полезны для диагностики и воспро�
 
 ## 13. Audit addendum — generation and rebalance boundaries (2026-12-30)
 
-Изменение generation Definition, которое затрагивает только будущие диапазоны/стратегии, не переписывает старые generated facts. Если пользователь выбирает применение изменения ко всем старым экземплярам, требуется явная migration policy, которая преобразует существующие факты, сохраняя индивидуальные различия по заранее определённому правилу.
+У RPG Item Instance существует одно актуальное сохраняемое состояние. Отдельный immutable Generation Snapshot, per-item formula history и история промежуточных расчётов не создаются. Сохранённые generated facts не должны случайно перегенерироваться при reload/restart или обычном чтении предмета.
 
-Изменение формулы effective stat — отдельная операция: generated facts сохраняются, а derived output и зависимые значения пересчитываются по применимой rules revision. См. [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
+Идентификатор/версия первоначальных правил генерации, если сохраняется, служит только диагностике происхождения. Он не выбирает формулу для runtime, не обеспечивает восстановление и не требует сохранения старых реализаций формул. Перед изменением баланса администратор отвечает за резервную копию мира и при необходимости восстанавливает её; Core не вводит отдельную систему отката предметов.
+
+**Любое изменение баланса применяется глобально** ко всем существующим RPG Item Instances и будущим генерациям. Режима «только новые предметы» и административного выбора scope нет. Существующие экземпляры должны быть обновлены/пересчитаны по актуальным правилам, при этом индивидуальные generated facts не reroll-ятся. Точный технический контракт обнаружения и обновления всех экземпляров (включая offline players, containers, entities и mod-owned storage) остаётся предметом отдельного проектирования.
+
+Для проектирования реализации различаются изменения generation definitions, formula/balance rules и persisted schema/semantics: они могут требовать разных технических процедур, но не меняют глобальный scope баланса.
 
 Числовые стратегии CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET остаются рекомендуемым typed baseline; точная семантика integer/fractional widths, rounding и numeric domains требует design review до кода.
 

@@ -82,7 +82,7 @@ Definition не содержит mutable history конкретного экзе
 
 ### 4.3 Генерация экземпляра
 
-Генерация выполняется один раз при создании Instance. Сохранённые generated facts — источник истины; seed/provenance помогают диагностике и воспроизведению, но не заменяют сохранённые результаты. Изменение алгоритма или конфигурации не должно незаметно reroll-ить существующие предметы.
+Генерация выполняется один раз при создании Instance. Сохранённые generated facts — источник истины; seed не является обязательным источником истины. Идентификатор/версия первоначальных правил, если сохраняется, служит только диагностике и не обеспечивает воспроизведение, восстановление или выбор старой формулы. Изменение алгоритма или конфигурации не должно незаметно reroll-ить существующие предметы.
 
 Генерация может учитывать context: player/source level, source entity, biome, dimension, container, difficulty, event, world rules and explicit generator inputs. Уже созданный предмет не должен автоматически перегенерироваться при смене владельца.
 
@@ -117,9 +117,13 @@ Item Level — самостоятельная шкала развития/коэ
 
 Подходящие предметы должны иметь путь развития, чтобы любимая экипировка не становилась автоматически бесполезной. Пассивное повышение уровня — предсказуемое и без случайного выбора параметров.
 
-### 5.2 Rarity
+### 5.2 Rarity and item categories
 
-Rarity — независимая настраиваемая ось. Она может:
+Обычная редкость (Common → Uncommon → Rare → Mythic → Legendary) — отдельная ось. Волшебный предмет использует собственную категорию пулов аффиксов/суффиксов и расходует ману при предусмотренном использовании, дополнительно к стамине и другим ресурсам. Рунный — отдельная редкость/ветка развития: без обычных аффиксов/суффиксов, без Волшебного и Уникального статусов; развивается через руны и обычно имеет настраиваемые 3–7 универсальных слотов. Для предметов других категорий обычный ориентир — не более двух универсальных рунных слотов. Слот не имеет собственного типа/стихии/специализации и задаёт только вместимость и позицию установки. Волшебный и Уникальный совместимы: предмет может быть Редким (или более высокой обычной редкости), Волшебным и Уникальным одновременно.
+
+**Граница текущей задачи M1:** фиксируются количество универсальных рунных слотов конкретного экземпляра и сохранение установленных рун/их позиций. Комбинации рун по наличию или последовательности, эффекты их взаимного усиления, матрица взаимодействия стихий и детальная система сетов остаются отдельными будущими задачами. Это не отменяет уже описанные общие принципы сетов и стихий; конкретные взаимодействия не следует додумывать в рамках M1.
+
+Rarity — независимая настраиваемая ось.
 - модифицировать базовые значения отдельными per-stat policies;
 - определять доступность/пулы affixes, suffixes, effects and unique properties;
 - влиять на budget, count and complexity of generated properties;
@@ -144,21 +148,20 @@ Potential — отдельный ограниченный бюджет/ресу�
 - Точная формула penalties, stacking of multiple requirement deficits, floors and interaction with already-overlevelled drops остаются открытыми.
 - Passive level upgrade is deterministic and predictable; Mutagen is the player-choice/experiment route. Это полезное разделение ответственности, но цены, риски, допустимые поля и rollback semantics ещё проектируются.
 
-## 7. Mastery — hidden item bond
+## 7. Mastery — hidden item progression
 
-Mastery — скрытая индивидуальная привязанность/история предмета, отличная от Item Level.
+Mastery — необязательная скрытая шкала развития конкретного предмета, независимая от Item Level. Она есть не у каждого предмета; её наличие и индивидуальный порог/объём задаются при создании экземпляра и не генерируются заново при идентификации или загрузке.
 
-Текущее направление:
-- Потенциал mastery существует только у части предметов; ориентир около 50%, настраиваемый.
-- Игрок заранее не знает, есть ли у предмета такой потенциал.
-- Порог может быть фиксированным (предварительный ориентир 5–7, ниже 10) или скрытым/динамическим.
-- Прогресс начисляется за осмысленное использование по назначению, а не за farm простых целей/фиктивные события.
-- Типы событий зависят от категории: meaningful combat/use, appropriate tool actions, actually mitigated armor damage, successful shield blocks etc.
-- Mastery открывает уникальное свойство/способность или раскрытие идентичности; не обязано быть обычным damage bonus.
-- Потенциал и threshold должны быть созданы/зафиксированы при генерации Instance. Identification не reroll-ит их.
+- Если предмет получает Mastery, общее количество ступеней генерируется индивидуально из настраиваемого целочисленного диапазона `min..max`. Например, `5..7` даёт предмету 5, 6 или 7 ступеней; `10..10` всегда даёт 10.
+- Экземпляр сохраняет сгенерированное общее количество ступеней и текущий прогресс. Это не глобальная настройка, которую следует повторно бросать при каждом чтении.
+- Шкала мастерства движется отдельно от Item Level. Заполнение ступеней мастерства само по себе не повышает параметры предмета.
+- Уникальные и Рунные предметы не получают шкалу мастерства. Рунные предметы развиваются по отдельной ветке: стартовые значения, уровень предмета и вложенные руны.
+- Прогресс должен начисляться за осмысленное использование по назначению, а не за farm простых целей/фиктивные события. Типы событий зависят от категории: meaningful combat/use, appropriate tool actions, actually mitigated armor damage, successful shield blocks etc.
 - Anti-farm, minimum target relevance, rate limits and event validation are required.
 
-**Открыто:** mastery принадлежит предмету как persistent fact, владельцу/персонажу как personal relationship, или использует гибридную модель; кто может продолжить прогресс после передачи предмета; что происходит при смене владельца; как учитывать разные категории предметов и server-wide tuning.
+Два уровня идентификации остаются информационными операциями: базовый свиток раскрывает практические свойства, дорогой свиток — скрытые сведения, включая наличие Mastery и её индивидуальный порог/текущий прогресс, если шкала существует. Идентификация не создаёт шкалу и не меняет её сгенерированное значение.
+
+**Открыто:** mastery принадлежит предмету как persistent fact, владельцу/персонажу как personal relationship, или использует гибридную модель; кто может продолжить прогресс после передачи предмета; что происходит при смене владельца; как учитывать допустимые категории предметов и server-wide tuning. Уникальные и Рунные предметы исключены из Mastery.
 
 ## 8. Identification — two levels of knowledge
 
@@ -276,7 +279,7 @@ Synergies should be typed rules using stable IDs, not hardcoded name matching. E
 Current division of purpose:
 - **Passive Item Level progression:** predictable, deterministic, no random stat selection.
 - **Mutagen:** player-choice/experiment path that can alter selected permitted properties and may involve cost/risk.
-- **Mastery:** hidden potential revealed through meaningful use; unlocks a unique property/capability.
+- **Mastery:** optional hidden item progression advanced through meaningful use. Its completion reward/awakening outcome, if any, is a separate open rule; filling stages does not itself increase item parameters.
 - **Echo:** residual power/economic resource created through eligible destruction/salvage.
 
 These systems must not collapse into one generic upgrade roll. Each needs explicit inputs, outputs, eligibility, cost, failure behavior, provenance, permission and idempotency.
@@ -316,30 +319,21 @@ Player-facing UI/visual cues should communicate meaningful monster modifiers and
 - Formula Engine owns typed expression representation, construction, validation and evaluation.
 - Stat/Definition Resolver resolves definitions and persisted instance facts into typed formula inputs, selects applicable rule snapshots and manages dependency outputs. It must not create a second formula language/evaluator.
 - Formulas form a validated dependency graph. When an input node changes, downstream dependent values are recalculated; independent values remain unchanged.
-- Effective stats are derived, not authoritative persisted facts. Persist generated facts and other irreducible instance state.
-- Cache is optional and bounded; key stable derived results by instance/state revision and rules revision. Context-sensitive combat values must include sufficient context or be evaluated at the event boundary. Cache is never source of truth.
+- Effective stats are derived from the one current persisted Item Instance state and applicable active rules. Persist the generated facts and other irreducible instance state; do not persist a second immutable full-generation snapshot or a per-item history of formula outputs.
+- An original generation-rules identifier/version may be retained as diagnostic metadata only. It does not select runtime formulas, support restoration or rollback, or require old formula implementations to remain available.
+- Cache is optional and bounded; key stable derived results by instance/state revision and active rules revision. Context-sensitive combat values must include sufficient context or be evaluated at the event boundary. Cache is never source of truth.
 - Explain trace should be available on demand; hot path should remain optimized and deterministic.
 - Typed arithmetic must define units, numeric domains, rounding, overflow, caps, cycle handling and invalid-input behavior.
 
 ## 17. Rebalance and existing-item changes
 
-User-facing scope:
-1. **NEW_GENERATIONS_ONLY** — applies to future generated instances; existing instances retain compatible prior semantics.
-2. **EXISTING_INSTANCES_TOO** — applies to existing instances through the correct technical mechanism.
+Every balance change applies globally to all existing RPG Item Instances and all future item generations. There is no new-items-only mode and no administrator-selectable scope.
 
-Internally distinguish:
-1. generation-definition change;
-2. formula/balance-rule change;
-3. persisted schema/semantic change.
+Internally distinguish generation-definition changes, formula/balance-rule changes and persisted schema/semantic changes because they affect different kinds of data and may require different technical operations. Regardless of change type, the intended balance result is global: existing instances must be updated/recalculated as applicable, and future instances use the new rules.
 
-Application differs:
-- Generation-definition changes applied to existing items require explicit transformation of persisted generated facts.
-- Formula-only changes can activate a new rules snapshot and dynamically recalculate derived values without writing every ItemStack, if the selected scope and old-rule compatibility are satisfied.
-- Persisted fact/schema/semantic changes require explicit migration.
+The Core does not maintain two full states per item, a per-item history of formula versions or an item-level rollback mechanism. An original generation-rules identifier/version may be retained for diagnostics only and must not act as runtime formula pinning. Old formula implementations are not required to remain available for restoration or recalculation. The administrator is responsible for taking a world backup before a balance change and restoring it if the change causes unacceptable results.
 
-NEW_GENERATIONS_ONLY requires retaining old compatible Definition/Formula/Rules versions or an equivalent version pinning/compatibility mechanism. It is not valid to delete old rules while claiming existing items retain old behavior.
-
-An existing-item Rebalance Change Request should include diff, selected scope, affected definitions/rules, dependency graph, preview, validation, expected changes/migration, approval by authorized administrator, audit and failure/recovery plan. Permissions, storage, rollback, migration discovery across offline players/containers/entities/mod-owned storage remain open.
+The exact technical application of a global balance change, including discovery and updating of offline players, containers, entities and mod-owned storage, remains open.
 
 ## 18. Existing code baseline — do not overstate implementation
 
@@ -367,7 +361,7 @@ Before implementing the full RPG Item Instance schema:
 - Instance ID uniqueness scope and all clone/creation/mutation boundaries;
 - schema migration, unknown future schema, Codec failure recovery/quarantine and preservation;
 - generation strategy semantics, interval/sample distinction, arithmetic and rounding;
-- formula/rules version retention for NEW_GENERATIONS_ONLY.
+
 
 Before implementing progression and identity knowledge:
 - Mastery ownership and transfer behavior;
