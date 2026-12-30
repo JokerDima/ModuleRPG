@@ -56,7 +56,7 @@
 
 ## Текущее состояние
 
-На 2026-12-30 актуальный `main` после PR #59: `fc053c9b6206dd8936845d449da4adb1f3b0704a`. PR #59 — documentation-only M1 identity/persistence design merge. Три M0 пути остаются раздельными: Item Data Maps/overrides, datapack Item Definition catalog и provisional Item Instance State v1. Production RPG item generation lifecycle не реализован. D-092 требует count-one индивидуализированные экземпляры с разной идентичностью и запретом merge; текущий M0 prototype не реализует это требование. На merge commit PR #58 check-runs/statuses отсутствуют; свежие Gradle/GameTest/runtime проверки не выполнялись.
+На 2026-12-30 PR #59 зафиксировал M1 identity/persistence design без изменения runtime. Свежий local baseline существующего M0 кода проверен разработчиком на exact commit `f645df8986a5fc8330f14ccef89050c946d47d12`: `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, все 13 required GameTests прошли. Подробности: [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md). Три M0 пути остаются раздельными: Item Data Maps/overrides, datapack Item Definition catalog и provisional Item Instance State v1. Production RPG item generation lifecycle не реализован. D-092 требует count-one индивидуализированные экземпляры с разной идентичностью и запретом merge; текущий M0 prototype не реализует это требование. CI pass не заявляется; M1 pipeline/UUID/revision/retry/idempotency/crash recovery не тестировались.
 
 ## M1 design workspace
 
