@@ -80,9 +80,7 @@
 
 ## Текущая работа
 
-PR #56 слит в `main` как `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`; PR #55 ранее добавил master design. Единая сводка архитектуры находится в [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md); решения и открытые вопросы — в [DECISIONS.md](docs/DECISIONS.md). D-092 подтверждает: индивидуализированный RPG Item Instance всегда имеет отдельный ItemStack с `count = 1`, разные экземпляры не стакаются даже при совпадающих параметрах. PR #55 был documentation-only; после merge код и тесты не запускались, а GitHub check runs/statuses отсутствуют. Текущие design gates перечислены в master design и ROADMAP.
-
-
+PR #59 слит в main как `fc053c9b6206dd8936845d449da4adb1f3b0704a`; он завершил документацию M1 Identity/Persistence. Следующий design slice — единая система запросов и ответов для изменения состояния RPG Item Instance. Её контракт и acceptance-test matrix находятся в [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md), решения D-116—D-122 — в [DECISIONS.md](docs/DECISIONS.md). PR #60 содержит только документацию и тестовый план; runtime pipeline не реализован.
 ### Data-driven stats and rebalance design
 
 The agreed design direction separates reusable fundamental mechanics from concrete typed stat/effect definitions, uses stable data-driven catalogs (terms, damage types, mechanics, stats, effects/statuses, actions, rarities, affixes and formulas), and computes effective stats through a dependency-aware resolver. Every balance change applies globally to all existing and future RPG Item Instances; there is no new-items-only scope. The request/response update mechanism and its test plan are documented in [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md). This is architecture documentation, not runtime implementation. See also [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md).
@@ -96,9 +94,9 @@ The agreed design direction separates reusable fundamental mechanics from concre
 **Актуализация после PR #56 (2026-12-30):** текущий `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #56 синхронизировал документацию после PR #55; оба PR не меняли runtime. Для текущего main GitHub сообщает ноль check runs и ноль status entries. Последнее локальное runtime evidence остаётся привязанным к проверенным кодовым head PR #52; актуальная main-ветка после документационных merge не была повторно проверена Gradle/GameTest/runtime-командами.
 
 
-## Source audit checkpoint — 2026-12-30
+## Historical source audit checkpoint — 2026-12-30
 
-Current `main` is `405e1a1fc620d32b50d82ca51eac084545a72128` (PR #57). The read-only source audit and M1 blockers are recorded in [docs/SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md). No runtime source was changed and no tests were rerun.
+Source audit was performed at PR #57 merge `405e1a1fc620d32b50d82ca51eac084545a72128`. PR #58 and PR #59 changed documentation only, so the audited runtime source findings remain applicable. The read-only audit and M1 blockers are recorded in [docs/SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md). No runtime source was changed and no tests were rerun after the later documentation merges.
 
 
 ## Item Update Pipeline design checkpoint — 2026-12-30
