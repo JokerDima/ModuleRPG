@@ -105,3 +105,8 @@ Source audit was performed at PR #57 merge `405e1a1fc620d32b50d82ca51eac084545a7
 The request/response update design is documented in [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md), with decisions D-116—D-122 and baselines B-051—B-058. It defines one global balance revision, one current applied revision per item, a proposed persistent world-scoped operation queue, ordered/idempotent operations, bounded retries, diagnostics and a layered test plan. The design remains unimplemented. The critical crash-consistency boundary between ItemStack persistence and the world journal must be proven before runtime implementation.
 
 Current main is PR #59 merge fc053c9b6206dd8936845d449da4adb1f3b0704a. This documentation branch adds design/test-plan files only; no runtime or test code is changed.
+
+
+## Item Update Pipeline — persistence investigation
+
+PR #61 merged as `5008763f71ed57faf40e881a773226c0dc6c1315`. The user permits SQLite as a fallback canonical store only if Option A fails the reliability gate; SQLite is not selected in advance. The first target-version save-lifecycle audit tranche is recorded in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](docs/ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md): distinct persistence owners and asynchronous writes are confirmed, but no cross-owner durability barrier is proven. The next step is a delayed-write/flush runtime experiment. No pipeline runtime implementation or crash test exists.
