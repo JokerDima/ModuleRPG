@@ -391,3 +391,11 @@ Earlier PR #50 entries in this changelog are chronological development/verificat
 - Confirmed each individualized RPG Item Instance is non-stackable (`ItemStack count = 1`).
 - Distinct instances never merge even when their data is identical; ordinary non-individualized stacks remain stackable.
 - Documented the invariant and remaining creation/clone/mutation enforcement work. No runtime implementation or tests changed.
+
+
+## 2026-12-30 — Consolidated RPG systems architecture
+
+- Added `RPG_SYSTEMS_MASTER_DESIGN.md` as the single cross-system design entry point.
+- Consolidated Item Instance generation and identity, Item Level/Rarity/Quality, Mastery, Identification, Echo, elements, Control Resistance, affix/suffix synergies, Mutagens, monster modifiers, Formula Engine/Resolver and rebalance contracts.
+- Added D-093—D-102 and Q-038—Q-051; linked the master design from README and INDEX and updated SPEC/ROADMAP/AUDIT.
+- Documentation-only; no runtime code or tests changed/run. No CI pass is claimed.
