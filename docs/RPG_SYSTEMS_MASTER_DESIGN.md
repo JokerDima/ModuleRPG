@@ -82,7 +82,7 @@ Definition не содержит mutable history конкретного экзе
 
 ### 4.3 Генерация экземпляра
 
-Генерация выполняется один раз при создании Instance. Сохранённые generated facts — источник истины; seed/provenance помогают диагностике и воспроизведению, но не заменяют сохранённые результаты. Изменение алгоритма или конфигурации не должно незаметно reroll-ить существующие предметы.
+Генерация выполняется один раз при создании Instance. Сохранённые generated facts — источник истины; seed не является обязательным источником истины. Идентификатор/версия первоначальных правил, если сохраняется, служит только диагностике и не обеспечивает воспроизведение, восстановление или выбор старой формулы. Изменение алгоритма или конфигурации не должно незаметно reroll-ить существующие предметы.
 
 Генерация может учитывать context: player/source level, source entity, biome, dimension, container, difficulty, event, world rules and explicit generator inputs. Уже созданный предмет не должен автоматически перегенерироваться при смене владельца.
 
@@ -363,7 +363,7 @@ Before implementing the full RPG Item Instance schema:
 - Instance ID uniqueness scope and all clone/creation/mutation boundaries;
 - schema migration, unknown future schema, Codec failure recovery/quarantine and preservation;
 - generation strategy semantics, interval/sample distinction, arithmetic and rounding;
-- formula/rules version retention for NEW_GENERATIONS_ONLY.
+- behavior of an existing item that is later mutated while NEW_GENERATIONS_ONLY is active, without mandatory retention of old formula implementations.
 
 Before implementing progression and identity knowledge:
 - Mastery ownership and transfer behavior;
