@@ -485,3 +485,24 @@ PR #31 — Item Instance State container serialization lifecycle
 - Это local baseline M0, не тестирование Item Update Pipeline/M1. CI pass не заявляется; Gradle 10 deprecation warning остаётся неисследованным.
 - PR #60 остаётся documentation-only: runtime и test source не менялись.
 
+
+
+## 2026-12-30 — Item Update Pipeline crash-consistency design
+
+- Added [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md), a design analysis of the independent ItemStack and world-journal persistence boundary.
+- Recorded crash windows, including the decisive case where the journal acknowledgement becomes durable before the ItemStack's new component.
+- Compared three architecture options: SavedData journal + ItemStack receipt; redo journal retaining recovery state; transactional canonical store (e.g. SQLite) with ItemStack projection.
+- Recommended investigating the least invasive SavedData option first, but only accepting it after exact target-version save-lifecycle inspection and deterministic abrupt-crash injection. If no durable barrier is demonstrated, an explicit architecture choice is required.
+- Added per-item operation sequence/idempotency semantics, an acceptance/crash-injection matrix, external-side-effect boundary and open decisions CC-01—CC-05.
+- Updated ITEM_UPDATE_PIPELINE_DESIGN, DECISIONS, M1_DESIGN_WORKSPACE, ROADMAP, INDEX and README.
+- Documentation-only. No Java/runtime/test source changed; no tests were run. No persistence backend is selected and crash consistency remains open.
+
+
+## 2026-12-30 — Project governance delegation and SQLite fallback decision
+
+- User delegated ongoing technical and repository management of ModuleRPG to the project agent, including implementation within confirmed product requirements, documentation, tests, PR review and independent merge after verification gates.
+- Product-facing mechanics, balance, player-experience trade-offs and other material non-technical decisions remain collaborative.
+- Tests requiring the user's Minecraft installation, interactive gameplay, local server operation or manual crash/restart actions will be prepared and interpreted jointly; no result is claimed before evidence is supplied.
+- SQLite is explicitly permitted as a fallback canonical store only if Option A (SavedData journal + ItemStack receipt/sequence) fails deterministic crash-recovery requirements. No backend is selected now; investigate A first, then compare B and C if necessary.
+- Added [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md), updated AGENTS, README, INDEX and DECISIONS (D-123—D-124).
+- Documentation-only. No runtime or test source changed; no Gradle tests or Minecraft runtime checks were run.

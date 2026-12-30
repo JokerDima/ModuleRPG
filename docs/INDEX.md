@@ -7,25 +7,28 @@
 1. [README](../README.md) — коротко о проекте и текущем статусе.
 2. [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — единая сводная архитектура.
 3. [AGENTS.md](../AGENTS.md) — рабочие правила для агентов и разработчиков.
-4. [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — обзор концепции и систем.
-5. [DECISIONS.md](DECISIONS.md) — подтверждённые решения, baseline и открытые вопросы.
-6. [SPEC.md](SPEC.md) — функциональная спецификация.
-7. [ARCHITECTURE.md](ARCHITECTURE.md) — техническая архитектура.
-8. [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) — актуальная рабочая область проектирования идентичности и persistence M1.
-9. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-10. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — аудит текущего main и M1 blockers.
-11. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) — состояние кода и evidence.
+4. [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) — делегированные полномочия, совместные решения, тестирование и PR/merge policy.
+5. [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — обзор концепции и систем.
+6. [DECISIONS.md](DECISIONS.md) — подтверждённые решения, baseline и открытые вопросы.
+7. [SPEC.md](SPEC.md) — функциональная спецификация.
+8. [ARCHITECTURE.md](ARCHITECTURE.md) — техническая архитектура.
+9. [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) — актуальная рабочая область проектирования идентичности и persistence M1.
+10. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
+11. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — аудит текущего main и M1 blockers.
+12. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) — состояние кода и evidence.
 
 ## Карта документов
 
 | Документ | Для чего читать |
 |---|---|
+| [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) | Делегированные полномочия, границы совместных решений, тестовая ответственность и условия самостоятельного merge |
 | [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) | Рабочий маршрут проектирования M1 Identity и Persistence |
 | [M1_IDENTITY_CONTRACT.md](M1_IDENTITY_CONTRACT.md) | Instance ID, серверный реестр, lifecycle, duplicate detection и операции с предметом |
 | [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md) | Владение данными, save/load, mutation, sync, schema evolution и backup boundary |
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Исторический provisional M0 ItemStack state; читать с учётом D-092 и M1 документов |
 | [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель генерации индивидуализированного предмета |
 | [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) | Единая очередь запросов/ответов, global balance revision, retries, idempotency и тестовая матрица |
+| [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) | Анализ crash windows, варианты транзакционного хранения, recovery protocol и crash-injection tests |
 | [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) | Аудит M0 runtime и ограничения перед M1 |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, baseline и открытых вопросов |
 | [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) | Консолидированный дизайн RPG-систем |

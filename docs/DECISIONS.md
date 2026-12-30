@@ -437,3 +437,32 @@ The current implementation branch introduces a server-generation-scoped Item Def
 - **Q-072:** Возможности начального сканирования одиночного мира без принудительной загрузки всех чанков.
 
 Полный рабочий контракт и тестовая матрица: [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md). Все пункты выше — дизайн; runtime pipeline не реализован.
+
+
+## Crash consistency — technical design gate (2026-12-30)
+
+**Status:** open technical architecture; no persistence backend selected.
+
+- **CC-01 (open):** Is ItemStack the canonical current-state owner, or may a transactional world database become authoritative?
+- **CC-02 (open):** Does the exact Minecraft 26.4.1 / NeoForge 26.4.1.5-beta save lifecycle expose a usable durability barrier for a SavedData journal + ItemStack receipt?
+- **CC-03 (open):** If no barrier exists, is retained redo/recovery state acceptable, or should SQLite be evaluated as the canonical store?
+- **CC-04 (open):** What receipt/recovery-snapshot retention and compaction policy is safe?
+- **CC-05 (open):** Which operations have external participants (consumed items/resources, entity spawns, third-party storage) and what transaction scope do they require?
+
+**Proposed backend-independent baseline, not frozen:** stable operation ID, per-item monotonic sequence, one in-flight operation per Instance UUID, typed/versioned payload, pure preparation, guarded state replacement, duplicate sequence as no-op and sequence gaps deferred/diagnosed. This sequence is distinct from the global balance revision.
+
+**Analysis:** [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) compares SavedData journal + ItemStack receipt, retained redo journal and a transactional canonical store. It lists crash windows and a deterministic crash-injection matrix.
+
+The exact target-version API audit confirms SavedData dirty marking and server-save scope, but does not prove cross-owner write ordering or a durable barrier. The analysis recommends prototyping the least invasive option first and rejecting it if crash injection cannot prove the guarantee. No runtime code or crash-recovery tests are implemented.
+
+
+## Project governance and persistence fallback — 2026-12-30
+
+### Подтверждённые пользовательские решения
+
+| ID | Решение |
+|---|---|
+| D-123 | Пользователь делегировал агенту постоянное техническое управление ModuleRPG и репозиторием: техническое проектирование, реализацию в рамках согласованных продуктовых требований, документацию, тесты, PR и самостоятельный merge после выполнения проверок. Отдельное разрешение на каждый merge не требуется. Изменения игровых правил, баланса, пользовательского опыта и другие существенные продуктовые решения обсуждаются совместно. Тесты, требующие реальной Minecraft-среды или ручного участия пользователя, организуются и выполняются совместно. Подробные границы и merge gates — в [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md). |
+| D-124 | SQLite разрешён как возможное авторитетное хранилище текущего состояния RPG Item Instances, если вариант A (SavedData journal + ItemStack receipt/sequence) не докажет необходимые crash-recovery гарантии. Это не выбор SQLite заранее: сначала аудит точного save lifecycle и crash-injection prototype A; при неудаче сравнить B (retained redo journal) и C (SQLite) и выбрать наиболее простое надёжное решение. Приоритет удобства и восстановления одиночного мира, затем dedicated server. |
+
+D-123/D-124 фиксируют полномочия и направление исследования, но не означают, что Item Update Pipeline реализован или что persistence backend выбран.

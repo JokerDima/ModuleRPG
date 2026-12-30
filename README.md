@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-30):** PR #59 обновил M1 Identity/Persistence design без изменения runtime. Свежая локальная проверка существующего M0 кода выполнена разработчиком на точном commit `f645df8986a5fc8330f14ccef89050c946d47d12`: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, все 13 required GameTests прошли (summary содержит 12 именованных ModuleRPG tests). Подробности и ограничения — [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](docs/LOCAL_BASELINE_VERIFICATION_2026-12-30.md). Это baseline M0, а не тестирование M1. Item Instance State остаётся prototype без Instance UUID и balance revision; legacy tests допускают state-bearing multi-count stacks/split/merge и не подтверждают D-092. Item Update Pipeline, UUID registry, global balance revision, Formula Engine и Stat Resolver пока не реализованы. GitHub Actions/CI pass не заявляется; Gradle сообщил о deprecated features, несовместимых с Gradle 10. См. [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md) и [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md).
+> **Текущее состояние (2026-12-30):** PR #59 обновил M1 Identity/Persistence design без изменения runtime. Свежая локальная проверка существующего M0 кода выполнена разработчиком на точном commit `f645df8986a5fc8330f14ccef89050c946d47d12`: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, все 13 required GameTests прошли (summary содержит 12 именованных ModuleRPG tests). Подробности и ограничения — [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](docs/LOCAL_BASELINE_VERIFICATION_2026-12-30.md). Это baseline M0, а не тестирование M1. Item Instance State остаётся prototype без Instance UUID и balance revision; legacy tests допускают state-bearing multi-count stacks/split/merge и не подтверждают D-092. Item Update Pipeline, UUID registry, global balance revision, Formula Engine и Stat Resolver пока не реализованы. Для Pipeline подготовлен отдельный анализ crash consistency: [ITEM_UPDATE_CRASH_CONSISTENCY.md](docs/ITEM_UPDATE_CRASH_CONSISTENCY.md). Ключевой риск — независимое сохранение ItemStack и world journal; backend и гарантия durable acknowledgement ещё не выбраны. GitHub Actions/CI pass не заявляется; Gradle сообщил о deprecated features, несовместимых с Gradle 10. См. [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md) и [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md).
 
 ## Цель проекта
 
@@ -28,13 +28,14 @@
 
 1. [Индекс документации](docs/INDEX.md)
 2. [Правила для разработчиков и агентов](AGENTS.md)
-3. [Обзор проекта](docs/PROJECT_GUIDE.md)
-4. [Функциональная спецификация](docs/SPEC.md)
-5. [Баланс и вычисления](docs/BALANCE.md)
-6. [Техническая архитектура](docs/ARCHITECTURE.md)
-7. [Журнал решений](docs/DECISIONS.md)
-8. [Дорожная карта](docs/ROADMAP.md)
-9. [Актуальное состояние и аудит](docs/AUDIT.md), [техническая проверка](docs/VERIFICATION.md) и [журнал разработки](docs/DEVELOPMENT_LOG.md)
+3. [Управление проектом и делегированные полномочия](docs/PROJECT_GOVERNANCE.md)
+4. [Обзор проекта](docs/PROJECT_GUIDE.md)
+5. [Функциональная спецификация](docs/SPEC.md)
+6. [Баланс и вычисления](docs/BALANCE.md)
+7. [Техническая архитектура](docs/ARCHITECTURE.md)
+8. [Журнал решений](docs/DECISIONS.md)
+9. [Дорожная карта](docs/ROADMAP.md)
+10. [Актуальное состояние и аудит](docs/AUDIT.md), [техническая проверка](docs/VERIFICATION.md) и [журнал разработки](docs/DEVELOPMENT_LOG.md)
 
 ## Статусы проектирования
 

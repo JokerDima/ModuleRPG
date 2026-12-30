@@ -147,21 +147,29 @@ Counters must be explicitly scoped; "all items updated" must never be reported i
 
 ## 7. Crash consistency and idempotency — critical open design
 
-The ItemStack is saved through Minecraft's item/world persistence, while the queue/journal is world-owned persistent data. Those writes are not automatically one atomic transaction.
+The ItemStack component and world/server-owned operation journal are persisted by different Minecraft storage owners. They are not one atomic transaction merely because both are mutated on the server thread.
 
-Therefore a simple sequence such as "save ItemStack, then mark request completed" is not yet a proven crash-safe protocol. A crash between those writes can cause redelivery. Conversely, marking the request complete before the ItemStack state is durable can lose the mutation.
+The critical unresolved window is: the journal durably acknowledges an operation while the ItemStack's owning storage has not yet durably saved the new component. A receipt in the ItemStack can help recover the opposite window (item saved, journal still pending), but cannot recover an old ItemStack after the journal has forgotten the operation.
 
-Before implementation, choose and test a recovery protocol that covers at least:
-- crash before any mutation;
-- crash after calculation but before state commit;
-- crash after ItemStack state changes but before acknowledgement;
-- crash after acknowledgement but before queue cleanup;
-- restart with a queued request;
-- repeated delivery of the same request ID;
-- two different requests for the same item;
-- retry after a transient failure.
+A dedicated design analysis is maintained in [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). It compares:
+- Option A: SavedData journal + ItemStack receipt/sequence;
+- Option B: redo journal retaining enough result/replay data to reconcile stale ItemStacks;
+- Option C: one transactional canonical store for current item state + operation journal (for example SQLite), with the ItemStack as a portable projection.
 
-A durable operation ID/receipt associated with the item state, a journal protocol, or another mechanism may be needed. The exact approach must be derived from exact-version Minecraft/NeoForge save lifecycle and a runnable prototype. Do not claim full transactional atomicity across ItemStack and world data without evidence.
+**Current recommendation:** investigate Option A first as the smallest falsifiable prototype, but do not assume it is crash-safe. Audit exact target-version save ordering and prove a durability barrier with crash injection. If no usable barrier exists, stop and explicitly choose between Option B and Option C; do not silently weaken the guarantee or claim cross-store atomicity.
+
+Recommended backend-independent semantics:
+- stable operation ID and monotonically increasing per-item operation sequence;
+- one in-flight operation per Instance UUID;
+- typed/versioned payload and expected predecessor sequence;
+- pure preparation followed by guarded state replacement;
+- ItemStack stores its last committed sequence, not a full operation history;
+- duplicate sequence is a no-op; sequence gap is deferred/diagnosed;
+- no durable success acknowledgement before the selected durability contract is met.
+
+External side effects (consuming a Mutagen/resource, spawning an entity or changing another mod's storage) are outside a one-ItemStack transaction and need a separate multi-participant acceptance/commit contract.
+
+**Status:** no backend selected, no crash-recovery prototype exists, and no pipeline runtime tests have been written or run.
 
 ## 8. UUID conflicts
 
@@ -241,7 +249,7 @@ No new runtime tests are claimed by this document.
 
 1. Exact balance revision representation and activation/publish boundary.
 2. Exact persistent queue/journal backend and its lifecycle in NeoForge 26.4.1.5-beta.
-3. Crash-safe commit/acknowledgement protocol across ItemStack and world-owned data.
+3. Crash-safe commit/acknowledgement protocol across ItemStack and world-owned data; see [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) for architecture options and crash-point matrix.
 4. Completed request receipt retention and safe compaction without losing duplicate suppression.
 5. Exact typed payload/versioning model and operation registry.
 6. Which global balance operations can be coalesced and which require ordered intermediate execution.
