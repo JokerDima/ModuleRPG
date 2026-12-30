@@ -94,3 +94,8 @@ PR #26 добавляет минимальную типизированную м
 Валидация выполняется отдельно от декодирования и получает разрешение registry references как входную функцию. Это не связывает чистую доменную логику с глобальным registry и позволяет тестировать её на JVM. Диагностики содержат стабильный code, severity, definition ID и field path; локализованный текст не является частью машинного контракта.
 
 Этот typed Definition/Profile slice реализован в PR #26 и merged в `main`; локальные `clean test` и regression `runGameTestServer` прошли. Это не означает реализацию Instance State. Его поля и runtime остаются открытыми. Технический baseline для identity/storage/lifecycle зафиксирован в [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md); Data Component registration, persistence и migration не реализованы.
+
+
+## Consolidated cross-system context
+
+For the current cross-system decisions and open questions affecting this document, see [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). This profile document remains authoritative for its detailed local contract; the master document provides shared context and does not imply runtime implementation.
