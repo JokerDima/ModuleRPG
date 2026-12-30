@@ -327,15 +327,13 @@ Player-facing UI/visual cues should communicate meaningful monster modifiers and
 
 ## 17. Rebalance and existing-item changes
 
-User-facing scope is selected by the main administrator for each balance change:
-1. **NEW_GENERATIONS_ONLY** — the change applies to future generated items; existing items are not included in that balance update.
-2. **EXISTING_INSTANCES_TOO** — the change is also applied to existing items through an explicitly selected administrative operation.
+Every balance change applies globally to all existing RPG Item Instances and all future item generations. There is no new-items-only mode and no administrator-selectable scope.
 
-Internally distinguish generation-definition changes, formula/balance-rule changes and persisted schema/semantic changes because they affect different kinds of data and may require different operations.
+Internally distinguish generation-definition changes, formula/balance-rule changes and persisted schema/semantic changes because they affect different kinds of data and may require different technical operations. Regardless of change type, the intended balance result is global: existing instances must be updated/recalculated as applicable, and future instances use the new rules.
 
 The Core does not maintain two full states per item, a per-item history of formula versions or an item-level rollback mechanism. An original generation-rules identifier/version may be retained for diagnostics only and must not act as runtime formula pinning. Old formula implementations are not required to remain available for restoration or recalculation. The administrator is responsible for taking a world backup before a balance change and restoring it if the change causes unacceptable results.
 
-The exact technical application of EXISTING_INSTANCES_TOO, including discovery of offline players, containers, entities and mod-owned storage, remains open. The behavior of an old item that is later mutated while NEW_GENERATIONS_ONLY is active also remains open; this must be resolved without silently reintroducing mandatory old-formula retention.
+The exact technical application of a global balance change, including discovery and updating of offline players, containers, entities and mod-owned storage, remains open.
 
 ## 18. Existing code baseline — do not overstate implementation
 
