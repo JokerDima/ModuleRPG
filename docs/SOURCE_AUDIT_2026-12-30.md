@@ -33,7 +33,7 @@ No Formula Engine, Stat Resolver, dependency graph, generated-item generator, pr
 - World override file: `<world>/data/modulerpg/item_profile_overrides.json`, schema v1.
 - Missing patch fields inherit; null, empty patches and unknown fields are invalid. Structural document failure rejects the candidate; bad records are isolated with diagnostics. A failed candidate does not replace the previous snapshot.
 - No source provenance is invented. The current effective-value API does not provide a reliable winning resource/pack identity.
-- No inspected runtime consumer applies these values to vanilla attributes, combat or generated RPG item stats. This remains a data-loading/publication prototype.
+- No consumer applying these values to vanilla attributes, combat or generated RPG item stats was found in the audited code paths. This remains a data-loading/publication prototype.
 
 ### 2.3 Item Definition catalog
 
