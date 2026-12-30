@@ -574,3 +574,19 @@ A GameTest alone is insufficient for process-termination/storage guarantees. No 
 ## Exact source input for save-lifecycle audit
 
 The official NeoForm tag `v26.4.1-1` and local ModDevGradle source archive route are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The exact generated source archive has not yet been inspected. No runtime experiment has been run.
+
+
+## Save lifecycle experiment — planned, not executed (2026-12-30)
+
+Plan: [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
+
+Evidence boundary: the user pasted IOUtilities.java in full, but only pasted console output for extraction of the vanilla source ZIPs; the ZIPs themselves were not attached. Vanilla method-body claims discussed earlier are provisional until direct review.
+
+Planned stages:
+1. Attach and inspect exact vanilla source archives; trace the save/flush call graph.
+2. Identify a deterministic async-write interception seam without blocking the server thread or adding production behavior.
+3. Test delayed SavedData write, no-new-dirty flush, failure propagation and ordering in-process.
+4. Test independent ItemStack receipt and journal persistence, then controlled child-process termination and recovery in a disposable world.
+5. Add chunk/container-owned ItemStacks after the player-owned path is understood.
+
+A clean stop/restart is not crash-injection evidence. GameTest alone cannot establish process-crash durability. No harness, runtime hook, crash test or backend selection currently exists.

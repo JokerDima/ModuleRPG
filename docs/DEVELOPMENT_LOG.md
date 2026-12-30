@@ -527,3 +527,12 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added a minimal extraction guide for seven exact save-related Java classes. Waiting for the locally generated source archive; no vanilla method bodies have been audited yet.
 
 See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
+
+
+## 2026-12-30 — save lifecycle evidence reconciliation and experiment plan
+
+- Added [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md) with reviewed source facts, evidence provenance, hypotheses, staged experiment design and acceptance criteria.
+- Directly reviewed the complete user-pasted NeoForge IOUtilities.java: temporary sibling file, FileChannel write, force(true), atomic-move attempt, replace-existing fallback and best-effort temporary-file cleanup.
+- Corrected evidence provenance: the user supplied console output showing local extraction of vanilla source ZIPs, but the ZIP files themselves were not attached. Vanilla method-body claims remain provisional until the actual source files are reviewed.
+- No runtime/test source changed. No harness, instrumentation hook, delayed-write test or abrupt-crash test was implemented or run. No persistence backend selected.
+- Next: obtain both source ZIPs, verify exact call graph, choose the least invasive deterministic test seam, then jointly run the disposable-world experiment.

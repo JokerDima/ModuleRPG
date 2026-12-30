@@ -394,3 +394,19 @@ The first exact-NeoForge-source audit tranche is recorded in [ITEM_UPDATE_SAVE_L
 - [ ] Decide A acceptance/rejection from evidence; if rejected, compare B and C.
 
 The source audit confirms distinct persistence owners and asynchronous stages, but no cross-owner durable barrier. No runtime prototype or crash test has been run. Option A remains unproven.
+
+
+## 2026-12-30 — save lifecycle evidence correction and experiment design
+
+The full NeoForge IOUtilities.java source was directly reviewed. The two vanilla source archives were extracted locally, but the ZIPs were not attached for independent method-body review; vanilla method-level claims remain provisional until that review. See [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
+
+- [x] Review supplied IOUtilities.atomicWrite implementation.
+- [x] Record source provenance and distinguish local extraction from independent review.
+- [x] Define staged experiment design and acceptance criteria.
+- [ ] Attach and inspect both exact vanilla source archives.
+- [ ] Trace exact save/flush call graph and identify deterministic async-write test seam.
+- [ ] Implement test-only harness only after source review.
+- [ ] Run controlled delayed-write and abrupt-process-termination tests on a disposable world.
+- [ ] Decide whether A passes; if not, compare B and C.
+
+No runtime code, test hook or crash experiment has been implemented. No backend is selected.
