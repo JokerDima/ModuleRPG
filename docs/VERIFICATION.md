@@ -1,3 +1,16 @@
+# Актуальная проверка после PR #59 — 2026-12-30
+
+Свежая локальная проверка выполнена разработчиком на документационной ветке PR #60, точный проверенный code head: `f645df8986a5fc8330f14ccef89050c946d47d12`. На Windows PowerShell 5.1 / Java 25.0.5.0.3 LTS:
+
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL` (10 s).
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL` (25 s).
+- GameTestServer: `All 13 required tests passed`; summary содержит 12 именованных ModuleRPG M0 tests, все Passed.
+- Полный протокол, включая intentional malformed-JSON/LKG failure injection и ограничения, — [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md).
+
+Это свежий local regression baseline текущего M0 кода на указанном commit. Это не проверка Item Update Pipeline/M1, UUID, balance revision, retry/idempotency или crash recovery. GitHub Actions/CI pass не заявляется. Gradle сообщил о deprecated features, несовместимых с Gradle 10; источник предупреждения отдельно не исследован.
+
+
+
 # Текущий статус проверки (2026-12-29; main 032041266e3262ab7ffeb60d939afa5e5c56cb47)
 
 Последний runtime merge — PR #52, datapack Item Definition loader. На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid Definition load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, а также чистую публикацию после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; перечисленные GameTests — M0 regression suite. CI pass не заявляется.
