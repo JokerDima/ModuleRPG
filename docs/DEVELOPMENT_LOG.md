@@ -475,3 +475,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - Added technical baselines B-051—B-058 and open questions Q-061—Q-072. In particular, queue/ItemStack atomicity and crash-safe idempotency remain unresolved and must be proven before implementation.
 - Source audit confirms current M0 Item Instance State has no UUID or balance revision; no update queue exists. Existing legacy multi-count/split/merge tests must not be mistaken for D-092 coverage.
 - Documentation only. No Java source, test source or Gradle configuration changed. No Gradle/JUnit/GameTest/runtime command was executed in this environment; no new test result or CI pass is claimed.
+
+
+## 2026-12-30 — PR #60 local M0 baseline verification
+
+- На ветке `docs/item-update-pipeline-design`, exact tested commit `f645df8986a5fc8330f14ccef89050c946d47d12`, разработчик выполнил `.\gradlew.bat clean test` и `.\gradlew.bat runGameTestServer`; обе команды завершились `BUILD SUCCESSFUL`.
+- GameTestServer сообщил `All 13 required tests passed`; summary перечисляет 12 именованных ModuleRPG M0 tests, все Passed.
+- Подробный протокол, включая ожидаемую malformed-JSON failure injection в LKG test и ограничения evidence, добавлен в [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md).
+- Это local baseline M0, не тестирование Item Update Pipeline/M1. CI pass не заявляется; Gradle 10 deprecation warning остаётся неисследованным.
+- PR #60 остаётся documentation-only: runtime и test source не менялись.
+
