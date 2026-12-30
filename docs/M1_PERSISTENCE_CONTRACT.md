@@ -157,6 +157,12 @@ Mastery progression mutates the existing instance and preserves its UUID. Fillin
 
 A chronological history of rarity changes, upgrades, ownership or other events is not required for the first implementation. Do not store a full per-item event history in the identity registry. The registry stores identity/lifecycle facts needed for uniqueness and validation; current mutable gameplay state belongs to the ItemStack component. Optional diagnostic/creation metadata may be added only for a concrete need.
 
+## 3.5 Rarity and Unique state persistence considerations
+
+Ordinary rarity and Unique status are separate dimensions. Unique adds benefits to the ordinary rarity outcome; it does not replace that rarity. The persisted current state must retain enough information to reproduce the same effective values after save/load without rerolling. The design must decide whether it needs both the rarity before Unique evaluation and the resulting ordinary rarity as separate facts, plus an explicit Unique flag/status. Exact schema, budgets, multipliers and probability tables remain open; see the identity contract.
+
+Minecraft's native custom item name should be preferred for player-assigned names in the initial design. Naming is not identity and does not replace UUID. Persistent instance state will need to represent the selected item category/rarity, generated rune-slot count where applicable, and optional Mastery total/progress. Runic is incompatible with Magical and Unique and does not receive Mastery. Magical/Enchanted is compatible with Unique; Unique eligibility begins at ordinary rarity Rare or higher. Exact display-color composition remains unresolved.
+
 ## 3.6 Rune sockets and installed rune state
 
 For an item definition/instance that supports rune sockets, persistent instance state must distinguish:
@@ -166,9 +172,3 @@ For an item definition/instance that supports rune sockets, persistent instance 
 All sockets are universal and have no socket-specific type, element or specialization. A socket position is placement data; the slot itself adds no rune-type restriction. The generated capacity is not interchangeable with the number of installed runes and must not be rerolled on load. The exact field schema and installation/removal transaction rules remain open.
 
 This persistence requirement does not define rune-combination effects. Effects triggered by the co-presence or sequence of runes, rune synergies, elemental interaction/amplification matrices and the set system are deferred to separate design stages. M1 must preserve the facts needed for future rules without inventing those rules now.
-
-## 3.5 Rarity and Unique state persistence considerations
-
-Ordinary rarity and Unique status are separate dimensions. Unique adds benefits to the ordinary rarity outcome; it does not replace that rarity. The persisted current state must retain enough information to reproduce the same effective values after save/load without rerolling. The design must decide whether it needs both the rarity before Unique evaluation and the resulting ordinary rarity as separate facts, plus an explicit Unique flag/status. Exact schema, budgets, multipliers and probability tables remain open; see the identity contract.
-
-Minecraft's native custom item name should be preferred for player-assigned names in the initial design. Naming is not identity and does not replace UUID. Persistent instance state will need to represent the selected item category/rarity, generated rune-slot count where applicable, and optional Mastery total/progress. Runic is incompatible with Magical and Unique and does not receive Mastery. Magical/Enchanted is compatible with Unique; Unique eligibility begins at ordinary rarity Rare or higher. Exact display-color composition remains unresolved.
