@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-30):** актуальный `main` — `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`, merge commit PR #55. PR #55 — документационная консолидация RPG-архитектуры; runtime-код не менялся. M0 включает world-scoped Item Profile Overrides schema v1, отдельный datapack Item Definition catalog и Item Instance State prototype. Для PR #52 ранее подтверждены локальные `clean test`, `runGameTestServer` (13 required GameTests) и dedicated-server datapack smoke; эти результаты относятся к проверенному коду PR #52, а не являются повторной проверкой всего текущего main. На PR #55 и merge commit #55 GitHub не сообщает check runs/statuses; CI pass не заявляется. Полная RPG-генерация предметов, Formula Engine, mastery, identification, Echo, elemental interaction, control resistance, synergies, mutagens и monster modifier generator остаются проектными, не реализованными системами.
+> **Текущее состояние (2026-12-30):** актуальный `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`, merge commit PR #56. PR #55 и #56 — документационные изменения; runtime-код не менялся. M0 включает world-scoped Item Profile Overrides schema v1, отдельный datapack Item Definition catalog и Item Instance State prototype. Для PR #52 ранее подтверждены локальные `clean test`, `runGameTestServer` (13 required GameTests) и dedicated-server datapack smoke; эти результаты относятся к проверенному коду PR #52, а не являются повторной проверкой всего текущего main. На merge commit PR #56 GitHub не сообщает check runs/statuses; CI pass не заявляется. Полная RPG-генерация предметов, Formula Engine, mastery, identification, Echo, elemental interaction, control resistance, synergies, mutagens и monster modifier generator остаются проектными, не реализованными системами.
 
 ## Цель проекта
 
@@ -80,7 +80,7 @@
 
 ## Текущая работа
 
-PR #55 слит в `main` как `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. Единая сводка архитектуры находится в [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md); решения и открытые вопросы — в [DECISIONS.md](docs/DECISIONS.md). D-092 подтверждает: индивидуализированный RPG Item Instance всегда имеет отдельный ItemStack с `count = 1`, разные экземпляры не стакаются даже при совпадающих параметрах. PR #55 был documentation-only; после merge код и тесты не запускались, а GitHub check runs/statuses отсутствуют. Текущие design gates перечислены в master design и ROADMAP.
+PR #56 слит в `main` как `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`; PR #55 ранее добавил master design. Единая сводка архитектуры находится в [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md); решения и открытые вопросы — в [DECISIONS.md](docs/DECISIONS.md). D-092 подтверждает: индивидуализированный RPG Item Instance всегда имеет отдельный ItemStack с `count = 1`, разные экземпляры не стакаются даже при совпадающих параметрах. PR #55 был documentation-only; после merge код и тесты не запускались, а GitHub check runs/statuses отсутствуют. Текущие design gates перечислены в master design и ROADMAP.
 
 
 ### Data-driven stats and rebalance design
@@ -91,3 +91,6 @@ The agreed design direction separates reusable fundamental mechanics from concre
 ## Консолидированная RPG-архитектура
 
 Единая точка входа для согласованных направлений, baseline и открытых вопросов — [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md). Документ синхронизирован с DECISIONS, SPEC, ITEM_INSTANCE_GENERATION_MODEL, BALANCE_RULES_AND_REBALANCE, MONSTERS и ENTITY_MODEL. Все описанные механики остаются проектными, если отдельная запись VERIFICATION.md не подтверждает их реализацию.
+
+
+**Актуализация после PR #56 (2026-12-30):** текущий `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #56 синхронизировал документацию после PR #55; оба PR не меняли runtime. Для текущего main GitHub сообщает ноль check runs и ноль status entries. Последнее локальное runtime evidence остаётся привязанным к проверенным кодовым head PR #52; актуальная main-ветка после документационных merge не была повторно проверена Gradle/GameTest/runtime-командами.

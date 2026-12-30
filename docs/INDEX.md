@@ -62,7 +62,7 @@
 
 ## Текущее состояние
 
-На 2026-12-30 актуальный `main` — merge commit PR #55 `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 добавил консолидированный master design и актуализировал решения/проектные документы; runtime-код не менялся. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
+На 2026-12-30 PR #55 был слит как `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`; текущий `main` после PR #56 — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #55 добавил консолидированный master design и актуализировал решения/проектные документы; runtime-код не менялся. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
 
 На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
@@ -91,7 +91,12 @@ Definition catalog не объединён с effective Item Profile snapshot и
 
 ## Post-merge актуализация — PR #55
 
-- Текущий main: `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1` (PR #55 merged).
+- Merge commit PR #55: `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`; current main is tracked in the PR #56 checkpoint below.
 - Master design: [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md).
 - Новые проектные направления: D-093—D-102; baseline B-046—B-050; открытые вопросы Q-038—Q-051.
 - PR #55 documentation-only; после merge Gradle/tests не запускались. GitHub check runs/statuses отсутствуют; CI pass не заявляется.
+
+
+## Актуальная контрольная точка — PR #56
+
+Текущий `main`: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` (PR #56 merged). PR #56 — documentation-only reconciliation после PR #55; runtime baseline не менялся. Текущие проверки не запускались; GitHub check runs/status entries отсутствуют. Для фактического состояния и границ evidence см. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md) и [TESTING.md](TESTING.md).

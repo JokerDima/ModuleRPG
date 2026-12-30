@@ -569,3 +569,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - GitHub combined status for the merge commit returned `pending` with zero status entries; check-runs count was zero. No CI pass is claimed.
 - The latest recorded local automated/runtime evidence remains the PR #52 evidence above, tied to tested code head `86ee71d` and its merge history. It must not be presented as a fresh run against PR #55 main.
 - Current design documentation is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); this file remains the evidence ledger for what has actually been checked.
+
+
+## Current-main verification boundary — PR #56 (2026-12-30)
+
+- Current `main` HEAD: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`; PR #56 is merged.
+- PR #56 changed documentation only (9 files); no runtime source, build configuration or test source changed.
+- No Gradle build, unit test, GameTest or gameplay smoke was run after merge.
+- GitHub check-runs count is zero; combined status contains zero entries. No CI success is claimed.
+- Latest recorded local runtime evidence remains the PR #52 datapack loader verification, scoped to tested code head `86ee71d`. It is historical evidence, not a fresh run against current main.
+- This update is a documentation reconciliation, not a new source-level implementation audit.

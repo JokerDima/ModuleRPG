@@ -409,3 +409,8 @@ Before implementing rebalance:
 ## Post-merge status — PR #55
 
 This document is part of main after PR #55 merge commit `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 changed documentation only. No runtime source, build configuration or verification evidence was added by that merge. GitHub reports no check runs/status entries for the merge commit; no CI success is claimed. See [VERIFICATION.md](VERIFICATION.md) and [TESTING.md](TESTING.md) for the exact existing local evidence and its boundaries.
+
+
+## Current repository checkpoint — PR #56
+
+This design document is included in `main` at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74` after PR #56. PR #56 changed documentation only; it did not implement any system described here. No fresh build, unit test, GameTest or runtime smoke was run after this merge. The implementation/evidence boundary remains defined by VERIFICATION.md and TESTING.md.
