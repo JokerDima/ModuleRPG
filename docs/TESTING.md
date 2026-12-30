@@ -548,3 +548,10 @@ Run these on the exact checked-out branch before adding runtime changes:
 ```
 
 Record the full commit SHA, Java version, command output, number/names of passing GameTests and any failures. These commands only regression-test the current M0 implementation; they do not test the not-yet-implemented Item Update Pipeline.
+
+
+## Item Update Pipeline — crash consistency tests (planned, not implemented)
+
+The design and failure matrix are in [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). Required future evidence includes deterministic crash injection before request acceptance, after journal acceptance, after preparation, after in-memory ItemStack mutation, after ItemStack serialization, during journal acknowledgement and during recovery. Tests must prove exactly one logical state transition, no skipped per-item sequence, no lost accepted request and idempotent repeated recovery.
+
+A clean server stop/restart is not crash-injection evidence. The current M0 clean restart smoke does not establish any cross-store transaction guarantee. No pipeline crash-recovery tests exist or have been run.
