@@ -569,3 +569,8 @@ Required runtime checks:
 5. Repeat with player-owned and chunk/container-owned ItemStacks.
 
 A GameTest alone is insufficient for process-termination/storage guarantees. No such experiment has been run; this is a test plan only.
+
+
+## Exact source input for save-lifecycle audit
+
+The official NeoForm tag `v26.4.1-1` and local ModDevGradle source archive route are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The exact generated source archive has not yet been inspected. No runtime experiment has been run.
