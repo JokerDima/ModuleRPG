@@ -284,3 +284,8 @@ Unique's red presentation must not erase the item's underlying ordinary rarity d
 ## 4.9 User-named items
 
 Use Minecraft's native custom item name/anvil naming capability rather than inventing a separate naming subsystem for the first implementation, unless a concrete limitation is found. User naming is cosmetic/presentation data and does not create, replace or authenticate an Instance ID. An unnamed item is still a fully individualized RPG instance. The exact rule for when renaming is unlocked or encouraged is not decided.
+
+
+### Explicitly unresolved eligibility boundary
+
+The user-described Unique rarity-transition examples begin at Uncommon. Whether Common items can become Unique at all, and if so whether they can only remain Common or can advance to Uncommon, has not been specified. Do not infer eligibility or a transition table for Common items.
