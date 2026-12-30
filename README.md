@@ -28,13 +28,14 @@
 
 1. [Индекс документации](docs/INDEX.md)
 2. [Правила для разработчиков и агентов](AGENTS.md)
-3. [Обзор проекта](docs/PROJECT_GUIDE.md)
-4. [Функциональная спецификация](docs/SPEC.md)
-5. [Баланс и вычисления](docs/BALANCE.md)
-6. [Техническая архитектура](docs/ARCHITECTURE.md)
-7. [Журнал решений](docs/DECISIONS.md)
-8. [Дорожная карта](docs/ROADMAP.md)
-9. [Актуальное состояние и аудит](docs/AUDIT.md), [техническая проверка](docs/VERIFICATION.md) и [журнал разработки](docs/DEVELOPMENT_LOG.md)
+3. [Управление проектом и делегированные полномочия](docs/PROJECT_GOVERNANCE.md)
+4. [Обзор проекта](docs/PROJECT_GUIDE.md)
+5. [Функциональная спецификация](docs/SPEC.md)
+6. [Баланс и вычисления](docs/BALANCE.md)
+7. [Техническая архитектура](docs/ARCHITECTURE.md)
+8. [Журнал решений](docs/DECISIONS.md)
+9. [Дорожная карта](docs/ROADMAP.md)
+10. [Актуальное состояние и аудит](docs/AUDIT.md), [техническая проверка](docs/VERIFICATION.md) и [журнал разработки](docs/DEVELOPMENT_LOG.md)
 
 ## Статусы проектирования
 
