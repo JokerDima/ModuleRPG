@@ -555,3 +555,17 @@ Record the full commit SHA, Java version, command output, number/names of passin
 The design and failure matrix are in [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). Required future evidence includes deterministic crash injection before request acceptance, after journal acceptance, after preparation, after in-memory ItemStack mutation, after ItemStack serialization, during journal acknowledgement and during recovery. Tests must prove exactly one logical state transition, no skipped per-item sequence, no lost accepted request and idempotent repeated recovery.
 
 A clean server stop/restart is not crash-injection evidence. The current M0 clean restart smoke does not establish any cross-store transaction guarantee. No pipeline crash-recovery tests exist or have been run.
+
+
+## Target save lifecycle experiment — planned, not run
+
+Source findings and the deterministic experiment are documented in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Required runtime checks:
+1. Start a SavedData asynchronous write and deliberately hold it pending.
+2. With no new dirty SavedData entries, invoke the exact `save-all flush` path and verify whether it waits for the earlier write (MC-314624 reproduction).
+3. Delay the ItemStack-owning persistence path and record its completion signal independently.
+4. Force process termination at controlled boundaries; restart and compare journal sequence with ItemStack receipt.
+5. Repeat with player-owned and chunk/container-owned ItemStacks.
+
+A GameTest alone is insufficient for process-termination/storage guarantees. No such experiment has been run; this is a test plan only.

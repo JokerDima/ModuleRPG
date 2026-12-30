@@ -225,3 +225,17 @@ This authorizes evaluation and, if the evidence warrants it, selection of SQLite
 The user has also delegated ongoing technical project and repository management to the agent. Product-facing decisions remain collaborative, and tests requiring the user's live Minecraft environment or manual participation remain joint. See [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md).
 
 No persistence backend has been selected, no runtime implementation is authorized by this note alone, and no crash-injection test result is claimed.
+
+
+## 12. Target-version save lifecycle audit — 2026-12-30
+
+The first source-audit tranche is recorded in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Confirmed from the pinned NeoForge source commit:
+
+- NeoForge routes SavedData NBT writes through `IOUtilities.atomicWrite`, which writes a temporary file, calls `FileChannel.force(true)`, and then attempts an atomic move (with a replace-existing fallback).
+- Chunk serialization/write contains asynchronous stages.
+- `LevelEvent.Save` is posted after `entityManager.autoSave()` in the ServerLevel save path; it is not a global durable checkpoint.
+- Player data is saved through a separate `PlayerDataStorage` owner.
+
+This improves the understanding of each individual owner but does not prove a cross-owner barrier. The exact vanilla method-body call graph and runtime reproduction of MC-314624 remain open. Option A is therefore still unproven and must not be accepted as crash-safe. The next step is the minimal delayed-write/flush experiment described in the audit document.

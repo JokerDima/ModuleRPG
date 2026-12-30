@@ -506,3 +506,14 @@ PR #31 — Item Instance State container serialization lifecycle
 - SQLite is explicitly permitted as a fallback canonical store only if Option A (SavedData journal + ItemStack receipt/sequence) fails deterministic crash-recovery requirements. No backend is selected now; investigate A first, then compare B and C if necessary.
 - Added [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md), updated AGENTS, README, INDEX and DECISIONS (D-123—D-124).
 - Documentation-only. No runtime or test source changed; no Gradle tests or Minecraft runtime checks were run.
+
+
+## 2026-12-30 — target-version save lifecycle audit tranche
+
+- Inspected the exact pinned NeoForge source commit `827c61cfc12318b2618280233699b9c28a8983be`, including SavedDataStorage, ServerLevel, ChunkMap and PlayerList patches.
+- Inspected NeoForge `IOUtilities.atomicWrite`: individual SavedData file writes use a temporary file, `FileChannel.force(true)`, and a move into place (atomic when supported).
+- Confirmed the chunk path has asynchronous serialization/write stages and the LevelEvent.Save hook is emitted after entity-manager auto-save; neither fact creates a global transaction.
+- Confirmed player persistence remains a separate PlayerDataStorage owner.
+- Recorded the evidence, boundaries and next delayed-write experiment in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+- No cross-owner durability barrier has been demonstrated. Full vanilla call-graph inspection and exact-target runtime reproduction of MC-314624 remain open.
+- Documentation only. No runtime/test source changed; no Gradle/GameTest/crash test was run. Option A remains unproven.

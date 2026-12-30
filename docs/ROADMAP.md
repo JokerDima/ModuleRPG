@@ -380,3 +380,17 @@ The existing M0 Item Instance State is not a valid substitute: it has no UUID/re
 - [ ] Add pure JVM crash-state-machine tests, then persistence/GameTests and abrupt-restart integration evidence.
 
 Design analysis: [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). This is a design gate, not an implementation status.
+
+
+## 2026-12-30 — target save-lifecycle audit tranche
+
+The first exact-NeoForge-source audit tranche is recorded in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+- [x] Inspect pinned NeoForge patches for SavedData, ServerLevel save hook, ChunkMap save stages and PlayerList player-save ownership.
+- [x] Inspect NeoForge `IOUtilities.atomicWrite` used by SavedData: temporary-file write, `FileChannel.force(true)`, then move.
+- [ ] Inspect the full vanilla 26.4.1 method-body call graph for `MinecraftServer.saveEverything/saveAllChunks`, `PlayerDataStorage.save`, `EntityStorage` and `SavedDataStorage.scheduleSave/saveAndJoin`.
+- [ ] Reproduce or rule out Mojira MC-314624 on exact Minecraft 26.4.1 / NeoForge 26.4.1.5-beta.
+- [ ] Run delayed SavedData + delayed ItemStack-owner write experiment; observe completion and crash recovery.
+- [ ] Decide A acceptance/rejection from evidence; if rejected, compare B and C.
+
+The source audit confirms distinct persistence owners and asynchronous stages, but no cross-owner durable barrier. No runtime prototype or crash test has been run. Option A remains unproven.
