@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-30):** PR #55 merged; current main is `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 consolidated the RPG systems design and reconciled project documentation; no runtime source or tests changed. The M0 runtime baseline and evidence remain as recorded in VERIFICATION.md and TESTING.md. GitHub reports no check runs/statuses for the PR #55 merge commit; CI success is not claimed.
+**Статус main (2026-12-30):** PR #55 merged; current main is `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #55 consolidated the RPG systems design and reconciled project documentation; no runtime source or tests changed. The M0 runtime baseline and evidence remain as recorded in VERIFICATION.md and TESTING.md. GitHub reports no check runs/statuses for the PR #55 merge commit; CI success is not claimed.
 
 ## Принципы планирования
 
@@ -341,6 +341,11 @@ Do not mark any of these systems implemented based on this documentation update.
 
 ## Post-merge актуализация — PR #55 (2026-12-30)
 
-PR #55 merged into `main` as `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. The consolidated architecture is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); D-093—D-102, B-046—B-050 and Q-038—Q-051 are recorded in DECISIONS.md. This merge is documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run after the merge; GitHub check runs/statuses are absent. Do not treat the new systems as implemented.
+PR #55 merged into `main` as `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. The consolidated architecture is [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md); D-093—D-102, B-046—B-050 and Q-038—Q-051 are recorded in DECISIONS.md. This merge is documentation-only. No Gradle build, unit tests, GameTests or runtime smoke were run after the merge; GitHub check runs/statuses are absent. Do not treat the new systems as implemented.
 
 Next step remains design-gate closure in the master design, prioritizing Definition/Profile/Instance and persistence contracts, generation arithmetic/versioning, Mastery/Identification ownership and storage, Echo lifecycle, combat interaction ordering, monster modifier budget, and rebalance approvals/recovery.
+
+
+## Контрольная точка после PR #56 — 2026-12-30
+
+Текущий `main` — `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #56 завершил документационную синхронизацию после PR #55; runtime-код не менялся. Следующий технический этап не следует считать начатым: текущие M0 runtime slices и их evidence остаются прежними, свежие Gradle/GameTest/runtime проверки на этом main не запускались. Перед новым runtime PR выполнить source audit по текущему SHA и закрыть design gates из master design.
