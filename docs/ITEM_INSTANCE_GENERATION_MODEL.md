@@ -125,6 +125,12 @@ Rarity, quality и level — отдельные входы/факторы:
 
 Это иллюстрации нейминга, не утверждённый полный каталог. Stat Definition должен описывать тип значения, единицы, допустимые диапазоны, stacking/aggregation и, если применимо, направление/канал преобразования. Отображаемые названия и локализация отделены от ID.
 
+### 7.1 Category-specific generation facts
+
+- Ordinary-rarity items draw affixes/suffixes from the ordinary word category. Magical items use a separate word category and pay mana for applicable magical use, in addition to stamina and other applicable resources. The exact coexistence of Magical and Unique remains open.
+- Runic is a separate rarity/development category: no ordinary affixes/suffixes, no Magical or Unique status. Its rune-slot count is generated per instance from configurable min..max, with a default range of 3..7. Other item categories generally have no more than two rune slots. The generated slot count is an instance fact; it is not the number of runes installed.
+- If an instance receives Mastery, its total number of stages is sampled once from configurable integer min..max and persisted together with current progress. For example, 5..7 yields 5, 6 or 7; 10..10 yields 10. Mastery is independent of Item Level and filling its stages does not itself change item parameters. Unique instances do not receive Mastery.
+
 ## 8. Persistence, determinism и версии
 
 Генерация выполняется при создании RPG Item Instance, а не при каждом чтении tooltip, загрузке мира или ударе. Конкретные сгенерированные значения/интервалы и выбранные модификаторы сохраняются в instance state.
