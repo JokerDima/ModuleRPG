@@ -29,4 +29,4 @@ The M0 Item Instance State prototype has no Instance ID and still has legacy tes
 - Ordinary rarity and Unique are separate dimensions. Unique adds benefits on top of ordinary rarity; transition constraints and proposed colors are recorded in the identity contract.
 - Native Minecraft custom item naming is the initial naming direction; naming does not define identity.
 - Rune sockets are universal capacity/placement slots; generated capacity and installed rune placement are persistent instance facts. Rune combinations, rune synergies, elemental interaction matrices and detailed set mechanics are deferred beyond the current M1 task.
-- Balance-change scope (new items only vs existing items too) is selected by the main administrator. World backups and restore are administrator responsibilities; Core does not keep per-item formula history or rollback snapshots.
+- Every balance change applies to all existing RPG items and all future generations; there is no new-items-only mode. World backups and restore are administrator responsibilities; Core does not keep per-item formula history or rollback snapshots.
