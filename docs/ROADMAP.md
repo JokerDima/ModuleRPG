@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-29):** PR #52 — последний runtime merge, commit `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 есть world-scoped Item Profile Overrides schema v1 и отдельный server-generation-scoped datapack Item Definition catalog. На кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` (13/13 required GameTests); dedicated-server smoke подтвердил valid resource load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, и чистую повторную публикацию после удаления ошибочных ресурсов. CI pass не заявляется. Definition catalog пока не влияет на effective Item Profiles/gameplay; общий source precedence и merge не реализованы.
+**Статус main (2026-12-30):** PR #55 merged; current main is `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 consolidated the RPG systems design and reconciled project documentation; no runtime source or tests changed. The M0 runtime baseline and evidence remain as recorded in VERIFICATION.md and TESTING.md. GitHub reports no check runs/statuses for the PR #55 merge commit; CI success is not claimed.
 
 ## Принципы планирования
 
