@@ -249,7 +249,7 @@ No new runtime tests are claimed by this document.
 
 1. Exact balance revision representation and activation/publish boundary.
 2. Exact persistent queue/journal backend and its lifecycle in NeoForge 26.4.1.5-beta.
-3. Crash-safe commit/acknowledgement protocol across ItemStack and world-owned data.
+3. Crash-safe commit/acknowledgement protocol across ItemStack and world-owned data; see [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) for architecture options and crash-point matrix.
 4. Completed request receipt retention and safe compaction without losing duplicate suppression.
 5. Exact typed payload/versioning model and operation registry.
 6. Which global balance operations can be coalesced and which require ordered intermediate execution.
