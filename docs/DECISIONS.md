@@ -299,7 +299,7 @@ The current implementation branch introduces a server-generation-scoped Item Def
 
 - **Q-031:** **Закрыт решением D-092:** индивидуализированный RPG Item Instance всегда имеет `ItemStack count = 1`; разные экземпляры не стакаются даже при полностью совпадающих параметрах. Обычные неиндивидуализированные предметы сохраняют штатную стакуемость.
 - **Q-032:** Definition/Profile/Instance responsibility: как минимальный ItemRpgProfile участвует в будущей generated RPG item model.
-- **Q-033:** Старые Formula/Definition/Rules versions: retention, deprecation и migration policy для NEW_GENERATIONS_ONLY.
+- **Q-033:** Поведение существующего предмета при последующей мутации в режиме NEW_GENERATIONS_ONLY; старые формулы не обязаны сохраняться, поэтому не вводить version pinning как скрытое требование.
 - **Q-034:** Conversion allocation, priority, multiple targets, cap, cycles, flat vs percentage, rounding и combat stage order.
 - **Q-035:** Catalog schemas/physical sources, Effect vs Status, Action vs Trigger и source precedence.
 - **Q-036:** Rebalance request persistence, admin permissions, preview, approval, audit, rollback и полное обнаружение ItemStack storage.
