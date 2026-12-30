@@ -30,3 +30,16 @@ The M0 Item Instance State prototype has no Instance ID and still has legacy tes
 - Native Minecraft custom item naming is the initial naming direction; naming does not define identity.
 - Rune sockets are universal capacity/placement slots; generated capacity and installed rune placement are persistent instance facts. Rune combinations, rune synergies, elemental interaction matrices and detailed set mechanics are deferred beyond the current M1 task.
 - Every balance change applies to all existing RPG items and all future generations; there is no new-items-only mode. World backups and restore are administrator responsibilities; Core does not keep per-item formula history or rollback snapshots.
+
+
+## Item Update Pipeline — next persistence contract
+
+The request/response update mechanism is tracked separately in [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md). It builds on the M1 identity and persistence contracts:
+- one global active balance revision and one applied revision per Item Instance;
+- persistent world-scoped operation queue/journal as the recommended baseline;
+- discovery/access adapters are separate from request processing;
+- per-item ordered operations and duplicate-delivery protection;
+- bounded retry policy and diagnostic blocking after retry exhaustion;
+- crash consistency between ItemStack state and world journal is a critical unresolved gate.
+
+The design is not runtime implementation. Do not begin the queue implementation until exact-version lifecycle and crash-recovery behavior are demonstrated by tests.
