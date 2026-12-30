@@ -227,3 +227,12 @@ Do not move to Formula Engine M1 merely because the network smoke is complete. P
 - Ordinary non-individualized ItemStacks remain stackable.
 - This closes the former per-unit count>1 vs non-stackable design blocker. Runtime schema v1 remains unchanged; no count enforcement or Instance ID implementation is claimed.
 - Move/save/load preserves identity; new generation/intentional clone creates a new ID. Creative, command, loot and third-party mutation enforcement remain design/implementation work.
+
+
+## 2026-12-30 — Consolidated RPG design update
+
+PR #54 is merged into main at `34794bd3e4752ec776f087fe828640257bb4fd41`. The documentation now includes [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md), D-093—D-102 and Q-038—Q-051.
+
+This update consolidates project discussion and existing repository contracts for Item Level/Rarity/Quality, Mastery, two-tier Identification, Echo, elemental interactions, Control Resistance, affix synergies, Mutagens, and a separate monster modifier generator. It is documentation-only. No Java source, Gradle configuration, runtime behavior or tests were changed or executed by this update. No CI success is claimed.
+
+The current main HEAD at the start of this documentation branch was `34794bd3e4752ec776f087fe828640257bb4fd41`; consult the PR/merge history for the final consolidation commit. Existing M0 verification evidence is unchanged and remains bounded by VERIFICATION.md.
