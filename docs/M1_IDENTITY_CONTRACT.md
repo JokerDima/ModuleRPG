@@ -279,7 +279,7 @@ The ordinary rarity outcome must be considered when determining its budget and r
 | Magical / Enchanted | Does not change ordinary rarity color | Mana-consuming item category with a separate word pool; compatible with Unique, which requires ordinary rarity Rare or higher |
 | Runic | Not decided | Separate rarity/development category; color has not been confirmed |
 
-Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical/Enchanted and Runic are now distinguished as separate item classifications: Runic is explicitly incompatible with Magical and Unique and does not receive Mastery; Magical/Enchanted is compatible with Unique, which requires ordinary rarity Rare or higher. The exact relationship between the Magical category and the ordinary rarity ladder, and the Runic display color, remain open.
+Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical/Enchanted and Runic are now distinguished as separate item classifications: Runic is explicitly incompatible with Magical and Unique and does not receive Mastery; Magical/Enchanted is compatible with Unique, which requires ordinary rarity Rare or higher. Magical/Enchanted is an additional item category/trait that can coexist with an ordinary rarity; it can also coexist with Unique. The Runic display color remains open.
 
 ## 4.9 Item categories, word pools and rune sockets
 
