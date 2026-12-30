@@ -1,0 +1,142 @@
+# M1 Item Instance Persistence Contract — design workspace
+
+**Status:** проектный рабочий документ; не frozen specification и не runtime implementation.  
+**Created:** 2026-12-30  
+**Base:** `main` at `08dbcc6f1f8378a0c2b602ebd0960e87b3a1cdcf`.  
+**Platform:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
+
+## 1. Purpose
+
+Specify how individualized RPG Item Instance facts survive normal gameplay, serialization, orderly shutdown/restart and supported schema evolution. This document is paired with `M1_IDENTITY_CONTRACT.md`.
+
+The project scope is normal processing and preservation during operation. It does not attempt to protect against administrator rollback, arbitrary world-file editing, hostile mods or every possible crash window.
+
+## 2. Confirmed direction
+
+- Instance ID and persistent facts follow the item through ordinary movement and save/load.
+- The server is authoritative for mutations and confirms accepted results to clients.
+- Clients submit action intent, not authoritative replacement state.
+- Constant polling is not required; state changes are event/action driven.
+- Orderly shutdown/restart must restore the same identity and facts.
+- A backup restore returns the world, item stacks, registry and generator state to the same backup point. Events after that point are not replayed or reconciled.
+- Vanilla durability and other vanilla-owned properties should remain in their native Minecraft components unless a concrete RPG requirement proves duplication necessary.
+- Generated facts are rolled once and persisted; ordinary load/reload does not reroll them.
+
+## 3. Proposed data ownership baseline
+
+### 3.1 ItemStack-owned facts
+
+Recommended: persist portable instance facts on the ItemStack using a typed Data Component. Candidate fields (not a final schema):
+- schema version;
+- Instance ID;
+- Definition ID;
+- generation outcome/facts (exact generated values, selected affixes and other rolled facts);
+- item level/progression facts where required;
+- provenance or generation metadata only where a defined use exists.
+
+Do not persist values that are deterministically derived from stable inputs unless cache/version requirements justify it. Do not duplicate vanilla durability.
+
+### 3.2 Server/world-owned registry
+
+Recommended: a world-scoped persistent registry stores only what is needed to:
+- ensure server-issued IDs are not reissued;
+- track ACTIVE vs RETIRED lifecycle;
+- coordinate legitimate ownership/transfer transitions;
+- detect independently active duplicate claimants;
+- expose diagnostics.
+
+It should not become a second full copy of every item's generated properties. Exact registry record schema and storage API are open.
+
+### 3.3 Runtime memory
+
+An in-memory index/cache may accelerate lookups and event processing. It is derived from persisted world data and must not become a competing source of truth. Cache invalidation and server lifecycle ownership must be explicit.
+
+## 4. Persistence invariants
+
+1. ItemStack serialization preserves Instance ID and all required persistent facts.
+2. Registry serialization preserves ID lifecycle state and any generator state required by the chosen algorithm.
+3. Both are owned by the same world/save boundary for the stated rollback model.
+4. Successful server-side mutation updates the authoritative ItemStack and relevant registry metadata as one defined operation.
+5. Client synchronization is a projection of server state, not a second persistence authority.
+6. Unknown newer schemas are not silently rewritten by older code.
+7. Failed decode/migration does not silently produce a newly generated item or a different identity.
+8. Missing RPG component means an ordinary vanilla item unless a trusted creation boundary says otherwise.
+9. A count-one invariant is validated for every individualized instance.
+10. Serialization, network representation and schema versioning are separately specified; do not assume the current M0 network codec automatically supports a future M1 schema.
+
+## 5. Mutation and synchronization model
+
+Proposed flow:
+1. Client sends an intent identifying the requested operation and enough observed context to reject stale requests.
+2. Server resolves the actual current ItemStack from the authoritative player/menu/container state.
+3. Server validates Instance ID, schema, count-one invariant, operation permission, costs and preconditions.
+4. Server computes the mutation on a detached/prepared state.
+5. Server commits the authoritative state and required registry transition.
+6. Server sends/causes the normal synchronized authoritative result.
+7. Client displays the confirmed state.
+
+Not every vanilla change needs a custom RPG mutation packet. Vanilla durability should use vanilla synchronization. Custom synchronization is needed only for RPG-owned state not already synchronized by ItemStack component mechanics.
+
+Revision counters or optimistic concurrency tokens may be useful for stale action rejection, but their location, width and semantics remain open. Avoid adding polling or sending full state for unrelated vanilla changes.
+
+## 6. Schema evolution and invalid data
+
+The current M0 schema v1 has strict Codec behavior but no migration engine or recovery contract. M1 must specify:
+- supported schema versions and explicit migration chain;
+- exact behavior for missing required fields, malformed values and unsupported future versions;
+- whether unknown extension payloads are preserved opaquely;
+- safe handling/quarantine of malformed RPG state without deleting or rewriting the underlying vanilla item;
+- diagnostics with stable error codes and enough context for administrators;
+- when migration is committed and how original data is protected until migration succeeds;
+- compatibility between persistent Codec and network codec.
+
+Proposed baseline:
+- never reroll to repair a decode error;
+- never mint a replacement Instance ID merely because data is malformed;
+- never silently downgrade unknown future schema;
+- preserve the vanilla carrier and isolate the invalid RPG layer where the platform permits;
+- migration is explicit, validated and versioned.
+
+Exact raw-payload preservation cannot be promised until the actual Minecraft/NeoForge serialization path is tested.
+
+## 7. Backup and crash boundaries
+
+### Backup restore
+
+A restored backup is authoritative. The world is expected to restore:
+- ItemStacks and their components;
+- ACTIVE/RETIRED registry;
+- generator state if persisted;
+- any related world-scoped metadata.
+
+ModuleRPG does not retain post-backup history to merge forward into the restored world. If an item created after the backup disappears, it may be generated again through ordinary gameplay. This is accepted within the stated scope.
+
+### Orderly shutdown/restart
+
+Before a normal server stop completes, Minecraft's normal save lifecycle should persist item data and registry data. After restart, the same IDs and facts must be present. This must be proven with dedicated-server restart tests for the actual implementation.
+
+### Abrupt failure
+
+The project does not promise recovery beyond what the underlying Minecraft save system persists. The design should avoid introducing unnecessary multi-file transaction boundaries. Exact crash consistency is not a primary project goal, but creation ordering must avoid knowingly publishing an unregistered item during normal operation.
+
+## 8. Open questions
+
+1. Exact registry persistence mechanism and ownership lifecycle in NeoForge 26.4.1.5-beta.
+2. Exact schema layout and which facts belong on ItemStack vs registry.
+3. Migration policy and unknown future schema behavior.
+4. Invalid-state quarantine UX and whether the vanilla carrier remains usable.
+5. Revision token semantics for concurrent/stale operations.
+6. Whether generator state is persisted and what monotonicity guarantee is actually needed.
+7. Exact network codec strategy for the richer state.
+8. How registry transitions coordinate with crafting, disassembly, destruction and transfer.
+
+## 9. Design exit criteria
+
+Before implementation:
+- all persistent facts have owners and stable types;
+- registry schema and lifecycle are specified;
+- save/load and restart behavior is specified;
+- backup rollback assumptions are explicit;
+- migration/unknown-schema/error policy is specified;
+- server mutation and client sync boundaries are specified;
+- exact target-version APIs and test strategy are verified.
