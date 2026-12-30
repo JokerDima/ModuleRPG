@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-30):** актуальный `main` включает PR #54, merge commit `34794bd3e4752ec776f087fe828640257bb4fd41`. PR #54 — документационный аудит архитектуры RPG Item Instance, генерации и rebalance; он не добавляет runtime-механики. В M0 реализованы world-scoped Item Profile Overrides schema v1 и отдельный server-generation-scoped datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed Codec/validation, immutable catalog и per-resource diagnostics. На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, повторную публикацию через `/reload`, изоляцию malformed JSON и unresolved item reference, а также восстановление чистого каталога после удаления некорректных ресурсов. CI pass не заявляется. Definition catalog пока не применяется к effective Item Profiles или gameplay attributes. Полный multi-source Data Pipeline, Scanner/Classifier, Formula Engine и RPG gameplay-системы ещё не реализованы.
+> **Текущее состояние (2026-12-30):** актуальный `main` — `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`, merge commit PR #55. PR #55 — документационная консолидация RPG-архитектуры; runtime-код не менялся. M0 включает world-scoped Item Profile Overrides schema v1, отдельный datapack Item Definition catalog и Item Instance State prototype. Для PR #52 ранее подтверждены локальные `clean test`, `runGameTestServer` (13 required GameTests) и dedicated-server datapack smoke; эти результаты относятся к проверенному коду PR #52, а не являются повторной проверкой всего текущего main. На PR #55 и merge commit #55 GitHub не сообщает check runs/statuses; CI pass не заявляется. Полная RPG-генерация предметов, Formula Engine, mastery, identification, Echo, elemental interaction, control resistance, synergies, mutagens и monster modifier generator остаются проектными, не реализованными системами.
 
 ## Цель проекта
 
@@ -80,9 +80,7 @@
 
 ## Текущая работа
 
-PR #54 слит в `main` как `34794bd3e4752ec776f087fe828640257bb4fd41`. Datapack Item Definition loader загружает ресурсы из `data/<namespace>/item_definitions/<path>.json` в отдельный immutable catalog. Проверены валидная загрузка, повторная публикация через `/reload`, изоляция malformed JSON и unresolved item reference. Каталог не изменяет M0 Item Profile snapshot и пока не имеет gameplay consumer.
-
-PR #54 слит в `main` как `34794bd3e4752ec776f087fe828640257bb4fd41`. Текущая консолидированная архитектура, включая новые уточнения по Item Level/Rarity, Mastery, Identification, Echo, стихиям, Control Resistance, синергиям, Mutagens и генератору монстров, собрана в [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md). Подтверждено D-092: каждый индивидуализированный RPG Item Instance — отдельный non-stackable ItemStack (`count = 1`), даже если параметры совпадают. Остаются design gates, перечисленные в master design и профильных документах; наличие документации не означает runtime-реализацию.
+PR #55 слит в `main` как `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. Единая сводка архитектуры находится в [RPG_SYSTEMS_MASTER_DESIGN.md](docs/RPG_SYSTEMS_MASTER_DESIGN.md); решения и открытые вопросы — в [DECISIONS.md](docs/DECISIONS.md). D-092 подтверждает: индивидуализированный RPG Item Instance всегда имеет отдельный ItemStack с `count = 1`, разные экземпляры не стакаются даже при совпадающих параметрах. PR #55 был documentation-only; после merge код и тесты не запускались, а GitHub check runs/statuses отсутствуют. Текущие design gates перечислены в master design и ROADMAP.
 
 
 ### Data-driven stats and rebalance design
