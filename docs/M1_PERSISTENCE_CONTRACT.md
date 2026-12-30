@@ -151,9 +151,9 @@ Before implementation:
 
 The ItemStack component is expected to carry the **current** RPG-owned state of the same instance, not a full event log. Candidate mutable fields include generated values, ordinary rarity, Unique status, affixes/suffixes, item-level progression, optional mastery state and other RPG progression. The final schema and field ownership remain open.
 
-An item's state may change repeatedly during play due to generation/build changes, level progression, wear and other mechanics. These state changes do not mint a new Instance ID while the logical item remains the same. Mastery is optional and not available to every item; unlocking/revealing mastery eligibility is intended to require a deliberate recipe and meaningful resource cost. Exact discovery/cost/eligibility rules are game-design questions.
+An item's state may change repeatedly during play due to generation/build changes, level progression, wear and other mechanics. These state changes do not mint a new Instance ID while the logical item remains the same. Mastery is an optional scale; Unique items do not receive it. If present, its generated total stage count (sampled once from configurable min..max) and current progress are persistent instance facts. The deep identification scroll reveals the existing presence/absence, total and progress; it does not create or reroll them.
 
-Applying mastery mutates the existing instance and preserves its UUID. It must not be treated as a new item or silently reroll all previous generated facts. Its effects must respect the rarity/Unique model documented in the identity contract.
+Mastery progression mutates the existing instance and preserves its UUID. Filling mastery stages does not itself increase item parameters. Any completion reward is a separate design rule and must not be confused with the progression scale. Its effects must respect the rarity/Unique model documented in the identity contract.
 
 A chronological history of rarity changes, upgrades, ownership or other events is not required for the first implementation. Do not store a full per-item event history in the identity registry. The registry stores identity/lifecycle facts needed for uniqueness and validation; current mutable gameplay state belongs to the ItemStack component. Optional diagnostic/creation metadata may be added only for a concrete need.
 
