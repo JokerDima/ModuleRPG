@@ -1,7 +1,7 @@
 # RPG systems master design — consolidated project baseline
 
 **Дата консолидации:** 2026-12-30  
-**Основа:** текущий `main` после merge PR #55 (`8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`), доступный контекст проектных обсуждений и профильные документы репозитория.  
+**Основа:** текущий `main` после merge PR #55 (`d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`), доступный контекст проектных обсуждений и профильные документы репозитория.  
 **Статус:** сводный архитектурный документ; не frozen specification и не runtime implementation.
 
 Этот документ объединяет общие архитектурные принципы, предметную модель, генерацию, баланс, прогрессию, идентификацию, мастерство, Echo, стихии, контроль, синергии, монстров и rebalance workflow. Он предназначен быть устойчивой точкой входа, чтобы решения не приходилось восстанавливать из множества чатов.
@@ -343,7 +343,7 @@ An existing-item Rebalance Change Request should include diff, selected scope, a
 
 ## 18. Existing code baseline — do not overstate implementation
 
-This master design was consolidated in PR #55 and is included in main at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
+This master design was consolidated in PR #55 and is included in main at `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`.
 
 Implemented and previously verified slices include:
 - NeoForge bootstrap and M0 Item Profile/Data Map lifecycle;
@@ -408,7 +408,7 @@ Before implementing rebalance:
 
 ## Post-merge status — PR #55
 
-This document is part of main after PR #55 merge commit `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #55 changed documentation only. No runtime source, build configuration or verification evidence was added by that merge. GitHub reports no check runs/status entries for the merge commit; no CI success is claimed. See [VERIFICATION.md](VERIFICATION.md) and [TESTING.md](TESTING.md) for the exact existing local evidence and its boundaries.
+This document is part of main after PR #55 merge commit `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. PR #55 changed documentation only. No runtime source, build configuration or verification evidence was added by that merge. GitHub reports no check runs/status entries for the merge commit; no CI success is claimed. See [VERIFICATION.md](VERIFICATION.md) and [TESTING.md](TESTING.md) for the exact existing local evidence and its boundaries.
 
 
 ## Current repository checkpoint — PR #56
