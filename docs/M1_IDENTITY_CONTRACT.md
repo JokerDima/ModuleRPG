@@ -290,7 +290,10 @@ The following distinctions are confirmed:
 - Magical/Enchanted items use a separate affix/suffix word category. Using the magical properties of such an item consumes mana in addition to stamina and any other applicable resources. Magical and Unique may coexist; Unique eligibility begins at ordinary rarity Rare or higher.
 - Runic is a separate rarity/development category. A Runic item receives no ordinary affixes/suffixes, cannot be Magical, and cannot be Unique. Its progression is through runes and rune sockets.
 - Ordinary non-Runic items generally have no more than two rune sockets. Runic items have a configurable generated socket count, default range 3..7. The count is a category-internal value/rarity signal; it is not the number of runes already installed.
-- Exact slot generation/availability, rune installation/removal rules, and Runic items do not receive Mastery. Their separate progression branch is determined by starting values, item level and installed runes.
+- All rune sockets are universal. A socket has no intrinsic rune type, element or specialization; it defines capacity and a position for an installed rune only.
+- The instance must preserve its generated socket capacity and the identity/position of installed runes. Exact installation/removal permissions and the persistent schema remain to be specified; no rune-combination behavior is implied by this contract.
+- Rune-combination rules based on co-presence or sequence, rune synergies, and the elemental interaction matrix are deferred to later design work. Detailed set-system design is outside the current M1 identity/persistence task; existing high-level set principles are not changed by this scope boundary.
+- Runic items do not receive Mastery. Their separate progression branch is determined by starting values, item level and installed runes.
 
 ## 4.10 User-named items
 
