@@ -13,7 +13,7 @@ The audit confirms that the candidate participants in Option A are persisted by 
 - ItemStacks are serialized by whichever owner currently contains them (player data, chunk/container/entity data, etc.).
 - A server-scoped SavedData journal is serialized by the server's `SavedDataStorage`.
 - Chunk/entity saving includes asynchronous work.
-- SavedData file writing is asynchronous and exposes a pending-write future / explicit join operation.
+- SavedData has a separate asynchronous write path; the reported 26.4.1 behavior specifically concerns an outstanding write future. The precise completion behavior still requires exact-runtime reproduction.
 
 NeoForge improves the resilience of an individual SavedData file write with a temporary-file replacement helper. That is useful, but it does **not** create a transaction with a player or chunk file.
 
@@ -28,7 +28,7 @@ At pinned NeoForge commit `827c61cfc12318b2618280233699b9c28a8983be`:
 - `patches/net/minecraft/world/level/storage/SavedDataStorage.java.patch` changes the vanilla `tryWrite` call from direct `NbtIo.writeCompressed(tag, path)` to `IOUtilities.writeNbtCompressed(tag, path)`.
 - `src/main/java/net/neoforged/neoforge/common/IOUtilities.java` implements that helper through `atomicWrite`.
 - `atomicWrite` creates a temporary file in the target directory, writes through a `FileChannel`, calls `channel.force(true)`, closes the channel, then attempts `Files.move(..., ATOMIC_MOVE)`; if atomic move is unsupported it falls back to `Files.move(..., REPLACE_EXISTING)`.
-- The same exact Minecraft target exposes `SavedDataStorage.pendingWriteFuture`, `scheduleSave()`, `saveAndJoin()` and `close()`. The exact-target Javadocs list these members; the NeoForge patch does not replace the scheduling algorithm itself.
+- The NeoForge patch does not replace the SavedData scheduling algorithm itself. The reported Minecraft 26.4.1 issue specifically names `scheduleSave()` and `pendingWriteFuture`; this audit does not infer that `saveAndJoin()` reliably joins every earlier write.
 
 **What this proves:** an individual NeoForge SavedData file write has a temporary-file replacement strategy and requests a file-channel force before replacement.
 
