@@ -70,9 +70,13 @@ Security boundary:
 - The timestamp is useful metadata, not proof of when or where an item was legitimately created. Do not rely on it to prevent forgery or duplication.
 - Do not add a custom persisted counter solely to make UUIDv7 a security mechanism. Any monotonic generator policy is a separate implementation choice.
 
+Confirmed generator policy:
+- Use ordinary UUIDv7 generation; strict monotonic ordering is not required, including for multiple IDs created within the same millisecond.
+- Do not add a custom sequence/counter or persist generator state solely to enforce chronological ordering.
+- If the registry later needs an explicit registration sequence for diagnostics or ordering, model that as registry metadata; it is separate from Instance ID identity and is not assumed to exist automatically.
+
 Still open:
 - exact UUIDv7 generator implementation/API available on Java 25 and project dependency policy;
-- whether the generator must guarantee monotonic ordering across same-millisecond bursts or clock rollback, and whether any state must persist across orderly restart;
 - exact semantics when a complete world save is copied or cloned by an administrator (each resulting world is an independent identity domain; cross-world portability is out of scope for Core).
 
 ### 4.2 Registry purpose
@@ -176,15 +180,14 @@ Current source audit also found no production Definition assignment or generated
 ## 7. Open design questions (must be resolved before implementation)
 
 1. Which UUIDv7 generator implementation/API is available on Java 25 and allowed by project dependency policy?
-2. Must the generator guarantee monotonic ordering across same-millisecond bursts or clock rollback, and must any generator state persist across orderly restart?
-3. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
-4. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
-5. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
-6. What happens when an item breaks due to vanilla durability?
-7. What is the user-visible/admin behavior for a confirmed duplicate?
-8. Can retired tombstones ever be compacted, and under what proof?
-9. How are internal defensive ItemStack copies distinguished from intentional gameplay clones?
-10. What exact load events and hooks exist for player inventory, block containers, item entities, entity equipment and third-party containers?
+2. What persistent data mechanism should own ACTIVE/RETIRED registry records in this NeoForge version?
+3. What constitutes an independently active claimant, and how does a controlled transfer avoid false duplicate detection?
+4. Which operations preserve identity versus retire/mint IDs (crafting, repair, upgrade, disassembly, transformations)?
+5. What happens when an item breaks due to vanilla durability?
+6. What is the user-visible/admin behavior for a confirmed duplicate?
+7. Can retired tombstones ever be compacted, and under what proof?
+8. How are internal defensive ItemStack copies distinguished from intentional gameplay clones?
+9. What exact load events and hooks exist for player inventory, block containers, item entities, entity equipment and third-party containers?
 
 ## 8. Acceptance criteria for the design (not implementation)
 
