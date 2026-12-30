@@ -5,6 +5,7 @@
 ## С чего начать
 
 1. [README](../README.md) — коротко о проекте и текущем статусе.
+2. [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — единая сводная архитектура предметов, прогрессии, Mastery, Identification, Echo, стихий, контроля, синергий, монстров и rebalance.
 2. [AGENTS.md](../AGENTS.md) — рабочие правила для агентов и разработчиков, требования к изменениям и проверкам.
 3. [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — понятный обзор концепции, систем и игрового цикла.
 4. [DECISIONS.md](DECISIONS.md) — что подтверждено, что является baseline, а что ещё открыто.
@@ -61,7 +62,7 @@
 
 ## Текущее состояние
 
-На 2026-12-29 актуальный `main` — merge commit PR #52 `032041266e3262ab7ffeb60d939afa5e5c56cb47`. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
+На 2026-12-30 актуальный `main` — merge commit PR #54 `34794bd3e4752ec776f087fe828640257bb4fd41`. В M0 реализованы world-scoped Item Profile Overrides и отдельный datapack Item Definition catalog. PR #52 добавил загрузку `data/<namespace>/item_definitions/<path>.json`, typed validation, immutable catalog и per-resource diagnostics.
 
 На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid resource load, `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; CI pass не заявляется.
 
@@ -81,3 +82,8 @@ Definition catalog не объединён с effective Item Profile snapshot и
 ## Актуальный архитектурный аудит (2026-12-30)
 
 - [ARCHITECTURE_REVIEW_2026-12-30.md](ARCHITECTURE_REVIEW_2026-12-30.md) — повторная проверка main и PR #54, найденные противоречия, исправления, границы доказательств и блокирующие решения.
+
+
+## Консолидированный дизайн
+
+[RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — актуальная сводная точка входа для целостного понимания RPG-систем. Она не заменяет профильные контракты и не является доказательством реализации. При изменениях сначала синхронизировать master design, DECISIONS и затронутые профильные документы.
