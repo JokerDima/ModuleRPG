@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities source directly reviewed; vanilla source archives extracted locally but not attached for independent review; experiment design only; no runtime code or tests added; no backend selected.
+**Status:** IOUtilities and the supplied vanilla chunk-storage classes directly reviewed; remaining save orchestration classes pending; experiment design only; no runtime code or tests added; no backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -26,9 +26,7 @@ Do not infer universal power-loss durability from force(true) plus rename. Files
 
 ## 3. Vanilla source evidence boundary
 
-The user successfully extracted two ZIP archives locally and pasted console output showing the requested entries were found. The ZIP files themselves were not attached, so their Java contents were not independently available for line-by-line review in this session.
-
-Consequently, earlier conversational claims about method bodies in SavedDataStorage, MinecraftServer, ChunkMap, IOWorker, RegionFile, PlayerDataStorage and EntityStorage remain provisional until the actual files are attached. This document does not promote those claims to confirmed findings. Mojira MC-314624 is a lead to investigate, not proof of reproduction on the target build.
+The user supplied the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage. Those methods have now been directly reviewed. SavedDataStorage, MinecraftServer, ChunkMap, PlayerDataStorage and EntityStorage method bodies remain pending. Mojira MC-314624 is a lead to investigate, not proof of reproduction on the target build.
 
 Required archives:
 1. ModuleRPG-MC2641-save-sources.zip: MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage, PlayerDataStorage, EntityStorage.
@@ -40,7 +38,7 @@ After direct source review, answer:
 - Does exact SavedDataStorage.scheduleSave/saveAndJoin return or join a previously pending write when no new data is dirty?
 - Does save-all flush await all outstanding SavedData writes, including writes scheduled before the flush call?
 - What does ChunkMap.saveAllChunks(true) await, and are write failures propagated?
-- What does IOWorker.synchronize(true) await and flush, including external chunk files?
+- What does IOWorker.synchronize(true) await and flush? Does its RegionFileStorage.flush cover external .mcc files (the supplied code indicates it forces cached .mca channels only)?
 - Does PlayerDataStorage.save expose failure to its caller or only log it?
 - Is there a common durable completion barrier across player data, chunk/entity storage and server SavedData?
 
@@ -98,3 +96,28 @@ If A cannot meet these criteria with a simple maintainable barrier, compare B an
 | Runtime harness | Not implemented |
 | Abrupt process-termination test | Not run |
 | Option A/B/C decision | Open |
+
+
+## 8. Newly reviewed vanilla storage findings
+
+From the source bodies pasted by the user:
+
+- `ServerChunkCache.save(true)` delegates to `ChunkMap.saveAllChunks(true)`; dimension SavedDataStorage is a separate field and is closed separately.
+- `IOWorker.synchronize(true)` snapshots the pending per-chunk result futures on its serial executor, waits for them with `allOf`, then schedules `RegionFileStorage.flush()`. Pending write failures therefore propagate through the returned future.
+- `RegionFileStorage.flush()` calls `RegionFile.flush()` for cached region files. `RegionFile.flush()` forces the `.mca` FileChannel.
+- For oversized chunks, `RegionFile.write()` writes the region stub and header before running the callback that moves the temporary external `.mcc` file into its final path. The external temp-file channel has no explicit `force(true)` in the supplied implementation, and the region flush does not force external files.
+
+The oversized-chunk sequence is a concrete source-level crash-window hypothesis: the region may point to an external file before the final external file move completes. This has not been reproduced and must be tested separately. It is not evidence that ordinary in-region chunks have the same issue.
+
+The specialized `RecreatingSimpleRegionStorage.close()` closes its write worker and deletes its write folder; its relevance to normal world persistence remains unknown until call sites are traced.
+
+## 9. Remaining source files before harness design
+
+Please supply these exact files from the same source JAR:
+- `net/minecraft/server/MinecraftServer.java`
+- `net/minecraft/server/level/ChunkMap.java`
+- `net/minecraft/world/level/storage/SavedDataStorage.java`
+- `net/minecraft/world/level/storage/PlayerDataStorage.java`
+- `net/minecraft/world/level/chunk/storage/EntityStorage.java`
+
+The first three determine the server flush/save call graph and the pending SavedData future behavior. The last two establish player/entity write completion and failure handling. After these are reviewed, select the smallest deterministic delayed-write test seam. No production hooks should be added before that review.

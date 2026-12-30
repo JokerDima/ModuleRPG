@@ -536,3 +536,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Corrected evidence provenance: the user supplied console output showing local extraction of vanilla source ZIPs, but the ZIP files themselves were not attached. Vanilla method-body claims remain provisional until the actual source files are reviewed.
 - No runtime/test source changed. No harness, instrumentation hook, delayed-write test or abrupt-crash test was implemented or run. No persistence backend selected.
 - Next: obtain both source ZIPs, verify exact call graph, choose the least invasive deterministic test seam, then jointly run the disposable-world experiment.
+
+
+## 2026-12-30 — vanilla chunk-storage source tranche reviewed
+
+- Reviewed the user-supplied source bodies for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile` and `RegionFileStorage` from the locally generated Minecraft 26.4.1 source artifact.
+- Confirmed `ServerChunkCache.save(true)` delegates to `ChunkMap.saveAllChunks(true)`, while dimension SavedDataStorage is a separate owner.
+- Confirmed `IOWorker.synchronize(true)` waits for pending per-worker chunk write futures and then calls RegionFileStorage.flush; failed pending writes propagate through the returned future.
+- Identified a separate oversized-chunk (.mcc) crash-window hypothesis: RegionFile writes the region stub/header before moving the external temporary file to its final path; the external temp channel is not explicitly forced, and RegionFile.flush forces the .mca channel only. Not reproduced.
+- The ordinary in-region write path writes chunk bytes before updating the region header. No universal filesystem/power-loss guarantee is inferred.
+- Updated the save-lifecycle audit and experiment plan. Remaining exact sources: MinecraftServer, ChunkMap, SavedDataStorage, PlayerDataStorage and EntityStorage.
+- No runtime/test code or hooks added; no Gradle/GameTest/crash test run; no persistence backend selected.

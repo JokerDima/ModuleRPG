@@ -131,9 +131,9 @@ The exact extraction instructions and seven required class paths are recorded in
 
 ## 9. Evidence provenance correction — 2026-12-30
 
-The user pasted the complete NeoForge IOUtilities.java source; that implementation was directly reviewed. The user also pasted console output confirming that two ZIP archives of vanilla source files were extracted locally. The ZIP archives themselves were not attached, so their contents were not independently available for line-by-line review in this session.
+The user pasted the complete NeoForge IOUtilities.java source; that implementation was directly reviewed. The user initially pasted console output confirming local extraction. Subsequently, the user pasted the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage, enabling direct review of those exact supplied methods. The files were pasted in chat rather than attached as archives; conclusions below are therefore directly reviewed from user-supplied source, but not independently re-extracted from the source JAR in this session.
 
-Earlier conversational claims about vanilla method bodies must therefore remain provisional pending direct inspection. This applies in particular to SavedDataStorage.scheduleSave/saveAndJoin, MinecraftServer.saveEverything/saveAllChunks, ChunkMap, IOWorker, RegionFile, PlayerDataStorage and EntityStorage. Do not cite those claims as independently source-verified until the files are attached.
+SavedDataStorage, MinecraftServer, ChunkMap, PlayerDataStorage and EntityStorage method bodies remain pending direct review. Do not promote claims about those methods to confirmed findings.
 
 The supplied IOUtilities.atomicWrite implementation is directly confirmed to: create a temporary sibling file; write through a FileChannel-backed stream; call channel.force(true); close the channel; attempt ATOMIC_MOVE; fall back to REPLACE_EXISTING if atomic move is unsupported; and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
 
@@ -160,3 +160,72 @@ Stages:
 Acceptance requires no lost accepted operation, no duplicate logical application, no sequence gap, deterministic/idempotent recovery, observable participant failures and a precise acknowledgement durability meaning. Clean shutdown alone is not crash-injection evidence.
 
 No harness, runtime hook, crash test or backend selection exists yet.
+
+
+## 11. Direct review of vanilla chunk-storage source supplied by the user — 2026-12-30
+
+The user supplied complete source bodies for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile` and `RegionFileStorage`. The following statements are confirmed from those pasted method bodies for the target source artifact; they do not establish power-loss behavior beyond the code's explicit synchronization calls.
+
+### 11.1 Dimension SavedData is separate from chunk storage
+
+`ServerChunkCache` constructs a `SavedDataStorage` rooted at the dimension's `data` directory and separately constructs `ChunkMap`. Its `save(boolean flushStorage)` calls `runDistanceManagerUpdates()` and then `chunkMap.saveAllChunks(flushStorage)`. Its `close()` calls `save(true)`, then closes the dimension `SavedDataStorage`, light engine and chunk map.
+
+This confirms the existence of distinct chunk and dimension SavedData participants. It does not establish the complete server-wide save ordering; that requires `MinecraftServer`, `ChunkMap` and `SavedDataStorage` bodies.
+
+### 11.2 IOWorker synchronization semantics
+
+`IOWorker.store` schedules a foreground task that updates/creates a `PendingStore` per chunk and returns that store's result future. Actual writes are scheduled as background work by `tellStorePending()` and executed by `runStore`, which completes the per-chunk result normally or exceptionally.
+
+`IOWorker.synchronize(flush)` first schedules a task on the same consecutive executor which collects the result futures currently in `pendingWrites`, waits for them with `CompletableFuture.allOf`, and then:
+- with `flush=true`, schedules a further task that calls `storage.flush()`;
+- with `flush=false`, schedules a no-op completion task.
+
+This is a meaningful per-IOWorker barrier for writes represented in its pending map at the synchronization snapshot, and the returned future reflects failed chunk-write futures through `allOf`. It is not a barrier across other IOWorkers, player files or SavedDataStorage. It also does not by itself prove that external `.mcc` files receive an explicit force.
+
+### 11.3 RegionFile internal chunk write path
+
+For a normal in-region chunk, `RegionFile.write` allocates sectors, writes the chunk bytes to the region file, updates the in-memory location/timestamp header and writes the header. When `syncWrites=true`, the region `FileChannel` is opened with `DSYNC`; otherwise explicit `force(true)` occurs through `RegionFile.flush()` or `close()`.
+
+The code orders the chunk payload write before the location header update. The actual crash guarantees still depend on channel mode, filesystem and storage behavior; source order alone is not a universal durability proof.
+
+### 11.4 Oversized external chunk write path — newly identified risk
+
+For an oversized chunk, `RegionFile.write` creates an external-file temporary path, writes the payload (after the five-byte chunk header) through a new `FileChannel`, closes it, and returns a commit callback that moves the temp file to the final `.mcc` path using `REPLACE_EXISTING`.
+
+The caller then writes an external stub into the `.mca` region file, updates and writes the region header, and only after that runs the commit callback which moves the temporary external file into place.
+
+Two concrete concerns follow directly from this order:
+- A crash after the region header points to the external chunk but before the move callback completes can leave the region referencing a missing or stale `.mcc` file.
+- The external temporary file channel is not explicitly forced, and `RegionFile.flush()` forces the `.mca` channel only; it does not enumerate or force external `.mcc` files.
+
+These are source-level crash-window risks, not yet reproduced failures. The `syncWrites=true` DSYNC option applies to the region `.mca` channel shown here, not to the separately opened external temp-file channel.
+
+### 11.5 RecreatingSimpleRegionStorage
+
+Its `close()` calls `super.close()`, closes its separate write worker, then deletes the configured write folder if it exists. This is a specialized recreating storage path; it should not be conflated with the normal world chunk write path without tracing its actual call sites.
+
+### 11.6 Revised evidence table
+
+| Claim | Status |
+|---|---|
+| `ServerChunkCache.save(true)` delegates to `ChunkMap.saveAllChunks(true)` | Directly reviewed from supplied source |
+| Dimension SavedDataStorage is distinct from ChunkMap chunk storage | Directly reviewed |
+| `IOWorker.synchronize(true)` waits pending per-worker writes then calls RegionFileStorage.flush | Directly reviewed |
+| Failed pending chunk writes can complete the synchronize future exceptionally | Directly reviewed from `allOf` and result completion |
+| Normal region chunk bytes are written before the region header | Directly reviewed |
+| Oversized external chunk final move occurs after the region header write | Directly reviewed |
+| External `.mcc` temp file is explicitly forced before move | Not present in supplied method |
+| RegionFile.flush forces external `.mcc` files | Not present in supplied method |
+| Full MinecraftServer/ChunkMap/SavedDataStorage/player/entity global barrier | Still not established |
+| Option A crash safety | Still not established; no runtime test |
+
+## 12. Remaining source review and next experiment gate
+
+Before implementing hooks, inspect the remaining exact source bodies:
+1. `MinecraftServer.java`: `saveEverything`, `saveAllChunks`, shutdown path and relevant save futures.
+2. `ChunkMap.java`: `saveAllChunks`, chunk save scheduling, wait/join and error propagation.
+3. `SavedDataStorage.java`: `scheduleSave`, `saveAndJoin`, pending future management and close behavior.
+4. `PlayerDataStorage.java`: write implementation and error propagation.
+5. `EntityStorage.java`: entity save queue, flush/close behavior and interaction with chunk saves.
+
+Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path should be added to the test matrix as a distinct crash case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
