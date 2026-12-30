@@ -240,7 +240,7 @@ The current main HEAD at the start of this documentation branch was `34794bd3e47
 
 ## 15. Post-merge актуализация после PR #55 — 2026-12-30
 
-- GitHub confirms PR #55 merged; merge commit and current `main` HEAD: `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
+- GitHub confirms PR #55 merged at `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`. Current `main` HEAD after PR #56 is `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
 - PR #55 is documentation-only: 13 files changed, including the new `RPG_SYSTEMS_MASTER_DESIGN.md`, decisions D-093—D-102, baselines B-046—B-050 and open questions Q-038—Q-051. No Java source or build configuration changed.
 - The current M0 runtime inventory and its evidence are unchanged. Existing local evidence for PR #52 remains evidence for its tested code head; this audit did not rerun it against the current main.
 - GitHub combined status is `pending` with zero status entries; check-runs count is zero. No CI pass is claimed.
