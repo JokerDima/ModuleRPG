@@ -321,3 +321,19 @@ The full findings and corrected architecture are in [ARCHITECTURE_REVIEW_2026-12
 ### Identity decision closed — D-092 (2026-12-30)
 
 Every individualized RPG Item Instance is non-stackable and has `ItemStack count = 1`. Distinct instances never merge even when their data is identical. Non-individualized vanilla stacks remain stackable. The previous count>1/per-unit collection design gate is closed; implementation must enforce the invariant at every creation/mutation boundary and define intentional clone semantics. See [DECISIONS.md](DECISIONS.md) and [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md).
+
+
+## 2026-12-30 — Consolidated RPG design checkpoint
+
+PR #54 is merged into main as `34794bd3e4752ec776f087fe828640257bb4fd41`. The current consolidated design is documented in [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md), with new decision records D-093—D-102 and open questions Q-038—Q-051.
+
+The next phase remains architecture closure, not broad runtime implementation. Priority gates:
+1. Reconcile Definition/Profile/Instance responsibilities and schema/migration/recovery.
+2. Finalize generation arithmetic, interval semantics and rules-version retention.
+3. Resolve Mastery ownership and Identification knowledge scope.
+4. Specify Item Level cap/requirements penalties, Echo lifecycle and operation idempotency.
+5. Define elemental conflict scope, typed interaction ordering, Control Resistance and bounded synergies.
+6. Define monster modifier taxonomy, mechanical budgets, compatibility and vanilla-AI integration.
+7. Complete rebalance request persistence/permissions/preview/approval/recovery.
+
+Do not mark any of these systems implemented based on this documentation update. Runtime work should start only after the relevant contracts are explicitly reviewed and agreed.
