@@ -19,3 +19,12 @@ Both documents are **working design documents**, not frozen specifications and n
 ## Current blocker
 
 The M0 Item Instance State prototype has no Instance ID and still has legacy tests/paths allowing state-bearing stacks with count greater than one. It does not implement the D-092 individualized-instance invariant. The M1 implementation must explicitly replace or revise those legacy assumptions.
+
+
+## Newly captured design topics
+
+- The registry is an identity/lifecycle authority, not a full item event-history database.
+- Current mutable RPG facts belong to the ItemStack component; the same logical item keeps its UUID through progression and mastery.
+- Mastery is optional and is expected to involve deliberate, resource-costly discovery/unlocking; exact mechanics remain open.
+- Ordinary rarity and Unique are separate dimensions. Unique adds benefits on top of ordinary rarity; transition constraints and proposed colors are recorded in the identity contract.
+- Native Minecraft custom item naming is the initial naming direction; naming does not define identity.
