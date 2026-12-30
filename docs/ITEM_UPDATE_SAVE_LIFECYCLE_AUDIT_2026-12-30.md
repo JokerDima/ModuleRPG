@@ -229,3 +229,48 @@ Before implementing hooks, inspect the remaining exact source bodies:
 5. `EntityStorage.java`: entity save queue, flush/close behavior and interaction with chunk saves.
 
 Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path should be added to the test matrix as a distinct crash case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
+
+## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
+
+The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. The findings below are direct review of those supplied bodies. They have not yet been independently re-extracted from the generated source JAR, and no runtime crash experiment has been run.
+
+### 10.1 ServerLevel save ordering and close
+
+When noSave is false, the supplied ServerLevel.save body performs: (1) saveLevelData(flush); (2) chunkSource.save(flush); (3) entityManager.saveAll() if flush is true, otherwise entityManager.autoSave(); (4) posts NeoForge LevelEvent.Save. The event follows those calls but is not a transaction across their independent owners. A method returning is not by itself proof that every write succeeded durably.
+
+The supplied ServerLevel.close() calls super.close() and then entityManager.close(). This is a separate close path, not a cross-owner commit. The constructor passes server.forceSynchronousWrites() into entity and chunk storage; its meaning must be established from downstream implementation, not inferred from its name.
+
+### 10.2 PlayerList and PlayerDataStorage
+
+PlayerList.saveAll() loops over online players and calls save(player). That method calls playerIo.save(player), then stats.save() if loaded, then advancements.save() if loaded. These are separate persistence operations; the loop has no aggregate future or cross-file transaction.
+
+PlayerDataStorage.save() serializes player NBT, writes a compressed temporary file in the player-data directory, then calls Util.safeReplaceFile(realFile, tmpFile, oldFile). The previous file is retained as .dat_old. Exceptions are caught and logged rather than reported to PlayerList.saveAll(). No explicit file-channel force/fsync appears in this supplied method body. This is a replacement/backup strategy, not a demonstrated durable acknowledgement protocol. Stats and advancements remain separate owners whose implementations were not included.
+
+### 10.3 EntityStorage
+
+EntityStorage.storeEntities() calls simpleRegionStorage.write(...) and attaches asynchronous failure reporting; it does not join the write in that method. EntityStorage.flush(flushStorage) calls simpleRegionStorage.synchronize(flushStorage).join(), then drains the entity-deserializer queue. The guarantee is bounded by the reviewed SimpleRegionStorage/IOWorker implementation and the way failures propagate through the complete chain. Entity data is stored separately from chunk NBT and player files.
+
+### 10.4 SavedDataStorage: pending-future bypass and swallowed write errors
+
+The supplied scheduleSave() first collects dirty tags. If the collection is empty, it immediately returns CompletableFuture.completedFuture(null); it does not return or join pendingWriteFuture. When dirty tags exist, it chains the new write batch after pendingWriteFuture and returns the updated chain. saveAndJoin() is only scheduleSave().join().
+
+Therefore, if an earlier write batch is still pending and a later saveAndJoin() finds no newly dirty SavedData, that call can return immediately without waiting for the earlier pendingWriteFuture. This confirms the MC-314624 mechanism at source level for the supplied implementation. It does not establish runtime timing or prove every /save-all flush invocation encounters it; exact-runtime reproduction remains required.
+
+A second weakness is visible in tryWrite(): it catches IOException and only logs it. The asynchronous task can therefore complete normally from the future's perspective even though the file write failed. A successful saveAndJoin() is not a reliable per-file success acknowledgement. collectDirtyTagsToSave() also clears each object's dirty flag immediately after encoding and before the asynchronous write succeeds. Since write errors are swallowed, failed data may not be retried unless another mutation marks it dirty again.
+
+### 10.5 Updated owner/barrier matrix
+
+| Owner | Write behavior | Wait/acknowledgement | Error visibility |
+|---|---|---|---|
+| Player NBT | Synchronous temp-file write and safe replacement | Returns after replacement call | Exceptions caught and logged |
+| Player stats / advancements | Separate save calls | Not established by supplied methods | Implementations still need review |
+| Entity region data | Asynchronous region write | EntityStorage.flush joins storage synchronization | Failure reported/logged; full propagation needs test |
+| Chunk region data | Async serialization/write stages in reviewed ChunkMap patch | Full ChunkMap/IOWorker barrier still needs review | Full path needs review |
+| SavedData | Async tasks chained in pendingWriteFuture | Empty-dirty scheduleSave returns completed future rather than joining prior chain | tryWrite swallows IOException; dirty flag cleared before write |
+| Level metadata | saveLevelData uses join or scheduling path | Depends on SavedDataStorage behavior | Same SavedData limitations |
+
+### 10.6 Revised conclusion
+
+The source audit now establishes a concrete empty-dirty path that can bypass an outstanding SavedData write future, and a write task that suppresses IOExceptions. PlayerData has an independent replacement/error-handling path. Entity storage has a separate synchronize-and-join path, but that does not synchronize player data or SavedData. No common cross-owner durable transaction or success acknowledgement has been identified.
+
+Option A remains unproven and must not be accepted as crash-safe. This strengthens the need for deterministic tests and failure-aware storage; it does not by itself select SQLite or another backend.
