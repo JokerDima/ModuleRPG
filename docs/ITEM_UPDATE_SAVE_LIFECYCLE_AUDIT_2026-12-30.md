@@ -118,3 +118,12 @@ Until that remaining source inspection and the runtime experiment are complete, 
 - [PlayerList patch](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/patches/net/minecraft/server/players/PlayerList.java.patch)
 - [IOUtilities.java](https://github.com/neoforged/NeoForge/blob/827c61cfc12318b2618280233699b9c28a8983be/src/main/java/net/neoforged/neoforge/common/IOUtilities.java)
 - [Mojira MC-314624 — Unconfirmed](https://bugs.mojang.com/browse/MC-314624)
+
+
+## 8. Exact vanilla source acquisition route discovered
+
+The official NeoForm tag `v26.4.1-1` resolves to commit `fd68c702096a2a8bfc168a23b73ed31e5a038070` (message: Update to 26.4.1). The pinned NeoForge source commit's `gradle.properties` confirms Minecraft 26.4.1, NeoForm version 1 and Java 25.
+
+ModuleRPG's ModDevGradle `2.0.151` exposes `createMinecraftArtifacts`, whose configured source output is under `build/moddev/artifacts`; the expected NeoForge source archive suffix is `-sources.jar`. The NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
+
+The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The generated local archive has not yet been received or inspected. Therefore no vanilla method-body conclusions are added at this stage.

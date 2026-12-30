@@ -29,7 +29,7 @@
 | [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель генерации индивидуализированного предмета |
 | [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) | Единая очередь запросов/ответов, global balance revision, retries, idempotency и тестовая матрица |
 | [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) | Анализ crash windows, варианты транзакционного хранения, recovery protocol и crash-injection tests |
-| [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) | Source-level аудит save lifecycle точной версии Minecraft/NeoForge и следующий falsifiable experiment |
+| [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) | Source-level аудит save lifecycle точной версии Minecraft/NeoForge и следующий falsifiable experiment |\n| [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md) | Точные версии NeoForm/NeoForge и инструкция получить семь исходников save lifecycle из локального source JAR |
 | [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) | Аудит M0 runtime и ограничения перед M1 |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, baseline и открытых вопросов |
 | [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) | Консолидированный дизайн RPG-систем |
