@@ -483,3 +483,7 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 Подтверждено: datapack обнаружен; valid resource дал каталог из 1 Definition и 0 diagnostics; `/reload` повторно опубликовал каталог; неизвестная item-ссылка была изолирована при сохранении валидной sibling Definition; malformed JSON был изолирован с diagnostic `definition_resource.invalid_json`; после удаления ошибочных файлов и `/reload` снова опубликован каталог из 1 Definition и 0 diagnostics. M0 Item Profile snapshot остался отдельным и не изменился.
 
 **Не проверено:** отдельный GameTest для listener, конфликтующий resource path/priority в двух datapack, полный неуспешный Minecraft resource reload и LKG между поколениями при таком полном reload. CI не подтверждён.
+
+## Post-merge test status — PR #55 (2026-12-30)
+
+PR #55 merged into main at `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1` and changed documentation only. No Java/test/build source changed, and no Gradle command was run after merge. GitHub reports zero check runs and zero commit status entries for the merge commit; CI success is not claimed. Existing test results in this file remain valid only for their recorded tested heads and scopes. They are not a fresh verification run of the current main. A future runtime PR must run the applicable clean test/GameTest/client or dedicated-server checks and record exact commit SHA and evidence.
