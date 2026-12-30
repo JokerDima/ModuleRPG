@@ -277,7 +277,7 @@ Synergies should be typed rules using stable IDs, not hardcoded name matching. E
 Current division of purpose:
 - **Passive Item Level progression:** predictable, deterministic, no random stat selection.
 - **Mutagen:** player-choice/experiment path that can alter selected permitted properties and may involve cost/risk.
-- **Mastery:** hidden potential revealed through meaningful use; unlocks a unique property/capability.
+- **Mastery:** optional hidden item progression advanced through meaningful use. Its completion reward/awakening outcome, if any, is a separate open rule; filling stages does not itself increase item parameters.
 - **Echo:** residual power/economic resource created through eligible destruction/salvage.
 
 These systems must not collapse into one generic upgrade roll. Each needs explicit inputs, outputs, eligibility, cost, failure behavior, provenance, permission and idempotency.
