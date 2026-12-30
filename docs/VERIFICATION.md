@@ -617,3 +617,17 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 ## Item Update Pipeline crash consistency — design only (2026-12-30)
 
 [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) records the crash-window analysis and three persistence architecture options. Exact-version API notes confirm SavedData scope and dirty marking, but do not prove durable ordering between ItemStack-owning storage and a world journal. No runtime prototype, abrupt-crash test, backend selection or crash-recovery verification exists. Existing clean restart evidence must not be interpreted as proof of this guarantee.
+
+
+## Target-version save lifecycle audit — source evidence only (2026-12-30)
+
+- Audited pinned NeoForge source commit `827c61cfc12318b2618280233699b9c28a8983be`.
+- Confirmed SavedData writes use NeoForge `IOUtilities.atomicWrite`: temporary file, `FileChannel.force(true)`, then move (atomic where supported, replace-existing fallback otherwise).
+- Confirmed ChunkMap save path includes asynchronous serialization/write stages.
+- Confirmed `LevelEvent.Save` is posted after `entityManager.autoSave()`; it is not a cross-owner completion callback.
+- Confirmed PlayerList delegates player persistence to a separate `PlayerDataStorage` owner.
+- These source facts do not prove a common barrier between ItemStack owner and server SavedData. Mojira MC-314624 remains Unconfirmed and has not been reproduced by this project.
+- Full vanilla method-body audit and runtime delayed-write/crash experiment remain pending.
+- No runtime code changed, no Gradle/GameTest/crash test was run, and no persistence backend was selected.
+
+Details: [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
