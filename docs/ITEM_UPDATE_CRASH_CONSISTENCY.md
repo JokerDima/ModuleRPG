@@ -208,3 +208,20 @@ Crash consistency is not closed until:
 - backup/restore boundaries are explicit.
 
 Until then, the Item Update Pipeline remains design-only.
+
+
+## 11. User decision: SQLite is an allowed fallback, not the default
+
+On 2026-12-30 the user confirmed that the persistence architecture should be selected according to what is most reliable and accessible for ordinary single-player users first, and dedicated servers second. SQLite may become the authoritative current-state store if Option A cannot demonstrate the required crash-recovery guarantees.
+
+This authorizes evaluation and, if the evidence warrants it, selection of SQLite; it does not select SQLite in advance. The investigation order remains:
+
+1. Audit the exact target-version save lifecycle.
+2. Build and crash-test the smallest Option A prototype.
+3. Accept A only if its durability barrier and recovery behavior are demonstrated.
+4. If A fails, compare Option B (retained redo/recovery state) and Option C (SQLite canonical store).
+5. Select the simplest design that satisfies the same reliability contract and remains easy to install, use, back up and restore in single-player.
+
+The user has also delegated ongoing technical project and repository management to the agent. Product-facing decisions remain collaborative, and tests requiring the user's live Minecraft environment or manual participation remain joint. See [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md).
+
+No persistence backend has been selected, no runtime implementation is authorized by this note alone, and no crash-injection test result is claimed.
