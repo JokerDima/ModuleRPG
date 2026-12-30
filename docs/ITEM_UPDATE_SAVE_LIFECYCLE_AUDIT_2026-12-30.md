@@ -127,3 +127,36 @@ The official NeoForm tag `v26.4.1-1` resolves to commit `fd68c702096a2a8bfc168a2
 ModuleRPG's ModDevGradle `2.0.151` exposes `createMinecraftArtifacts`, whose configured source output is under `build/moddev/artifacts`; the expected NeoForge source archive suffix is `-sources.jar`. The NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
 
 The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The generated local archive has not yet been received or inspected. Therefore no vanilla method-body conclusions are added at this stage.
+
+
+## 9. Evidence provenance correction — 2026-12-30
+
+The user pasted the complete NeoForge IOUtilities.java source; that implementation was directly reviewed. The user also pasted console output confirming that two ZIP archives of vanilla source files were extracted locally. The ZIP archives themselves were not attached, so their contents were not independently available for line-by-line review in this session.
+
+Earlier conversational claims about vanilla method bodies must therefore remain provisional pending direct inspection. This applies in particular to SavedDataStorage.scheduleSave/saveAndJoin, MinecraftServer.saveEverything/saveAllChunks, ChunkMap, IOWorker, RegionFile, PlayerDataStorage and EntityStorage. Do not cite those claims as independently source-verified until the files are attached.
+
+The supplied IOUtilities.atomicWrite implementation is directly confirmed to: create a temporary sibling file; write through a FileChannel-backed stream; call channel.force(true); close the channel; attempt ATOMIC_MOVE; fall back to REPLACE_EXISTING if atomic move is unsupported; and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
+
+Evidence table:
+- IOUtilities.atomicWrite: directly reviewed from user-pasted source.
+- Vanilla SavedDataStorage/MC-314624 behavior: provisional; archive not attached.
+- Vanilla server save order and ChunkMap/IOWorker/RegionFile behavior: provisional; archive not attached.
+- PlayerDataStorage error propagation: provisional; archive not attached.
+- Cross-owner durable barrier: not demonstrated.
+- Option A crash safety: not demonstrated; no backend selected.
+
+The exact source inputs and staged experiment plan are recorded in [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
+
+## 10. Next experiment design gate
+
+Do not add production persistence code or test hooks until the vanilla source archives are attached and the exact call graph is reviewed. Then identify a deterministic async-write seam that does not block the server thread. Use a controlled writer/latch on the worker path, not timing sleeps.
+
+Stages:
+1. Source review and test-seam selection.
+2. In-process delayed-write test: pending write, no-new-dirty flush, future completion/failure propagation, queued write ordering and file contents.
+3. Two-owner test: synthetic ItemStack receipt plus journal record; hold each owner independently; restart and verify operation ID, sequence and logical state.
+4. Abrupt termination of a child test server using a disposable world; preserve the world and inspect recovery in a fresh process.
+
+Acceptance requires no lost accepted operation, no duplicate logical application, no sequence gap, deterministic/idempotent recovery, observable participant failures and a precise acknowledgement durability meaning. Clean shutdown alone is not crash-injection evidence.
+
+No harness, runtime hook, crash test or backend selection exists yet.
