@@ -14,8 +14,8 @@
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 
-- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
-- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
 - All 10 ModuleRPG GameTests PASSED; Test Framework summary: `All 11 required tests passed` (10 ModuleRPG tests plus one Minecraft default test).
 
 New GameTests:
@@ -30,7 +30,7 @@ This is a manual stop/restart smoke test, separate from GameTests and the in-mem
 1. The dedicated server ran from the project's `run` directory and loaded world `world`.
 2. The chest at absolute coordinates `(0, 100, 0)` contained 5 diamonds with `schema_version: 1, item_level: 37`.
 3. **First restart cycle:** the server received `save-all` at 22:55:11 and `stop` at 22:55:23. Logs show `Saving players`, `Saving worlds` and chunk saves for overworld, Nether and End. After reconnecting at 22:56:12, `/data get block 0 100 0 Items` at 22:56:44 still returned count 5 / level 37.
-4. **Second restart cycle:** two diamonds with `schema_version: 1, item_level: 23` were issued to the player at 22:58:05. The world was saved at 22:58:12 and the server stopped at 22:58:16. A new `.\\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` and reached `Done` at 22:58:39. After reconnecting at 22:58:43, `/data get entity @s Inventory` at 22:58:48 returned count 2 / level 23.
+4. **Second restart cycle:** two diamonds with `schema_version: 1, item_level: 23` were issued to the player at 22:58:05. The world was saved at 22:58:12 and the server stopped at 22:58:16. A new `.\gradlew.bat runServer` process started at 22:58:27, loaded the same `run/world` and reached `Done` at 22:58:39. After reconnecting at 22:58:43, `/data get entity @s Inventory` at 22:58:48 returned count 2 / level 23.
 
 **Result:** persistent Item Instance State was observed on both a chest-held ItemStack and a player-inventory ItemStack after a clean dedicated-server process stop and reopening the same world.
 
@@ -45,8 +45,8 @@ This is a manual stop/restart smoke test, separate from GameTests and the in-mem
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 
-- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
-- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
 - Eight ModuleRPG GameTests PASSED; Test Framework summary: `All 9 required tests passed` (eight ModuleRPG tests and one Minecraft default test).
 - New scenarios verify multi-stack placement into an empty slot, merge into an item+component-compatible stack, count-one in-place replacement, full-container rejection with source/destination unchanged, and rollback after an injected slot-write failure.
 - The LKG `Expected GameTest collection failure` is intentional failure injection in the Item Profile lifecycle test; the parent test PASSED. The existing deprecation note in `ProfileSnapshotLifecycle` is non-blocking.
@@ -244,7 +244,7 @@ These tests do not establish gameplay semantics for either field and do not add 
 - детерминированного порядка диагностик и defensive copy результата;
 - constructor-level finite/sign invariants `ItemRpgProfile`.
 
-Это pure-JVM validation slice; GameTest для нового validator не требуется, поскольку он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. Разработчик подтвердил `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`. Дополнительно выполнен `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; оба существующих ModuleRPG lifecycle GameTests (`m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`) получили `PASSED`, framework сообщил `All 3 required tests passed`. Это regression coverage, а не GameTest нового validator. Подробности и ограничения — в `VERIFICATION.md`.
+Это pure-JVM validation slice; GameTest для нового validator не требуется, поскольку он не регистрирует новый Minecraft registry и не подключается к runtime lifecycle. Разработчик подтвердил `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`. Дополнительно выполнен `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; оба существующих ModuleRPG lifecycle GameTests (`m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`) получили `PASSED`, framework сообщил `All 3 required tests passed`. Это regression coverage, а не GameTest нового validator. Подробности и ограничения — в `VERIFICATION.md`.
 
 
 ## M0 Item Instance State Data Component prototype — PR #30 (verification pending)
@@ -256,8 +256,8 @@ The feature branch adds:
 Expected owner commands after fetching the PR branch:
 
 ```powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 **Status:** source and tests are committed to the PR branch, but no local build or GameTest result has been reported yet. The GameTest exercises ItemStack codec serialization, not a full process restart or disk-backed world save/load. Stack compatibility is checked through Minecraft's component comparison predicate; no custom inventory merge implementation is introduced.
@@ -277,8 +277,8 @@ The branch extends the existing stack lifecycle GameTest with a vanilla chest in
 Run after fetching the branch:
 
 ```powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 **Important limit:** BlockEntity save/load serialization and restoration are exercised, but the test does not write/reopen a world across a server process restart. It must not be reported as disk-backed world persistence.
@@ -295,8 +295,8 @@ Developer confirmed ` .\gradlew.bat clean test` and ` .\gradlew.bat runGameTestS
 
 Developer confirmed on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta:
 
-- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
-- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
 - Five ModuleRPG GameTests PASSED: `m0_item_instance_state_mutation_lifecycle`, `m0_item_instance_state_container_save_load`, `m0_item_instance_state_stack_lifecycle`, `m0_item_profile_datapack_reload_lifecycle`, `m0_item_profile_initial_empty_catalog_publication`.
 - Framework summary: `All 6 required tests passed` including one Minecraft default test.
 
@@ -342,8 +342,8 @@ New/extended coverage on the branch:
 
 Developer-provided local results on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25:
 
-- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
-- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
 - 11 ModuleRPG GameTests PASSED; framework summary: `All 12 required tests passed` (11 ModuleRPG tests plus one Minecraft default test).
 - New StreamCodec round-trip, public player-facade, detached mutation preparation and rollback read-failure tests passed.
 - Existing inventory placement/capacity/rollback, player drop/pickup and Data Map lifecycle tests passed.
@@ -376,8 +376,8 @@ Additional coverage:
 ## PR #42 — validated container action and two-client shared-container observer
 
 Automated checks were run by the developer on PR HEAD `8dea2281d163ba51c0d9238f9fe946ff5c8f957e`:
-- `.\\gradlew.bat clean test` — BUILD SUCCESSFUL.
-- `.\\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed.
+- `.\gradlew.bat clean test` — BUILD SUCCESSFUL.
+- `.\gradlew.bat runGameTestServer` — BUILD SUCCESSFUL; all 12 required GameTests passed.
 - The logged `Expected GameTest collection failure` is intentional LKG failure injection; its parent lifecycle GameTest passed.
 
 Manual dedicated-server test used two real clients connected to the same server, with both clients keeping the same chest open:
@@ -446,8 +446,8 @@ The manual run did not separately test malformed JSON or a process restart after
 
 Developer confirmed on branch `feat/world-item-profile-overrides`, HEAD `edba4870137a69e44ac4c8007659dd56bb020a86`:
 
-- `.\\gradlew.bat clean test` — `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
-- `.\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; Test Framework reported `All 13 required tests passed`.
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL` (6 actionable tasks; 5 executed, 1 from cache).
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; Test Framework reported `All 13 required tests passed`.
 - All 12 named ModuleRPG tests were `Passed`, including `m0_item_profile_world_override_reload_lkg`.
 - The malformed-JSON exception in the LKG scenario is intentional test input; the test subsequently passed and the last-known-good snapshot was retained.
 
@@ -469,8 +469,8 @@ PR #50 merged into `main` as `02c7b08f47c5144cab698496f64020b90adec3be`. Final r
 
 ### Automated checks
 
-- ` .\\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
-- ` .\\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; все 13 required GameTests прошли.
+- ` .\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- ` .\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`; все 13 required GameTests прошли.
 - Это M0 regression suite; отдельного GameTest, который непосредственно проверяет новый retained reload listener, нет.
 - Намеренные LKG failure-injection ERROR traces в существующих M0 тестах ожидаемы; соответствующие tests завершились PASSED.
 
@@ -531,8 +531,8 @@ The pipeline is **not implemented**, so the following are planned tests, not cur
 Run these on the exact checked-out branch before adding runtime changes:
 
 ```powershell
-.\\gradlew.bat clean test
-.\\gradlew.bat runGameTestServer
+.\gradlew.bat clean test
+.\gradlew.bat runGameTestServer
 ```
 
 Record the full commit SHA, Java version, command output, number/names of passing GameTests and any failures. These commands only regression-test the current M0 implementation; they do not test the not-yet-implemented Item Update Pipeline.
