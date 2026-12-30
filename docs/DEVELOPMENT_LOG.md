@@ -517,3 +517,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - Recorded the evidence, boundaries and next delayed-write experiment in [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
 - No cross-owner durability barrier has been demonstrated. Full vanilla call-graph inspection and exact-target runtime reproduction of MC-314624 remain open.
 - Documentation only. No runtime/test source changed; no Gradle/GameTest/crash test was run. Option A remains unproven.
+
+
+## 2026-12-30 — exact vanilla source acquisition route
+
+- Located official NeoForm tag `v26.4.1-1`, resolving to `fd68c702096a2a8bfc168a23b73ed31e5a038070` (Update to 26.4.1).
+- Confirmed pinned NeoForge `gradle.properties` specifies Minecraft 26.4.1, NeoForm 1 and Java 25.
+- Inspected ModDevGradle `2.0.151` workflow: `createMinecraftArtifacts` generates the source artifact under `build/moddev/artifacts`; NFRT cache is under Gradle user home at `caches/neoformruntime`.
+- Added a minimal extraction guide for seven exact save-related Java classes. Waiting for the locally generated source archive; no vanilla method bodies have been audited yet.
+
+See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
