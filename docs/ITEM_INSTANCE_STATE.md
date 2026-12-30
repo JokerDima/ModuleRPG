@@ -352,3 +352,10 @@ No schema v2 is specified here. Migration, unknown-schema recovery, invalid-stat
 ## Confirmed identity invariant — D-092 (2026-12-30)
 
 Every individualized RPG Item Instance occupies exactly one ItemStack with `count = 1`. Distinct instances must never merge into one stack, even when their Definition, generated values, rarity, affixes and effective stats are identical. A component attached to the stack therefore identifies exactly one RPG instance. Moving/transferring and save/load preserve the same Instance ID; generating a new item or an intentional clone creates a new ID. Individualized instances do not support split/merge. Ordinary stacks without individualized RPG identity remain stackable. The current runtime schema v1 is unchanged; this is a future schema/lifecycle invariant, not implemented behavior. Creative duplication, commands, loot and third-party mutation boundaries still require explicit runtime handling.
+
+
+## Current-main source audit — PR #57 (2026-12-30)
+
+Current `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`. See [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).
+
+**Important distinction:** Item Instance State v1 is still a provisional stack component containing only schema version and item level; it does not contain Definition ID or unique Instance ID. Current source and legacy GameTests permit state-bearing stacks with count greater than one, split a single item for mutation, and allow merging when item+components match. These behaviors predate D-092 and are not the future individualized-item contract. Under D-092, an individualized RPG Item Instance must always have count=1, and different Instance IDs must never merge. Before M1, update the prototype tests and implement/test creation, clone, copy, split/merge rejection, transfer, save/load and recovery semantics. Do not claim D-092 runtime enforcement today.
