@@ -612,3 +612,8 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - Existing M0 JUnit/GameTest evidence remains historical and scoped to the exact code heads recorded earlier in this file; it is not a fresh test run against PR #59 main.
 - No Gradle build, JUnit tests, GameTests or gameplay smoke were executed after PR #59. GitHub reported zero check runs and zero status entries for the merge commit; no CI pass is claimed.
 - The Item Update Pipeline test plan is in [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) and [TESTING.md](TESTING.md). Its tests are planned acceptance criteria, not passing evidence.
+
+
+## Item Update Pipeline crash consistency — design only (2026-12-30)
+
+[ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) records the crash-window analysis and three persistence architecture options. Exact-version API notes confirm SavedData scope and dirty marking, but do not prove durable ordering between ItemStack-owning storage and a world journal. No runtime prototype, abrupt-crash test, backend selection or crash-recovery verification exists. Existing clean restart evidence must not be interpreted as proof of this guarantee.
