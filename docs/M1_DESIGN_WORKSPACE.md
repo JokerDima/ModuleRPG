@@ -13,6 +13,7 @@ Both documents are **working design documents**, not frozen specifications and n
 2. Resolve the open questions collaboratively before implementation.
 3. Verify all Minecraft/NeoForge lifecycle APIs against the exact target version.
 4. Update the contracts and decision log after each accepted decision.
+5. Keep the registry access strategy independent from the storage backend: support full ACTIVE loading initially and preserve a partial/lazy mode for larger servers; choose the backend only after exact-version evaluation.
 5. Only then define the first implementation slice and acceptance tests.
 
 ## Current blocker
