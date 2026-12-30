@@ -485,3 +485,14 @@ PR #31 — Item Instance State container serialization lifecycle
 - Это local baseline M0, не тестирование Item Update Pipeline/M1. CI pass не заявляется; Gradle 10 deprecation warning остаётся неисследованным.
 - PR #60 остаётся documentation-only: runtime и test source не менялись.
 
+
+
+## 2026-12-30 — Item Update Pipeline crash-consistency design
+
+- Added [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md), a design analysis of the independent ItemStack and world-journal persistence boundary.
+- Recorded crash windows, including the decisive case where the journal acknowledgement becomes durable before the ItemStack's new component.
+- Compared three architecture options: SavedData journal + ItemStack receipt; redo journal retaining recovery state; transactional canonical store (e.g. SQLite) with ItemStack projection.
+- Recommended investigating the least invasive SavedData option first, but only accepting it after exact target-version save-lifecycle inspection and deterministic abrupt-crash injection. If no durable barrier is demonstrated, an explicit architecture choice is required.
+- Added per-item operation sequence/idempotency semantics, an acceptance/crash-injection matrix, external-side-effect boundary and open decisions CC-01—CC-05.
+- Updated ITEM_UPDATE_PIPELINE_DESIGN, DECISIONS, M1_DESIGN_WORKSPACE, ROADMAP, INDEX and README.
+- Documentation-only. No Java/runtime/test source changed; no tests were run. No persistence backend is selected and crash consistency remains open.
