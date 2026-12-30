@@ -368,3 +368,15 @@ Before a runtime request queue is implemented:
 5. Add pure JVM contract tests, then GameTests for UUID-bearing count-one items, followed by dedicated-server restart and storage integration tests.
 
 The existing M0 Item Instance State is not a valid substitute: it has no UUID/revision and its legacy stack/split/merge tests do not satisfy D-092. Do not begin broad Formula Engine work by bypassing these identity/persistence gates. No runtime implementation or fresh tests are claimed by this documentation checkpoint.
+
+
+## M1 — Item Update Pipeline crash-consistency gate (2026-12-30)
+
+- [ ] Audit exact Minecraft 26.4.1 / NeoForge 26.4.1.5-beta save ordering for ItemStack owners and server SavedData; identify any real durable checkpoint/barrier.
+- [ ] Prototype SavedData journal + ItemStack operation sequence/receipt with deterministic crash injection.
+- [ ] Prove or reject safe acknowledgement/compaction ordering under abrupt termination; clean shutdown alone is insufficient.
+- [ ] If no barrier exists, explicitly choose retained redo state vs transactional canonical store and reconcile that choice with M1 ItemStack data ownership.
+- [ ] Define external-participant transaction semantics before Mutagens consume inventory resources or other side effects.
+- [ ] Add pure JVM crash-state-machine tests, then persistence/GameTests and abrupt-restart integration evidence.
+
+Design analysis: [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md). This is a design gate, not an implementation status.
