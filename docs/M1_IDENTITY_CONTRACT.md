@@ -222,3 +222,65 @@ The contract is ready for implementation only when:
 - `docs/ITEM_INSTANCE_GENERATION_MODEL.md` — generated-item baseline and D-092.
 - `docs/RPG_SYSTEMS_MASTER_DESIGN.md` — consolidated RPG design.
 - `docs/NEOFORGE_API_VERIFICATION.md` — exact-version API evidence (must be rechecked for M1 lifecycle hooks).
+
+
+## 4.7 Identity vs mutable instance state vs optional history — agreed direction
+
+The registry is not an event-sourcing system and must not become a full history of every item's gameplay changes. Keep three concepts separate:
+
+- **Identity:** the stable Instance ID. It identifies the same individualized item over its lifetime.
+- **Current instance state:** the exact current RPG-owned facts carried by the ItemStack's persistent Data Component (subject to the final schema): generated values, rarity, affixes/suffixes, item-level progression, mastery state and other mutable RPG properties.
+- **History/audit log:** a chronological record of changes such as when rarity changed, who upgraded the item, or which owner held it. This is not required for the first implementation and must not be added to the core registry without a concrete gameplay/administrative requirement.
+
+The registry's ACTIVE/RETIRED lifecycle data is not an item event history. It exists to protect identity uniqueness and lifecycle validation. Minimal creation/diagnostic metadata may be considered separately if a concrete use is established; it is not a requirement to preserve a full timeline.
+
+### Mutable state and stable identity
+
+An RPG Item Instance may change repeatedly during gameplay: generation/build outcomes may differ, item level may improve its values, wear/durability may change, and progression or other mechanics may modify its current state. Such changes do not by themselves create a new item instance. The Instance ID remains unchanged while the same logical item continues to exist.
+
+Mastery is an optional mechanic: not every item has or can obtain mastery. Mastery discovery/unlocking is intended to involve a deliberate recipe and meaningful resource cost, preserving a gacha-like element of uncertainty. The recipe may reveal hidden information about whether/how an item can master; exact costs, reveal rules and mastery eligibility model remain game-design work.
+
+When mastery is applied, it is a state transition of the existing instance, not a replacement instance. The UUID is preserved. The mastery result may affect current RPG state according to the rarity/uniqueness rules below; it must not silently reroll the item's prior generated outcome as if a new item had been created.
+
+### Creation completion boundary
+
+Recommended baseline: treat first-time instance creation as one logical server-authoritative operation. Generate the ID and complete all mandatory initial state (including required rarity-derived budget/multipliers and generated properties) before publishing the item to a player/world destination. Do not expose a partially initialized RPG instance and resume random generation later during ordinary load. Exact transaction/crash compensation remains open and must be reconciled with the persistence design.
+
+## 4.8 Rarity, Unique status and presentation — design rules captured from user
+
+The ordinary rarity ladder and the Unique status are separate dimensions:
+
+- Ordinary rarity: Common, Uncommon, Rare, Mythic, Legendary.
+- Unique: an additional status/quality that grants benefits on top of the base rarity's benefits; it is not a replacement rarity tier and must not erase the rarity from which the item was evaluated.
+
+The rarity associated with the item before it becomes Unique is its **base rarity** for the Unique outcome. Unique generation determines/retains a resulting ordinary rarity under constrained transitions, then adds Unique-specific benefits. The exact formulas, budgets, multipliers and probability values are not yet specified.
+
+User-confirmed transition constraints and probability intent:
+
+- An Uncommon item may become Rare, Mythic or Legendary when evaluated for Unique; Rare is more likely than the other outcomes.
+- A Rare item may remain Rare, become Mythic or Legendary; remaining Rare is the most likely outcome, with lower chances for Mythic and still lower chances for Legendary.
+- A Mythic item is most likely to remain Mythic; it may become Legendary at a comparatively small chance. The user described this Legendary chance as approximately comparable to the Rare/Legendary or Uncommon/Rare-type step-up chance; exact relative weights remain open.
+- A Legendary item remains Legendary and receives the additional Unique status/benefits.
+- Unique benefits are additive to the benefits derived from the resulting/base ordinary rarity.
+- Becoming Unique must not weaken an already Mythic or Legendary item merely because it acquired the Unique status.
+
+The ordinary rarity outcome must be considered when determining its budget and rarity multipliers. The item must retain the relevant base/result rarity information needed to calculate its ordinary and Unique bonuses without rerolling on load. Whether both source rarity and resulting rarity need separate persisted fields is an open schema question; do not discard the source rarity before the design is settled.
+
+### Rarity colors (user-proposed presentation mapping)
+
+| Classification | Display color | Status |
+|---|---|---|
+| Common | Gray | User-provided mapping |
+| Uncommon | Green | User-provided mapping |
+| Rare | Blue | User-provided mapping |
+| Mythic | Purple | User-provided mapping |
+| Legendary | Gold/yellow | User-provided mapping |
+| Unique status | Red | Additional status color; exact UI composition with base rarity color is open |
+| Magical | Does not change the rarity color | User-provided rule; meaning/interaction needs definition |
+| Runic | Pink (tentative) | User explicitly marked as a question; not confirmed |
+
+Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical and Runic are not yet fully defined in the classification model, so their interaction with ordinary rarity and Unique remains open.
+
+## 4.9 User-named items
+
+Use Minecraft's native custom item name/anvil naming capability rather than inventing a separate naming subsystem for the first implementation, unless a concrete limitation is found. User naming is cosmetic/presentation data and does not create, replace or authenticate an Instance ID. An unnamed item is still a fully individualized RPG instance. The exact rule for when renaming is unlocked or encouraged is not decided.
