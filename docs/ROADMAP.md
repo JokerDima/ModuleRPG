@@ -354,3 +354,17 @@ Next step remains design-gate closure in the master design, prioritizing Definit
 ## Контрольная точка после PR #57 и source audit — 2026-12-30
 
 Текущий `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`. Source audit: [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md). M0 data-loading slices остаются раздельными; production Definition → ItemStack → generated Instance pipeline отсутствует. Перед Formula Engine M1 должен закрыть persisted identity contract: Instance ID, count=1, clone/copy semantics, no split/merge, save/load/transfer preservation and recovery. Текущие GameTests stateful stack split/merge относятся к старому prototype без Instance ID и должны быть пересмотрены, а не механически перенесены в M1. Fresh verification не запускалась.
+
+
+## 2026-12-30 — Item Update Pipeline design and test gate
+
+Current main after PR #59 is fc053c9b6206dd8936845d449da4adb1f3b0704a. The next identity/persistence design work now includes [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md).
+
+Before a runtime request queue is implemented:
+1. Close the exact global balance revision and operation payload contracts.
+2. Verify exact NeoForge 26.4.1.5-beta discovery, save lifecycle and world-scoped persistence APIs.
+3. Design and prototype crash-safe idempotency across ItemStack state and world-owned operation journal.
+4. Define operation ordering, coalescing and retry/blocked behavior.
+5. Add pure JVM contract tests, then GameTests for UUID-bearing count-one items, followed by dedicated-server restart and storage integration tests.
+
+The existing M0 Item Instance State is not a valid substitute: it has no UUID/revision and its legacy stack/split/merge tests do not satisfy D-092. Do not begin broad Formula Engine work by bypassing these identity/persistence gates. No runtime implementation or fresh tests are claimed by this documentation checkpoint.

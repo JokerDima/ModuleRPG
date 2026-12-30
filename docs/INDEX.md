@@ -25,6 +25,7 @@
 | [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md) | Владение данными, save/load, mutation, sync, schema evolution и backup boundary |
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Исторический provisional M0 ItemStack state; читать с учётом D-092 и M1 документов |
 | [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель генерации индивидуализированного предмета |
+| [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) | Единая очередь запросов/ответов, global balance revision, retries, idempotency и тестовая матрица |
 | [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) | Аудит M0 runtime и ограничения перед M1 |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, baseline и открытых вопросов |
 | [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) | Консолидированный дизайн RPG-систем |
@@ -55,7 +56,7 @@
 
 ## Текущее состояние
 
-На 2026-12-30 актуальный `main` после PR #58: `08dbcc6f1f8378a0c2b602ebd0960e87b3a1cdcf`. PR #58 — documentation-only source audit/reconciliation. Три M0 пути остаются раздельными: Item Data Maps/overrides, datapack Item Definition catalog и provisional Item Instance State v1. Production RPG item generation lifecycle не реализован. D-092 требует count-one индивидуализированные экземпляры с разной идентичностью и запретом merge; текущий M0 prototype не реализует это требование. На merge commit PR #58 check-runs/statuses отсутствуют; свежие Gradle/GameTest/runtime проверки не выполнялись.
+На 2026-12-30 PR #59 зафиксировал M1 identity/persistence design без изменения runtime. Свежий local baseline существующего M0 кода проверен разработчиком на exact commit `f645df8986a5fc8330f14ccef89050c946d47d12`: `clean test` и `runGameTestServer` — `BUILD SUCCESSFUL`, все 13 required GameTests прошли. Подробности: [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md). Три M0 пути остаются раздельными: Item Data Maps/overrides, datapack Item Definition catalog и provisional Item Instance State v1. Production RPG item generation lifecycle не реализован. D-092 требует count-one индивидуализированные экземпляры с разной идентичностью и запретом merge; текущий M0 prototype не реализует это требование. CI pass не заявляется; M1 pipeline/UUID/revision/retry/idempotency/crash recovery не тестировались.
 
 ## M1 design workspace
 
@@ -64,3 +65,8 @@
 - [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md)
 
 Они фиксируют подтверждённые правила отдельно от технических baseline и открытых вопросов. Пока это проектные документы; Java/runtime реализация не начата.
+
+
+## Item Update Pipeline
+
+Рабочий дизайн и тестовая матрица находятся в [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md). D-116—D-122 фиксируют пользовательские правила; B-051—B-058 — технические baseline, требующие проверки. Очередь запросов, UUID identity и балансная ревизия пока не реализованы.

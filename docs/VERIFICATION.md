@@ -1,3 +1,16 @@
+# Актуальная проверка после PR #59 — 2026-12-30
+
+Свежая локальная проверка выполнена разработчиком на документационной ветке PR #60, точный проверенный code head: `f645df8986a5fc8330f14ccef89050c946d47d12`. На Windows PowerShell 5.1 / Java 25.0.5.0.3 LTS:
+
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL` (10 s).
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL` (25 s).
+- GameTestServer: `All 13 required tests passed`; summary содержит 12 именованных ModuleRPG M0 tests, все Passed.
+- Полный протокол, включая intentional malformed-JSON/LKG failure injection и ограничения, — [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md).
+
+Это свежий local regression baseline текущего M0 кода на указанном commit. Это не проверка Item Update Pipeline/M1, UUID, balance revision, retry/idempotency или crash recovery. GitHub Actions/CI pass не заявляется. Gradle сообщил о deprecated features, несовместимых с Gradle 10; источник предупреждения отдельно не исследован.
+
+
+
 # Текущий статус проверки (2026-12-29; main 032041266e3262ab7ffeb60d939afa5e5c56cb47)
 
 Последний runtime merge — PR #52, datapack Item Definition loader. На проверенном кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Dedicated-server smoke подтвердил valid Definition load, `/reload`, per-resource isolation для malformed JSON и unresolved item reference, а также чистую публикацию после удаления ошибочных ресурсов. Новый listener не имеет отдельного GameTest; перечисленные GameTests — M0 regression suite. CI pass не заявляется.
@@ -589,3 +602,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - GitHub check-runs count is zero and combined status has zero entries; no CI success is claimed.
 - Historical PR #52 evidence remains tied to tested code head `86ee71d`; it is not fresh verification of current main.
 - Source findings and M1 blockers are recorded in [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).
+
+
+## Current-main boundary after PR #59 — 2026-12-30
+
+- Current main: fc053c9b6206dd8936845d449da4adb1f3b0704a (PR #59 merge).
+- PR #59 is documentation-only; no runtime or test source changed.
+- The current Item Instance State prototype still has no Instance UUID or applied balance revision. No global request queue or Item Update Pipeline runtime exists.
+- Existing M0 JUnit/GameTest evidence remains historical and scoped to the exact code heads recorded earlier in this file; it is not a fresh test run against PR #59 main.
+- No Gradle build, JUnit tests, GameTests or gameplay smoke were executed after PR #59. GitHub reported zero check runs and zero status entries for the merge commit; no CI pass is claimed.
+- The Item Update Pipeline test plan is in [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) and [TESTING.md](TESTING.md). Its tests are planned acceptance criteria, not passing evidence.
