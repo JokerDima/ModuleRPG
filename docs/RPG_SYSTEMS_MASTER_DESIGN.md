@@ -319,30 +319,23 @@ Player-facing UI/visual cues should communicate meaningful monster modifiers and
 - Formula Engine owns typed expression representation, construction, validation and evaluation.
 - Stat/Definition Resolver resolves definitions and persisted instance facts into typed formula inputs, selects applicable rule snapshots and manages dependency outputs. It must not create a second formula language/evaluator.
 - Formulas form a validated dependency graph. When an input node changes, downstream dependent values are recalculated; independent values remain unchanged.
-- Effective stats are derived, not authoritative persisted facts. Persist generated facts and other irreducible instance state.
-- Cache is optional and bounded; key stable derived results by instance/state revision and rules revision. Context-sensitive combat values must include sufficient context or be evaluated at the event boundary. Cache is never source of truth.
+- Effective stats are derived from the one current persisted Item Instance state and applicable active rules. Persist the generated facts and other irreducible instance state; do not persist a second immutable full-generation snapshot or a per-item history of formula outputs.
+- An original generation-rules identifier/version may be retained as diagnostic metadata only. It does not select runtime formulas, support restoration or rollback, or require old formula implementations to remain available.
+- Cache is optional and bounded; key stable derived results by instance/state revision and active rules revision. Context-sensitive combat values must include sufficient context or be evaluated at the event boundary. Cache is never source of truth.
 - Explain trace should be available on demand; hot path should remain optimized and deterministic.
 - Typed arithmetic must define units, numeric domains, rounding, overflow, caps, cycle handling and invalid-input behavior.
 
 ## 17. Rebalance and existing-item changes
 
-User-facing scope:
-1. **NEW_GENERATIONS_ONLY** — applies to future generated instances; existing instances retain compatible prior semantics.
-2. **EXISTING_INSTANCES_TOO** — applies to existing instances through the correct technical mechanism.
+User-facing scope is selected by the main administrator for each balance change:
+1. **NEW_GENERATIONS_ONLY** — the change applies to future generated items; existing items are not included in that balance update.
+2. **EXISTING_INSTANCES_TOO** — the change is also applied to existing items through an explicitly selected administrative operation.
 
-Internally distinguish:
-1. generation-definition change;
-2. formula/balance-rule change;
-3. persisted schema/semantic change.
+Internally distinguish generation-definition changes, formula/balance-rule changes and persisted schema/semantic changes because they affect different kinds of data and may require different operations.
 
-Application differs:
-- Generation-definition changes applied to existing items require explicit transformation of persisted generated facts.
-- Formula-only changes can activate a new rules snapshot and dynamically recalculate derived values without writing every ItemStack, if the selected scope and old-rule compatibility are satisfied.
-- Persisted fact/schema/semantic changes require explicit migration.
+The Core does not maintain two full states per item, a per-item history of formula versions or an item-level rollback mechanism. An original generation-rules identifier/version may be retained for diagnostics only and must not act as runtime formula pinning. Old formula implementations are not required to remain available for restoration or recalculation. The administrator is responsible for taking a world backup before a balance change and restoring it if the change causes unacceptable results.
 
-NEW_GENERATIONS_ONLY requires retaining old compatible Definition/Formula/Rules versions or an equivalent version pinning/compatibility mechanism. It is not valid to delete old rules while claiming existing items retain old behavior.
-
-An existing-item Rebalance Change Request should include diff, selected scope, affected definitions/rules, dependency graph, preview, validation, expected changes/migration, approval by authorized administrator, audit and failure/recovery plan. Permissions, storage, rollback, migration discovery across offline players/containers/entities/mod-owned storage remain open.
+The exact technical application of EXISTING_INSTANCES_TOO, including discovery of offline players, containers, entities and mod-owned storage, remains open. The behavior of an old item that is later mutated while NEW_GENERATIONS_ONLY is active also remains open; this must be resolved without silently reintroducing mandatory old-formula retention.
 
 ## 18. Existing code baseline — do not overstate implementation
 
