@@ -187,3 +187,8 @@ Seed и provenance полезны для диагностики и воспро�
 Изменение формулы effective stat — отдельная операция: generated facts сохраняются, а derived output и зависимые значения пересчитываются по применимой rules revision. См. [BALANCE_RULES_AND_REBALANCE.md](BALANCE_RULES_AND_REBALANCE.md).
 
 Числовые стратегии CENTERED_RANGE, FIXED_RANGE и RANGE_OFFSET остаются рекомендуемым typed baseline; точная семантика integer/fractional widths, rounding и numeric domains требует design review до кода.
+
+
+## Consolidated cross-system context
+
+For the current cross-system decisions and open questions affecting this document, see [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md). This profile document remains authoritative for its detailed local contract; the master document provides shared context and does not imply runtime implementation.
