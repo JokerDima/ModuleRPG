@@ -238,9 +238,9 @@ The registry's ACTIVE/RETIRED lifecycle data is not an item event history. It ex
 
 An RPG Item Instance may change repeatedly during gameplay: generation/build outcomes may differ, item level may improve its values, wear/durability may change, and progression or other mechanics may modify its current state. Such changes do not by themselves create a new item instance. The Instance ID remains unchanged while the same logical item continues to exist.
 
-Mastery is an optional mechanic: not every item has or can obtain mastery. Mastery discovery/unlocking is intended to involve a deliberate recipe and meaningful resource cost, preserving a gacha-like element of uncertainty. The recipe may reveal hidden information about whether/how an item can master; exact costs, reveal rules and mastery eligibility model remain game-design work.
+Mastery is an optional item progression scale: not every item receives it. When present, its total number of stages is generated once for that instance from a configurable integer min..max range (for example, 5..7 yields 5, 6 or 7 stages; 10..10 always yields 10). The generated total and current progress are persistent instance facts. Mastery advances independently of Item Level and does not itself increase item parameters while stages are being filled. Unique items do not receive a Mastery scale. The expensive/deep identification scroll reveals whether Mastery exists and, if present, its total stages and current progress; identification does not create or reroll it.
 
-When mastery is applied, it is a state transition of the existing instance, not a replacement instance. The UUID is preserved. The mastery result may affect current RPG state according to the rarity/uniqueness rules below; it must not silently reroll the item's prior generated outcome as if a new item had been created.
+Mastery progression is a mutation of the existing instance, not a replacement instance. The UUID is preserved. Filling Mastery stages does not itself increase item parameters. Any later reward/unlock associated with completion is a separate design rule and must not silently reroll the item's prior generated outcome.
 
 ### Creation completion boundary
 
@@ -281,7 +281,18 @@ The ordinary rarity outcome must be considered when determining its budget and r
 
 Unique's red presentation must not erase the item's underlying ordinary rarity data. The UI may need to communicate both dimensions (for example, a red Unique marker/name treatment while retaining rarity in tooltip/details); exact presentation is open. Magical and Runic are not yet fully defined in the classification model, so their interaction with ordinary rarity and Unique remains open.
 
-## 4.9 User-named items
+## 4.9 Item categories, word pools and rune sockets
+
+The following distinctions are confirmed:
+
+- Ordinary rarity ladder: Common, Uncommon, Rare, Mythic, Legendary.
+- Ordinary-rarity items use the ordinary affix/suffix word category.
+- Magical/Enchanted items use a separate affix/suffix word category. Using the magical properties of such an item consumes mana in addition to stamina and any other applicable resources. Whether Magical and Unique may coexist is still open; do not infer compatibility from the Runic exclusion.
+- Runic is a separate rarity/development category. A Runic item receives no ordinary affixes/suffixes, cannot be Magical, and cannot be Unique. Its progression is through runes and rune sockets.
+- Ordinary non-Runic items generally have no more than two rune sockets. Runic items have a configurable generated socket count, default range 3..7. The count is a category-internal value/rarity signal; it is not the number of runes already installed.
+- Exact slot generation/availability, rune installation/removal rules, and whether Runic items can have Mastery remain open unless separately confirmed.
+
+## 4.10 User-named items
 
 Use Minecraft's native custom item name/anvil naming capability rather than inventing a separate naming subsystem for the first implementation, unless a concrete limitation is found. User naming is cosmetic/presentation data and does not create, replace or authenticate an Instance ID. An unnamed item is still a fully individualized RPG instance. The exact rule for when renaming is unlocked or encouraged is not decided.
 
