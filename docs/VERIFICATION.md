@@ -563,7 +563,7 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 
 ## Post-merge verification status — PR #55 (2026-12-30)
 
-- PR #55 merged into `main` at `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`.
+- PR #55 merged into `main` at `d5ad7e513db40d2caf8f6770d7e1dc5c0e929dd1`.
 - PR #55 was documentation-only; no Java source, Gradle configuration, test source or runtime behavior changed.
 - No Gradle command, unit test, GameTest or gameplay smoke was run after this documentation merge.
 - GitHub combined status for the merge commit returned `pending` with zero status entries; check-runs count was zero. No CI pass is claimed.
