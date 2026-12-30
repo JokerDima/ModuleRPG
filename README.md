@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-30):** актуальный `main` — `08dbcc6f1f8378a0c2b602ebd0960e87b3a1cdcf`, merge commit PR #58. PR #59 открыт и содержит рабочую документацию M1 Identity/Persistence; его решения ещё не слиты в `main` и не являются реализацией. Последний runtime slice — PR #52; его локальные тесты и dedicated-server smoke остаются историческим evidence для точного тестированного code head, не свежей проверкой текущего main. Source audit текущего main зафиксирован в [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md): M0 data-loading/snapshot slices реализованы, но Definition/Profile/Instance пока не образуют production generation pipeline. Важный блокер M1: D-092 требует индивидуализированные предметы count=1 и запрет merge разных Instance ID, тогда как текущий prototype без Instance ID и его GameTests сохраняют legacy stack/split/merge поведение. Formula Engine, Stat Resolver и остальные RPG системы остаются не реализованными. На merge commit PR #58 GitHub сообщает ноль check runs и ноль status entries; CI pass не заявляется. Gradle/GameTest/runtime повторно не запускались.
+> **Текущее состояние (2026-12-30):** актуальный `main` — `fc053c9b6206dd8936845d449da4adb1f3b0704a`, merge commit PR #59. PR #59 зафиксировал M1 Identity/Persistence design, но не менял runtime и не является реализацией. Последний runtime/test slice — PR #52; его локальные тесты и dedicated-server smoke являются историческим evidence для точного тестированного code head, а не свежей проверкой текущего main. M0 Item Instance State остаётся prototype без Instance UUID и balance revision; текущие legacy tests допускают state-bearing multi-count stacks/split/merge и не подтверждают D-092. Item Update Pipeline, UUID registry, global balance revision, Formula Engine и Stat Resolver пока не реализованы. На merge commit PR #59 GitHub сообщил ноль check runs и ноль status entries; CI pass не заявляется. Gradle/GameTest/runtime после PR #59 не запускались. См. [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md) и [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md).
 
 ## Цель проекта
 
@@ -85,7 +85,7 @@ PR #56 слит в `main` как `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`; PR 
 
 ### Data-driven stats and rebalance design
 
-The agreed design direction separates reusable fundamental mechanics from concrete typed stat/effect definitions, uses stable data-driven catalogs (terms, damage types, mechanics, stats, effects/statuses, actions, rarities, affixes and formulas), and computes effective stats through a dependency-aware resolver. Balance changes must explicitly choose new generations only or existing instances too; changes affecting existing instances require a reviewable preview/approval workflow. This is architecture documentation, not runtime implementation. See [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md).
+The agreed design direction separates reusable fundamental mechanics from concrete typed stat/effect definitions, uses stable data-driven catalogs (terms, damage types, mechanics, stats, effects/statuses, actions, rarities, affixes and formulas), and computes effective stats through a dependency-aware resolver. Every balance change applies globally to all existing and future RPG Item Instances; there is no new-items-only scope. The request/response update mechanism and its test plan are documented in [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md). This is architecture documentation, not runtime implementation. See also [BALANCE_RULES_AND_REBALANCE.md](docs/BALANCE_RULES_AND_REBALANCE.md).
 
 
 ## Консолидированная RPG-архитектура
@@ -99,3 +99,10 @@ The agreed design direction separates reusable fundamental mechanics from concre
 ## Source audit checkpoint — 2026-12-30
 
 Current `main` is `405e1a1fc620d32b50d82ca51eac084545a72128` (PR #57). The read-only source audit and M1 blockers are recorded in [docs/SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md). No runtime source was changed and no tests were rerun.
+
+
+## Item Update Pipeline design checkpoint — 2026-12-30
+
+The request/response update design is documented in [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md), with decisions D-116—D-122 and baselines B-051—B-058. It defines one global balance revision, one current applied revision per item, a proposed persistent world-scoped operation queue, ordered/idempotent operations, bounded retries, diagnostics and a layered test plan. The design remains unimplemented. The critical crash-consistency boundary between ItemStack persistence and the world journal must be proven before runtime implementation.
+
+Current main is PR #59 merge fc053c9b6206dd8936845d449da4adb1f3b0704a. This documentation branch adds design/test-plan files only; no runtime or test code is changed.
