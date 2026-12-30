@@ -1,3 +1,15 @@
+# Свежий локальный baseline — 2026-12-30
+
+На ветке PR #60 разработчик подтвердил на exact commit `f645df8986a5fc8330f14ccef89050c946d47d12`:
+
+- `.\gradlew.bat clean test` — `BUILD SUCCESSFUL`.
+- `.\gradlew.bat runGameTestServer` — `BUILD SUCCESSFUL`.
+- GameTestServer: 13 required tests passed; Test Framework summary перечисляет 12 именованных ModuleRPG M0 tests, все Passed.
+
+Это проверка существующей M0 regression suite, а не acceptance tests Item Update Pipeline. UUID identity, balance revision, request queue, idempotency, retries, cross-save crash recovery и сторонние storage adapters ещё не реализованы и не проверены. Намеренная malformed-JSON ошибка в LKG тесте завершается статусом PASSED. Подробности: [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](LOCAL_BASELINE_VERIFICATION_2026-12-30.md). CI pass не заявляется.
+
+
+
 # Текущий статус проверок (2026-12-29; main 032041266e3262ab7ffeb60d939afa5e5c56cb47)
 
 Последний runtime/test slice — PR #52, datapack Item Definition loader. На кодовом head `86ee71d` разработчик подтвердил `clean test` и `runGameTestServer` — BUILD SUCCESSFUL; все 13 required GameTests прошли. Это M0 regression suite: отдельного GameTest для нового Item Definition reload listener нет. Dedicated-server smoke подтвердил valid resource load, повторную публикацию через `/reload`, изоляцию malformed JSON и unresolved item reference и восстановление чистого каталога после удаления ошибочных ресурсов. CI pass не заявляется.
