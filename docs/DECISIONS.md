@@ -454,3 +454,15 @@ The current implementation branch introduces a server-generation-scoped Item Def
 **Analysis:** [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) compares SavedData journal + ItemStack receipt, retained redo journal and a transactional canonical store. It lists crash windows and a deterministic crash-injection matrix.
 
 The exact target-version API audit confirms SavedData dirty marking and server-save scope, but does not prove cross-owner write ordering or a durable barrier. The analysis recommends prototyping the least invasive option first and rejecting it if crash injection cannot prove the guarantee. No runtime code or crash-recovery tests are implemented.
+
+
+## Project governance and persistence fallback — 2026-12-30
+
+### Подтверждённые пользовательские решения
+
+| ID | Решение |
+|---|---|
+| D-123 | Пользователь делегировал агенту постоянное техническое управление ModuleRPG и репозиторием: техническое проектирование, реализацию в рамках согласованных продуктовых требований, документацию, тесты, PR и самостоятельный merge после выполнения проверок. Отдельное разрешение на каждый merge не требуется. Изменения игровых правил, баланса, пользовательского опыта и другие существенные продуктовые решения обсуждаются совместно. Тесты, требующие реальной Minecraft-среды или ручного участия пользователя, организуются и выполняются совместно. Подробные границы и merge gates — в [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md). |
+| D-124 | SQLite разрешён как возможное авторитетное хранилище текущего состояния RPG Item Instances, если вариант A (SavedData journal + ItemStack receipt/sequence) не докажет необходимые crash-recovery гарантии. Это не выбор SQLite заранее: сначала аудит точного save lifecycle и crash-injection prototype A; при неудаче сравнить B (retained redo journal) и C (SQLite) и выбрать наиболее простое надёжное решение. Приоритет удобства и восстановления одиночного мира, затем dedicated server. |
+
+D-123/D-124 фиксируют полномочия и направление исследования, но не означают, что Item Update Pipeline реализован или что persistence backend выбран.
