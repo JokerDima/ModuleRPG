@@ -258,3 +258,14 @@ The current main HEAD at the start of this documentation branch was `34794bd3e47
 - После merge #56 Gradle build, unit tests, GameTests и gameplay smoke не запускались.
 - Runtime baseline не меняется: последняя известная runtime feature — PR #52 datapack Item Definition loader; её локальные результаты остаются историческим evidence для точного тестированного code head, не fresh verification текущего main.
 - Это post-merge documentation reconciliation, не новый полный source audit. Source-level claims должны сверяться с кодом перед следующим runtime PR.
+
+
+## 17. Source audit текущего main после PR #57 — 2026-12-30
+
+- Audited revision/current `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`.
+- Read-only audit охватил bootstrap, Item Data Maps/profile snapshots/overrides, Definition catalog, Item Instance State, server-authoritative mutation, transaction code, test sources and project contracts.
+- M0 остаётся тремя независимыми путями: Item Profile, Item Definition catalog и provisional Item Instance State. Их production integration отсутствует.
+- **Critical M1 boundary:** D-092 требует count=1 для individualized instances и запрещает merge разных instances. Текущий prototype без Instance ID допускает state-bearing stacks count>1, splits one item during mutation and merges component-compatible stacks; current GameTests intentionally assert these legacy behaviors. This is not D-092 enforcement. See [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).
+- Item Instance State v1 stores only schema version and provisional item level. No migration/recovery or production identity model exists; network codec assumes schema v1.
+- Definition catalog and profile snapshot have no gameplay consumers; no Formula Engine, Stat Resolver or generated-item pipeline exists.
+- PR #57 is documentation-only; no runtime source changed. No Gradle/test/GameTest/runtime commands were run for this audit. GitHub reports zero checks and zero statuses for audited merge commit; no CI success claimed.
