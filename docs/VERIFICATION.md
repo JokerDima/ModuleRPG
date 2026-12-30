@@ -589,3 +589,13 @@ This closes the final-head local automated-test gate. No GitHub Actions status i
 - GitHub check-runs count is zero and combined status has zero entries; no CI success is claimed.
 - Historical PR #52 evidence remains tied to tested code head `86ee71d`; it is not fresh verification of current main.
 - Source findings and M1 blockers are recorded in [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).
+
+
+## Current-main boundary after PR #59 — 2026-12-30
+
+- Current main: fc053c9b6206dd8936845d449da4adb1f3b0704a (PR #59 merge).
+- PR #59 is documentation-only; no runtime or test source changed.
+- The current Item Instance State prototype still has no Instance UUID or applied balance revision. No global request queue or Item Update Pipeline runtime exists.
+- Existing M0 JUnit/GameTest evidence remains historical and scoped to the exact code heads recorded earlier in this file; it is not a fresh test run against PR #59 main.
+- No Gradle build, JUnit tests, GameTests or gameplay smoke were executed after PR #59. GitHub reported zero check runs and zero status entries for the merge commit; no CI pass is claimed.
+- The Item Update Pipeline test plan is in [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) and [TESTING.md](TESTING.md). Its tests are planned acceptance criteria, not passing evidence.
