@@ -465,3 +465,13 @@ PR #31 — Item Instance State container serialization lifecycle
 - Confirmed three separate M0 paths: effective Item Profile snapshots, datapack Item Definition catalog, and provisional Item Instance State v1. They are not yet a production generated-item pipeline and have no joined Definition-to-Instance consumer.
 - Identified a critical M1 migration boundary: D-092 count-one individualized identity is not implemented. Current no-ID prototype and tests still support multi-count state-bearing stacks and compatible-stack merges; those are legacy prototype semantics, not the future individualized item contract.
 - No runtime code changed and no Gradle/unit/GameTest/runtime checks were run. Existing PR #52 evidence remains historical and scoped to its exact tested code head.
+
+
+## 2026-12-30 — Item Update Pipeline design captured
+
+- Reconciled current repository state after PR #59 merge at `fc053c9b6206dd8936845d449da4adb1f3b0704a`.
+- Recorded user-confirmed balance revision, request/response, retry, availability, startup and UUID-conflict rules as D-116—D-122.
+- Added [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) with architecture boundaries, operation ordering, persistence ownership, retry policy, crash-consistency risks and a layered acceptance-test matrix.
+- Added technical baselines B-051—B-058 and open questions Q-061—Q-072. In particular, queue/ItemStack atomicity and crash-safe idempotency remain unresolved and must be proven before implementation.
+- Source audit confirms current M0 Item Instance State has no UUID or balance revision; no update queue exists. Existing legacy multi-count/split/merge tests must not be mistaken for D-092 coverage.
+- Documentation only. No Java source, test source or Gradle configuration changed. No Gradle/JUnit/GameTest/runtime command was executed in this environment; no new test result or CI pass is claimed.
