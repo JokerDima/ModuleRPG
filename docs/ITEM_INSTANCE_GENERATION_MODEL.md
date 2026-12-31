@@ -1,6 +1,6 @@
 # Item Instance Identity & Generation Model
 
-**Статус:** согласованное архитектурное направление; конкретная семантика трёх стратегий ниже — предложенный baseline для ревью перед runtime-реализацией. Не реализовано в runtime.
+**Статус:** частичный runtime slice реализован в feature/source-aware-item-generation: явное сопоставление eligible gear → Definition ID, state schema v2 с миграцией и автоматическая индивидуализация обычного крафта. Генерация для остальных источников, numeric stat rolls, affix/suffix и gameplay resolution ещё не реализованы.
 **Дата:** 2026-12-30
 **Целевая платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
@@ -151,6 +151,21 @@ Seed/provenance не являются источником истины и не 
 - Definition catalog пока не назначает Definition конкретному ItemStack и не применяется к gameplay stats.
 
 Эти структуры не следует объединять в одну карту. Definition Catalog описывает доступные типы; Item Profile Snapshot остаётся effective profile по Minecraft Item ID; Item Instance State хранит факты конкретного экземпляра. Связь между ними должна быть явной.
+
+## 9.1. Implemented creation slice — 2026-12-31
+
+The confirmed source policy D-128 now has an initial server-side implementation:
+
+- The modulerpg:item_definition Data Map is stored at data/modulerpg/data_maps/item/item_definition.json. The built-in mapping currently covers 80 eligible base items: weapons, shields, tools and player wearable armor. IDs are authored explicitly; they are not synthesized from Minecraft registry IDs.
+- A data-pack or owning mod may provide its own explicit mapping. Eligible items without a resolvable mapping are rejected with a diagnostic and remain vanilla; the resolver never fabricates a Definition ID.
+- ItemRpgInstanceState schema v2 adds ordinary_rarity. Version 1 state decodes to the same Item Level with Common rarity, and is written back in v2 form on the next save. The network projection includes the rarity value.
+- The server-side ordinary crafting event calls one generation service. Each unit in a crafted eligible output receives a fresh UUIDv7, its explicit Definition ID, Item Level 1, Common rarity and count=1/max-stack-size=1. Affix and suffix collections do not exist yet, so the baseline produces neither.
+- Multi-count recipe outputs are split into independent instances; extra instances are put in the player's inventory and dropped if inventory space is unavailable.
+- The source stack is not modified during preparation. Existing individualized stacks are skipped instead of being assigned a second identity.
+- Ammunition and consumables are excluded before Definition resolution, so crafted arrows and apples remain normal stackable vanilla items.
+
+Not yet covered: the initial event hook is the ordinary PlayerEvent.ItemCraftedEvent path. Smithing/furnace result pickup and all non-craft acquisition paths are separate integrations. Non-craft sources remain vanilla unless/until a source-specific generator policy is configured. No arbitrary drop chances or rarity weights are assumed.
+
 
 ## 10. Предлагаемая последовательность реализации
 
