@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior in the real client. The revised RU/EN wording is committed; its final visual confirmation requires the rebuilt client.  
+**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior and the revised RU wording (`Прочее`) in the rebuilt real client. Both RU and EN labels are committed.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility

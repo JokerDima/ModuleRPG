@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click crafting of iron swords and iron boots is confirmed; full-inventory behavior and other gear types remain unverified. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click crafting of iron swords and iron boots is confirmed, including a full-inventory stop; crafting of an iron pickaxe, shovel and axe is also confirmed. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 
@@ -101,9 +101,11 @@ The user confirmed the following integrated-client checks on the source-aware br
 - Shift-click crafting produced five iron swords with RPG tooltips and Item Level 1.
 - Iron boots crafted with both normal pickup (one item) and Shift-click (five items) received RPG tooltips and Item Level 1.
 - Crafted arrows remained ordinary stackable items without an RPG tooltip.
-- Ctrl and Alt switched the tooltip modes as intended.
+- Ctrl and Alt switched the tooltip modes as intended; the rebuilt Russian hint displayed `Alt — Прочее`.
+- Shift-click filling was continued until the player inventory was full; further transfer stopped, ingredients remained, and already-created boots retained RPG tooltip/level 1 when dropped.
+- Crafting also produced RPG windows and Item Level 1 for an iron pickaxe, shovel and axe.
 
-This is developer-provided manual evidence, not an automated assertion. A full-inventory Shift-click rejection, Shift-click tests for helmet/pickaxe, manual UUID uniqueness inspection, and non-craft loot generation remain unverified. The exact test record is [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+This is developer-provided manual evidence, not an automated assertion. Helmet-specific crafting, explicit UUID uniqueness inspection, an English-client visual smoke, and non-craft loot generation remain unverified. The exact test record is [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
 
 ## Current implementation boundary
 

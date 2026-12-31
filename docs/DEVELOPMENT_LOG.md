@@ -1,3 +1,13 @@
+## 2026-12-31 — PR #82 expanded integrated-client verification and D-129 localization rule
+
+- User confirmed the updated Russian tooltip hint is visible as intended: `Ctrl — подроб. · Alt — Прочее`.
+- Shift-click crafting filled the player inventory with iron boots. Once capacity was reached, further output transfer stopped while ingredients remained available; boots created earlier and then dropped retained RPG tooltip and Item Level 1.
+- Crafting of an iron pickaxe, shovel and axe produced RPG tooltips and Item Level 1.
+- D-129 records the global requirement that all ModuleRPG player-facing UI/messages be localized in RU and EN, with Russian as the priority design language. Every new key must be added to both `ru_ru.json` and `en_us.json`; hardcoded new user-facing strings are prohibited.
+- Exact manual evidence remains in [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md). An English-client visual smoke and direct UUID-pair uniqueness inspection remain open.
+
+---
+
 ## 2026-12-31 — PR #82 integrated-client crafting verification
 
 - User-confirmed integrated-client checks on `feature/source-aware-item-generation`: normal iron-sword crafting produced a level-1 Common RPG item with base-damage input 6.0, attack-speed input 1.6 and 250/250 durability; three separately crafted swords each received level 1.

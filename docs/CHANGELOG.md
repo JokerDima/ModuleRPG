@@ -1,3 +1,13 @@
+## 2026-12-31 — Source-aware crafting follow-up and bilingual UI rule
+
+- Confirmed in the integrated client that Shift-click crafting stops when the player inventory is full; ingredients remain available and generated boots retain RPG data when dropped.
+- Confirmed crafted iron pickaxe, shovel and axe receive RPG tooltips and Item Level 1.
+- Confirmed the Russian tooltip hint now reads `Ctrl — подроб. · Alt — Прочее`.
+- Added D-129: all ModuleRPG player-facing UI and messages require RU/EN translations, with Russian prioritized. New translation keys must be added to both language files in the same change.
+- Explicit UUID pairwise inspection, English-client visual check and live non-craft loot generation remain open.
+
+---
+
 ## 2026-12-31 — PR #82 crafting and tooltip client verification
 
 - Confirmed in the integrated client that normal iron-sword and iron-boots crafting creates level-1 Common RPG gear; the iron sword displays its configured profile inputs and vanilla durability.

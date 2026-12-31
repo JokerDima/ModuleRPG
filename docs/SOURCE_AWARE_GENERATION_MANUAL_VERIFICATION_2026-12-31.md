@@ -18,16 +18,21 @@ This record contains developer-provided observations from the integrated singlep
 | Shift-click craft five iron swords | All five received RPG tooltips and Item Level 1 |
 | Craft one iron boots item with normal pickup | RPG tooltip and Item Level 1 |
 | Shift-click craft five iron boots | All five received RPG tooltips and Item Level 1 |
+| Fill the player inventory with Shift-click crafted iron boots | No further boots could be transferred once inventory capacity was reached; crafting ingredients remained available |
+| Drop already-created boots after crafting | Dropped boots retained their RPG tooltip and Item Level 1 |
+| Craft an iron pickaxe | RPG tooltip and Item Level 1 |
+| Craft an iron shovel | RPG tooltip and Item Level 1 |
+| Craft an iron axe | RPG tooltip and Item Level 1 |
 | Craft arrows | No RPG tooltip; arrows remain vanilla/stackable |
 | Hold Ctrl / Alt over RPG gear | Detail and vanilla tooltip modes switch as intended |
 
 ## Not confirmed by this run
 
-- Shift-click while the player inventory has no free slots.
-- Shift-click crafting of helmets and pickaxes.
+- Shift-click crafting of helmets.
+- Explicitly inspect that all generated UUIDs are pairwise distinct.
 - Manual inspection that all generated UUIDs are pairwise distinct.
 - Non-craft source generation from an actual mob drop or loot-table chest.
-- Visual confirmation of the revised RU/EN mode-hint wording after rebuilding with this commit.
+- None for the visible RU hint in the tested client: `Alt — Прочее` appeared as intended. The EN wording is present in `en_us.json`; a separate EN-client visual smoke is still desirable.
 
 ## Automated evidence boundary
 
@@ -37,4 +42,4 @@ The source-rule catalog currently reports zero active rules and zero diagnostics
 
 ## Acceptance status
 
-The normal and Shift-click baseline craft paths are manually confirmed for iron swords and iron boots. This does not close the full-inventory safeguard test or the broader non-craft generation acceptance. Keep PR #82 Draft until the remaining required checks and its stacked dependency are resolved.
+The normal and Shift-click baseline craft paths are manually confirmed for iron swords and iron boots; normal crafting is also confirmed for an iron pickaxe, shovel and axe. The full-inventory boundary was exercised: transfer stopped when the inventory was full, ingredients remained available, and dropped generated boots retained their RPG data. Explicit UUID pairwise inspection and the broader non-craft generation acceptance remain open. The user also confirmed the revised Russian tooltip label in the rebuilt client. Keep PR #82 Draft until the stacked dependency and remaining source-generation checks are resolved.

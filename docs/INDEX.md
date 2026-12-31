@@ -44,6 +44,7 @@
 | [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md) | Точные версии NeoForm/NeoForge и инструкция получить семь исходников save lifecycle из локального source JAR |
 | [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) | Аудит M0 runtime и ограничения перед M1 |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, baseline и открытых вопросов |
+| [LOCALIZATION.md](LOCALIZATION.md) | Правила RU/EN интерфейса, ключей переводов, placeholders и проверки покрытия |
 | [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) | Консолидированный дизайн RPG-систем |
 | [NEOFORGE_API_VERIFICATION.md](NEOFORGE_API_VERIFICATION.md) | Проверка API точной версии NeoForge |
 | [TESTING.md](TESTING.md) | Unit, GameTests, интеграционные и regression tests |
