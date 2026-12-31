@@ -7,6 +7,7 @@ import dev.modulerpg.data.definition.RegistryObjectId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.resources.Identifier;
 
@@ -112,7 +113,8 @@ public record ItemRpgGenerationRule(
             int minimumItemLevel,
             int maximumItemLevel,
             int sourceLevelOffsetMin,
-            int sourceLevelOffsetMax
+            int sourceLevelOffsetMax,
+            Optional<Integer> fixedSourceLevel
     ) {
         public static final Codec<ItemLevelPolicy> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
@@ -123,11 +125,19 @@ public record ItemRpgGenerationRule(
                         Codec.INT.fieldOf("source_level_offset_min")
                                 .forGetter(ItemLevelPolicy::sourceLevelOffsetMin),
                         Codec.INT.fieldOf("source_level_offset_max")
-                                .forGetter(ItemLevelPolicy::sourceLevelOffsetMax)
+                                .forGetter(ItemLevelPolicy::sourceLevelOffsetMax),
+                        Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("fixed_source_level")
+                                .forGetter(ItemLevelPolicy::fixedSourceLevel)
                 ).apply(instance, ItemLevelPolicy::new)
         );
 
+        public ItemLevelPolicy(int minimumItemLevel, int maximumItemLevel,
+                               int sourceLevelOffsetMin, int sourceLevelOffsetMax) {
+            this(minimumItemLevel, maximumItemLevel, sourceLevelOffsetMin, sourceLevelOffsetMax, Optional.empty());
+        }
+
         public ItemLevelPolicy {
+            Objects.requireNonNull(fixedSourceLevel, "fixedSourceLevel");
             if (minimumItemLevel < 1 || maximumItemLevel < minimumItemLevel) {
                 throw new IllegalArgumentException("item level bounds must satisfy 1 <= minimum <= maximum");
             }
