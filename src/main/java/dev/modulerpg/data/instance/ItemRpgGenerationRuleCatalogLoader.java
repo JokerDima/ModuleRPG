@@ -21,9 +21,10 @@ public final class ItemRpgGenerationRuleCatalogLoader {
             "id", "source_kind", "source_id", "chance", "candidates", "item_level", "rarity_weights"
     );
     private static final Set<String> CANDIDATE_FIELDS = Set.of("item", "weight");
-    private static final Set<String> LEVEL_FIELDS = Set.of(
+    private static final Set<String> REQUIRED_LEVEL_FIELDS = Set.of(
             "minimum", "maximum", "source_level_offset_min", "source_level_offset_max"
     );
+    private static final Set<String> OPTIONAL_LEVEL_FIELDS = Set.of("fixed_source_level");
     private static final Set<String> RARITY_FIELDS = Set.of("rarity", "weight");
 
     private ItemRpgGenerationRuleCatalogLoader() {}
@@ -107,7 +108,8 @@ public final class ItemRpgGenerationRuleCatalogLoader {
 
         JsonElement levelElement = root.get("item_level");
         if (levelElement == null || !levelElement.isJsonObject()
-                || !checkFields(levelElement.getAsJsonObject(), LEVEL_FIELDS, "item_level", resourceId, diagnostics)) {
+                || !checkRequiredOptionalFields(levelElement.getAsJsonObject(), REQUIRED_LEVEL_FIELDS,
+                        OPTIONAL_LEVEL_FIELDS, "item_level", resourceId, diagnostics)) {
             diagnostics.add(diagnostic(ItemRpgGenerationRuleLoadResult.Code.INVALID_SHAPE, resourceId, "item_level"));
             return;
         }
@@ -153,6 +155,34 @@ public final class ItemRpgGenerationRuleCatalogLoader {
         }
 
         decoded.put(resourceId, rule);
+    }
+
+    private static boolean checkRequiredOptionalFields(
+            JsonObject object,
+            Set<String> required,
+            Set<String> optional,
+            String path,
+            Identifier resourceId,
+            List<ItemRpgGenerationRuleLoadResult.Diagnostic> diagnostics
+    ) {
+        boolean hasRequired = object.keySet().containsAll(required);
+        boolean hasOnlyAllowed = required.containsAll(object.keySet())
+                || java.util.Collections.disjoint(
+                        object.keySet().stream().filter(key -> !required.contains(key)).toList(),
+                        optional
+                ) == false;
+        boolean unknown = object.keySet().stream()
+                .anyMatch(key -> !required.contains(key) && !optional.contains(key));
+        boolean valid = hasRequired && !unknown;
+        if (!valid) {
+            diagnostics.add(diagnostic(
+                    unknown ? ItemRpgGenerationRuleLoadResult.Code.UNKNOWN_FIELD
+                            : ItemRpgGenerationRuleLoadResult.Code.INVALID_SHAPE,
+                    resourceId,
+                    path
+            ));
+        }
+        return valid;
     }
 
     private static boolean checkFields(
