@@ -61,6 +61,7 @@
 **Выход:** безопасное обнаружение и загрузка данных с диагностикой.
 
 ## M1 — Formula Engine и стенд вычислений
+- [x] Первый pure Formula Engine core slice: typed finite values, flat expression graph, type/complexity compiler, deterministic evaluator and explain trace (full M1 is still open; see `FORMULA_ENGINE_IMPLEMENTATION.md`).
 - [ ] Типизированные определения величин и размерностей (damage, armor, resistance, duration, multiplier, percent, points и др.).
 - [ ] Декларативное дерево выражений с вложенностью, скобками и именованными стадиями.
 - [ ] Контролируемый Core набор математических операций; без пользовательской регистрации произвольных операций.
