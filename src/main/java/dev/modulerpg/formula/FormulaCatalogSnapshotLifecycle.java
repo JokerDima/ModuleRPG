@@ -32,7 +32,7 @@ public final class FormulaCatalogSnapshotLifecycle {
         final FormulaCatalogSnapshot snapshot;
         try {
             FormulaCatalogLoadResult candidate =
-                    FormulaCatalogReloadListener.getResult(server.getServerResources());
+                    FormulaCatalogReloadListener.getResult(server.getServerResources().managers());
             snapshot = FormulaCatalogSnapshotStore.publishNext(server, candidate);
         } catch (RuntimeException exception) {
             ModuleRPG.LOGGER.error(
