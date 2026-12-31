@@ -6,7 +6,7 @@
 
 ## 1. Цель и границы
 
-Документ фиксирует контракт индивидуальной RPG-идентичности ItemStack и настраиваемой генерации числовых характеристик. Он уточняет направление Item Definition → RPG Item Instance, но не реализует генератор, аффиксы, редкости, боевую систему или применение характеристик к vanilla attributes.
+Документ фиксирует контракт индивидуальной RPG-идентичности ItemStack и настраиваемой генерации фактов экземпляра. Первый source-aware runtime slice генерирует базовый уровень/обычную редкость; он пока не реализует числовые stat rolls, аффиксы/суффиксы, rarity modifiers, боевую систему или применение характеристик к vanilla attributes.
 
 Основная модель: один зарегистрированный Minecraft Item (например, `minecraft:iron_sword`) может представлять множество разных RPG-предметов. Каждый конкретный RPG-экземпляр хранит собственный Definition ID и уникальный Instance ID. Поэтому 100 железных мечей могут быть 100 независимыми RPG-экземплярами, даже если их underlying Minecraft Item одинаков.
 
@@ -154,7 +154,7 @@ Seed/provenance не являются источником истины и не 
 
 ## 9.1. Implemented creation slice — 2026-12-31
 
-The confirmed source policy D-128 now has an initial server-side implementation:
+The confirmed source policy D-128 and configured non-craft generation rules now have an initial server-side implementation:
 
 - The modulerpg:item_definition Data Map is stored at data/modulerpg/data_maps/item/item_definition.json. The built-in mapping currently covers 80 eligible base items: weapons, shields, tools and player wearable armor. IDs are authored explicitly; they are not synthesized from Minecraft registry IDs.
 - A data-pack or owning mod may provide its own explicit mapping. Eligible items without a resolvable mapping are rejected with a diagnostic and remain vanilla; the resolver never fabricates a Definition ID.
