@@ -1,3 +1,13 @@
+## 2026-12-31 — Singleplayer test profile and build verification workflow
+
+- Added `singleplayer` to `neoForge.runs`: `runSingleplayer` launches an integrated client/server world in the isolated `run/singleplayer` directory with `modulerpg.enableNetworkSmokeTests=true`. No Minecraft, NeoForge, Java, Gradle or ModDevGradle version was changed.
+- Added `docs/SINGLEPLAYER_TEST_BUILD.md` and linked it from README and the documentation index. It describes the PowerShell commands, in-game test path and exact limitations of the existing M0 runtime.
+- Added `.github/workflows/test-build.yml` to run `clean test runGameTestServer build` on pull requests and pushes to main, and publish `build/libs/*.jar` as a 14-day artifact.
+- No Java gameplay logic changed. The profile only exposes existing development-only diagnostics that are already gated by the explicit Gradle system property.
+- Pending evidence: exact branch CI run, JAR artifact availability, and manual launch/gameplay in the user's Windows environment.
+
+---
+
 ## 2026-12-29 — PR #52 merged: datapack Item Definition resource loading
 
 - PR #52 merged into `main` as `032041266e3262ab7ffeb60d939afa5e5c56cb47`; local `main` was fast-forwarded to the same commit and the working tree was clean.
