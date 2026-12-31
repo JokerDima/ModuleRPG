@@ -1,6 +1,6 @@
 # Item Archetype Catalog
 
-**Status:** first runtime/data slice implemented on `feature/item-archetype-catalog`; awaiting automated verification.  
+**Status:** implemented and verified on Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25. CI passed 14/14 required GameTests, and the Windows singleplayer startup log confirmed 98 classified items.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Purpose
@@ -86,7 +86,7 @@ The implementation adds:
 - JVM Codec tests for multi-role round-trip, optional capabilities, unknown IDs, empty roles and duplicate values;
 - a NeoForge GameTest that checks the loaded catalog, axe multi-role behavior, spear reach/charge, mace smash, trident throw behavior, ranged weapons, tiered tools, buckets and bundles.
 
-The CI run is the verification gate. Until it completes successfully, this branch must be treated as implementation-in-progress rather than a completed milestone.
+Verification completed: GitHub Actions passed `clean test runGameTestServer build` with 14/14 required GameTests, including `m0_item_archetype_catalog_snapshot`. The Windows `runSingleplayer` startup also published revision 1 with 98 classified items. The snapshot was republished with all 98 entries after subsequent resource reloads.
 
 ## Explicit non-goals of this slice
 
