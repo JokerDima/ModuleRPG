@@ -4,7 +4,7 @@
 - Added `docs/SINGLEPLAYER_TEST_BUILD.md` and linked it from README and the documentation index. It describes the PowerShell commands, in-game test path and exact limitations of the existing M0 runtime.
 - Added `.github/workflows/test-build.yml` to run `clean test runGameTestServer build` on pull requests and pushes to main, and publish `build/libs/*.jar` as a 14-day artifact.
 - No Java gameplay logic changed. The profile only exposes existing development-only diagnostics that are already gated by the explicit Gradle system property.
-- Pending evidence: exact branch CI run, JAR artifact availability, and manual launch/gameplay in the user's Windows environment.
+- GitHub Actions passed on exact branch head `9d680096b8834b62aed9d41b3ce164b361dcba55`: PR run `52927389308` and push run `52927384193` succeeded. The job executed `clean test runGameTestServer build`; GameTestServer reported 13/13 required tests passed and the JAR artifact upload succeeded. Push artifact ID `18315060048`, name `ModuleRPG-test-build-9d680096b8834b62aed9d41b3ce164b361dcba55`, SHA-256 `7fa10d568382929de12e599c030755ab639b509aec3428a3a3a9081807e07748`, expiry `2027-01-14T07:59:34Z`. The downloaded `ModuleRPG-0.1.0.jar` is 126,823 bytes and SHA-256 `89df8d2d4a8975a32d71c7b8cb48efa9185a99abcbae3f2545af85625017e2ab`; ZIP/JAR integrity check passed. The manual graphical `runSingleplayer` test on Windows remains outstanding.
 
 ---
 
