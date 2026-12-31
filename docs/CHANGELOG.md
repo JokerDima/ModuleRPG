@@ -1,3 +1,24 @@
+## 2026-12-31 — Source-aware crafting follow-up and bilingual UI rule
+
+- Confirmed in the integrated client that Shift-click crafting stops when the player inventory is full; ingredients remain available and generated boots retain RPG data when dropped.
+- Confirmed crafted iron pickaxe, shovel and axe receive RPG tooltips and Item Level 1.
+- Confirmed the Russian tooltip hint now reads `Ctrl — подроб. · Alt — Прочее`.
+- Added D-129: all ModuleRPG player-facing UI and messages require RU/EN translations, with Russian prioritized. New translation keys must be added to both language files in the same change.
+- Explicit UUID pairwise inspection, English-client visual check and live non-craft loot generation remain open.
+
+---
+
+## 2026-12-31 — PR #82 crafting and tooltip client verification
+
+- Confirmed in the integrated client that normal iron-sword and iron-boots crafting creates level-1 Common RPG gear; the iron sword displays its configured profile inputs and vanilla durability.
+- Confirmed Shift-click crafting for five iron swords and five iron boots; every output receives an RPG tooltip and level 1.
+- Confirmed crafted arrows remain vanilla/stackable and Ctrl/Alt tooltip mode switching works.
+- Updated the RU hint from `Alt — Minecraft` to `Alt — Прочее` and the EN hint to `Alt — Other`.
+- Full-inventory Shift-click, helmet/pickaxe Shift-click, manual UUID uniqueness and actual non-craft loot generation remain open. No default loot probabilities are enabled.
+- See [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md) for exact evidence boundaries.
+
+---
+
 ## 2026-12-31 — Windows integrated singleplayer smoke verified
 
 - Developer-confirmed Windows run: Java 25.0.5.0.3 LTS; `clean test runGameTestServer build` completed successfully; all 15 required GameTests passed.

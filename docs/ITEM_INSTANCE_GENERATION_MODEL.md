@@ -1,12 +1,12 @@
 # Item Instance Identity & Generation Model
 
-**Статус:** согласованное архитектурное направление; конкретная семантика трёх стратегий ниже — предложенный baseline для ревью перед runtime-реализацией. Не реализовано в runtime.
+**Статус:** частичный runtime slice реализован в feature/source-aware-item-generation: явное сопоставление eligible gear → Definition ID, state schema v2 с миграцией и автоматическая индивидуализация обычного крафта. Для не-крафтовых источников реализованы конфигурируемые правила и Global Loot Modifier для точных entity-drop/loot-table источников; сейчас им нужен явный fixed_source_level, поскольку runtime RPG-уровни существа/персонажа ещё отсутствуют. Container/smithing/smelting adapters, numeric stat rolls, affix/suffix и gameplay resolution ещё не реализованы.
 **Дата:** 2026-12-30
 **Целевая платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## 1. Цель и границы
 
-Документ фиксирует контракт индивидуальной RPG-идентичности ItemStack и настраиваемой генерации числовых характеристик. Он уточняет направление Item Definition → RPG Item Instance, но не реализует генератор, аффиксы, редкости, боевую систему или применение характеристик к vanilla attributes.
+Документ фиксирует контракт индивидуальной RPG-идентичности ItemStack и настраиваемой генерации фактов экземпляра. Первый source-aware runtime slice генерирует базовый уровень/обычную редкость; он пока не реализует числовые stat rolls, аффиксы/суффиксы, rarity modifiers, боевую систему или применение характеристик к vanilla attributes.
 
 Основная модель: один зарегистрированный Minecraft Item (например, `minecraft:iron_sword`) может представлять множество разных RPG-предметов. Каждый конкретный RPG-экземпляр хранит собственный Definition ID и уникальный Instance ID. Поэтому 100 железных мечей могут быть 100 независимыми RPG-экземплярами, даже если их underlying Minecraft Item одинаков.
 
@@ -151,6 +151,21 @@ Seed/provenance не являются источником истины и не 
 - Definition catalog пока не назначает Definition конкретному ItemStack и не применяется к gameplay stats.
 
 Эти структуры не следует объединять в одну карту. Definition Catalog описывает доступные типы; Item Profile Snapshot остаётся effective profile по Minecraft Item ID; Item Instance State хранит факты конкретного экземпляра. Связь между ними должна быть явной.
+
+## 9.1. Implemented creation slice — 2026-12-31
+
+The confirmed source policy D-128 and configured non-craft generation rules now have an initial server-side implementation:
+
+- The modulerpg:item_definition Data Map is stored at data/modulerpg/data_maps/item/item_definition.json. The built-in mapping currently covers 80 eligible base items: weapons, shields, tools and player wearable armor. IDs are authored explicitly; they are not synthesized from Minecraft registry IDs.
+- A data-pack or owning mod may provide its own explicit mapping. Eligible items without a resolvable mapping are rejected with a diagnostic and remain vanilla; the resolver never fabricates a Definition ID.
+- ItemRpgInstanceState schema v2 adds ordinary_rarity. Version 1 state decodes to the same Item Level with Common rarity, and is written back in v2 form on the next save. The network projection includes the rarity value.
+- The server-side ordinary crafting event calls one generation service. Each unit in a crafted eligible output receives a fresh UUIDv7, its explicit Definition ID, Item Level 1, Common rarity and count=1/max-stack-size=1. Affix and suffix collections do not exist yet, so the baseline produces neither.
+- Multi-count recipe outputs are split into independent instances; extra instances are put in the player's inventory and dropped if inventory space is unavailable.
+- The source stack is not modified during preparation. Existing individualized stacks are skipped instead of being assigned a second identity.
+- Ammunition and consumables are excluded before Definition resolution, so crafted arrows and apples remain normal stackable vanilla items.
+
+Not yet covered: crafting is connected through PlayerEvent.ItemCraftedEvent. The non-craft rule catalog and generator are loaded per server-resource generation; a Global Loot Modifier now checks exact entity-type and loot-table IDs and applies matching rules. Since no RPG character/creature level resolver exists, loot/entity rules currently require an explicit fixed_source_level. No default probabilities or rarity weights are enabled. Container population outside loot-table output, smithing and smelting adapters remain separate integrations.
+
 
 ## 10. Предлагаемая последовательность реализации
 

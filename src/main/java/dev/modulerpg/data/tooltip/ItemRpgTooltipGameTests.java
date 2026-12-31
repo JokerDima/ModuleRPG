@@ -63,6 +63,8 @@ final class ItemRpgTooltipGameTests {
             );
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.item_level"),
                     "The current RPG item level was not displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.rarity"),
+                    "The persisted ordinary item rarity was not displayed");
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.durability"),
                     "Vanilla durability was not included in the RPG summary");
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.profile.base_damage"),
@@ -71,6 +73,8 @@ final class ItemRpgTooltipGameTests {
                     "Attack speed must be shown in the concise view");
             helper.assertFalse(hasTranslation(summary, "tooltip.modulerpg.summary.header"),
                     "The redundant ModuleRPG summary heading must not be displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.controls"),
+                    "The concise one-line Ctrl/Alt controls hint was not displayed");
 
             List<Component> detailed = ItemRpgTooltipContent.create(
                     rpgSword,
@@ -86,8 +90,12 @@ final class ItemRpgTooltipGameTests {
                     "The raw attack-speed profile value was not available in the detailed view");
             helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.item_level"),
                     "The detailed view did not include the item level");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.rarity"),
+                    "The detailed view did not include ordinary rarity");
             helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.durability"),
                     "The detailed view did not include durability");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.controls"),
+                    "The detailed one-line Ctrl/Alt controls hint was not displayed");
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.item_id"),
                     "Internal item identifiers must not be shown to players");
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.definition_id"),

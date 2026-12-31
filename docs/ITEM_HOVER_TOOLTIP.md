@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** player-facing summary/detail refinement in progress on PR #79; automated CI must be rerun after these changes. Manual real-client key/visual review remains required.  
+**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior and the revised RU wording (`Прочее`) in the rebuilt real client. Both RU and EN labels are committed.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
@@ -24,26 +24,20 @@ The client changes only the tooltip of an eligible gear stack carrying ModuleRPG
 
 A regular mapped vanilla iron sword without an Instance ID/Definition keeps its normal Minecraft tooltip. The handler is client-only; no keyboard input is read on a dedicated server.
 
-The first line uses `ItemStack.getHoverName()`. This means the future affix/suffix name composer can provide the final display name in one place. RPG rarity color is not yet applied because no persisted RPG rarity component is currently available; the ordinary rarity color mapping is already recorded in D-109. Vanilla rarity must not be mistaken for ModuleRPG rarity.
+The first line uses `ItemStack.getHoverName()`. This means the future affix/suffix name composer can provide the final display name in one place. The persisted ordinary rarity is rendered using the D-109 colors: Common gray, Uncommon green, Rare blue, Mythic purple and Legendary gold. Vanilla item rarity is not used as a substitute for RPG rarity.
 
 ## Current rendered data
 
-The concise view currently shows only facts that already exist:
+The concise view currently shows facts that exist in the stack or item profile:
 - current display name;
-- provisional Item Level when the legacy Item Instance State component is present;
-- vanilla durability (remaining / maximum);
-- 
+- base damage and attack speed when an Item Profile Data Map exists;
+- Item Level when instance state exists;
+- ordinary RPG rarity when instance state exists;
+- vanilla durability (remaining / maximum).
 
-The detailed view currently shows:
-- Minecraft item registry ID;
-- RPG Definition ID and Instance UUID when present;
-- item archetype family/roles/capabilities and their Data Map source;
-- vanilla player-armor slot source where applicable;
-- static ItemRpgProfile base_damage / attack_speed and their Data Map source;
-- provisional Item Level and its Data Component source;
-- vanilla durability and its ItemStack component source.
+The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
 
-Static ItemRpgProfile values are explicitly labelled as source profile values. They are not yet effective final stats, do not claim to represent resolved damage after modifiers, and do not alter vanilla combat. Q-021 remains open; a Stat Resolver and combat integration are not implemented.
+Both modes end with one muted line: `Ctrl — подроб. · Alt — Прочее` in RU and `Ctrl — details · Alt — Other` in EN.
 
 ## Target summary order
 
@@ -63,7 +57,7 @@ The detailed view will reuse the same resolved values and attach provenance/expl
 
 ## Data not yet available
 
-There is no persisted RPG rarity/name-composition component, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation for an RPG Item Instance. Those sections are therefore omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
+Ordinary rarity is now persisted in Item Instance State schema v2 (legacy v1 items migrate to Common). There is not yet a generated-name composition for affixes/suffixes, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation. Those sections are omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
 
 ## Development-client verification
 
@@ -80,4 +74,4 @@ An ordinary iron sword without RPG components and arrows are further vanilla-onl
 - GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
 - Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile values and vanilla apple fallback.
 - GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
-- Manual client testing is still needed for actual key-hold switching, line wrapping and visual styling on the user's exact client.
+- The user confirmed the default summary, Ctrl details, Alt vanilla view, RPG gear probe and vanilla-only Nether Star control on the integrated client. The newly added one-line controls hint is awaiting visual confirmation.

@@ -2,6 +2,7 @@ package dev.modulerpg.data.profile;
 
 import dev.modulerpg.ModuleRPG;
 import dev.modulerpg.data.archetype.ItemRpgItemArchetype;
+import dev.modulerpg.data.definition.RpgDefinitionId;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -24,10 +25,18 @@ public final class ItemRpgDataMaps {
             ItemRpgItemArchetype.CODEC
     ).synced(ItemRpgItemArchetype.CODEC, false).build();
 
+    /** Explicit stable mapping; never derive an RPG Definition ID from a Minecraft Item ID. */
+    public static final DataMapType<Item, RpgDefinitionId> ITEM_DEFINITION = DataMapType.builder(
+            Identifier.fromNamespaceAndPath(ModuleRPG.MODID, "item_definition"),
+            Registries.ITEM,
+            RpgDefinitionId.CODEC
+    ).build();
+
     private ItemRpgDataMaps() {}
 
     public static void register(RegisterDataMapTypesEvent event) {
         event.register(ITEM_PROFILE);
         event.register(ITEM_ARCHETYPE);
+        event.register(ITEM_DEFINITION);
     }
 }

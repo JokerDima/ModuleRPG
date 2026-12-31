@@ -36,6 +36,35 @@ public final class ItemRpgInstanceFactory {
             ItemStack source,
             ItemRpgDefinition definition
     ) {
+        if (definition == null) {
+            return new Rejected(Reason.INVALID_DEFINITION);
+        }
+        if (source == null || source.isEmpty()) {
+            return new Rejected(Reason.EMPTY_SOURCE);
+        }
+        var sourceItemId = BuiltInRegistries.ITEM.getKey(source.getItem());
+        if (sourceItemId == null || !definition.item().value().equals(sourceItemId)) {
+            return new Rejected(Reason.DEFINITION_ITEM_MISMATCH);
+        }
+        return prepareNewInstance(
+                level,
+                source,
+                definition.id(),
+                ItemRpgInstanceState.craftedBaseline()
+        );
+    }
+
+    /**
+     * Prepares one count-one instance from an explicitly resolved RPG Definition ID.
+     * The caller supplies the initial state so source-specific generation policies
+     * can share this factory without duplicating identity creation.
+     */
+    public static Result prepareNewInstance(
+            ServerLevel level,
+            ItemStack source,
+            dev.modulerpg.data.definition.RpgDefinitionId definitionId,
+            ItemRpgInstanceState initialState
+    ) {
         Reason contextFailure = validateServerContext(level);
         if (contextFailure != null) {
             return new Rejected(contextFailure);
@@ -43,7 +72,7 @@ public final class ItemRpgInstanceFactory {
         if (source == null || source.isEmpty()) {
             return new Rejected(Reason.EMPTY_SOURCE);
         }
-        if (definition == null) {
+        if (definitionId == null || initialState == null) {
             return new Rejected(Reason.INVALID_DEFINITION);
         }
 
@@ -63,11 +92,6 @@ public final class ItemRpgInstanceFactory {
         if (source.getCount() > source.getMaxStackSize()) {
             return new Rejected(Reason.SOURCE_COUNT_EXCEEDS_MAXIMUM);
         }
-
-        var sourceItemId = BuiltInRegistries.ITEM.getKey(source.getItem());
-        if (sourceItemId == null || !definition.item().value().equals(sourceItemId)) {
-            return new Rejected(Reason.DEFINITION_ITEM_MISMATCH);
-        }
         if (!ItemRpgItemEligibility.isEligible(source)) {
             return new Rejected(Reason.ITEM_NOT_RPG_EQUIPMENT);
         }
@@ -75,7 +99,8 @@ public final class ItemRpgInstanceFactory {
         ItemStack instance = source.copyWithCount(1);
         ItemRpgInstanceId instanceId = ItemRpgInstanceId.create();
         instance.set(instanceIdComponent, instanceId);
-        instance.set(definitionIdComponent, definition.id());
+        instance.set(definitionIdComponent, definitionId);
+        instance.set(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(), initialState);
         instance.set(DataComponents.MAX_STACK_SIZE, 1);
 
         ItemStack remainder = ItemStack.EMPTY;

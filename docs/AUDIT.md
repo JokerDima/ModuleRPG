@@ -1,3 +1,23 @@
+## 2026-12-31 — Extended crafting verification and localization contract
+
+The developer additionally verified Shift-click crafting to inventory capacity with iron boots: further transfer stopped when full, ingredients remained available, and dropped generated boots retained RPG tooltip and level 1. Iron pickaxe, shovel and axe also received RPG tooltip and level 1 from crafting. The revised Russian tooltip hint was visually confirmed in the rebuilt client.
+
+D-129 now requires every ModuleRPG player-facing interface/message to be localized in Russian and English, with Russian prioritized. New keys are added to both `ru_ru.json` and `en_us.json` in the same change. A complete existing-string audit and automated key-parity enforcement are still pending.
+
+Detailed evidence: [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+
+---
+
+## 2026-12-31 — Source-aware generation client checkpoint
+
+PR #82's integrated-client crafting path has now been manually exercised by the developer: iron swords and iron boots receive level-1 RPG instances on normal and Shift-click pickup; the five-item Shift-click outputs receive RPG tooltips; crafted arrows remain vanilla; Ctrl/Alt tooltip mode switching works. The current tooltip label is being localized from Minecraft to Other/Прочее.
+
+Remaining acceptance gaps: inventory-full Shift-click fallback, Shift-click for helmet/pickaxe, manual UUID uniqueness, and a real configured mob-drop/loot-table acquisition. The source rule catalog is empty by design (zero default non-craft chances). No creature/player RPG source-level resolver exists; the loot adapter requires `fixed_source_level`.
+
+Detailed evidence: [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+
+---
+
 # ModuleRPG — полный аудит после PR #43 (исторический аудит; актуальное состояние дополнено ниже)
 
 **Исходная дата:** 2026-12-29  

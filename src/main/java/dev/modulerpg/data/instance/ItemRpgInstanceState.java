@@ -6,19 +6,25 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.math.BigDecimal;
+import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-import java.math.BigDecimal;
-
 /**
- * Persistent RPG state attached to one ItemStack.
+ * Persistent RPG state attached to one individualized ItemStack.
  *
- * <p>This first schema is deliberately small. Item level is stored as an
- * instance fact, but this type does not yet affect gameplay or combat.</p>
+ * <p>Schema v2 adds ordinary rarity. Schema v1 is migrated in-memory to
+ * Common, preserving already-saved prototype item levels. Encoding always
+ * writes the current schema.</p>
  */
-public record ItemRpgInstanceState(int schemaVersion, int itemLevel) {
-    public static final int CURRENT_SCHEMA_VERSION = 1;
+public record ItemRpgInstanceState(
+        int schemaVersion,
+        int itemLevel,
+        ItemRpgOrdinaryRarity ordinaryRarity
+) {
+    public static final int LEGACY_SCHEMA_VERSION = 1;
+    public static final int CURRENT_SCHEMA_VERSION = 2;
 
     private static final Codec<Integer> STRICT_INTEGER = new Codec<>() {
         @Override
@@ -39,38 +45,48 @@ public record ItemRpgInstanceState(int schemaVersion, int itemLevel) {
         }
     };
 
-    public static final Codec<ItemRpgInstanceState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            STRICT_INTEGER
-                    .comapFlatMap(
-                            version -> version == CURRENT_SCHEMA_VERSION
-                                    ? DataResult.success(version)
-                                    : DataResult.error(() -> "Unsupported item instance state schema version: " + version),
-                            version -> version
-                    )
-                    .fieldOf("schema_version")
-                    .forGetter(ItemRpgInstanceState::schemaVersion),
-            STRICT_INTEGER
-                    .comapFlatMap(
-                            level -> level >= 1
-                                    ? DataResult.success(level)
-                                    : DataResult.error(() -> "item_level must be positive"),
-                            level -> level
-                    )
-                    .fieldOf("item_level")
-                    .forGetter(ItemRpgInstanceState::itemLevel)
-    ).apply(instance, ItemRpgInstanceState::new));
+    private record SerializedState(
+            int schemaVersion,
+            int itemLevel,
+            Optional<ItemRpgOrdinaryRarity> ordinaryRarity
+    ) {
+        private static final Codec<SerializedState> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        STRICT_INTEGER.fieldOf("schema_version")
+                                .forGetter(SerializedState::schemaVersion),
+                        STRICT_INTEGER.flatXmap(
+                                        level -> level >= 1
+                                                ? DataResult.success(level)
+                                                : DataResult.error(() -> "item_level must be positive"),
+                                        level -> level >= 1
+                                                ? DataResult.success(level)
+                                                : DataResult.error(() -> "item_level must be positive")
+                                )
+                                .fieldOf("item_level")
+                                .forGetter(SerializedState::itemLevel),
+                        ItemRpgOrdinaryRarity.CODEC.optionalFieldOf("ordinary_rarity")
+                                .forGetter(SerializedState::ordinaryRarity)
+                ).apply(instance, SerializedState::new)
+        );
+    }
 
-    /**
-     * Network projection for the currently supported schema.
-     *
-     * <p>The schema version is implicit in this wire format. A future schema
-     * change must version or replace this codec before changing its payload.</p>
-     */
+    public static final Codec<ItemRpgInstanceState> CODEC = SerializedState.CODEC.flatXmap(
+            ItemRpgInstanceState::migrate,
+            state -> DataResult.success(new SerializedState(
+                    CURRENT_SCHEMA_VERSION,
+                    state.itemLevel(),
+                    Optional.of(state.ordinaryRarity())
+            ))
+    );
+
+    /** Current wire format: item level followed by the stable rarity network ID. */
     public static final StreamCodec<ByteBuf, ItemRpgInstanceState> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.VAR_INT,
                     ItemRpgInstanceState::itemLevel,
-                    ItemRpgInstanceState::atLevel
+                    ByteBufCodecs.VAR_INT,
+                    state -> state.ordinaryRarity().networkId(),
+                    ItemRpgInstanceState::fromNetwork
             );
 
     public ItemRpgInstanceState {
@@ -82,9 +98,46 @@ public record ItemRpgInstanceState(int schemaVersion, int itemLevel) {
         if (itemLevel < 1) {
             throw new IllegalArgumentException("itemLevel must be positive");
         }
+        if (ordinaryRarity == null) {
+            throw new IllegalArgumentException("ordinaryRarity must not be null");
+        }
+    }
+
+    /** Source-compatible constructor for callers that only specify a level. */
+    public ItemRpgInstanceState(int schemaVersion, int itemLevel) {
+        this(schemaVersion, itemLevel, ItemRpgOrdinaryRarity.COMMON);
     }
 
     public static ItemRpgInstanceState atLevel(int itemLevel) {
-        return new ItemRpgInstanceState(CURRENT_SCHEMA_VERSION, itemLevel);
+        return atLevel(itemLevel, ItemRpgOrdinaryRarity.COMMON);
+    }
+
+    public static ItemRpgInstanceState atLevel(int itemLevel, ItemRpgOrdinaryRarity rarity) {
+        return new ItemRpgInstanceState(CURRENT_SCHEMA_VERSION, itemLevel, rarity);
+    }
+
+    /** Confirmed baseline for a newly crafted RPG gear item. */
+    public static ItemRpgInstanceState craftedBaseline() {
+        return atLevel(1, ItemRpgOrdinaryRarity.COMMON);
+    }
+
+    private static DataResult<ItemRpgInstanceState> migrate(SerializedState serialized) {
+        if (serialized.schemaVersion() == LEGACY_SCHEMA_VERSION
+                && serialized.ordinaryRarity().isEmpty()) {
+            return DataResult.success(atLevel(serialized.itemLevel(), ItemRpgOrdinaryRarity.COMMON));
+        }
+        if (serialized.schemaVersion() == CURRENT_SCHEMA_VERSION
+                && serialized.ordinaryRarity().isPresent()) {
+            return DataResult.success(atLevel(
+                    serialized.itemLevel(),
+                    serialized.ordinaryRarity().orElseThrow()
+            ));
+        }
+        return DataResult.error(() -> "Unsupported item instance state schema/fields: version="
+                + serialized.schemaVersion() + ", ordinary_rarity=" + serialized.ordinaryRarity());
+    }
+
+    private static ItemRpgInstanceState fromNetwork(int itemLevel, int rarityId) {
+        return atLevel(itemLevel, ItemRpgOrdinaryRarity.fromNetworkId(rarityId));
     }
 }
