@@ -34,6 +34,9 @@ jobs:
       - name: Run unit tests, NeoForge GameTests and build
         run: bash ./gradlew --no-daemon clean test runGameTestServer build
 
+      - name: Verify the singleplayer run task is registered
+        run: bash ./gradlew --no-daemon runSingleplayer --dry-run
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
