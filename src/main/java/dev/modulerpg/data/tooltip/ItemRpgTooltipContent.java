@@ -76,6 +76,7 @@ public final class ItemRpgTooltipContent {
         }
         addProfileValues(lines, stack);
         addItemLevel(lines, stack);
+        addRarity(lines, stack);
         addDurability(lines, stack);
         return List.copyOf(lines);
     }
