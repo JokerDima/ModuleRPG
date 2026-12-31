@@ -30,6 +30,11 @@ final class FormulaCatalogGameTests {
             helper.assertTrue(initial.revision() >= 1L,
                     "Server startup must publish the initial formula catalog snapshot");
 
+            helper.assertTrue(initial.formulas().isEmpty(),
+                    "No default gameplay formulas are registered by the core bootstrap");
+            helper.assertTrue(initial.diagnostics().isEmpty(),
+                    "An empty default formula catalog must publish without diagnostics");
+
             Identifier formulaId = Identifier.fromNamespaceAndPath("modulerpg", "gametest/constant_damage");
             FormulaDefinition definition = new FormulaDefinition(
                     formulaId,

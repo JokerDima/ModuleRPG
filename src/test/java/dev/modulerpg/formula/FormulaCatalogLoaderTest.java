@@ -172,6 +172,47 @@ class FormulaCatalogLoaderTest {
     }
 
     @Test
+    void duplicateFormulaIdsRejectEveryConflictingResource() {
+        FormulaCatalogLoadResult result = load(Map.of(
+                resource("weapon/one"),
+                json(constantFormula("modulerpg:weapon/shared", 1.0)),
+                resource("weapon/two"),
+                json(constantFormula("modulerpg:weapon/shared", 2.0))
+        ), Map.of());
+
+        assertTrue(result.formulas().isEmpty());
+        assertEquals(2, result.diagnostics().stream()
+                .filter(diagnostic -> diagnostic.code()
+                        == FormulaResourceDiagnostic.Code.DUPLICATE_FORMULA_ID)
+                .count());
+    }
+
+    @Test
+    void unknownFieldsInsideConstantValueAreRejected() {
+        FormulaCatalogLoadResult result = load(Map.of(
+                resource("weapon/nested_field"),
+                json("""
+                        {
+                          "id": "modulerpg:weapon/nested_field",
+                          "output_type": "damage",
+                          "root": "modulerpg:root",
+                          "nodes": [
+                            {
+                              "id": "modulerpg:root",
+                              "type": "constant",
+                              "value": {"value_type": "damage", "value": 1.0, "future": true}
+                            }
+                          ]
+                        }
+                        """)
+        ), Map.of());
+
+        assertTrue(result.formulas().isEmpty());
+        assertEquals(FormulaResourceDiagnostic.Code.UNKNOWN_FIELD, result.diagnostics().getFirst().code());
+        assertEquals("nodes[0].value", result.diagnostics().getFirst().path());
+    }
+
+    @Test
     void emptyResourceSetProducesAnEmptySuccessfulCatalog() {
         FormulaCatalogLoadResult result = load(Map.of(), Map.of());
 

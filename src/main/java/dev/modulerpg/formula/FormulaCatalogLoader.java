@@ -191,6 +191,25 @@ public final class FormulaCatalogLoader {
                 ));
                 return;
             }
+
+            if ("constant".equals(kindElement.getAsString())) {
+                JsonElement valueElement = node.get("value");
+                Set<String> valueFields = Set.of("value_type", "value");
+                if (valueElement == null || !valueElement.isJsonObject()
+                        || !hasExactFields(valueElement.getAsJsonObject(), valueFields)) {
+                    diagnostics.add(diagnostic(
+                            valueElement != null && valueElement.isJsonObject()
+                                    && containsUnknownFields(valueElement.getAsJsonObject(), valueFields)
+                                    ? FormulaResourceDiagnostic.Code.UNKNOWN_FIELD
+                                    : FormulaResourceDiagnostic.Code.INVALID_SHAPE,
+                            resourceId,
+                            null,
+                            "nodes[" + index + "].value",
+                            "Constant value must contain exactly " + valueFields
+                    ));
+                    return;
+                }
+            }
         }
 
         final FormulaDefinition definition;
