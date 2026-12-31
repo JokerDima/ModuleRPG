@@ -11,7 +11,7 @@ This test slice verifies the registered ModuleRPG Global Loot Modifier through t
 
 ## Automated GameTest / Автоматический тест
 
-<badge>26/26 required GameTests passed</badge> The workflow also completed `clean test runGameTestServer build`, `runSingleplayer --dry-run`, and uploaded the mod JAR artifact. This validates the registered Global Loot Modifier path in GameTest, not a manual mob-kill/world smoke.
+**Автоматическая проверка пройдена: 26/26 обязательных GameTests.** Workflow также успешно выполнил `clean test runGameTestServer build`, `runSingleplayer --dry-run` и загрузил mod JAR как artifact. Это подтверждает путь зарегистрированного Global Loot Modifier в GameTest, но не заменяет ручную проверку убийства моба в мире.
 
 The GameTest temporarily swaps the per-server source-rule snapshot on the server thread and restores the original snapshot in a `finally` block. No rules are added to production resources and no default drop probabilities are enabled.
 
