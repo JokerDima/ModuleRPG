@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities and six of seven sequential save-lifecycle source classes directly reviewed; only `EntityStorage.java` remains to reconcile in the current handoff; experiment design only; no runtime code or tests added; no backend selected.
+**Status:** IOUtilities and all seven sequential save-lifecycle source classes directly reviewed; ancillary manager/close/disconnect/helper source checks and experiment design remain; no runtime code or tests added; no backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -26,7 +26,7 @@ Do not infer universal power-loss durability from force(true) plus rename. Files
 
 ## 3. Vanilla source evidence boundary
 
-The user supplied the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage. The current sequential handoff has directly reviewed `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage`; `EntityStorage` is the remaining file to reconcile in this seven-file pass (its body was also reviewed in an earlier handoff). The generated source archive has not been attached or fingerprinted. Mojira MC-314624 is a lead to investigate, while the empty-dirty bypass is confirmed in the pasted `SavedDataStorage` source; exact-runtime behavior remains untested.
+The user supplied the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage. The current seven-file handoff has now directly reviewed `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage`, `PlayerDataStorage` and `EntityStorage`. The generated source archive has not been attached or fingerprinted. Mojira MC-314624 is a lead to investigate, while the empty-dirty bypass is confirmed in the pasted `SavedDataStorage` source; exact-runtime behavior remains untested.
 
 Required archives:
 1. ModuleRPG-MC2641-save-sources.zip: MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage, PlayerDataStorage, EntityStorage.
@@ -111,19 +111,18 @@ The oversized-chunk sequence is a concrete source-level crash-window hypothesis:
 
 The specialized `RecreatingSimpleRegionStorage.close()` closes its write worker and deletes its write folder; its relevance to normal world persistence remains unknown until call sites are traced.
 
-## 9. Remaining source files before harness design — updated 2026-12-31
+## 9. Follow-up source checks before harness design — updated 2026-12-31
 
-The current sequential seven-file handoff has directly reviewed files 1–6:
+The current sequential handoff has directly reviewed all seven requested classes:
 - `net/minecraft/server/MinecraftServer.java`
 - `net/minecraft/server/level/ChunkMap.java`
 - `net/minecraft/server/level/ServerLevel.java`
 - `net/minecraft/server/players/PlayerList.java`
 - `net/minecraft/world/level/storage/SavedDataStorage.java`
 - `net/minecraft/world/level/storage/PlayerDataStorage.java`
+- `net/minecraft/world/level/chunk/storage/EntityStorage.java`
 
-The remaining input in this pass is `net/minecraft/world/level/chunk/storage/EntityStorage.java`. Its method body was also directly reviewed in an earlier handoff; the final pass is to reconcile its async write/flush/close behavior with `PersistentEntitySectionManager` and the current source batch.
-
-After that, review the ancillary `ServerGamePacketListenerImpl.disconnectForShutdown()` callback chain, plus `Util.safeReplaceFile` and `NbtIo.writeCompressed` internals. The source bodies have been pasted in chat; the generated source JAR archive remains unattached/unfingerprinted. Keep production hooks out until the complete call graph establishes a deterministic test seam.
+Next inspect the integration/helpers: `PersistentEntitySectionManager.saveAll()` / `autoSave()` / `close()`, `SimpleRegionStorage.close()`, `ServerGamePacketListenerImpl.disconnectForShutdown()` / disconnect callbacks, `Util.safeReplaceFile`, and `NbtIo.writeCompressed`. Trace POI internals and `RecreatingSimpleRegionStorage` call sites where needed. The generated source JAR archive remains unattached/unfingerprinted. Keep production hooks out until the full call graph establishes a deterministic test seam.
 
 ## 9. Directly reviewed save-orchestration findings — 2026-12-30
 
@@ -140,9 +139,9 @@ The MC-314624 mechanism is now confirmed at source level in the supplied SavedDa
 
 ### Updated evidence boundary
 
-- Directly reviewed from user-supplied source: ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile, RegionFileStorage, MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage and PlayerDataStorage, plus NeoForge IOUtilities. EntityStorage was also directly reviewed in an earlier paste and remains the final class to reconcile in the current seven-file sequence.
+- Directly reviewed from user-supplied source: ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile, RegionFileStorage, MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage, PlayerDataStorage and EntityStorage, plus NeoForge IOUtilities. All seven classes in the sequential handoff are covered.
 - The sources were pasted in chat; they have not been independently re-extracted and compared against the generated source JAR in this session.
-- The current seven-file handoff has six of seven files reviewed. ChunkMap's full method bodies have been reviewed; the owner-wide barrier is still not established.
+- The seven-class control-flow review is complete; the owner-wide barrier is still not established. Manager-level entity save/close integration, player disconnect callbacks and low-level write helpers remain to verify.
 - PlayerDataStorage.save() catches/logs `Exception`, returns no status, and contains no explicit file-force call in the supplied method body. Exact durability still depends in part on `NbtIo.writeCompressed` and `Util.safeReplaceFile` internals.
 - No Gradle build, unit test, GameTest, delayed-write test, abrupt process termination test or runtime crash-recovery test was run as part of this source review.
 - No persistence backend selected; Option A remains unproven, and SQLite remains an allowed fallback rather than a selected design.
@@ -239,7 +238,7 @@ These findings apply separately to server-scoped and dimension-scoped SavedDataS
 
 Priority tests: hold pending write and cleanup futures across empty-dirty `saveAndJoin()`/`close()`; inject writer `IOException`; inject codec failure partway through collection; test exceptional predecessor behavior; run independently for server and dimension storage.
 
-The remaining sequential source file is `EntityStorage.java`.
+All seven source classes in the sequential handoff are now directly reviewed; remaining work is integration/helper verification.
 
 **Evidence boundary:** direct review of the pasted source body. The source JAR archive/hash was not supplied. No build, hook, runtime test or backend selection.
 
@@ -257,6 +256,22 @@ Newly confirmed:
 
 Priority tests: fault each save stage and confirm the player save caller sees no error; inspect temp/primary/old files; test crash before replacement; inspect `NbtIo.writeCompressed` and `Util.safeReplaceFile`; fault the post-replace save event; validate `.dat_old` fallback from a corrupt primary.
 
-The remaining file in the sequential handoff is `EntityStorage.java`.
+All seven source classes in the sequential handoff are now directly reviewed; remaining work is integration/helper verification.
 
 **Evidence boundary:** direct review of the pasted source body; source JAR archive/hash not supplied. No build, hook, runtime test or backend selection.
+
+## 16. EntityStorage source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.chunk.storage.EntityStorage` class body as file 7 of the sequential handoff. See section 19 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Newly confirmed:
+- Non-empty entity chunks are serialized and passed to asynchronous `SimpleRegionStorage.write()`; `storeEntities()` returns no future.
+- Each entity is serialized in an individual try/catch. A failing entity is logged and omitted while the remainder of that chunk continues to be written. This is data omission, not a failed region write.
+- Empty chunks update the in-memory `emptyChunks` set before scheduling `IOWorker.STORE_EMPTY`. If that write fails, a subsequent empty save in the same process can skip retry because the marker is already present. If an older non-empty record remains on disk, restart may re-expose stale entities; this is a hypothesis requiring an injected-failure/restart test.
+- The async region write failure is reported through `reportChunkSaveFailure`. `EntityStorage.flush()` joins `simpleRegionStorage.synchronize(flushStorage)` and then drains the entity deserializer queue.
+- With the previously reviewed `IOWorker`, this synchronization is local to the entity region worker. It is not a cross-owner world/player/SavedData barrier. `close()` delegates to `simpleRegionStorage.close()` without an explicit flush or deserializer drain in this method; lower-level close semantics and manager call ordering remain to be inspected.
+- Error propagation through the worker's retained write future, partial entity serialization, empty-marker retry, and manager-level save/close integration are priority experiments/source checks.
+
+The seven source classes in this sequential handoff are now all directly reviewed. Remaining source work concerns integration/helpers: `PersistentEntitySectionManager`, `SimpleRegionStorage.close()`, `ServerGamePacketListenerImpl.disconnectForShutdown()`, `Util.safeReplaceFile` and `NbtIo.writeCompressed`, plus POI/recreating-storage call sites as needed.
+
+**Evidence boundary:** direct review of the pasted source body; source JAR archive/hash not supplied. No build, hook, runtime test, crash injection, recovery test or backend selection.

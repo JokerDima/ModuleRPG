@@ -128,12 +128,12 @@ The official NeoForm tag `v26.4.1-1` resolves to commit `fd68c702096a2a8bfc168a2
 
 ModuleRPG's ModDevGradle `2.0.151` exposes `createMinecraftArtifacts`, whose configured source output is under `build/moddev/artifacts`; the expected NeoForge source archive suffix is `-sources.jar`. The NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
 
-The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). Six of the seven requested class bodies have now been pasted and directly reviewed in the current sequence; `EntityStorage.java` is the remaining handoff file. The generated local archive itself has not been received, attached or independently fingerprinted, so these are direct reviews of the pasted bodies rather than archive verification.
+The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). All seven requested class bodies have now been pasted and directly reviewed in the current sequence. The generated local archive itself has not been received, attached or independently fingerprinted, so these are direct reviews of the pasted bodies rather than archive verification.
 
 
 ## 9. Evidence provenance correction — updated 2026-12-31
 
-The user pasted the complete NeoForge `IOUtilities.java` body and the vanilla storage/orchestration class bodies in chat. Direct method-body review has now been completed for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile`, `RegionFileStorage`, `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage`. `EntityStorage` was directly reviewed in an earlier handoff and is the remaining class to reconcile in the current seven-file sequence.
+The user pasted the complete NeoForge `IOUtilities.java` body and the vanilla storage/orchestration class bodies in chat. Direct method-body review has now been completed for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile`, `RegionFileStorage`, `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage`, `PlayerDataStorage` and `EntityStorage`. All seven classes in the current sequential handoff have now been reviewed from user-pasted bodies.
 
 The generated source archive was not attached and its hash was not independently checked. Findings are therefore direct review of user-pasted source bodies, not independent source-JAR verification.
 
@@ -144,7 +144,7 @@ Current source evidence status:
 - `SavedDataStorage`: directly reviewed; empty-dirty future bypass, swallowed write `IOException`, pre-write dirty clearing and close behavior established at source level.
 - `MinecraftServer`, `ChunkMap`, `ServerLevel`: directly reviewed in the current sequential handoff.
 - `PlayerList` and `PlayerDataStorage`: directly reviewed; player NBT, stats and advancements remain independent persistence participants; player-file exceptions are swallowed by `PlayerDataStorage.save()`.
-- `EntityStorage`: directly reviewed in an earlier handoff; final reconciliation in the current seven-file sequence remains.
+- `EntityStorage`: directly reviewed in the current handoff; async entity writes, local synchronization, per-entity serialization omission and empty-marker retry risk are documented in section 19.
 - Cross-owner durable barrier: not demonstrated.
 - Option A crash safety: not demonstrated; no backend selected.
 
@@ -224,9 +224,9 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16), `SavedDataStorage.java` (section 17) and `PlayerDataStorage.java` (section 18). `EntityStorage.java` is the seventh and final file in the current sequential handoff; its body was also reviewed in an earlier source handoff and needs reconciliation here.
+The complete seven-class sequential handoff is now directly reviewed: `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16), `SavedDataStorage.java` (section 17), `PlayerDataStorage.java` (section 18) and `EntityStorage.java` (section 19).
 
-After the seven classes, inspect `ServerGamePacketListenerImpl.disconnectForShutdown` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger the ordinary player removal/save path. Trace POI internals and call sites for `RecreatingSimpleRegionStorage` as needed. Verify `Util.safeReplaceFile` and the exact `NbtIo.writeCompressed` implementation to complete the player-file durability analysis. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
+The next source-review tasks are ancillary integration, not missing files from this seven-class batch: inspect `PersistentEntitySectionManager.saveAll()` / `autoSave()` / `close()` and `SimpleRegionStorage.close()`; inspect `ServerGamePacketListenerImpl.disconnectForShutdown()` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger ordinary player removal/save; verify `Util.safeReplaceFile` and the exact `NbtIo.writeCompressed` implementation; and trace POI internals/call sites for `RecreatingSimpleRegionStorage` as needed. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
 
 Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted. Exact runtime timing, injected failure and crash-recovery behavior remain untested.
 
@@ -638,3 +638,61 @@ The fallback improves recoverability when the primary file cannot be read, but t
 6. Include player NBT, stats and advancements as separate persistence owners in the two-owner recovery tests. A normal return from `PlayerDataStorage.save()` is not proof that the NBT file reached durable storage.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 19. Direct review of `EntityStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.chunk.storage.EntityStorage` class body as file 7 of the sequential source handoff. This is a direct review of the pasted body; the generated source JAR itself was not attached or fingerprinted.
+
+### 19.1 Entity load path and asynchronous deserialization
+
+- `loadEntities(pos)` first checks the in-memory `emptyChunks` set and returns an already-completed empty result when the position is known empty.
+- Otherwise it calls `simpleRegionStorage.read(pos)`, attaches an error-reporting continuation, then deserializes the returned tag on `entityDeserializerQueue` through `thenApplyAsync`.
+- A read failure is reported through `reportChunkLoadFailure`; the original `loadFuture` is still the input to the returned `thenApplyAsync` chain, so this class does not turn a failed read into a successful empty-chunk result.
+- A stored-position mismatch is logged/reported, but the code continues through tag upgrade and entity parsing. A position-parse exception is also reported before parsing continues.
+- An absent region tag adds the packed position to `emptyChunks` and returns an empty `ChunkEntities`.
+
+### 19.2 Entity save path and failure visibility
+
+For a non-empty `ChunkEntities`:
+1. Each entity is serialized independently into a `TagValueOutput`.
+2. An exception from one entity's `save(output)` is caught and logged; that entity is omitted while serialization continues for the remaining entities.
+3. The method builds a chunk tag containing the resulting entity list and position, then calls `simpleRegionStorage.write(pos, chunkTag)`.
+4. The async write failure is reported through `reportChunkSaveFailure`; `storeEntities()` itself returns `void` and does not expose a completion future to its caller.
+5. `emptyChunks` is cleared immediately after scheduling the write, not after successful completion.
+
+This creates two distinct failure classes: a single entity can be absent from the persisted list except for the entity-specific log, while a later region-write failure is asynchronously reported. The class does not restore an entity or a dirty marker in either path.
+
+For an empty chunk, the method first adds the position to `emptyChunks`; only if the set changed does it schedule `IOWorker.STORE_EMPTY`. The in-memory marker is therefore updated before the asynchronous empty-region write completes. If that write fails, a later empty save in the same process will not enqueue another write because `emptyChunks.add(pos)` returns false. This is a source-level retry/stale-data hypothesis: if an older non-empty entity record remains on disk, a restart may read it again. It requires a targeted failure/restart test and is not a reproduced bug.
+
+### 19.3 Flush and close semantics
+
+- `flush(flushStorage)` calls `simpleRegionStorage.synchronize(flushStorage).join()`, then runs all pending entity-deserializer tasks through `entityDeserializerQueue.runAll()`.
+- Combined with the previously reviewed `IOWorker.synchronize`, the join waits for the entity region worker's pending write futures. With `flushStorage=true`, the worker also requests the underlying region storage flush. This is an entity-storage-local barrier, not a barrier for player NBT, stats, advancements, SavedData, POI or other dimensions.
+- The write-error callback in `reportSaveFailureIfPresent` reports the exception but does not itself convert the original worker write future into success; the exact propagation path is owned by `SimpleRegionStorage` / `IOWorker` and should be covered by an exceptional-write test.
+- `close()` delegates directly to `simpleRegionStorage.close()`; this method does not explicitly call `flush()` or drain `entityDeserializerQueue`. Whether the lower-level close waits for or flushes pending operations must be verified from the close implementation and the manager's call order.
+
+### 19.4 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Entity data is stored through a separate region-storage participant | Directly reviewed with `ServerLevel` construction |
+| Non-empty entity chunk writes are asynchronous and `storeEntities()` returns no future | Directly reviewed |
+| Per-entity serialization exceptions are caught and that entity is omitted from the chunk tag | Directly reviewed |
+| Empty-chunk marker is updated before async `STORE_EMPTY` completes | Directly reviewed |
+| Failed empty write is automatically retried by a later empty `storeEntities()` call in the same process | No; the in-memory set can suppress another write |
+| Save failures are reported through the server chunk-save failure callback | Directly reviewed |
+| `flush()` joins the entity region worker synchronization future | Directly reviewed; worker semantics supplied earlier |
+| Entity flush is a global world/player/SavedData durability barrier | No; it covers this region-storage worker only |
+| `close()` itself performs an explicit entity flush and deserializer drain | Not present in this method body |
+| Manager-level `saveAll()` / `close()` call ordering and integration | Still requires `PersistentEntitySectionManager` source review |
+
+### 19.5 Experiment implications
+
+1. Hold an entity-region write and verify `flush(false)` waits for it; verify `flush(true)` additionally invokes the storage flush. Inject an exceptional write and capture both the report callback and the `join()` result.
+2. Inject an exception for one entity during `e.save(output)`; verify that the rest of the chunk is written, the failing entity is absent, and no chunk-level save failure callback is emitted for that serialization exception.
+3. Start with a persisted non-empty entity chunk, transition it to empty, fail the `STORE_EMPTY` write, call `storeEntities()` with the same empty chunk again, then restart. Check whether stale entities are loaded because the in-memory marker suppressed a retry.
+4. Fail a non-empty entity region write after `emptyChunks.remove(pos)`; determine whether manager scheduling provides a later retry or the chunk remains represented as clean.
+5. Inspect `PersistentEntitySectionManager.saveAll()`, `autoSave()` and `close()` to prove when `flush()` and `storeEntities()` are called relative to the `ServerLevel.save()` / `ServerLevel.close()` path.
+6. Inspect `SimpleRegionStorage.close()` and its worker close semantics before treating `EntityStorage.close()` as a completion barrier.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, injected-I/O-failure test, crash injection or recovery test was run for this review. No persistence backend has been selected.

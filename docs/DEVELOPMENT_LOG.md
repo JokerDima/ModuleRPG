@@ -684,3 +684,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Confirmed load fallback: if primary `.dat` cannot be read, copy it to a timestamped `_corrupted_` file, then try `.dat_old` and apply datafixing.
 - Reconciled earlier PlayerList/audit wording and updated the save lifecycle audit, experiment plan, development log and index. The generated source JAR itself was not attached or fingerprinted.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — EntityStorage entity-region persistence source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.chunk.storage.EntityStorage` class body as file 7 of the sequential source handoff.
+- Confirmed entity chunks are written asynchronously through `SimpleRegionStorage.write()`; `storeEntities()` returns no completion future, while `flush()` joins the entity region worker's `synchronize(flushStorage)` and drains the entity-deserializer queue.
+- Combined with the earlier `IOWorker` review, documented that this is a local entity-region storage barrier, not a cross-owner barrier for player data, stats, advancements, SavedData, POI or other dimensions.
+- Confirmed that exceptions during an individual entity's serialization are caught and logged; that entity is omitted while the rest of the entity chunk can still be written.
+- Identified a retry/stale-data hypothesis for empty chunks: `emptyChunks` is marked before asynchronous `STORE_EMPTY` completes, so a failed write may suppress a repeated empty write in the same process. A stale non-empty entity record could then be observed after restart. This is not a reproduced failure.
+- Confirmed write failures are reported through `reportChunkSaveFailure`; manager-level retry behavior, exception propagation through synchronization, and `SimpleRegionStorage.close()` semantics remain to verify.
+- Updated the save lifecycle audit, experiment plan, development log and index. All seven classes in the sequential handoff are now directly reviewed from pasted bodies; the generated source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, injected-I/O-failure, forced-termination or recovery test was run.
