@@ -1,6 +1,6 @@
 # Item Instance Identity & Generation Model
 
-**Статус:** частичный runtime slice реализован в feature/source-aware-item-generation: явное сопоставление eligible gear → Definition ID, state schema v2 с миграцией и автоматическая индивидуализация обычного крафта. Генерация для остальных источников, numeric stat rolls, affix/suffix и gameplay resolution ещё не реализованы.
+**Статус:** частичный runtime slice реализован в feature/source-aware-item-generation: явное сопоставление eligible gear → Definition ID, state schema v2 с миграцией и автоматическая индивидуализация обычного крафта. Для не-крафтовых источников реализованы конфигурируемые правила и Global Loot Modifier для точных entity-drop/loot-table источников; сейчас им нужен явный fixed_source_level, поскольку runtime RPG-уровни существа/персонажа ещё отсутствуют. Container/smithing/smelting adapters, numeric stat rolls, affix/suffix и gameplay resolution ещё не реализованы.
 **Дата:** 2026-12-30
 **Целевая платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
@@ -164,7 +164,7 @@ The confirmed source policy D-128 now has an initial server-side implementation:
 - The source stack is not modified during preparation. Existing individualized stacks are skipped instead of being assigned a second identity.
 - Ammunition and consumables are excluded before Definition resolution, so crafted arrows and apples remain normal stackable vanilla items.
 
-Not yet covered: the initial event hook is the ordinary PlayerEvent.ItemCraftedEvent path. Smithing/furnace result pickup and all non-craft acquisition paths are separate integrations. Non-craft sources remain vanilla unless/until a source-specific generator policy is configured. No arbitrary drop chances or rarity weights are assumed.
+Not yet covered: crafting is connected through PlayerEvent.ItemCraftedEvent. The non-craft rule catalog and generator are loaded per server-resource generation; a Global Loot Modifier now checks exact entity-type and loot-table IDs and applies matching rules. Since no RPG character/creature level resolver exists, loot/entity rules currently require an explicit fixed_source_level. No default probabilities or rarity weights are enabled. Container population outside loot-table output, smithing and smelting adapters remain separate integrations.
 
 
 ## 10. Предлагаемая последовательность реализации
