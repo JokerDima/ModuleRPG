@@ -4,7 +4,7 @@
 - Classified 98 vanilla Minecraft 26.4.1 items from the requested equipment/utility set, including all seven material tiers, spears, axes with both weapon/tool roles, projectiles, shield, buckets and all colored bundles.
 - Added deterministic per-server immutable snapshot publication on server start and data reload, with last-known-good retention on a failed build.
 - Added JVM Codec tests and a GameTest covering multi-role weapons and representative tool/storage capabilities.
-- This is classification data only: it does not change vanilla combat, stats, reach, durability or tool behavior. Verification is pending the branch CI run.
+- This is classification data only: it does not change vanilla combat, stats, reach, durability or tool behavior. CI run 52931467239 passed `clean test runGameTestServer build`, 14/14 required GameTests and `runSingleplayer --dry-run`; Windows `runSingleplayer` startup confirmed revision 1 with 98 classified items.
 
 ---
 
