@@ -97,5 +97,21 @@ final class ItemRpgTooltipGameTests {
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.archetype_source"),
                     "Classification diagnostics must not be shown to players");
 
+            test.pass();
+            helper.succeed();
+        });
+    }
+
+    private static ItemStack createRpgSword() {
+        ItemStack stack = new ItemStack(Items.IRON_SWORD);
+        stack.set(ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get(), ItemRpgInstanceId.create());
+        stack.set(ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get(), TEST_DEFINITION_ID);
+        return stack;
+    }
+
+    private static boolean hasTranslation(List<Component> lines, String translationKey) {
+        return lines.stream().anyMatch(line ->
+                line.getContents() instanceof TranslatableContents contents
+                        && translationKey.equals(contents.getKey()));
     }
 }
