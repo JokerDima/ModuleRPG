@@ -46,7 +46,7 @@ public final class ItemRpgTooltipContent {
         }
 
         List<Component> lines = new ArrayList<>();
-        lines.add(stack.getHoverName());
+        lines.add(styledItemName(stack));
         addProfileValues(lines, stack);
         addItemLevel(lines, stack);
         addRarity(lines, stack);
@@ -113,17 +113,30 @@ public final class ItemRpgTooltipContent {
         }
         ItemRpgOrdinaryRarity rarity = stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
                 .ordinaryRarity();
-        ChatFormatting color = switch (rarity) {
+        ChatFormatting color = rarityColor(rarity);
+        lines.add(Component.translatable(
+                "tooltip.modulerpg.rarity",
+                Component.translatable("tooltip.modulerpg.rarity.value." + rarity.serializedName())
+        ).withStyle(color));
+    }
+
+    private static Component styledItemName(ItemStack stack) {
+        if (!stack.has(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())) {
+            return stack.getHoverName();
+        }
+        ItemRpgOrdinaryRarity rarity = stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
+                .ordinaryRarity();
+        return stack.getHoverName().copy().withStyle(rarityColor(rarity));
+    }
+
+    private static ChatFormatting rarityColor(ItemRpgOrdinaryRarity rarity) {
+        return switch (rarity) {
             case COMMON -> ChatFormatting.GRAY;
             case UNCOMMON -> ChatFormatting.GREEN;
             case RARE -> ChatFormatting.BLUE;
             case MYTHIC -> ChatFormatting.DARK_PURPLE;
             case LEGENDARY -> ChatFormatting.GOLD;
         };
-        lines.add(Component.translatable(
-                "tooltip.modulerpg.rarity",
-                Component.translatable("tooltip.modulerpg.rarity.value." + rarity.serializedName())
-        ).withStyle(color));
     }
 
     private static void addDurability(List<Component> lines, ItemStack stack) {
