@@ -105,9 +105,9 @@ A GameTest can verify serialization and in-process state-machine behavior, but a
 
 ## 6. Limits and follow-up source work
 
-The direct source review now covers `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage` in the current seven-file sequential handoff. `EntityStorage` was also inspected in an earlier pasted-source handoff and remains the final class to reconcile in the current seven-file pass. The source bodies were pasted in chat; the generated source JAR archive has not been attached or independently fingerprinted.
+The direct source review now covers all seven classes in the current sequential handoff: `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage`, `PlayerDataStorage` and `EntityStorage`. The source bodies were pasted in chat; the generated source JAR archive has not been attached or independently fingerprinted.
 
-Source review establishes control flow and exception handling, not runtime timing, crash windows or filesystem durability. In particular, the internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile`, the `EntityStorage`/manager completion path, player stats/advancement writer contracts, and the shutdown disconnect callback still need verification. Exact-runtime delayed-write, injected-I/O-failure and abrupt-process-termination tests remain mandatory.
+Source review establishes control flow and exception handling, not runtime timing, crash windows or filesystem durability. In particular, the internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile`, `PersistentEntitySectionManager` integration with `EntityStorage`, player stats/advancement writer contracts, and the shutdown disconnect callback still need verification. Exact-runtime delayed-write, injected-I/O-failure and abrupt-process-termination tests remain mandatory.
 
 Until those source checks and runtime experiments are complete, do not claim a durable cross-owner barrier and do not select Option A as production-safe.
 
@@ -408,7 +408,7 @@ When `noSave` is false, the method executes:
 
 When `flush=false`, dimension SavedData is scheduled with `scheduleSave()`, chunk writes are scheduled through the non-flushing chunk path, and entity writes are initiated through `autoSave()`. This path is not a completion barrier.
 
-When `flush=true`, the dimension SavedData path calls `saveAndJoin()`, the chunk path reaches the previously reviewed region I/O `synchronize(true).join()`, and the entity manager is asked to `saveAll()`. However, the precise completion/error semantics of `PersistentEntitySectionManager.saveAll()` and `EntityStorage` must be confirmed from their source bodies; the method name alone is not evidence that every entity write has completed successfully.
+When `flush=true`, the dimension SavedData path calls `saveAndJoin()`, the chunk path reaches the previously reviewed region I/O `synchronize(true).join()`, and the entity manager is asked to `saveAll()`. `EntityStorage.flush()` is now confirmed to join its own `SimpleRegionStorage` worker synchronization. The remaining uncertainty is whether and when `PersistentEntitySectionManager.saveAll()` invokes that flush, whether its auto-save path waits, and how failures reach the level-save caller; the method name alone is not evidence of this integration.
 
 ### 15.3 `LevelEvent.Save` is not a global checkpoint
 
@@ -426,7 +426,7 @@ Therefore the name `forceSynchronousWrites` must not be interpreted as all world
 
 ### 15.5 Close ordering
 
-The supplied `ServerLevel.close()` calls `super.close()` first and then `entityManager.close()`. This establishes the call order but not the internal completion semantics of either close. The exact base `Level.close()` implementation is outside the seven requested classes; the already reviewed `ServerChunkCache.close()` path and the yet-to-be-reconciled entity manager/storage close path must be kept distinct. Do not assume closing the base level also flushes entity writes.
+The supplied `ServerLevel.close()` calls `super.close()` first and then `entityManager.close()`. This establishes the call order but not the internal completion semantics of either close. The exact base `Level.close()` implementation is outside the seven requested classes; the already reviewed `ServerChunkCache.close()` path and the still-unreviewed entity manager plus `SimpleRegionStorage.close()` path must be kept distinct. Do not assume closing the base level also flushes entity writes.
 
 ### 15.6 Scope and evidence table
 
@@ -437,7 +437,7 @@ The supplied `ServerLevel.close()` calls `super.close()` first and then `entityM
 | `ServerLevel.save` order is dimension SavedData → chunk/POI path → entity manager → LevelEvent.Save | Directly reviewed |
 | Non-flushing level save is a full completion barrier | False; it schedules asynchronous saves |
 | `flush=true` reaches dimension SavedData join and ChunkMap region-worker synchronization | Directly reviewed across the supplied source bodies |
-| `PersistentEntitySectionManager.saveAll()` guarantees all entity writes completed and errors propagated | Still requires EntityStorage/manager source review |
+| `PersistentEntitySectionManager.saveAll()` invokes the entity-local flush and propagates completion/errors | Still requires manager integration source review |
 | `LevelEvent.Save` is a cross-owner atomic checkpoint | False |
 | `forceSynchronousWrites() == true` establishes global synchronous durability | False; it configures per-storage write behavior and does not join every owner |
 | `ServerLevel.close()` by itself proves entity writes are flushed | Not established; exact close implementation remains to be reviewed |

@@ -218,7 +218,7 @@ Newly confirmed:
 
 Priority tests: trace shutdown disconnect callback, hold/fail each player data owner, verify logout event and leave-stat ordering, exercise null connection, and include all player persistence participants in cross-owner recovery testing.
 
-The next sequential inputs after `PlayerList.java` were `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`; the current handoff has now reviewed all except `EntityStorage.java`.
+The next sequential inputs after `PlayerList.java` were `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`. At the time of this earlier checkpoint the last class was still pending; it is now covered in section 16 and in section 19 of the save lifecycle audit.
 
 **Evidence boundary:** direct review of pasted `PlayerList.java`; no source JAR hash/archive attached. `PlayerDataStorage.java` is now directly reconciled in section 15 of this plan / section 18 of the audit; its save method swallows exceptions and exposes no result. No build, hook, runtime test or backend selection.
 
