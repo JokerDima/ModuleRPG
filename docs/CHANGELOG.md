@@ -1,3 +1,14 @@
+## 2026-12-31 — Windows integrated singleplayer smoke verified
+
+- Developer-confirmed Windows run: Java 25.0.5.0.3 LTS; `clean test runGameTestServer build` completed successfully; all 15 required GameTests passed.
+- `runSingleplayer` launched Minecraft 26.4.1 / NeoForge 26.4.1.5-beta with Integrated Server. The client received Item Instance State, observed its inventory move, and server-side F8 mutation changed a chest-held item from level 42 to 43.
+- Server rejected F9 stale-state and F10 invalid-slot probes with `STALE_STATE` and `INVALID_MENU_SLOT`.
+- Post-merge CI for main `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b` also passed 15/15 required GameTests and the Gradle build; `runSingleplayer --dry-run` and JAR artifact upload succeeded.
+- Exact local Git HEAD was not printed in the supplied console capture. This record distinguishes developer-provided local evidence from exact-SHA GitHub Actions evidence.
+- Documentation/status update only; no runtime source changed in this checkpoint.
+
+---
+
 ## 2026-12-31 — PR #71 merged: Formula datapack catalog
 
 - Added a retained NeoForge server reload listener for `data/<namespace>/formulas/**/*.json`, strict schema validation, bounded resource reads and source-aware diagnostics.

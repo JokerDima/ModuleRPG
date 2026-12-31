@@ -1,3 +1,18 @@
+## 2026-12-31 — Windows integrated singleplayer verification completed
+
+- Developer supplied the PowerShell transcript from `C:\Users\Admin\Documents\git\ModuleRPG`; runtime versions were Minecraft 26.4.1, NeoForge 26.4.1.5-beta and 64-bit Java 25.0.5.0.3 LTS.
+- `.\gradlew.bat --no-daemon clean test runGameTestServer build` completed with `BUILD SUCCESSFUL in 28s`; GameTestServer reported `All 15 required tests passed`. Fourteen named ModuleRPG GameTests were listed as Passed; the fifteenth required test was the Minecraft default test. The console capture did not report a separate JUnit test count.
+- `.\gradlew.bat runSingleplayer` launched the graphical client and an Integrated Server in `run/singleplayer`. Startup published two item profiles, 98 item archetypes and an empty formula snapshot (expected because gameplay input IDs/default formulas are not declared).
+- Manual client/server sequence: `/modulerpg syncprobe` created level-42 Nether Star; client component-receive and inventory-slot-move tests passed; F8 applied server-side item level 42→43 in chest slot 0; F9 was rejected with `STALE_STATE`; F10 was rejected with `INVALID_MENU_SLOT`.
+- `m0_item_instance_state_second_client_observes_shared_container_action` reported Passed, but this run used one integrated client; the named test result is not claimed as a second independently connected client.
+- Gradle remained in `EXECUTING` while the Minecraft client stayed open. This is expected for `runSingleplayer`; close the client to let the task terminate.
+- Intentional LKG/invalid-document failure-injection traces appeared in GameTest output; all corresponding tests passed.
+- Local console capture did not include `git rev-parse HEAD`, so local evidence is not asserted against an exact local SHA. At the time of this record GitHub main was `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`; post-merge CI on that exact SHA separately passed `clean test runGameTestServer build`, 15/15 required GameTests, `runSingleplayer --dry-run` and JAR upload (run 52939388969).
+- Updated [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md), [VERIFICATION.md](VERIFICATION.md), README, CHANGELOG and AUDIT with the evidence and its limits.
+- Documentation-only record. No Java/runtime/test source or Gradle configuration changed in this checkpoint.
+
+---
+
 ## 2026-12-31 — PR #71 merged: Formula datapack catalog
 
 - Implemented on `feature/formula-datapack-catalog` from main `d000c19`; merged to main as `396631354a55f1756de7f232450d085b17320a15`.
