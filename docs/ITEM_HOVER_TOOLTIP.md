@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** summary/detail modes are implemented on the tooltip branch; current generation branch adds persisted ordinary rarity to both modes. CI validation is rerun for each head. Manual real-client visual review is still required.  
+**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior in the real client; the latest hint wording still needs a quick visual check.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
@@ -37,6 +37,8 @@ The concise view currently shows facts that exist in the stack or item profile:
 
 The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
 
+Both modes end with one muted line: `Ctrl — подробности · Alt — Minecraft` (localized in RU/EN).
+
 ## Target summary order
 
 When the relevant systems expose real per-instance facts, the concise view will render:
@@ -72,4 +74,4 @@ An ordinary iron sword without RPG components and arrows are further vanilla-onl
 - GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
 - Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile values and vanilla apple fallback.
 - GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
-- Manual client testing is still needed for actual key-hold switching, line wrapping and visual styling on the user's exact client.
+- The user confirmed the default summary, Ctrl details, Alt vanilla view, RPG gear probe and vanilla-only Nether Star control on the integrated client. The newly added one-line controls hint is awaiting visual confirmation.
