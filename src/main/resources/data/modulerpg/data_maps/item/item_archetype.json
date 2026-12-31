@@ -636,18 +636,14 @@
       "roles": [
         "navigation"
       ],
-      "capabilities": [
-        "navigation"
-      ]
+      "capabilities": []
     },
     "minecraft:recovery_compass": {
       "family": "modulerpg:compass",
       "roles": [
         "navigation"
       ],
-      "capabilities": [
-        "navigation"
-      ]
+      "capabilities": []
     },
     "minecraft:clock": {
       "family": "modulerpg:clock",
