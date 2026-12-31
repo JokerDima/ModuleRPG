@@ -1,6 +1,6 @@
 # Formula Engine и Formula Builder
 
-**Статус:** согласованная архитектурная спецификация; первый pure compile/evaluate runtime core реализуется отдельно. Текущий срез и его ограничения: [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md).  
+**Статус:** согласованная архитектурная спецификация; pure compile/evaluate core и первый datapack catalog/snapshot срез реализованы отдельно. Текущее состояние и ограничения: [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md).  
 **Область:** RPG Core, конфигурационные данные, авторские инструменты, диагностика и тестирование.
 
 Этот документ фиксирует решения по Formula Engine, согласованные для ModuleRPG. Он уточняет и заменяет более ранние общие формулировки о расширении операций через API и об обязательном порядке стадий. Он не является заявлением о реализации.

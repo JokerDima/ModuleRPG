@@ -597,3 +597,20 @@ A clean stop/restart is not crash-injection evidence. GameTest alone cannot esta
 Для запуска Integrated Server и проверки текущих M0 runtime-путей используется отдельный Gradle run profile `runSingleplayer`. Пошаговая инструкция, команды PowerShell, F6 HUD и контейнерный smoke test описаны в [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md).
 
 Эта ручная проверка не заменяет unit tests/GameTests и не является проверкой RPG combat/gameplay: Item Profiles/Definitions пока не влияют на vanilla attributes, а Formula Engine, generated items, combat, loot и progression отсутствуют. CI workflow выполняет unit tests, GameTests и сборку JAR, но не запускает интерактивный Minecraft client.
+
+
+## Formula Engine datapack catalog — feature-branch verification
+
+Implementation branch: `feature/formula-datapack-catalog`; initial implementation commit: `854961e7dc437de01f835bdefe434ae25571a636`; lifecycle/schema-hardening commit: `7ef89fe7f8ed052d1dfdcc61c126e70d332acd41`.
+
+New coverage includes pure JVM catalog loading (typed input binding, per-resource compile failure isolation, strict field allowlists including nested constant values, resource-ID matching, deterministic diagnostics and immutable results) plus a GameTest for initial per-server publication, revision increments and exact LKG retention on candidate construction failure.
+
+Required automated gate on the final PR head:
+
+```powershell
+.\gradlew.bat --no-daemon clean test runGameTestServer build
+.\gradlew.bat --no-daemon runSingleplayer --dry-run
+```
+
+The feature branch's Gradle and CI results are pending. The user's earlier successful local run on main `d000c19` is not verification of this branch. No manual datapack reload smoke has been run for this new listener.
+

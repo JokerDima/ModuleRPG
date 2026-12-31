@@ -1,3 +1,15 @@
+## 2026-12-31 — Formula datapack catalog implementation started
+
+- Created `feature/formula-datapack-catalog` from main `d000c19`.
+- Added strict resource loader for `data/<namespace>/formulas/**/*.json`, resource-ID/definition-ID consistency, per-resource diagnostics and bounded preparation input.
+- Added typed input schema registration. The core schema remains empty until actual game-input IDs and types are designed; the loader does not invent player/item/combat contracts.
+- Added immutable per-server compiled formula snapshots with monotonic revisions and candidate-build LKG retention.
+- Added JVM catalog tests and a GameTest for initial publication, revision advancement and failed candidate retention.
+- Wired the reload listener and lifecycle hooks into ModuleRPG. Strict validation also rejects unknown nested constant-value fields.
+- Verification status at this checkpoint: CI and local Gradle run for this feature branch are pending; no manual datapack reload is claimed.
+
+---
+
 ## 2026-12-31 — Initial Formula Engine compile/evaluate core
 
 - Added `dev.modulerpg.formula` pure domain model: typed finite values, stable operation IDs, flat node graph, formula definition and graph complexity limits.

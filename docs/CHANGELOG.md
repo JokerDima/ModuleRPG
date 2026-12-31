@@ -1,3 +1,13 @@
+## [Unreleased] — Formula datapack catalog (feature branch; verification pending)
+
+- Added a retained NeoForge server reload listener for `data/<namespace>/formulas/**/*.json`, strict schema validation, bounded resource reads and source-aware diagnostics.
+- Added typed input schema registration, Formula Engine compilation, per-resource failure isolation and immutable per-server revisioned catalog snapshots.
+- Added atomic candidate publication with last-known-good retention, JVM catalog loader tests and a GameTest for initial snapshot publication/revision/LKG behavior.
+- This change does not add gameplay inputs, default gameplay formulas, combat/stat integration, Formula Builder, cross-formula dependency resolution or scenario testing.
+- Branch CI and Gradle verification are pending; this entry is not a claim of merged or verified runtime code.
+
+---
+
 ## 2026-12-31 — Initial Formula Engine compile/evaluate core
 
 - Added finite typed formula values, a flat node graph with constants/inputs/operations/named stages, a closed operation vocabulary, static type/reference/cycle/complexity validation, deterministic evaluation and post-order explain trace.

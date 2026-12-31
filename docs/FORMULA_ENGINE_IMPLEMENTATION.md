@@ -1,6 +1,6 @@
 # Formula Engine — initial runtime core
 
-**Status:** first pure compile/evaluate runtime slice implemented on `feature/formula-engine-core`; full M1 remains open.  
+**Status:** pure compile/evaluate core and the first datapack catalog/snapshot slice are implemented on `feature/formula-datapack-catalog`; full M1 remains open and this branch's verification is pending.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Scope of this slice
@@ -15,7 +15,7 @@ This implementation establishes a small, testable Formula Engine core that is in
 - deterministic evaluation with an explain trace;
 - structured failures for runtime arithmetic errors.
 
-This is not yet a full formula datapack loader, catalog publisher, Formula Builder or combat integration.
+The follow-up datapack slice adds resource discovery, strict bounded JSON decoding, typed compilation, per-server revisioned snapshot publication and last-known-good retention when candidate construction fails. Formula Builder and gameplay integration are not included.
 
 ## Typed value domains
 
@@ -85,6 +85,23 @@ Runtime inputs are checked against the compiled input schema. Division by zero, 
 
 The evaluator is pure: it does not access a Minecraft world, mutate game objects or generate random values. Deterministic random operations and seeded rolls are not part of this first slice.
 
+
+## Datapack resource loading and catalog publication
+
+Formula definitions are discovered at:
+
+`data/<namespace>/formulas/<path>.json`
+
+The resource path maps to the formula ID (`<namespace>:<path>`); mismatches are rejected. The version-1 resource shape uses exactly four root fields: `id`, `output_type`, `root` and `nodes`. Node field allowlists are specific to `constant`, `input`, `operation` and `stage`; unknown fields and duplicate JSON object keys are rejected rather than silently ignored. Constant values also have an exact two-field shape.
+
+The retained NeoForge server reload listener parses resources in deterministic ID order and applies hard input budgets (512 resources, 256 Ki characters per resource, 8 Mi characters across one preparation). A single oversized or malformed resource is diagnosed and skipped. Exceeding the total catalog input budget or resource-count limit aborts candidate preparation, so it cannot replace the active catalog. Valid formulas are compiled against one immutable snapshot of the registered typed input schema. A formula with an unknown or mismatched input is excluded with a source-aware diagnostic; valid sibling formulas remain eligible.
+
+Formula inputs are declared by stable namespaced ID and `FormulaValueType` through `FormulaInputSchemaRegistry`. Registration with an existing ID/type is idempotent; conflicting types are rejected atomically. The core currently registers **no gameplay inputs**, and no default gameplay formulas are shipped. This intentionally avoids inventing player, item or combat input contracts before their design is agreed.
+
+After successful resource preparation and server start/reload, the compiled catalog is published as an immutable, monotonically revisioned snapshot scoped to the owning `MinecraftServer`. A failed snapshot candidate does not increment the revision or replace the previous snapshot. Server shutdown clears its store entry. Per-resource decode/compile diagnostics do not invalidate valid sibling formulas.
+
+The loader currently covers only the core formula graph schema and typed input references. It does not yet resolve references between formulas, build a cross-formula dependency graph, provide semantic recommendations, execute scenario suites or connect formulas to gameplay.
+
 ## Verification
 
 `FormulaEngineTest` covers:
@@ -103,7 +120,7 @@ This slice does not complete M1. Remaining work includes:
 - final units/ranges/rounding and expanded typed value/packet models;
 - semantic diagnostics and recommendations;
 - richer references, conditions, supported conversions and dependency graph integration;
-- datapack formula loader, per-server immutable snapshots, atomic publish and last-known-good retention;
+- cross-formula references/dependency graphs and end-to-end failed Minecraft resource-reload LKG verification;
 - formula test/scenario runner using the production evaluator;
 - global balance revision and resolver integration;
 - integration with item profiles, player/monster stats and the shared combat pipeline;

@@ -8,6 +8,8 @@ import dev.modulerpg.data.instance.ItemRpgInstanceStateNetworkSmokeCommand;
 import dev.modulerpg.data.definition.ItemDefinitionReloadListener;
 import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import dev.modulerpg.data.profile.ProfileSnapshotLifecycle;
+import dev.modulerpg.formula.FormulaCatalogReloadListener;
+import dev.modulerpg.formula.FormulaCatalogSnapshotLifecycle;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -36,6 +38,7 @@ public class ModuleRPG {
         modEventBus.addListener(ItemRpgInstanceStateNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(ItemDefinitionReloadListener::register);
+        NeoForge.EVENT_BUS.addListener(FormulaCatalogReloadListener::register);
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStarted);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStopped);
@@ -45,6 +48,12 @@ public class ModuleRPG {
                 ItemRpgItemArchetypeSnapshotLifecycle::onServerDataLoad
         );
         NeoForge.EVENT_BUS.addListener(ItemRpgItemArchetypeSnapshotLifecycle::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(FormulaCatalogSnapshotLifecycle::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(
+                EventPriority.LOWEST,
+                FormulaCatalogSnapshotLifecycle::onServerDataLoad
+        );
+        NeoForge.EVENT_BUS.addListener(FormulaCatalogSnapshotLifecycle::onServerStopped);
         NeoForge.EVENT_BUS.addListener(ItemRpgInstanceStateNetworkSmokeCommand::register);
     }
 
