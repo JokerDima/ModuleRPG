@@ -2,6 +2,8 @@ package dev.modulerpg.data.instance;
 
 import dev.modulerpg.data.definition.ItemDefinitionCatalog;
 import dev.modulerpg.data.definition.RpgDefinitionId;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,6 +146,21 @@ final class ItemRpgItemGenerationGameTests {
     )
     static void configuredSourceRuleGeneratesItem(DynamicTest test) {
         test.onGameTest(helper -> {
+            JsonObject modifierJson = new JsonObject();
+            modifierJson.addProperty("priority", 1000);
+            helper.assertTrue(
+                    ItemRpgSourceLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modifierJson)
+                            .result().isPresent(),
+                    "The registered loot modifier codec must accept a default no-condition instance"
+            );
+            JsonObject invalidModifierJson = new JsonObject();
+            invalidModifierJson.addProperty("priority", "invalid");
+            helper.assertTrue(
+                    ItemRpgSourceLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, invalidModifierJson)
+                            .error().isPresent(),
+                    "The loot modifier codec must reject an invalid priority type"
+            );
+
             Identifier sourceId = Identifier.fromNamespaceAndPath("minecraft", "zombie");
             ItemRpgGenerationRule rule = new ItemRpgGenerationRule(
                     Identifier.fromNamespaceAndPath("modulerpg", "test/zombie_drop"),
