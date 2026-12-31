@@ -63,6 +63,8 @@ final class ItemRpgTooltipGameTests {
             );
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.item_level"),
                     "The current RPG item level was not displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.rarity"),
+                    "The persisted ordinary item rarity was not displayed");
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.durability"),
                     "Vanilla durability was not included in the RPG summary");
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.profile.base_damage"),
@@ -86,6 +88,8 @@ final class ItemRpgTooltipGameTests {
                     "The raw attack-speed profile value was not available in the detailed view");
             helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.item_level"),
                     "The detailed view did not include the item level");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.rarity"),
+                    "The detailed view did not include ordinary rarity");
             helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.durability"),
                     "The detailed view did not include durability");
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.item_id"),
