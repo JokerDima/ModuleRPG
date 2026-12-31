@@ -155,7 +155,8 @@ final class ItemRpgItemGenerationGameTests {
                                     Identifier.fromNamespaceAndPath("minecraft", "iron_sword")),
                             1.0
                     )),
-                    new ItemRpgGenerationRule.ItemLevelPolicy(1, 100, 0, 0),
+                    new ItemRpgGenerationRule.ItemLevelPolicy(
+                            1, 100, 0, 0, java.util.Optional.of(43)),
                     java.util.List.of(new ItemRpgGenerationRule.RarityWeight(
                             ItemRpgOrdinaryRarity.MYTHIC, 1.0))
             );
@@ -169,7 +170,7 @@ final class ItemRpgItemGenerationGameTests {
             ItemRpgGenerationSourceContext context = new ItemRpgGenerationSourceContext(
                     ItemRpgGenerationSourceKind.ENTITY_DROP,
                     sourceId,
-                    43
+                    0
             );
 
             var generated = ItemRpgItemGenerationService.prepareFromSource(
@@ -209,6 +210,34 @@ final class ItemRpgItemGenerationGameTests {
             helper.assertTrue(missingRule instanceof ItemRpgItemGenerationService.Skipped skipped
                             && skipped.reason() == ItemRpgItemGenerationService.SkipReason.NO_SOURCE_RULE,
                     "Unconfigured sources must not fall through to random generation");
+
+            ItemRpgGenerationRule noFixedLevelRule = new ItemRpgGenerationRule(
+                    Identifier.fromNamespaceAndPath("modulerpg", "test/zombie_drop_dynamic"),
+                    ItemRpgGenerationSourceKind.ENTITY_DROP,
+                    sourceId,
+                    1.0,
+                    java.util.List.of(new ItemRpgGenerationRule.Candidate(
+                            new dev.modulerpg.data.definition.RegistryObjectId(
+                                    Identifier.fromNamespaceAndPath("minecraft", "iron_sword")),
+                            1.0
+                    )),
+                    new ItemRpgGenerationRule.ItemLevelPolicy(1, 100, 0, 0),
+                    java.util.List.of(new ItemRpgGenerationRule.RarityWeight(
+                            ItemRpgOrdinaryRarity.COMMON, 1.0))
+            );
+            var noLevelRule = new ItemRpgGenerationRuleCatalog(java.util.Map.of(
+                    sourceKey, noFixedLevelRule
+            ));
+            var noSourceLevel = ItemRpgItemGenerationService.prepareFromSource(
+                    helper.getLevel(),
+                    context,
+                    noLevelRule,
+                    ItemDefinitionCatalog.empty(),
+                    helper.getLevel().getRandom()
+            );
+            helper.assertTrue(noSourceLevel instanceof ItemRpgItemGenerationService.Skipped skipped
+                            && skipped.reason() == ItemRpgItemGenerationService.SkipReason.SOURCE_LEVEL_UNAVAILABLE,
+                    "A loot adapter without an RPG source level must not substitute a vanilla XP level");
 
             test.pass();
             helper.succeed();
