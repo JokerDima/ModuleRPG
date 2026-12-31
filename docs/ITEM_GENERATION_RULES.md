@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog and server-side generation service are implemented in the source-aware generation branch. Acquisition hooks for loot tables, entity drops, container contents, smithing and smelting are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service and a Global Loot Modifier adapter for exact loot-table/entity-drop sources are implemented in the source-aware generation branch. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 
@@ -48,7 +48,8 @@ Example configuration (illustrative only; it is not enabled by default):
     "minimum": 1,
     "maximum": 99,
     "source_level_offset_min": -2,
-    "source_level_offset_max": 3
+    "source_level_offset_max": 3,
+    "fixed_source_level": 20
   },
   "rarity_weights": [
     {
@@ -67,7 +68,7 @@ Example configuration (illustrative only; it is not enabled by default):
 }
 ```
 
-All weights are relative, not percentages; they are normalized by their total. `chance` is a probability from 0 to 1. The item level is calculated from the source level plus a uniformly selected integer offset, then clamped to the configured minimum and maximum. The exact candidate list and rarity distribution are entirely data-driven.
+All weights are relative, not percentages; they are normalized by their total. `chance` is a probability from 0 to 1. The item level is calculated from a source level plus a uniformly selected integer offset, then clamped to the configured minimum and maximum. When `fixed_source_level` is present, that explicit configured level is used instead of a contextual level. Without a fixed value, the acquisition adapter must provide a valid RPG source level; otherwise the attempt is skipped. The exact candidate list and rarity distribution are entirely data-driven.
 
 Supported source kinds currently declared by the rule contract:
 - `loot_table` — an exact loot table identifier;
@@ -76,7 +77,7 @@ Supported source kinds currently declared by the rule contract:
 - `smithing` — a smithing result source;
 - `smelting` — a furnace/smelting result source.
 
-The future acquisition adapter supplies the source level. If an adapter cannot supply a valid source level, it must not guess one; it should skip generation or use a separately configured fixed-level policy when that policy is introduced.
+The acquisition adapter supplies the source level when a real RPG level input exists. The loot adapter currently cannot resolve player-character or creature RPG levels because those runtime level systems are not yet available. Loot/entity rules therefore need `fixed_source_level` at this stage. The adapter does not substitute Minecraft XP levels, mob health, or arbitrary defaults.
 
 ## Validation and safety
 
@@ -105,4 +106,4 @@ Not implemented yet:
 - affix/suffix definitions and generation, set/rune/effect generation or combat-stat resolution;
 - a world-scoped identity registry, duplicate-claim reconciliation and complete crash-safe item lifecycle.
 
-Until an acquisition adapter is added, source rules are loadable and can be exercised through the generation service, but they do not automatically affect in-game loot. This deliberate boundary prevents a generic rule from being applied to the wrong event or source level.
+The Global Loot Modifier runs for loot table output. It only acts when an exact source rule exists and the rule can resolve an item level through fixed_source_level or a supplied contextual RPG level. Missing rules and unavailable levels leave the original loot untouched. This prevents a generic rule from being applied to the wrong source or from inventing a level.
