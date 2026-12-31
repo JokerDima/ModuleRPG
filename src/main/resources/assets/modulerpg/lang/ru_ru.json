@@ -91,5 +91,11 @@
   "tooltip.modulerpg.detail.profile_note": "Исходные значения профиля; это ещё не итоговые характеристики после расчёта.",
   "tooltip.modulerpg.detail.instance_state_source": "Источник: состояние экземпляра (Data Component)",
   "tooltip.modulerpg.detail.durability_source": "Источник: ванильный компонент прочности предмета",
-  "tooltip.modulerpg.role.armor": "Броня"
+  "tooltip.modulerpg.role.armor": "Броня",
+  "tooltip.modulerpg.rarity": "Редкость: %s",
+  "tooltip.modulerpg.rarity.value.common": "Обычный",
+  "tooltip.modulerpg.rarity.value.uncommon": "Необычный",
+  "tooltip.modulerpg.rarity.value.rare": "Редкий",
+  "tooltip.modulerpg.rarity.value.mythic": "Мифический",
+  "tooltip.modulerpg.rarity.value.legendary": "Легендарный"
 }
