@@ -28,6 +28,7 @@
 | [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) | Рабочий маршрут проектирования M1 Identity и Persistence |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
 | [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) | ModuleRPG item hover tooltip, vanilla fallback, Data Map sync and verification boundaries |
+| [ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md](ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md) | First runtime slice for UUIDv7 item identity and Definition-linked count-one creation |
 | [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) | Implemented Formula Engine compile/evaluate slice and remaining M1 work |
 | [FORMULA_ENGINE.md](FORMULA_ENGINE.md) | Agreed Formula Engine/Builder architecture, type safety and authoring rules |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
@@ -97,4 +98,8 @@ The direct source review includes all seven supplied save-lifecycle classes. The
 
 ## ModuleRPG item hover tooltip
 
-The first additive hover-tooltip slice is implemented on `feature/item-hover-tooltip`; PR #76 has passing Java 25 CI and 19/19 required GameTests. Vanilla tooltip content is preserved; ModuleRPG details are appended only when the stack has an archetype, profile or Item Instance State. The archetype/profile Data Maps are optionally synced to clients so their tooltips can be generated locally. Real-client visual hover and RU/EN wrapping review remain pending. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) for field ownership and verification boundaries.
+The additive hover-tooltip slice is merged to main as PR #76 (`5fa500d7990245af8357e8c7cb6fb31b89257edb`). The user confirmed the RU integrated-client display for the mapped iron sword and state-bearing Nether Star; post-merge Java 25 CI passed (run 52955727921), including 19/19 required GameTests. Vanilla tooltip content is preserved. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) for field ownership and verification boundaries.
+
+## M1 item instance identity — first runtime slice
+
+The UUIDv7 identity and Definition-linked count-one factory foundation is implemented on branch `feature/m1-item-instance-identity-foundation`; it is not yet a complete identity runtime. The world-scoped ACTIVE/RETIRED registry, active claimant tracking, duplicate resolution and crash-consistent persistence remain open. See [ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md](ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md).
