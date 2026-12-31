@@ -696,3 +696,19 @@ For an empty chunk, the method first adds the position to `emptyChunks`; only if
 6. Inspect `SimpleRegionStorage.close()` and its worker close semantics before treating `EntityStorage.close()` as a completion barrier.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, injected-I/O-failure test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+
+## 20. First executable SavedDataStorage characterization tests — 2026-12-31
+
+A focused NeoForge GameTest class, `SavedDataStorageCharacterizationGameTests`, has been added under `src/main/java/dev/modulerpg/persistence`. It targets the actual Minecraft `SavedDataStorage` implementation using an isolated filesystem path and the active test world's registry access/data fixer. It adds no production persistence hook, no reflection and no backend selection.
+
+Two enabled GameTests are included:
+
+1. `m1_saved_data_storage_round_trip`: constructs the target-version three-argument `SavedDataType`, writes a small integer-backed `SavedData` value using `saveAndJoin()`, closes the writer, opens a fresh `SavedDataStorage` over the same temporary directory and verifies that the value is decoded unchanged.
+2. `m1_saved_data_storage_write_failure_contract`: creates a regular temporary file and deliberately uses that file as the storage data-directory root. Creating the namespaced parent directory for the data file must fail with an `IOException`. The test verifies that the dirty flag is already cleared immediately after `scheduleSave()`, that joining the returned future does not throw, and that no target file was created. This characterizes the source-observed `tryWrite()` exception swallowing with an actual target `SavedDataStorage` instance.
+
+The second case deliberately verifies the current failure contract; it does not endorse that contract as acceptable for ModuleRPG's own authoritative persistence. A passing test would mean the test reproduced the swallowed-error behavior, not that persistence is reliable.
+
+The empty-dirty `pendingWriteFuture` bypass remains directly confirmed by source review, but has not yet been dynamically reproduced. No worker-pool saturation, timing sleep, private-field reflection or production-only test hook is used. A deterministic way to hold the actual storage write is still needed before claiming runtime evidence for that separate branch.
+
+**Execution status at this commit:** tests are authored but not yet run. The PR's Java 25 / unit-test / GameTest / build workflow is the first validation gate. No abrupt process termination, restart recovery test, cross-owner transaction test or backend decision has been made.

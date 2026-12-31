@@ -695,3 +695,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Confirmed write failures are reported through `reportChunkSaveFailure`; manager-level retry behavior, exception propagation through synchronization, and `SimpleRegionStorage.close()` semantics remain to verify.
 - Updated the save lifecycle audit, experiment plan, development log and index. All seven classes in the sequential handoff are now directly reviewed from pasted bodies; the generated source JAR archive/hash was not supplied.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, injected-I/O-failure, forced-termination or recovery test was run.
+
+
+## 2026-12-31 — Initial SavedDataStorage characterization tests added
+
+- Created branch `feature/saved-data-storage-characterization-tests` from the post-PR-74 main commit.
+- Added `SavedDataStorageCharacterizationGameTests` using the actual target-version `SavedDataStorage` class and test-world registry/data-fixer context.
+- Added an isolated file round-trip test using the target three-argument `SavedDataType` constructor.
+- Added a deterministic filesystem-failure test using a regular file as the data-folder root. It checks synchronous dirty clearing, normal completion of the returned future despite the swallowed `IOException`, and absence of the expected output file.
+- No reflection, thread-pool saturation, sleeps, production hooks or production persistence implementation were added.
+- The empty-dirty pending-future branch remains source-confirmed but still needs a deterministic hold point for an actual runtime test. No crash-injection/restart test or backend selection has occurred.
+- CI, unit tests, GameTests and build are pending for this commit.

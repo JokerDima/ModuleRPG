@@ -275,3 +275,15 @@ Newly confirmed:
 The seven source classes in this sequential handoff are now all directly reviewed. Remaining source work concerns integration/helpers: `PersistentEntitySectionManager`, `SimpleRegionStorage.close()`, `ServerGamePacketListenerImpl.disconnectForShutdown()`, `Util.safeReplaceFile` and `NbtIo.writeCompressed`, plus POI/recreating-storage call sites as needed.
 
 **Evidence boundary:** direct review of the pasted source body; source JAR archive/hash not supplied. No build, hook, runtime test, crash injection, recovery test or backend selection.
+
+
+## 17. First executable target-version SavedDataStorage characterization — 2026-12-31
+
+Added `src/main/java/dev/modulerpg/persistence/SavedDataStorageCharacterizationGameTests.java` with two enabled NeoForge GameTests against the real Minecraft storage class:
+
+- `m1_saved_data_storage_round_trip`: isolated temporary directory, target 3-argument `SavedDataType`, real `scheduleSave/saveAndJoin/close`, reopen a fresh storage instance and verify the integer payload survives the file round trip.
+- `m1_saved_data_storage_write_failure_contract`: use a regular file as the data-directory root so creation of the namespaced data directory fails. Verify the dirty flag is cleared synchronously during snapshot collection, the returned write future joins normally, and the target file is absent. This is a characterization of the swallowed `IOException` behavior, not a passing durability policy.
+
+No reflection, worker-pool saturation, timing sleeps or production test hooks are used. The async pending-future empty-dirty bypass remains source-confirmed but is not yet dynamically reproduced; its test needs a deterministic write barrier that controls the actual `SavedDataStorage` worker path.
+
+**Current validation:** test source added; CI/GameTest result pending. Do not mark the cases as passed until the Java 25 workflow completes. This does not test abrupt process termination or recovery.
