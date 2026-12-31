@@ -181,3 +181,23 @@ Priority tests added: held region write vs `synchronize(true)`; exceptional comp
 The next sequential input is `ServerLevel.java`; then reconcile `PlayerList.java`, `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java` against this same target source set.
 
 **Evidence boundary:** direct review of the pasted class body plus previously reviewed IOWorker behavior; source JAR fingerprint not supplied. No build, runtime test, test hook or production code change; no backend selected.
+
+
+## 12. ServerLevel source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ServerLevel` class body as file 3 in the sequential source handoff. See section 15 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Newly confirmed:
+- each dimension owns separate entity-region storage and dimension-scoped SavedData, in addition to its chunk/POI storage; server-scoped SavedData and player files remain separate;
+- `ServerLevel.save` order is dimension SavedData → `ServerChunkCache.save` / `ChunkMap` → `PersistentEntitySectionManager.saveAll/autoSave` → `LevelEvent.Save`;
+- the `flush=false` path schedules each owner and is not a completion barrier;
+- the `flush=true` path reaches dimension SavedData `saveAndJoin()` and the ChunkMap region-worker `synchronize(true).join()`, but entity-manager completion/error propagation still needs confirmation from its manager/storage methods;
+- `LevelEvent.Save` is posted after calls return, but is not a cross-owner transaction or globally durable checkpoint;
+- `forceSynchronousWrites()` returns true and is passed to the entity/chunk/POI storage constructors. It configures per-file region write mode (the previously reviewed RegionFile path uses DSYNC) but does not itself join queues, synchronize other owners, or make oversized external `.mcc` writes durable;
+- `ServerLevel.close()` calls base close before entity-manager close; internal close/flush guarantees remain open.
+
+Priority experiment additions: hold dimension SavedData/chunk/POI/entity writes independently; observe LevelEvent.Save timing in both flush modes; reproduce SavedData pending-future bypass separately in server and dimension storage; test entity manager save/close propagation; compare normal region and external `.mcc` paths.
+
+The next sequential input is `PlayerList.java`; then reconcile `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`.
+
+**Evidence boundary:** direct review of the pasted source body and previously reviewed related classes; source JAR archive/hash not supplied. No build, test, hook, production change or backend selection.

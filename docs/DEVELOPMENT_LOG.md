@@ -638,3 +638,16 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Added deterministic test cases for held writes, exceptional completion, dirty retry, sync exception/counter behavior, POI independence and shutdown ordering.
 - Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; no source JAR archive/hash was attached.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+
+## 2026-12-31 — ServerLevel save ownership and ordering source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.level.ServerLevel` source body as file 3 of the sequential source handoff.
+- Confirmed each dimension constructs a separate `EntityStorage` / `PersistentEntitySectionManager` participant and a `ServerChunkCache` / chunk-POI storage stack; dimension SavedData is separate from server-scoped SavedData and player files.
+- Confirmed `ServerLevel.save` order: dimension SavedData → chunk source → entity manager → NeoForge `LevelEvent.Save`. The event is posted after calls return, but the non-flushing path may only have scheduled async work, and no global transaction is established.
+- `flush=true` invokes dimension SavedData `saveAndJoin()`, the ChunkMap region-worker `synchronize(true).join()` path and entity-manager `saveAll()`; the entity manager's actual completion/error contract still needs review from its source.
+- Confirmed `forceSynchronousWrites()` returns true and configures the entity/chunk/POI region storage constructors. This is not a global queue join or multi-owner durability guarantee; the previously identified external `.mcc` write path remains a separate risk.
+- Confirmed `ServerLevel.close()` calls base close before `entityManager.close()`; the latter's exact save/flush semantics remain open.
+- Added dimension-vs-server SavedData, event timing, entity write completion and POI independence test cases.
+- Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; the source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.

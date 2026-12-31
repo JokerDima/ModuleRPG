@@ -221,17 +221,15 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The user has now supplied and the review has directly covered `MinecraftServer.java` (section 13) and `ChunkMap.java` (section 14). Continue the sequential handoff with the remaining five files from the same generated source artifact:
-1. `ServerLevel.java`: re-check level save/close ordering and the consumer of `forceSynchronousWrites()`.
-2. `PlayerList.java`: re-check player-save ordering, removal and shutdown behavior.
-3. `SavedDataStorage.java`: re-check `scheduleSave`, `saveAndJoin`, pending-future management, swallowed errors and close behavior.
-4. `PlayerDataStorage.java`: re-check the write implementation and error propagation.
-5. `EntityStorage.java`: re-check entity write queue, flush/close behavior and interaction with chunk saves.
+The user has now supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14) and `ServerLevel.java` (section 15). Continue with the remaining four classes from the requested source set:
+1. `PlayerList.java`: reconcile player save, player removal and shutdown ordering.
+2. `SavedDataStorage.java`: reconcile `scheduleSave`, `saveAndJoin`, pending-future behavior, swallowed errors and close.
+3. `PlayerDataStorage.java`: reconcile player file write, replacement, durability and error propagation.
+4. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
 
-Some classes were already directly reviewed from earlier user-pasted source bodies (sections 10 and 11). The sequential handoff is reconciling all seven class bodies against one another. Keep the provenance distinction: pasted source bodies were reviewed directly, but the source JAR itself has not been attached or independently fingerprinted.
+Several classes were previously reviewed from earlier user-pasted source bodies (sections 10 and 11). The current handoff is reconciling all relevant bodies in one sequence. The user has pasted source text directly; the generated source JAR itself has not been attached or independently fingerprinted.
 
-Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path remains a separate crash-test case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
-
+Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path remains a separate crash-test case. Do not add production runtime hooks until a deterministic source-grounded test seam is selected.
 ## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
 
 The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. The findings below are direct review of those supplied bodies. They have not yet been independently re-extracted from the generated source JAR, and no runtime crash experiment has been run.
@@ -427,5 +425,77 @@ The asynchronous failure handler records/logs the error; this `ChunkMap.save` me
 4. Inject a synchronous failure after `activeChunkWrites` is incremented; assert the counter returns to baseline and eager saving does not become stuck. If no non-invasive seam exists, do not add a production hook merely to force this case.
 5. Independently hold/fail POI writes; inspect `PoiManager.flushAll()` rather than assuming it shares the chunk region worker.
 6. In the actual shutdown test, distinguish the outer `hasWork()` drain from the final region `synchronize(true)` barrier.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+
+## 15. Direct review of `ServerLevel.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ServerLevel` class body in chat as file 3 of the seven-file sequential source handoff. The findings below are direct review of the pasted class body, reconciled with the already reviewed `MinecraftServer`, `ChunkMap`, `ServerChunkCache` and `IOWorker` bodies. The source JAR was not attached or fingerprinted.
+
+### 15.1 Persistence participants constructed by each dimension
+
+The `ServerLevel` constructor reads `syncWrites = server.forceSynchronousWrites()` (the supplied `MinecraftServer` body returns `true`) and passes it into:
+- a separate entity-region `SimpleRegionStorage`, wrapped by `EntityStorage` and owned by `PersistentEntitySectionManager`;
+- `ServerChunkCache`, which constructs the dimension's chunk/POI storage stack.
+
+The dimension's `SavedDataStorage` is exposed through `getDataStorage()`, which delegates to `ServerChunkCache.getDataStorage()`. For example, dimension-scoped `Raids`, `EnderDragonFight` data and the world border are loaded from this storage. This is distinct from the server-scoped `MinecraftServer.getDataStorage()`. Some data, such as map data and map ID allocation in the supplied methods, instead uses server-scoped SavedData.
+
+A single world therefore has separate server-scoped and per-dimension SavedData participants, as well as chunk/POI and entity region-storage participants. Player data remains separate again.
+
+### 15.2 Exact `ServerLevel.save(progress, flush, noSave)` order
+
+When `noSave` is false, the method executes:
+
+1. `saveLevelData(flush)` — save the dimension's `SavedDataStorage`;
+2. `chunkSource.save(flush)` — from the previously reviewed `ServerChunkCache` source, this delegates into the dimension's `ChunkMap.saveAllChunks(flush)` path;
+3. when `flush=true`, call `entityManager.saveAll()`; otherwise call `entityManager.autoSave()`;
+4. post NeoForge `LevelEvent.Save`.
+
+When `flush=false`, dimension SavedData is scheduled with `scheduleSave()`, chunk writes are scheduled through the non-flushing chunk path, and entity writes are initiated through `autoSave()`. This path is not a completion barrier.
+
+When `flush=true`, the dimension SavedData path calls `saveAndJoin()`, the chunk path reaches the previously reviewed region I/O `synchronize(true).join()`, and the entity manager is asked to `saveAll()`. However, the precise completion/error semantics of `PersistentEntitySectionManager.saveAll()` and `EntityStorage` must be confirmed from their source bodies; the method name alone is not evidence that every entity write has completed successfully.
+
+### 15.3 `LevelEvent.Save` is not a global checkpoint
+
+The event is posted after the three calls above return. It is not emitted by an independent transaction coordinator and does not couple player files, server-scoped SavedData, per-dimension SavedData, chunk files, POI files and entity files into a single atomic operation.
+
+For the non-flushing path, the calls may only have scheduled asynchronous writes when the event is posted. Even for `flush=true`, any guarantees remain participant-specific and depend on each storage implementation's actual wait and error propagation.
+
+### 15.4 Meaning and limits of `forceSynchronousWrites()`
+
+The supplied server implementation returns `true`, and `ServerLevel` passes that flag to the entity `SimpleRegionStorage` and `ServerChunkCache`. The latter passes the flag into the chunk/POI storage constructors (directly visible in the reviewed `ChunkMap` constructor for the chunk and POI region paths).
+
+The previously reviewed `RegionFile` code uses its `syncWrites` option for the region-file channel open mode (including `DSYNC`) on the ordinary region-file path. This is a per-file channel write mode; it is not the same as awaiting worker queues, joining all participant futures, or committing separate owner files atomically. The previously identified oversized external `.mcc` file path uses a separately opened temporary-file channel and does not inherit proof of the region channel's `DSYNC` behavior.
+
+Therefore the name `forceSynchronousWrites` must not be interpreted as all world data being synchronously and atomically durable. Its actual effect is narrower and tied to the consumers.
+
+### 15.5 Close ordering
+
+The supplied `ServerLevel.close()` calls `super.close()` first and then `entityManager.close()`. This establishes the call order but not the internal completion semantics of either close. The exact base `Level.close()` implementation is outside the seven requested classes; the already reviewed `ServerChunkCache.close()` path and the yet-to-be-reconciled entity manager/storage close path must be kept distinct. Do not assume closing the base level also flushes entity writes.
+
+### 15.6 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Entity storage is a separate region-storage participant constructed by each ServerLevel | Directly reviewed |
+| Per-dimension SavedData and server-scoped SavedData are separate | Directly reviewed with MinecraftServer and ServerLevel |
+| `ServerLevel.save` order is dimension SavedData → chunk/POI path → entity manager → LevelEvent.Save | Directly reviewed |
+| Non-flushing level save is a full completion barrier | False; it schedules asynchronous saves |
+| `flush=true` reaches dimension SavedData join and ChunkMap region-worker synchronization | Directly reviewed across the supplied source bodies |
+| `PersistentEntitySectionManager.saveAll()` guarantees all entity writes completed and errors propagated | Still requires EntityStorage/manager source review |
+| `LevelEvent.Save` is a cross-owner atomic checkpoint | False |
+| `forceSynchronousWrites() == true` establishes global synchronous durability | False; it configures per-storage write behavior and does not join every owner |
+| `ServerLevel.close()` by itself proves entity writes are flushed | Not established; exact close implementation remains to be reviewed |
+| A cross-owner transaction or acknowledged durable barrier exists | Not established |
+
+### 15.7 Experiment implications
+
+1. Hold dimension SavedData, chunk region, POI and entity storage writes independently; establish which call/returned future waits for each.
+2. Test `LevelEvent.Save` callback timing under both `flush=false` and `flush=true`; do not use the event as an acknowledgement until the owner futures are explicitly observed.
+3. Reproduce the empty-dirty SavedData future bypass for both server-scoped and dimension-scoped `SavedDataStorage` instances.
+4. Verify entity manager `saveAll/autoSave/close` against `EntityStorage` and its region worker, including whether failures reach the caller.
+5. On region storage, compare ordinary in-region writes with oversized `.mcc` external writes; `syncWrites=true` on the region channel does not settle the external-file crash window.
+6. Treat each dimension independently: a multi-dimension flush runs one `ServerLevel.save` at a time and does not provide a world-wide multi-file transaction.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
