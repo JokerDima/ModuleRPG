@@ -35,11 +35,13 @@
 | [M1_IDENTITY_CONTRACT.md](M1_IDENTITY_CONTRACT.md) | Instance ID, серверный реестр, lifecycle, duplicate detection и операции с предметом |
 | [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md) | Владение данными, save/load, mutation, sync, schema evolution и backup boundary |
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Исторический provisional M0 ItemStack state; читать с учётом D-092 и M1 документов |
-| [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель RPG Item Instance, сохранённых generated facts и стратегий числовой генерации |\n| [ITEM_GENERATION_RULES.md](ITEM_GENERATION_RULES.md) | Datapack rules for source-aware generation: candidates, chance, item level and ordinary rarity |
+| [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель RPG Item Instance, сохранённых generated facts и стратегий числовой генерации |
+| [ITEM_GENERATION_RULES.md](ITEM_GENERATION_RULES.md) | Datapack rules for source-aware generation: candidates, chance, item level and ordinary rarity |
 | [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md) | User-confirmed integrated-client verification and remaining manual checks for PR #82 |
 | [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) | Единая очередь запросов/ответов, global balance revision, retries, idempotency и тестовая матрица |
 | [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) | Анализ crash windows, варианты транзакционного хранения, recovery protocol и crash-injection tests |
-| [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) | Source-level аудит save lifecycle точной версии Minecraft/NeoForge и следующий falsifiable experiment |\n| [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md) | Точные версии NeoForm/NeoForge и инструкция получить семь исходников save lifecycle из локального source JAR |
+| [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) | Source-level аудит save lifecycle точной версии Minecraft/NeoForge и следующий falsifiable experiment |
+| [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md) | Точные версии NeoForm/NeoForge и инструкция получить семь исходников save lifecycle из локального source JAR |
 | [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) | Аудит M0 runtime и ограничения перед M1 |
 | [DECISIONS.md](DECISIONS.md) | Журнал подтверждённых решений, baseline и открытых вопросов |
 | [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) | Консолидированный дизайн RPG-систем |
