@@ -106,6 +106,10 @@ public final class ItemRpgItemGenerationService {
         if (rule == null) {
             return new Skipped(SkipReason.NO_SOURCE_RULE);
         }
+        int sourceLevel = rule.itemLevel().fixedSourceLevel().orElse(context.sourceLevel());
+        if (sourceLevel < 1) {
+            return new Skipped(SkipReason.SOURCE_LEVEL_UNAVAILABLE);
+        }
         if (random.nextDouble() >= rule.chance()) {
             return new Skipped(SkipReason.CHANCE_NOT_MET);
         }
@@ -134,10 +138,6 @@ public final class ItemRpgItemGenerationService {
                 ((ItemRpgDefinitionResolver.Resolved) resolution).definitionId();
 
         ItemRpgGenerationRule.ItemLevelPolicy levelPolicy = rule.itemLevel();
-        int sourceLevel = levelPolicy.fixedSourceLevel().orElse(context.sourceLevel());
-        if (sourceLevel < 1) {
-            return new Skipped(SkipReason.SOURCE_LEVEL_UNAVAILABLE);
-        }
         int offsetWidth = (int) ((long) levelPolicy.sourceLevelOffsetMax()
                 - levelPolicy.sourceLevelOffsetMin() + 1L);
         int offset = levelPolicy.sourceLevelOffsetMin() + random.nextInt(offsetWidth);
