@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
@@ -71,8 +73,8 @@ final class ItemRpgLootPipelineGameTests {
                             ItemRpgGenerationRuleLoadResult.empty()
                     );
             try {
-                Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 1, 1);
-                Skeleton skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, 3, 1, 1);
+                Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, 1, 1, 1);
+                Skeleton skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, 3, 1, 1);
 
                 LootTable zombieTable = getLootTable(level, ZOMBIE_TABLE_ID);
                 LootTable skeletonTable = getLootTable(level, SKELETON_TABLE_ID);
@@ -222,7 +224,7 @@ final class ItemRpgLootPipelineGameTests {
     }
 
     private static void assertVanillaItemsPreserved(
-            net.neoforged.testframework.gametest.GameTestHelper helper,
+            GameTestHelper helper,
             List<ItemStack> vanillaLoot,
             List<ItemStack> modifiedLoot,
             String message
@@ -240,7 +242,7 @@ final class ItemRpgLootPipelineGameTests {
     }
 
     private static ItemStack findSingleGeneratedItem(
-            net.neoforged.testframework.gametest.GameTestHelper helper,
+            GameTestHelper helper,
             List<ItemStack> loot,
             Item item,
             String message
@@ -254,7 +256,7 @@ final class ItemRpgLootPipelineGameTests {
     }
 
     private static void assertGeneratedItem(
-            net.neoforged.testframework.gametest.GameTestHelper helper,
+            GameTestHelper helper,
             ItemStack stack,
             int expectedLevel,
             ItemRpgOrdinaryRarity expectedRarity,
@@ -285,7 +287,7 @@ final class ItemRpgLootPipelineGameTests {
     }
 
     private static void assertNoGeneratedRpgItems(
-            net.neoforged.testframework.gametest.GameTestHelper helper,
+            GameTestHelper helper,
             List<ItemStack> loot,
             String message
     ) {
