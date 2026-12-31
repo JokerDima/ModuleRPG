@@ -79,7 +79,7 @@
   "tooltip.modulerpg.profile.attack_speed": "Скорость атаки: %s",
   "tooltip.modulerpg.item_level": "Уровень предмета: %s",
   "tooltip.modulerpg.summary.header": "Снаряжение ModuleRPG",
-  "tooltip.modulerpg.controls": "Ctrl — подробности · Alt — Minecraft",
+  "tooltip.modulerpg.controls": "Ctrl — подроб. · Alt — Minecraft",
   "tooltip.modulerpg.durability": "Прочность: %s / %s",
   "tooltip.modulerpg.detail.header": "Подробная информация",
   "tooltip.modulerpg.detail.item_id": "Базовый предмет: %s",
