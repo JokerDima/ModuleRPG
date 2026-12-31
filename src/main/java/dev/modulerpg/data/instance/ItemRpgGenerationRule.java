@@ -144,6 +144,9 @@ public record ItemRpgGenerationRule(
             if (sourceLevelOffsetMax < sourceLevelOffsetMin) {
                 throw new IllegalArgumentException("source level offsets must be ordered");
             }
+            if (fixedSourceLevel.isPresent() && fixedSourceLevel.orElseThrow() < 1) {
+                throw new IllegalArgumentException("fixed source level must be positive");
+            }
             long offsetWidth = (long) sourceLevelOffsetMax - sourceLevelOffsetMin + 1L;
             if (offsetWidth > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("source level offset range is too wide");
