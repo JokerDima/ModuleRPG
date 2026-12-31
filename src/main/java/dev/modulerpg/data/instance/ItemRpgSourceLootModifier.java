@@ -28,6 +28,24 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * levels and mob attributes are intentionally not treated as RPG levels.</p>
  */
 public final class ItemRpgSourceLootModifier extends LootModifier {
+    @FunctionalInterface
+    interface GameTestObserver {
+        void afterApply(
+                ItemRpgGenerationSourceContext sourceContext,
+                java.util.List<ItemStack> originalLoot,
+                java.util.List<ItemStack> modifiedLoot
+        );
+    }
+
+    private static volatile GameTestObserver gameTestObserver;
+
+    /** Package-private observer seam for verifying one actual modifier invocation in GameTests. */
+    static GameTestObserver swapGameTestObserver(GameTestObserver replacement) {
+        GameTestObserver previous = gameTestObserver;
+        gameTestObserver = replacement;
+        return previous;
+    }
+
     public static final MapCodec<ItemRpgSourceLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             LootModifier.codecStart(instance).apply(instance, ItemRpgSourceLootModifier::new)
     );
@@ -67,6 +85,10 @@ public final class ItemRpgSourceLootModifier extends LootModifier {
             return generatedLoot;
         }
 
+        GameTestObserver observer = gameTestObserver;
+        java.util.List<ItemStack> originalLoot = observer == null ? java.util.List.of()
+                : generatedLoot.stream().map(ItemStack::copy).toList();
+
         ItemRpgGenerationRuleLoadResult ruleResult = ItemRpgGenerationRuleReloadListener.getResult(
                 level.getServer().getServerResources().managers()
         );
@@ -93,6 +115,13 @@ public final class ItemRpgSourceLootModifier extends LootModifier {
                     sourceContext.sourceKind().serializedName(),
                     sourceContext.sourceId(),
                     rejected.reason()
+            );
+        }
+        if (observer != null) {
+            observer.afterApply(
+                    sourceContext,
+                    originalLoot,
+                    generatedLoot.stream().map(ItemStack::copy).toList()
             );
         }
         return generatedLoot;
