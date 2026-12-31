@@ -1,17 +1,21 @@
 # ModuleRPG item tooltip
 
-**Status:** default summary / Ctrl detail / Alt vanilla presentation implemented in the current feature PR; generated RPG stat, rarity, set and rune sources remain future runtime work.  
+**Status:** default summary / Ctrl detail / Alt vanilla presentation implemented in PR #79; automated CI passed on PR head `45f0360f13523788e369870d09766bda9285df64`. Manual real-client key/visual review remains required.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
 
-Only armor, weapons and tools may become individualized RPG gear. The factory uses the current item archetype roles for melee/ranged weapons, tools and defensive equipment, plus the vanilla EQUIPPABLE slot for player armor (head, chest, legs and feet). Shield/defense equipment is included.
+Only armor, weapons and tools may become individualized RPG gear. The current allowlist accepts:
+- melee/ranged weapon archetypes;
+- tool archetypes;
+- defensive archetypes such as shields;
+- player-wearable armor with the vanilla EQUIPPABLE slot HEAD, CHEST, LEGS or FEET.
 
-Ammunition, arrows, fireworks, snowballs, eggs, throwable potions, ordinary consumables, storage, navigation and other utility items remain regular Minecraft items. They are not assigned an Instance UUID or RPG rarity/affixes/suffixes. An archetype Data Map entry by itself does not make a vanilla item an RPG instance.
+Ammunition, arrows, fireworks, snowballs, eggs, throwable potions, ordinary consumables, storage, navigation and other utility items remain regular Minecraft items. They are not assigned an Instance UUID or RPG rarity/affixes/suffixes. A Data Map entry or even injected UUID/Definition components cannot override this eligibility rule.
 
 ## Tooltip modes
 
-The client changes only the tooltip of a concrete stack carrying ModuleRPG instance-owned data:
+The client changes only the tooltip of an eligible gear stack carrying ModuleRPG instance-owned data:
 
 - **No modifier:** concise ModuleRPG summary replaces the vanilla tooltip.
 - **Ctrl:** detailed ModuleRPG breakdown, including the sources currently available.
@@ -34,6 +38,7 @@ The detailed view currently shows:
 - Minecraft item registry ID;
 - RPG Definition ID and Instance UUID when present;
 - item archetype family/roles/capabilities and their Data Map source;
+- vanilla player-armor slot source where applicable;
 - static ItemRpgProfile base_damage / attack_speed and their Data Map source;
 - provisional Item Level and its Data Component source;
 - vanilla durability and its ItemStack component source.
@@ -60,9 +65,19 @@ The detailed view will reuse the same resolved values and attach provenance/expl
 
 There is no persisted RPG rarity/name-composition component, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation for an RPG Item Instance. Those sections are therefore omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
 
+## Development-client verification
+
+The Gradle development profiles expose the opt-in commands only when `modulerpg.enableNetworkSmokeTests=true`:
+
+- `/modulerpg gearprobe` creates an individualized iron sword and diamond helmet at level 43 in two free inventory slots. Use these to check the default summary, Ctrl detail and Alt vanilla views. The command uses the same server-side ItemRpgInstanceFactory and does not replace occupied slots.
+- `/modulerpg syncprobe` creates a level-42 Nether Star as a non-gear control item. It must keep its normal vanilla tooltip; the old prototype state component alone must not qualify a non-gear item.
+
+An ordinary iron sword without RPG components and arrows are further vanilla-only controls.
+
 ## Verification
 
 - Unit test: Control/Alt mode selection and Control precedence.
-- GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state on non-gear (for example an arrow) is ignored.
+- GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
 - Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile source and vanilla apple fallback.
-- Manual client testing is still needed for modifier-key switching, line wrapping and visual styling on the user's exact client.
+- GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
+- Manual client testing is still needed for actual key-hold switching, line wrapping and visual styling on the user's exact client.
