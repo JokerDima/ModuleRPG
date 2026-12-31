@@ -15,6 +15,8 @@
 9. [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) — актуальная рабочая область проектирования идентичности и persistence M1.
 10. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
 11. [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md) — запуск тестового клиента в одиночном мире и проверка M0 runtime.
+12. [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) — roles/capabilities для ванильных предметов 26.4.1 и runtime snapshot.
+12. [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) — роли и способности vanilla items, datapack catalog и server snapshot.
 12. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — аудит текущего main и M1 blockers.
 13. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) — состояние кода и evidence.
 
@@ -24,6 +26,8 @@
 |---|---|
 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) | Делегированные полномочия, границы совместных решений, тестовая ответственность и условия самостоятельного merge |
 | [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) | Рабочий маршрут проектирования M1 Identity и Persistence |
+| [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
+| [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
 | [M1_IDENTITY_CONTRACT.md](M1_IDENTITY_CONTRACT.md) | Instance ID, серверный реестр, lifecycle, duplicate detection и операции с предметом |
 | [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md) | Владение данными, save/load, mutation, sync, schema evolution и backup boundary |
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Исторический provisional M0 ItemStack state; читать с учётом D-092 и M1 документов |

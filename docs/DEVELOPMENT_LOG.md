@@ -1,3 +1,13 @@
+## 2026-12-31 — Initial vanilla item archetype catalog
+
+- Added `ItemRpgItemRole`, `ItemRpgItemCapability` and `ItemRpgItemArchetype` as a typed data-driven classification contract. Family IDs are namespaced; an item can have multiple roles (for example axe = melee weapon + tool).
+- Registered the `modulerpg:item_archetype` Item Data Map and added 98 vanilla item entries covering the requested Minecraft 26.4.1 weapons, tools, ammunition, throwables, defense, utility, navigation, transport and storage items.
+- Added a separate deterministic `ItemRpgItemArchetypeSnapshot` and per-server snapshot store/lifecycle. Initial publication uses `ServerStartedEvent`; datapack reloads publish the next revision; failed collection keeps the last-known-good snapshot.
+- Added JVM Codec tests and `m0_item_archetype_catalog_snapshot` GameTest. Updated the CI workflow to run the test/build job on `feature/**` pushes.
+- No vanilla combat or item behavior is modified by this classifier. CI run 52931467239 passed `clean test runGameTestServer build` with 14/14 required GameTests; Windows `runSingleplayer` confirmed the initial and reload snapshots contain 98 classified items.
+
+---
+
 ## 2026-12-31 — Singleplayer test profile and build verification workflow
 
 - Added `singleplayer` to `neoForge.runs`: `runSingleplayer` launches an integrated client/server world in the isolated `run/singleplayer` directory with `modulerpg.enableNetworkSmokeTests=true`. No Minecraft, NeoForge, Java, Gradle or ModDevGradle version was changed.

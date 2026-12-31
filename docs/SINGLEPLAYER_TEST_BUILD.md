@@ -87,6 +87,25 @@ java -version
 /modulerpg requestprobe invalid-slot
 ```
 
+## Результат ручного Windows smoke test (2026-12-31)
+
+Разработчик подтвердил успешный запуск `runSingleplayer` на Windows с Java 25 и выполнение сценария в одиночном мире.
+
+Наблюдавшийся успешный путь:
+- `/modulerpg syncprobe` создал Nether Star с Item Instance State level 42; клиентский тест `m0_item_instance_state_client_receives_server_component` перешёл в `PASSED`.
+- После переноса в слоты инвентаря клиентский тест `m0_item_instance_state_client_observes_inventory_slot_move` перешёл в `PASSED`.
+- После помещения звезды в верхний слот обычного сундука F8 отправил `menuSlot=0, expectedLevel=42`; сервер записал `Container action applied ... level 42 -> 43`.
+- Observer GameTest `m0_item_instance_state_second_client_observes_shared_container_action` сообщил `PASSED` после обновления слота сундука. В этом сценарии проверялся один integrated client; это не подтверждает отдельное подключение второго клиента.
+- F9 был отправлен с ожидаемым уровнем 44 для фактического уровня 43 и отклонён с `STALE_STATE`.
+- F10 с menu slot 999 отклонён с `INVALID_MENU_SLOT`.
+- Разработчик подтвердил, что HUD показывает звезду уровня 43.
+
+Ранние нажатия F8/F9 до помещения предмета в слот самого сундука корректно не отправляли запрос: клиент не находил подходящий предмет в открытом non-player container. После помещения звезды в слот сундука запрос прошёл. Это ожидаемая защита от изменения предметов из инвентаря игрока.
+
+**Вывод:** запуск одиночного клиента, получение компонента, перемещение, server-authoritative container mutation и проверки двух негативных запросов вручную подтверждены. Это подтверждает только текущий узкий M0 smoke path, не полный RPG gameplay.
+
+---
+
 ## Проверка Item Profile Data Map
 
 Встроенный datapack содержит два примера профилей:
