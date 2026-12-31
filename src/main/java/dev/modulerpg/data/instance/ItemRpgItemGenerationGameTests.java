@@ -137,6 +137,87 @@ final class ItemRpgItemGenerationGameTests {
     @GameTest
     @EmptyTemplate
     @TestHolder(
+            value = "m1_item_source_policy_generates_configured_item",
+            title = "M1 source policy generates configured RPG item",
+            description = "An exact configured source rule selects its base item and applies the configured source-level offset and rarity weights.",
+            enabledByDefault = true
+    )
+    static void configuredSourceRuleGeneratesItem(DynamicTest test) {
+        test.onGameTest(helper -> {
+            Identifier sourceId = Identifier.fromNamespaceAndPath("minecraft", "zombie");
+            ItemRpgGenerationRule rule = new ItemRpgGenerationRule(
+                    Identifier.fromNamespaceAndPath("modulerpg", "test/zombie_drop"),
+                    ItemRpgGenerationSourceKind.ENTITY_DROP,
+                    sourceId,
+                    1.0,
+                    java.util.List.of(new ItemRpgGenerationRule.Candidate(
+                            new dev.modulerpg.data.definition.RegistryObjectId(
+                                    Identifier.fromNamespaceAndPath("minecraft", "iron_sword")),
+                            1.0
+                    )),
+                    new ItemRpgGenerationRule.ItemLevelPolicy(1, 100, 0, 0),
+                    java.util.List.of(new ItemRpgGenerationRule.RarityWeight(
+                            ItemRpgOrdinaryRarity.MYTHIC, 1.0))
+            );
+            var sourceKey = new ItemRpgGenerationRuleCatalog.SourceKey(
+                    ItemRpgGenerationSourceKind.ENTITY_DROP,
+                    sourceId
+            );
+            ItemRpgGenerationRuleCatalog rules = new ItemRpgGenerationRuleCatalog(
+                    java.util.Map.of(sourceKey, rule)
+            );
+            ItemRpgGenerationSourceContext context = new ItemRpgGenerationSourceContext(
+                    ItemRpgGenerationSourceKind.ENTITY_DROP,
+                    sourceId,
+                    43
+            );
+
+            var generated = ItemRpgItemGenerationService.prepareFromSource(
+                    helper.getLevel(),
+                    context,
+                    rules,
+                    ItemDefinitionCatalog.empty(),
+                    helper.getLevel().getRandom()
+            );
+            helper.assertTrue(generated instanceof ItemRpgItemGenerationService.Prepared,
+                    "The matching, enabled source rule should generate an RPG item");
+            ItemStack stack = ((ItemRpgItemGenerationService.Prepared) generated).instances().getFirst();
+            helper.assertValueEqual(stack.getItem(), Items.IRON_SWORD,
+                    "The configured weighted candidate must be selected");
+            helper.assertValueEqual(
+                    stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).itemLevel(),
+                    43,
+                    "A zero source-level offset should preserve the source level"
+            );
+            helper.assertValueEqual(
+                    stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()).ordinaryRarity(),
+                    ItemRpgOrdinaryRarity.MYTHIC,
+                    "A single positive rarity weight deterministically selects Mythic"
+            );
+
+            var missingRule = ItemRpgItemGenerationService.prepareFromSource(
+                    helper.getLevel(),
+                    new ItemRpgGenerationSourceContext(
+                            ItemRpgGenerationSourceKind.ENTITY_DROP,
+                            Identifier.fromNamespaceAndPath("minecraft", "skeleton"),
+                            43
+                    ),
+                    rules,
+                    ItemDefinitionCatalog.empty(),
+                    helper.getLevel().getRandom()
+            );
+            helper.assertTrue(missingRule instanceof ItemRpgItemGenerationService.Skipped skipped
+                            && skipped.reason() == ItemRpgItemGenerationService.SkipReason.NO_SOURCE_RULE,
+                    "Unconfigured sources must not fall through to random generation");
+
+            test.pass();
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    @EmptyTemplate
+    @TestHolder(
             value = "m1_item_crafting_does_not_reroll_existing_instances",
             title = "M1 crafting does not reroll existing instances",
             description = "A stack that already carries RPG instance data is not assigned a second identity.",
