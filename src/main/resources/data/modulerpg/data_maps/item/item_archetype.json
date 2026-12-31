@@ -272,7 +272,8 @@
         "ammunition"
       ],
       "capabilities": [
-        "projectile"
+        "projectile",
+        "crossbow_ammunition"
       ]
     },
     "minecraft:spectral_arrow": {
@@ -281,7 +282,8 @@
         "ammunition"
       ],
       "capabilities": [
-        "projectile"
+        "projectile",
+        "crossbow_ammunition"
       ]
     },
     "minecraft:tipped_arrow": {
@@ -290,7 +292,8 @@
         "ammunition"
       ],
       "capabilities": [
-        "projectile"
+        "projectile",
+        "crossbow_ammunition"
       ]
     },
     "minecraft:firework_rocket": {
