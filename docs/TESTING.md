@@ -590,3 +590,10 @@ Planned stages:
 5. Add chunk/container-owned ItemStacks after the player-owned path is understood.
 
 A clean stop/restart is not crash-injection evidence. GameTest alone cannot establish process-crash durability. No harness, runtime hook, crash test or backend selection currently exists.
+
+
+## Ручной smoke test в одиночной игре
+
+Для запуска Integrated Server и проверки текущих M0 runtime-путей используется отдельный Gradle run profile `runSingleplayer`. Пошаговая инструкция, команды PowerShell, F6 HUD и контейнерный smoke test описаны в [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md).
+
+Эта ручная проверка не заменяет unit tests/GameTests и не является проверкой RPG combat/gameplay: Item Profiles/Definitions пока не влияют на vanilla attributes, а Formula Engine, generated items, combat, loot и progression отсутствуют. CI workflow выполняет unit tests, GameTests и сборку JAR, но не запускает интерактивный Minecraft client.
