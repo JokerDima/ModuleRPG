@@ -97,13 +97,16 @@ The selected item, level and rarity are persisted in the ItemStack's current Ite
 Implemented:
 - typed rule and source-context models;
 - strict datapack resource loader and immutable per-server-resource rule catalog;
-- source-rule exact matching, chance roll, weighted candidate selection, level offset/clamping and weighted ordinary rarity selection;
-- unit tests for rule codec/validation/duplicate source selectors and a GameTest for a configured source rule.
+- exact source-rule matching, chance roll, weighted candidate selection, level offset/clamping and weighted ordinary rarity selection;
+- registered NeoForge Global Loot Modifier for exact entity-type drops and exact queried loot-table IDs;
+- entity-type rules take precedence; if none exists, the adapter checks the exact loot-table rule. It adds generated RPG gear to the loot result without changing original drops;
+- the loot adapter supplies sourceLevel=0 because no RPG character/creature level resolver exists yet. A matching rule must therefore declare fixed_source_level. The generator skips otherwise, before consuming chance/weight RNG;
+- GameTests cover rule generation, the missing-rule path, missing source level and the loot-modifier codec inside NeoForge runtime.
 
 Not implemented yet:
-- actual event adapters for loot table results, mob drops, container population, smithing and smelting;
-- a default source level resolver for all source kinds;
+- container population adapters outside loot-table generation, smithing and smelting;
+- RPG character/creature source-level resolvers for loot/entity drops;
 - affix/suffix definitions and generation, set/rune/effect generation or combat-stat resolution;
 - a world-scoped identity registry, duplicate-claim reconciliation and complete crash-safe item lifecycle.
 
-The Global Loot Modifier runs for loot table output. It only acts when an exact source rule exists and the rule can resolve an item level through fixed_source_level or a supplied contextual RPG level. Missing rules and unavailable levels leave the original loot untouched. This prevents a generic rule from being applied to the wrong source or from inventing a level.
+The Global Loot Modifier only acts when an exact entity type or loot-table source rule exists and its level input is resolvable through fixed_source_level. Missing rules and unavailable levels leave the original loot untouched. The adapter does not substitute Minecraft XP levels, mob health, or arbitrary defaults.
