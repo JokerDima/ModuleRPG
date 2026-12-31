@@ -30,7 +30,7 @@ This is not yet a complete production item lifecycle or full item generator:
 - There is no retirement/destruction protocol or automatic reconciliation for items in unloaded storage.
 - Non-craft generation rules are loaded by exact source-kind/source-ID. A registered Global Loot Modifier connects loot-table output and entity-drop contexts to the common generator. A matching rule must provide `fixed_source_level` until ModuleRPG has runtime character/creature level resolvers; without it the source attempt is skipped. No default non-craft probabilities are enabled. Container population outside loot tables, smithing and furnace result pickup are not connected yet.
 - item_instance_state is now schema v2 with Item Level and ordinary rarity. Schema v1 values migrate to the same level with Common rarity. The v2 network projection synchronizes both fields.
-- No combat attributes, Stat Resolver, rarity, affixes, item-level progression or balance rules are changed.
+- Ordinary rarity is now persisted and selected for crafted/source-generated instances, but no rarity-specific modifier effects, combat attributes, Stat Resolver, affixes, item-level progression or balance rules are applied.
 
 The next identity step is the world-scoped registry and the precise transfer/claim protocol. It must follow the save-lifecycle/crash-consistency experiment; SavedData and ItemStack owner writes have not yet been shown to provide a cross-owner durable transaction. Do not treat this partial slice as the completed M1 identity feature.
 
