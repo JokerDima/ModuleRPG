@@ -77,5 +77,19 @@
   "tooltip.modulerpg.capabilities": "Возможности: %s",
   "tooltip.modulerpg.profile.base_damage": "Базовый урон (ModuleRPG): %s",
   "tooltip.modulerpg.profile.attack_speed": "Скорость атаки (ModuleRPG): %s",
-  "tooltip.modulerpg.item_level": "Уровень предмета: %s"
+  "tooltip.modulerpg.item_level": "Уровень предмета: %s",
+  "tooltip.modulerpg.summary.header": "Снаряжение ModuleRPG",
+  "tooltip.modulerpg.controls": "Ctrl — подробности · Alt — Minecraft",
+  "tooltip.modulerpg.durability": "Прочность: %s / %s",
+  "tooltip.modulerpg.detail.header": "Подробная информация",
+  "tooltip.modulerpg.detail.item_id": "Базовый предмет: %s",
+  "tooltip.modulerpg.detail.definition_id": "Определение: %s",
+  "tooltip.modulerpg.detail.instance_id": "ID экземпляра: %s",
+  "tooltip.modulerpg.detail.archetype_source": "Источник: классификация предмета (Data Map)",
+  "tooltip.modulerpg.detail.armor_source": "Источник: слот брони (ванильный компонент EQUIPPABLE)",
+  "tooltip.modulerpg.detail.profile_source": "Источник: профиль предмета (Data Map)",
+  "tooltip.modulerpg.detail.profile_note": "Исходные значения профиля; это ещё не итоговые характеристики после расчёта.",
+  "tooltip.modulerpg.detail.instance_state_source": "Источник: состояние экземпляра (Data Component)",
+  "tooltip.modulerpg.detail.durability_source": "Источник: ванильный компонент прочности предмета",
+  "tooltip.modulerpg.role.armor": "Броня"
 }

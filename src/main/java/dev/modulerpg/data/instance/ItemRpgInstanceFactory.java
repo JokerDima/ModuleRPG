@@ -1,6 +1,7 @@
 package dev.modulerpg.data.instance;
 
 import dev.modulerpg.data.definition.ItemRpgDefinition;
+import dev.modulerpg.data.archetype.ItemRpgItemEligibility;
 import java.util.Objects;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,6 +68,9 @@ public final class ItemRpgInstanceFactory {
         if (sourceItemId == null || !definition.item().value().equals(sourceItemId)) {
             return new Rejected(Reason.DEFINITION_ITEM_MISMATCH);
         }
+        if (!ItemRpgItemEligibility.isEligible(source)) {
+            return new Rejected(Reason.ITEM_NOT_RPG_EQUIPMENT);
+        }
 
         ItemStack instance = source.copyWithCount(1);
         ItemRpgInstanceId instanceId = ItemRpgInstanceId.create();
@@ -112,6 +116,9 @@ public final class ItemRpgInstanceFactory {
         if (source.getCount() != 1 || source.getMaxStackSize() != 1) {
             return new Rejected(Reason.INVALID_INSTANCE_STACK);
         }
+        if (!ItemRpgItemEligibility.isEligible(source)) {
+            return new Rejected(Reason.ITEM_NOT_RPG_EQUIPMENT);
+        }
 
         ItemRpgInstanceId sourceId = source.get(instanceIdComponent);
         ItemRpgInstanceId cloneId = ItemRpgInstanceId.create();
@@ -132,7 +139,8 @@ public final class ItemRpgInstanceFactory {
                 && stack.getCount() == 1
                 && stack.getMaxStackSize() == 1
                 && stack.has(ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get())
-                && stack.has(ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get());
+                && stack.has(ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get())
+                && ItemRpgItemEligibility.isEligible(stack);
     }
 
     private static Reason validateServerContext(ServerLevel level) {
@@ -187,6 +195,7 @@ public final class ItemRpgInstanceFactory {
         LEGACY_STATE_WITHOUT_IDENTITY,
         SOURCE_COUNT_EXCEEDS_MAXIMUM,
         NOT_INDIVIDUALIZED,
-        INVALID_INSTANCE_STACK
+        INVALID_INSTANCE_STACK,
+        ITEM_NOT_RPG_EQUIPMENT
     }
 }

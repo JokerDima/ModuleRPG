@@ -1,22 +1,26 @@
 package dev.modulerpg.data.tooltip;
 
+import dev.modulerpg.data.definition.RpgDefinitionId;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
+import dev.modulerpg.data.instance.ItemRpgInstanceId;
 import dev.modulerpg.data.instance.ItemRpgInstanceState;
-import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.testframework.DynamicTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.GameTest;
 
-/** Verifies the ModuleRPG tooltip content path on the real ItemStack tooltip API. */
+/** Verifies the concise and detailed ModuleRPG tooltip content builders. */
 final class ItemRpgTooltipGameTests {
+    private static final RpgDefinitionId TEST_DEFINITION_ID = new RpgDefinitionId(
+            Identifier.fromNamespaceAndPath("modulerpg", "test/iron_sword")
+    );
+
     private ItemRpgTooltipGameTests() {}
 
     @GameTest
@@ -24,56 +28,100 @@ final class ItemRpgTooltipGameTests {
     @TestHolder(
             value = "m0_item_hover_tooltip_classification_and_profile",
             title = "M0 item hover tooltip classification and profile",
-            description = "Checks that mapped RPG items receive localized ModuleRPG lines while retaining their vanilla tooltip.",
+            description = "Checks that only individualized RPG gear receives the mod view and that summary/detail contain the appropriate data.",
             enabledByDefault = true
     )
     static void classificationAndProfile(DynamicTest test) {
         test.onGameTest(helper -> {
-            var level = helper.getLevel();
-
             ItemStack vanillaApple = new ItemStack(Items.APPLE);
-            List<Component> vanillaLines = vanillaApple.getTooltipLines(
-                    Item.TooltipContext.of(level.registryAccess()), null, TooltipFlag.NORMAL
-            );
-            helper.assertFalse(hasTranslation(vanillaLines, "tooltip.modulerpg.header"),
-                    "An item without ModuleRPG data received a ModuleRPG tooltip section");
-            helper.assertTrue(!vanillaLines.isEmpty(),
-                    "The vanilla apple tooltip unexpectedly had no lines");
-            helper.assertValueEqual(
-                    vanillaLines.get(0).getString(),
-                    vanillaApple.getHoverName().getString(),
-                    "The vanilla tooltip's item name was not preserved"
+            helper.assertTrue(
+                    ItemRpgTooltipContent.create(vanillaApple, ItemRpgTooltipMode.SUMMARY).isEmpty(),
+                    "A vanilla consumable must keep its normal tooltip"
             );
 
-            ItemStack ironSword = new ItemStack(Items.IRON_SWORD);
-            helper.assertNotNull(
-                    ironSword.getItem().builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_ARCHETYPE),
-                    "The test iron sword is missing its ModuleRPG archetype Data Map"
-            );
-            helper.assertNotNull(
-                    ironSword.getItem().builtInRegistryHolder().getData(ItemRpgDataMaps.ITEM_PROFILE),
-                    "The test iron sword is missing its ModuleRPG profile Data Map"
+            ItemStack ordinaryMappedSword = new ItemStack(Items.IRON_SWORD);
+            helper.assertTrue(
+                    ItemRpgTooltipContent.create(ordinaryMappedSword, ItemRpgTooltipMode.SUMMARY).isEmpty(),
+                    "A Data Map classification alone must not replace the tooltip of an ordinary vanilla sword"
             );
 
-            List<Component> rpgLines = ironSword.getTooltipLines(
-                    Item.TooltipContext.of(level.registryAccess()), null, TooltipFlag.NORMAL
+            ItemStack rpgSword = createRpgSword();
+            rpgSword.set(
+                    ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(),
+                    ItemRpgInstanceState.atLevel(43)
             );
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.header"),
-                    "A ModuleRPG-mapped item did not receive the ModuleRPG tooltip header");
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.family"),
-                    "The ModuleRPG item family was not displayed");
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.roles"),
-                    "The ModuleRPG item roles were not displayed");
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.capabilities"),
-                    "The ModuleRPG item capabilities were not displayed");
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.profile.base_damage"),
-                    "The ModuleRPG base-damage profile value was not displayed");
-            helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.profile.attack_speed"),
-                    "The ModuleRPG attack-speed profile value was not displayed");
+
+            List<Component> summary = ItemRpgTooltipContent.create(
+                    rpgSword,
+                    ItemRpgTooltipMode.SUMMARY
+            );
+            helper.assertTrue(!summary.isEmpty(), "An individualized RPG sword should have a ModuleRPG summary");
             helper.assertValueEqual(
-                    rpgLines.get(0).getString(),
-                    ironSword.getHoverName().getString(),
-                    "The original Minecraft item name was removed or reordered"
+                    summary.get(0).getString(),
+                    rpgSword.getHoverName().getString(),
+                    "The first line must be the item's current display name"
+            );
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.summary.header"),
+                    "The concise RPG summary heading was not displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.item_level"),
+                    "The current RPG item level was not displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.durability"),
+                    "Vanilla durability was not included in the RPG summary");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.controls"),
+                    "The summary did not explain the modifier-key controls");
+            helper.assertFalse(hasTranslation(summary, "tooltip.modulerpg.profile.base_damage"),
+                    "A source profile value must not be presented as an effective final stat in the concise view");
+
+            List<Component> detailed = ItemRpgTooltipContent.create(
+                    rpgSword,
+                    ItemRpgTooltipMode.DETAILED
+            );
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.header"),
+                    "The detailed RPG view did not receive its heading");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.item_id"),
+                    "The detailed RPG view did not show the Minecraft item ID");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.definition_id"),
+                    "The detailed RPG view did not show the RPG Definition ID");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.instance_id"),
+                    "The detailed RPG view did not show the Instance ID");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.archetype_source"),
+                    "The detailed RPG view did not identify the archetype data source");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.profile_source"),
+                    "The detailed RPG view did not identify the profile data source");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.profile_note"),
+                    "The raw profile values were not distinguished from resolved final stats");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.profile.base_damage"),
+                    "The raw base-damage profile value was not available in the detailed view");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.profile.attack_speed"),
+                    "The raw attack-speed profile value was not available in the detailed view");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.detail.durability_source"),
+                    "The detailed view did not identify the durability source");
+
+            helper.assertTrue(
+                    ItemRpgTooltipContent.create(rpgSword, ItemRpgTooltipMode.VANILLA).isEmpty(),
+                    "The vanilla mode must not replace or append any lines"
+            );
+
+            ItemStack arrowWithLegacyState = new ItemStack(Items.ARROW);
+            arrowWithLegacyState.set(
+                    ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(),
+                    ItemRpgInstanceState.atLevel(12)
+            );
+            helper.assertTrue(
+                    ItemRpgTooltipContent.create(arrowWithLegacyState, ItemRpgTooltipMode.SUMMARY).isEmpty(),
+                    "Ammunition must not receive the RPG gear tooltip, even if stale prototype state is present"
+            );
+            arrowWithLegacyState.set(
+                    ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get(),
+                    ItemRpgInstanceId.create()
+            );
+            arrowWithLegacyState.set(
+                    ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get(),
+                    TEST_DEFINITION_ID
+            );
+            helper.assertTrue(
+                    ItemRpgTooltipContent.create(arrowWithLegacyState, ItemRpgTooltipMode.SUMMARY).isEmpty(),
+                    "Ammunition must remain excluded even if identity components are injected"
             );
 
             test.pass();
@@ -81,38 +129,17 @@ final class ItemRpgTooltipGameTests {
         });
     }
 
-    @GameTest
-    @EmptyTemplate
-    @TestHolder(
-            value = "m0_item_hover_tooltip_instance_state",
-            title = "M0 item hover tooltip instance state",
-            description = "Checks that an Item Instance State component triggers the ModuleRPG section even without an item archetype/profile.",
-            enabledByDefault = true
-    )
-    static void instanceState(DynamicTest test) {
-        test.onGameTest(helper -> {
-            ItemStack stack = new ItemStack(Items.NETHER_STAR);
-            stack.set(
-                    ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(),
-                    ItemRpgInstanceState.atLevel(42)
-            );
-
-            List<Component> lines = stack.getTooltipLines(
-                    Item.TooltipContext.of(helper.getLevel().registryAccess()), null, TooltipFlag.NORMAL
-            );
-            helper.assertTrue(hasTranslation(lines, "tooltip.modulerpg.header"),
-                    "A state-bearing item did not receive the ModuleRPG tooltip header");
-            helper.assertTrue(hasTranslation(lines, "tooltip.modulerpg.item_level"),
-                    "The current Item Instance State level was not displayed");
-            helper.assertValueEqual(
-                    lines.get(0).getString(),
-                    stack.getHoverName().getString(),
-                    "The vanilla item name was not preserved for an instance-state item"
-            );
-
-            test.pass();
-            helper.succeed();
-        });
+    private static ItemStack createRpgSword() {
+        ItemStack stack = new ItemStack(Items.IRON_SWORD);
+        stack.set(
+                ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get(),
+                ItemRpgInstanceId.create()
+        );
+        stack.set(
+                ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get(),
+                TEST_DEFINITION_ID
+        );
+        return stack;
     }
 
     private static boolean hasTranslation(List<Component> lines, String translationKey) {
