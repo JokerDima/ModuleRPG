@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog, server-side generation service and a Global Loot Modifier adapter for exact loot-table/entity-drop sources are implemented in the source-aware generation branch. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid normal pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click verification is pending. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 
