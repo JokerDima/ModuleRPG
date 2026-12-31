@@ -67,7 +67,7 @@
 
 ## Formula Engine datapack catalog
 
-PR #71 добавляет загрузчик `data/<namespace>/formulas/**/*.json`, типизированную компиляцию и per-server revisioned snapshot. Проверки этой ветки ожидают завершения; статус подтверждённых результатов будет внесён после CI. Core пока не объявляет игровые input IDs и не поставляет игровые формулы.
+PR #71 слит в main (`396631354a55f1756de7f232450d085b17320a15`). CI прошёл: 15/15 required GameTests, clean test/build и singleplayer task dry-run. Реализованы загрузчик `data/<namespace>/formulas/**/*.json`, типизированная компиляция и per-server revisioned snapshot с candidate-build LKG. Core пока не объявляет игровые input IDs и не поставляет игровые формулы; ручной datapack reload smoke ещё не выполнен.
 
 ## Текущее состояние
 
