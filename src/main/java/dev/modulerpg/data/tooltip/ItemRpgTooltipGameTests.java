@@ -33,7 +33,7 @@ final class ItemRpgTooltipGameTests {
 
             ItemStack vanillaApple = new ItemStack(Items.APPLE);
             List<Component> vanillaLines = vanillaApple.getTooltipLines(
-                    Item.TooltipContext.of(level), null, TooltipFlag.NORMAL
+                    Item.TooltipContext.of(level.registryAccess()), null, TooltipFlag.NORMAL
             );
             helper.assertFalse(hasTranslation(vanillaLines, "tooltip.modulerpg.header"),
                     "An item without ModuleRPG data received a ModuleRPG tooltip section");
@@ -56,7 +56,7 @@ final class ItemRpgTooltipGameTests {
             );
 
             List<Component> rpgLines = ironSword.getTooltipLines(
-                    Item.TooltipContext.of(level), null, TooltipFlag.NORMAL
+                    Item.TooltipContext.of(level.registryAccess()), null, TooltipFlag.NORMAL
             );
             helper.assertTrue(hasTranslation(rpgLines, "tooltip.modulerpg.header"),
                     "A ModuleRPG-mapped item did not receive the ModuleRPG tooltip header");
@@ -98,7 +98,7 @@ final class ItemRpgTooltipGameTests {
             );
 
             List<Component> lines = stack.getTooltipLines(
-                    Item.TooltipContext.of(helper.getLevel()), null, TooltipFlag.NORMAL
+                    Item.TooltipContext.of(helper.getLevel().registryAccess()), null, TooltipFlag.NORMAL
             );
             helper.assertTrue(hasTranslation(lines, "tooltip.modulerpg.header"),
                     "A state-bearing item did not receive the ModuleRPG tooltip header");
