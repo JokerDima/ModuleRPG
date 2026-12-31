@@ -1,3 +1,13 @@
+## 2026-12-31 — Singleplayer test profile and build verification workflow
+
+- Added a dedicated ModDevGradle `runSingleplayer` run with its own `run/singleplayer` directory and opt-in M0 network-smoke diagnostics; the existing `client`, `client2`, `server` and `gameTestServer` profiles remain unchanged.
+- Added [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md) with PowerShell build/launch commands and a bounded manual smoke scenario for the persisted Item Instance State component, integrated-server mutation, container request validation and Item Profile reload logging.
+- Added a GitHub Actions workflow to run JVM tests, NeoForge GameTests and the distributable mod JAR build, then upload the JAR as a workflow artifact.
+- This is a developer test harness, not a new RPG gameplay feature. Item Profiles and Item Definitions are still data-loading prototypes and do not alter vanilla attributes or combat; combat, Formula Engine, loot and progression remain unimplemented.
+- Verification status is pending the workflow and local singleplayer run on this branch. No manual gameplay result is claimed.
+
+---
+
 ## 2026-12-29 — PR #52 merged: datapack Item Definition resource loading
 
 - PR #52 merged into `main` as `032041266e3262ab7ffeb60d939afa5e5c56cb47`.
