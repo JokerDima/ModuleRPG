@@ -5,7 +5,7 @@
 - Added a server-thread-checked preparation factory that isolates one item from a vanilla stack, enforces count one and max stack size one, and returns the untouched remainder.
 - Added an explicit intentional-clone path that assigns a new UUIDv7; ordinary ItemStack.copy() retains the same identity.
 - PR-head CI run 52956820136 passed on `c0a2479d72c175af87ef25b7aa2a77054e057ab2`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload and 21/21 required GameTests.
-- Post-merge CI on merge commit was queued at the time of this log update (run 52957092901); no post-merge result is asserted here.
+- Post-merge CI run 52957092901 also passed on exact main merge commit `617e0603358ecb7b0ac7cfcfce807a099bd785e7`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run` and JAR upload all succeeded.
 - This is a partial identity foundation only. It does not include the world-scoped ACTIVE/RETIRED registry, active claimant/duplicate detection, retirement, crash-consistent cross-owner persistence, automatic item generation, Stat Resolver or combat integration. See [ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md](ITEM_INSTANCE_IDENTITY_IMPLEMENTATION.md).
 
 ---

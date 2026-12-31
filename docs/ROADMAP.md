@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Runtime source baseline (2026-12-31):** current main after PR #77 is `617e0603358ecb7b0ac7cfcfce807a099bd785e7`. PR #76 adds the diagnostic hover tooltip; PR #77 adds the first UUIDv7 Item Instance identity/factory foundation. PR #77 head CI passed Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload and 21/21 required GameTests. Post-merge CI run 52957092901 was queued at the time of this roadmap update; no post-merge result is asserted. The developer's earlier Windows integrated singleplayer smoke verified the M0 Item Instance State test surface; it does not verify the new UUIDv7 components or full M1 identity lifecycle. Formula datapack manual reload smoke remains unverified.
+**Runtime source baseline (2026-12-31):** current main after PR #77 is `617e0603358ecb7b0ac7cfcfce807a099bd785e7`. PR #76 adds the diagnostic hover tooltip; PR #77 adds the first UUIDv7 Item Instance identity/factory foundation. PR #77 head CI passed Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload and 21/21 required GameTests. Post-merge CI run 52957092901 also passed on the exact merge commit. The developer's earlier Windows integrated singleplayer smoke verified the M0 Item Instance State test surface; it does not verify the new UUIDv7 components or full M1 identity lifecycle. Formula datapack manual reload smoke remains unverified.
 
 ## Принципы планирования
 
@@ -430,7 +430,7 @@ No runtime code, test hook or crash experiment has been implemented. No backend 
 - Current main: `617e0603358ecb7b0ac7cfcfce807a099bd785e7`.
 - PR #76 merged the additive item hover tooltip. It preserves vanilla lines and displays the diagnostic ModuleRPG section for mapped/state-bearing stacks.
 - PR #77 merged the first identity runtime slice: persistent/network-synchronized UUIDv7 and Definition ID components, server-thread-checked count-one factory, per-stack maximum of one, explicit new-ID clone semantics, and UUID/ItemStack serialization tests.
-- CI passed on the PR head `c0a2479d72c175af87ef25b7aa2a77054e057ab2`: 21/21 required GameTests, unit tests/build, `runSingleplayer --dry-run`, and JAR upload. Post-merge main CI was queued at the time of this checkpoint.
+- CI passed on the PR head `c0a2479d72c175af87ef25b7aa2a77054e057ab2`: 21/21 required GameTests, unit tests/build, `runSingleplayer --dry-run`, and JAR upload. Post-merge main CI run 52957092901 also passed on merge commit `617e0603358ecb7b0ac7cfcfce807a099bd785e7`.
 - **Identity is not complete.** The world-scoped ACTIVE/RETIRED registry, active claimant tracking, duplicate detection/conflict behavior, item retirement and full transfer/reconciliation hooks remain open. No crash-safe transaction across ItemStack owner stores and world-owned registry/journal has been demonstrated.
 - The factory requires a Definition from the active validated catalog but does not choose loot, generate variable stats, rarity or affixes, or publish the created item into player/container storage. No Stat Resolver or combat consumer exists; Q-021 (the meaning of profile base_damage/attack_speed relative to vanilla attributes and the combat pipeline) remains open.
 - **Next technical gate:** complete the target-version save-lifecycle/delayed-write experiment and close the registry/claim ownership contract. Do not treat the first identity slice as a finished item generation system.
