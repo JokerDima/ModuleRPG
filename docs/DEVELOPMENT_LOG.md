@@ -613,3 +613,85 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Confirmed EntityStorage.storeEntities() does not wait for its asynchronous write; EntityStorage.flush() joins SimpleRegionStorage.synchronize().
 - Recorded ServerLevel save order and LevelEvent.Save placement, without treating the event as a cross-owner commit.
 - Updated the save audit and experiment plan. Source review only: no runtime reproduction, Gradle build, tests or crash-injection test was run; ChunkMap completion/error semantics remain open; no backend selected.
+
+
+## 2026-12-31 — MinecraftServer save orchestration source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.MinecraftServer` source body as the first file in a sequential source handoff.
+- Confirmed the source-level order in `saveAllChunks`: dirty scoreboard → each `ServerLevel.save` → global `WorldData` tag → server SavedData `saveAndJoin` for flush or `scheduleSave` otherwise.
+- Confirmed autosave uses `saveEverything(true, false, false)`, so it follows the non-flushing path; its "finished" log does not establish completion of all asynchronous writes.
+- Confirmed the graceful stop order: player save/removal → wait while any `ChunkMap.hasWork()` → final `saveAllChunks(..., flush=true)` → level close/unload → server SavedData close → world storage close.
+- The `saveAllChunks` boolean indicates whether at least one level was iterated, not aggregate write success. `forceSynchronousWrites()` returns true, but its consumers still need review.
+- This identifies a high-priority test sequence: hold an autosave-scheduled SavedData write, then invoke a later flush/shutdown with no new dirty entries and observe whether the earlier future is joined. This is not yet a runtime reproduction.
+- Updated the save lifecycle audit and experiment plan. Source provenance is direct user-pasted body review; the source JAR was not attached or fingerprinted.
+- No runtime/test code or hooks added; no Gradle build, GameTest, delayed-write or abrupt-process termination test run; no persistence backend selected.
+
+
+## 2026-12-31 — ChunkMap chunk-write barrier source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.level.ChunkMap` class body as file 2 of the sequential source handoff.
+- Confirmed the difference between `saveAllChunks(false)` (schedules eligible asynchronous chunk writes and returns) and `saveAllChunks(true)` (waits for chunks to be ready, processes POI/unloads and calls inherited `synchronize(true).join()`).
+- Combined with the previously reviewed IOWorker implementation, the synchronization is a per-region-worker barrier for pending chunk writes, not a global barrier for player data, SavedData, POI and other independent persistence owners.
+- Confirmed `hasWork()` omits both `activeChunkWrites` and the inherited region worker's pending write futures; shutdown's outer loop is not itself the disk-write barrier. The final flush is a separate wait.
+- Identified retry risk: `tryMarkSaved()` precedes async serialization/write, and the asynchronous failure handler reports the error but does not re-mark the chunk dirty in this method.
+- Identified a conditional active-write counter leak: a synchronous exception after `activeChunkWrites.incrementAndGet()` reaches a catch path that does not decrement it.
+- Added deterministic test cases for held writes, exceptional completion, dirty retry, sync exception/counter behavior, POI independence and shutdown ordering.
+- Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; no source JAR archive/hash was attached.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+
+## 2026-12-31 — ServerLevel save ownership and ordering source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.level.ServerLevel` source body as file 3 of the sequential source handoff.
+- Confirmed each dimension constructs a separate `EntityStorage` / `PersistentEntitySectionManager` participant and a `ServerChunkCache` / chunk-POI storage stack; dimension SavedData is separate from server-scoped SavedData and player files.
+- Confirmed `ServerLevel.save` order: dimension SavedData → chunk source → entity manager → NeoForge `LevelEvent.Save`. The event is posted after calls return, but the non-flushing path may only have scheduled async work, and no global transaction is established.
+- `flush=true` invokes dimension SavedData `saveAndJoin()`, the ChunkMap region-worker `synchronize(true).join()` path and entity-manager `saveAll()`; the entity manager's actual completion/error contract still needs review from its source.
+- Confirmed `forceSynchronousWrites()` returns true and configures the entity/chunk/POI region storage constructors. This is not a global queue join or multi-owner durability guarantee; the previously identified external `.mcc` write path remains a separate risk.
+- Confirmed `ServerLevel.close()` calls base close before `entityManager.close()`; the latter's exact save/flush semantics remain open.
+- Added dimension-vs-server SavedData, event timing, entity write completion and POI independence test cases.
+- Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; the source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — PlayerList persistence and shutdown removal source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.players.PlayerList` source body as file 4 of the sequential source handoff.
+- Confirmed `saveAll()` iterates active players and fans each save out to player NBT, stats and advancements with no aggregate future or success acknowledgement; players with null connections are skipped.
+- Confirmed ordinary `remove(player)` fires the logout event and awards `LEAVE_GAME` before calling `save(player)`, then processes mount/ender-pearl/player removal afterward.
+- Confirmed `removeAllForShutdown()` calls `disconnectForShutdown()` rather than directly saving. Because `MinecraftServer.stopServer()` calls `saveAll()` first, a later disconnect callback may enter `remove()` and save again. This needs `ServerGamePacketListenerImpl` review; no second-save claim is made yet.
+- Updated the earlier shutdown source note to include the possible disconnect-triggered player save and added a follow-up source check.
+- Added separate player NBT/stats/advancements persistence and logout-ordering cases to the experiment plan.
+- Updated the save lifecycle audit, experiment plan and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — SavedDataStorage persistence scheduling source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.storage.SavedDataStorage` class body as file 5 of the sequential source handoff.
+- Confirmed `scheduleSave()` returns a fresh completed future when no dirty snapshots exist, bypassing the existing `pendingWriteFuture`; `saveAndJoin()` joins only the returned future, and `close()` can mark storage closed before prior queued work completes.
+- Confirmed the same `pendingWriteFuture` chains async SavedData writes and temporary-file cleanup appended in `readTagFromDisk()`'s `finally` block.
+- Confirmed `tryWrite()` catches/logs `IOException`; the async task can finish normally despite a failed file write. Dirty flags are cleared before async completion and are not restored on this path.
+- Recorded the partial-batch codec exception edge case: earlier dirty flags may be cleared before a later encode throws and aborts scheduling of the accumulated snapshot map.
+- Applied the findings to both server-scoped and per-dimension SavedData owners; NeoForge atomic per-file output does not create a future join or cross-owner transaction.
+- Updated the save lifecycle audit, experiment plan, development log and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — PlayerDataStorage player-file persistence source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.storage.PlayerDataStorage` class body as file 6 of the sequential source handoff.
+- Confirmed synchronous player NBT save order: build output; create UUID-named temp `.dat`; compressed NBT write; `Util.safeReplaceFile(real .dat, temp, .dat_old)`; then fire the NeoForge player-saving event.
+- Confirmed the entire sequence catches and swallows `Exception`, logging only a generic warning without the exception object. The method returns `void`, so PlayerList cannot observe player-file save failure and continues with stats/advancement saves.
+- Confirmed no explicit force/sync call or worker future in the supplied `save()` body. Durability internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile` remain unverified.
+- Recorded temp-file orphan risk (no `finally` cleanup in this method, subject to helper cleanup), and that a post-replacement event exception is caught and logged as a save failure after replacement may already have occurred.
+- Confirmed load fallback: if primary `.dat` cannot be read, copy it to a timestamped `_corrupted_` file, then try `.dat_old` and apply datafixing.
+- Reconciled earlier PlayerList/audit wording and updated the save lifecycle audit, experiment plan, development log and index. The generated source JAR itself was not attached or fingerprinted.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — EntityStorage entity-region persistence source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.chunk.storage.EntityStorage` class body as file 7 of the sequential source handoff.
+- Confirmed entity chunks are written asynchronously through `SimpleRegionStorage.write()`; `storeEntities()` returns no completion future, while `flush()` joins the entity region worker's `synchronize(flushStorage)` and drains the entity-deserializer queue.
+- Combined with the earlier `IOWorker` review, documented that this is a local entity-region storage barrier, not a cross-owner barrier for player data, stats, advancements, SavedData, POI or other dimensions.
+- Confirmed that exceptions during an individual entity's serialization are caught and logged; that entity is omitted while the rest of the entity chunk can still be written.
+- Identified a retry/stale-data hypothesis for empty chunks: `emptyChunks` is marked before asynchronous `STORE_EMPTY` completes, so a failed write may suppress a repeated empty write in the same process. A stale non-empty entity record could then be observed after restart. This is not a reproduced failure.
+- Confirmed write failures are reported through `reportChunkSaveFailure`; manager-level retry behavior, exception propagation through synchronization, and `SimpleRegionStorage.close()` semantics remain to verify.
+- Updated the save lifecycle audit, experiment plan, development log and index. All seven classes in the sequential handoff are now directly reviewed from pasted bodies; the generated source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, injected-I/O-failure, forced-termination or recovery test was run.

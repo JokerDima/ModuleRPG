@@ -57,7 +57,7 @@ This is enough to establish that the chunk path contains asynchronous stages. It
 
 The exact NeoForge patch `patches/net/minecraft/server/players/PlayerList.java.patch` shows the player-save call path remains based on `this.playerIo.save(player)`; NeoForge only adds a guard for an early-disconnected player in the shown save method. Player data is therefore another distinct persistence owner, not part of the server SavedData file.
 
-The exact ordering and completion contract of the vanilla player write implementation still needs inspection against the resolved Minecraft 26.4.1 runtime sources. This audit does not infer it from older Minecraft versions.
+The directly supplied `PlayerDataStorage.java` body is now reviewed in section 18. Its `save()` method performs synchronous temp-file serialization and replacement calls, but catches `Exception` and only logs a warning; it returns no result to `PlayerList`. The method has no explicit `FileChannel.force()` call, and the internals of `NbtIo.writeCompressed` / `Util.safeReplaceFile` have not been independently reviewed here. Therefore method return is not proof of durable player-file persistence.
 
 ### 2.5 Server-level SavedData scope
 
@@ -105,9 +105,11 @@ A GameTest can verify serialization and in-process state-machine behavior, but a
 
 ## 6. Limits and follow-up source work
 
-The audit is intentionally conservative. The exact vanilla implementation bodies for `MinecraftServer.saveEverything/saveAllChunks`, `PlayerDataStorage.save`, `EntityStorage` and the full `SavedDataStorage.scheduleSave/saveAndJoin` call graph still need to be inspected from the resolved Minecraft 26.4.1 sources/runtime artifact. Public Javadocs confirm member existence, not method-body ordering. The NeoForge source patch proves only NeoForge modifications and their placement.
+The direct source review now covers all seven classes in the current sequential handoff: `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage`, `PlayerDataStorage` and `EntityStorage`. The source bodies were pasted in chat; the generated source JAR archive has not been attached or independently fingerprinted.
 
-Until that remaining source inspection and the runtime experiment are complete, do not claim a durable cross-owner barrier and do not select A as production-safe.
+Source review establishes control flow and exception handling, not runtime timing, crash windows or filesystem durability. In particular, the internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile`, `PersistentEntitySectionManager` integration with `EntityStorage`, player stats/advancement writer contracts, and the shutdown disconnect callback still need verification. Exact-runtime delayed-write, injected-I/O-failure and abrupt-process-termination tests remain mandatory.
+
+Until those source checks and runtime experiments are complete, do not claim a durable cross-owner barrier and do not select Option A as production-safe.
 
 ## 7. Source references
 
@@ -126,22 +128,23 @@ The official NeoForm tag `v26.4.1-1` resolves to commit `fd68c702096a2a8bfc168a2
 
 ModuleRPG's ModDevGradle `2.0.151` exposes `createMinecraftArtifacts`, whose configured source output is under `build/moddev/artifacts`; the expected NeoForge source archive suffix is `-sources.jar`. The NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
 
-The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The generated local archive has not yet been received or inspected. Therefore no vanilla method-body conclusions are added at this stage.
+The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). All seven requested class bodies have now been pasted and directly reviewed in the current sequence. The generated local archive itself has not been received, attached or independently fingerprinted, so these are direct reviews of the pasted bodies rather than archive verification.
 
 
-## 9. Evidence provenance correction — 2026-12-30
+## 9. Evidence provenance correction — updated 2026-12-31
 
-The user pasted the complete NeoForge IOUtilities.java source; that implementation was directly reviewed. The user initially pasted console output confirming local extraction. Subsequently, the user pasted the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage, enabling direct review of those exact supplied methods. The files were pasted in chat rather than attached as archives; conclusions below are therefore directly reviewed from user-supplied source, but not independently re-extracted from the source JAR in this session.
+The user pasted the complete NeoForge `IOUtilities.java` body and the vanilla storage/orchestration class bodies in chat. Direct method-body review has now been completed for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile`, `RegionFileStorage`, `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage`, `PlayerDataStorage` and `EntityStorage`. All seven classes in the current sequential handoff have now been reviewed from user-pasted bodies.
 
-SavedDataStorage, MinecraftServer, ChunkMap, PlayerDataStorage and EntityStorage method bodies remain pending direct review. Do not promote claims about those methods to confirmed findings.
+The generated source archive was not attached and its hash was not independently checked. Findings are therefore direct review of user-pasted source bodies, not independent source-JAR verification.
 
-The supplied IOUtilities.atomicWrite implementation is directly confirmed to: create a temporary sibling file; write through a FileChannel-backed stream; call channel.force(true); close the channel; attempt ATOMIC_MOVE; fall back to REPLACE_EXISTING if atomic move is unsupported; and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
+The supplied `IOUtilities.atomicWrite` implementation is directly confirmed to create a temporary sibling file, write through a `FileChannel`-backed stream, call `channel.force(true)`, close the channel, attempt `ATOMIC_MOVE`, fall back to `REPLACE_EXISTING` if atomic move is unsupported, and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
 
-Evidence table:
-- IOUtilities.atomicWrite: directly reviewed from user-pasted source.
-- Vanilla SavedDataStorage/MC-314624 behavior: provisional; archive not attached.
-- Vanilla server save order and ChunkMap/IOWorker/RegionFile behavior: provisional; archive not attached.
-- PlayerDataStorage error propagation: provisional; archive not attached.
+Current source evidence status:
+- `IOUtilities.atomicWrite`: directly reviewed from user-pasted NeoForge source.
+- `SavedDataStorage`: directly reviewed; empty-dirty future bypass, swallowed write `IOException`, pre-write dirty clearing and close behavior established at source level.
+- `MinecraftServer`, `ChunkMap`, `ServerLevel`: directly reviewed in the current sequential handoff.
+- `PlayerList` and `PlayerDataStorage`: directly reviewed; player NBT, stats and advancements remain independent persistence participants; player-file exceptions are swallowed by `PlayerDataStorage.save()`.
+- `EntityStorage`: directly reviewed in the current handoff; async entity writes, local synchronization, per-entity serialization omission and empty-marker retry risk are documented in section 19.
 - Cross-owner durable barrier: not demonstrated.
 - Option A crash safety: not demonstrated; no backend selected.
 
@@ -221,56 +224,475 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-Before implementing hooks, inspect the remaining exact source bodies:
-1. `MinecraftServer.java`: `saveEverything`, `saveAllChunks`, shutdown path and relevant save futures.
-2. `ChunkMap.java`: `saveAllChunks`, chunk save scheduling, wait/join and error propagation.
-3. `SavedDataStorage.java`: `scheduleSave`, `saveAndJoin`, pending future management and close behavior.
-4. `PlayerDataStorage.java`: write implementation and error propagation.
-5. `EntityStorage.java`: entity save queue, flush/close behavior and interaction with chunk saves.
+The complete seven-class sequential handoff is now directly reviewed: `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16), `SavedDataStorage.java` (section 17), `PlayerDataStorage.java` (section 18) and `EntityStorage.java` (section 19).
 
-Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path should be added to the test matrix as a distinct crash case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
+The next source-review tasks are ancillary integration, not missing files from this seven-class batch: inspect `PersistentEntitySectionManager.saveAll()` / `autoSave()` / `close()` and `SimpleRegionStorage.close()`; inspect `ServerGamePacketListenerImpl.disconnectForShutdown()` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger ordinary player removal/save; verify `Util.safeReplaceFile` and the exact `NbtIo.writeCompressed` implementation; and trace POI internals/call sites for `RecreatingSimpleRegionStorage` as needed. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
 
-## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
+Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted. Exact runtime timing, injected failure and crash-recovery behavior remain untested.
 
-The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. The findings below are direct review of those supplied bodies. They have not yet been independently re-extracted from the generated source JAR, and no runtime crash experiment has been run.
+## 13. Direct review of `MinecraftServer.java` supplied by the user — 2026-12-31
 
-### 10.1 ServerLevel save ordering and close
+The user supplied the complete `net.minecraft.server.MinecraftServer` class body in chat as the first file of a sequential source handoff. The body includes the NeoForge integration imports and methods for the target project runtime. The method bodies below were directly reviewed. The individual source JAR filename/hash and archive were not included with this paste, so this is direct source-body review, not independent artifact fingerprint verification.
 
-When noSave is false, the supplied ServerLevel.save body performs: (1) saveLevelData(flush); (2) chunkSource.save(flush); (3) entityManager.saveAll() if flush is true, otherwise entityManager.autoSave(); (4) posts NeoForge LevelEvent.Save. The event follows those calls but is not a transaction across their independent owners. A method returning is not by itself proof that every write succeeded durably.
+### 13.1 Separate server and player persistence owners
 
-The supplied ServerLevel.close() calls super.close() and then entityManager.close(). This is a separate close path, not a cross-owner commit. The constructor passes server.forceSynchronousWrites() into entity and chunk storage; its meaning must be established from downstream implementation, not inferred from its name.
+The constructor creates:
+- server-scoped `SavedDataStorage` rooted at `LevelResource.DATA`;
+- `PlayerDataStorage` from `storageSource.createPlayerStorage()`.
 
-### 10.2 PlayerList and PlayerDataStorage
+The server `SavedDataStorage` holds server-level state such as world-generation settings, random sequences, game rules, boss events and scheduled events. `getDataStorage()` returns this server-scoped storage. Player files are a separate persistence owner; dimension-level `SavedDataStorage` is also separate from the server-scoped instance.
 
-PlayerList.saveAll() loops over online players and calls save(player). That method calls playerIo.save(player), then stats.save() if loaded, then advancements.save() if loaded. These are separate persistence operations; the loop has no aggregate future or cross-file transaction.
+This confirms separate ownership domains, not a transaction among them.
 
-PlayerDataStorage.save() serializes player NBT, writes a compressed temporary file in the player-data directory, then calls Util.safeReplaceFile(realFile, tmpFile, oldFile). The previous file is retained as .dat_old. Exceptions are caught and logged rather than reported to PlayerList.saveAll(). No explicit file-channel force/fsync appears in this supplied method body. This is a replacement/backup strategy, not a demonstrated durable acknowledgement protocol. Stats and advancements remain separate owners whose implementations were not included.
+### 13.2 `saveAllChunks(silent, flush, force)`
 
-### 10.3 EntityStorage
+The supplied method has this explicit order:
 
-EntityStorage.storeEntities() calls simpleRegionStorage.write(...) and attaches asynchronous failure reporting; it does not join the write in that method. EntityStorage.flush(flushStorage) calls simpleRegionStorage.synchronize(flushStorage).join(), then drains the entity-deserializer queue. The guarantee is bounded by the reviewed SimpleRegionStorage/IOWorker implementation and the way failures propagate through the complete chain. Entity data is stored separately from chunk NBT and player files.
+1. Store dirty scoreboard state into server `SavedDataStorage`.
+2. Iterate every `ServerLevel` and call `level.save(null, flush, DEBUG_DONT_SAVE_WORLD || level.noSave && !force)`.
+3. Save the global `WorldData` tag through `storageSource.saveDataTag(...)`.
+4. If `flush` is true, call server `savedDataStorage.saveAndJoin()`; otherwise call `savedDataStorage.scheduleSave()`.
+5. Return a boolean set to true when at least one level was iterated.
 
-### 10.4 SavedDataStorage: pending-future bypass and swallowed write errors
+Important boundaries:
+- The return value reports whether a level was iterated; it is not a per-file or aggregate I/O-success result.
+- The method does not itself collect a completion future for every persistence owner. The wait/error semantics of `level.save` still depend on `ServerLevel`, `ChunkMap`, chunk/entity workers and their storage implementations.
+- `WorldData` is written through `storageSource.saveDataTag`, separately from the server SavedData call.
+- `flush=true` does call `saveAndJoin()`, but the actual guarantee is limited by the supplied `SavedDataStorage` implementation. The previously reviewed empty-dirty/pending-future path and swallowed `IOException` behavior remain material risks and must be checked against this same source set and reproduced at runtime.
 
-The supplied scheduleSave() first collects dirty tags. If the collection is empty, it immediately returns CompletableFuture.completedFuture(null); it does not return or join pendingWriteFuture. When dirty tags exist, it chains the new write batch after pendingWriteFuture and returns the updated chain. saveAndJoin() is only scheduleSave().join().
+### 13.3 Autosave and explicit `saveEverything`
 
-Therefore, if an earlier write batch is still pending and a later saveAndJoin() finds no newly dirty SavedData, that call can return immediately without waiting for the earlier pendingWriteFuture. This confirms the MC-314624 mechanism at source level for the supplied implementation. It does not establish runtime timing or prove every /save-all flush invocation encounters it; exact-runtime reproduction remains required.
+`saveEverything` sets `isSaving`, calls `PlayerList.saveAll()`, then `saveAllChunks(...)`, checks low disk space and clears `isSaving` in `finally`.
 
-A second weakness is visible in tryWrite(): it catches IOException and only logs it. The asynchronous task can therefore complete normally from the future's perspective even though the file write failed. A successful saveAndJoin() is not a reliable per-file success acknowledgement. collectDirtyTagsToSave() also clears each object's dirty flag immediately after encoding and before the asynchronous write succeeds. Since write errors are swallowed, failed data may not be retried unless another mutation marks it dirty again.
+The autosave path calls `saveEverything(true, false, false)`. Therefore it requests the non-flushing path: level saves receive `flush=false`, and server SavedData uses `scheduleSave()`. The `"Autosave finished"` log is emitted after this call returns; it must not be interpreted as proof that all asynchronously scheduled file writes have finished.
 
-### 10.5 Updated owner/barrier matrix
+The player save call precedes level/world save orchestration. The method exposes no transaction or shared commit record spanning player data, world metadata, chunks/entities and server SavedData.
 
-| Owner | Write behavior | Wait/acknowledgement | Error visibility |
-|---|---|---|---|
-| Player NBT | Synchronous temp-file write and safe replacement | Returns after replacement call | Exceptions caught and logged |
-| Player stats / advancements | Separate save calls | Not established by supplied methods | Implementations still need review |
-| Entity region data | Asynchronous region write | EntityStorage.flush joins storage synchronization | Failure reported/logged; full propagation needs test |
-| Chunk region data | Async serialization/write stages in reviewed ChunkMap patch | Full ChunkMap/IOWorker barrier still needs review | Full path needs review |
-| SavedData | Async tasks chained in pendingWriteFuture | Empty-dirty scheduleSave returns completed future rather than joining prior chain | tryWrite swallows IOException; dirty flag cleared before write |
-| Level metadata | saveLevelData uses join or scheduling path | Depends on SavedDataStorage behavior | Same SavedData limitations |
+### 13.4 Graceful shutdown order
 
-### 10.6 Revised conclusion
+The supplied `stopServer()` body performs the following sequence:
 
-The source audit now establishes a concrete empty-dirty path that can bypass an outstanding SavedData write future, and a write task that suppresses IOExceptions. PlayerData has an independent replacement/error-handling path. Entity storage has a separate synchronize-and-join path, but that does not synchronize player data or SavedData. No common cross-owner durable transaction or success acknowledgement has been identified.
+1. Close packet processing and stop the network connection.
+2. Set `isSaving=true`; call `playerList.saveAll()`, then `playerList.removeAllForShutdown()`.
+3. Set `noSave=false` for all levels.
+4. While any `ChunkMap.hasWork()` returns true, deactivate closing tickets, tick each level's chunk source and wait for the next server tick.
+5. Call `saveAllChunks(false, true, false)`.
+6. Close every level and post `LevelEvent.Unload`.
+7. Clear `isSaving`, close server-scoped `SavedDataStorage`, close resources and finally close the world storage access.
 
-Option A remains unproven and must not be accepted as crash-safe. This strengthens the need for deterministic tests and failure-aware storage; it does not by itself select SQLite or another backend.
+The source makes the initial player-save-before-chunk-drain ordering explicit; there is no second `playerList.saveAll()` loop after the drain/final world save. However, the supplied `PlayerList.removeAllForShutdown()` initiates `disconnectForShutdown()` for each player, and `PlayerList.remove()` itself saves the player again after the logout event and `LEAVE_GAME` award. Whether the shutdown disconnect callback actually enters that removal path, and exactly when it runs, depends on `ServerGamePacketListenerImpl`, which is outside the seven requested classes. Therefore do not state that shutdown performs only one player save; verify the disconnect callback chain.
+
+The loop's guarantee depends on the exact meaning of `ChunkMap.hasWork()` and the subsequent save/flush implementation; those bodies are still pending in the current sequential handoff. Level close occurs after the server-level `saveAllChunks` call and may invoke additional owner-specific close/flush work. Do not treat the ordering alone as a cross-owner atomic commit.
+
+### 13.5 Shutdown is not crash injection
+
+`runServer()` invokes `stopServer()` from its `finally` block after the main loop exits or after the exception handler runs. A normal stop and a caught server exception therefore enter cleanup. A forced process termination that prevents Java finalizers/finally execution bypasses this shutdown sequence and is required to test the abrupt-crash windows.
+
+### 13.6 Additional source lead: synchronous-write flag
+
+The supplied class implements `forceSynchronousWrites()` as `return true`. The flag is passed into level/storage construction elsewhere, but the flag's concrete effect must be traced at its consumers. The method name alone is not evidence that every owner is synchronously persisted or that writes are power-loss durable.
+
+### 13.7 Updated evidence table
+
+| Claim | Status |
+|---|---|
+| Server-scoped SavedData and player data are separate persistence owners | Directly reviewed in supplied `MinecraftServer.java` |
+| `saveAllChunks` orders scoreboard, per-level save, world-data tag, then server SavedData | Directly reviewed |
+| `saveAllChunks` boolean means all writes succeeded | False; it reflects whether a level was iterated |
+| Autosave uses non-flushing level save and `scheduleSave()` | Directly reviewed |
+| Graceful stop saves players, drains `ChunkMap.hasWork()`, then invokes `saveAllChunks(..., flush=true)` | Directly reviewed |
+| Graceful shutdown is equivalent to abrupt-process crash injection | False |
+| `forceSynchronousWrites()` makes every persistence owner durable | Not established; consumers must be traced |
+| A cross-owner atomic commit or acknowledged durable barrier exists | Not established |
+| Option A is crash-safe | Not established; no runtime experiment has been run |
+
+### 13.8 Immediate implications for the experiment
+
+- Exercise the actual autosave-to-shutdown sequence: an autosave can schedule a SavedData write with `flush=false`; a later shutdown calls `saveAndJoin()`. Under the already reviewed empty-dirty `scheduleSave()` implementation, the later call may not join an earlier pending future if there are no newly dirty tags. Confirm this against the exact `SavedDataStorage.java` in the current sequential handoff and reproduce with a held writer.
+- Do not use the boolean returned by `saveAllChunks` as a success signal in the harness.
+- Treat the player save, server SavedData, world-data tag, each dimension's SavedData, chunk writes and entity writes as separate participants until their completion/error contracts are established.
+- Instrument/observe `ChunkMap.hasWork()`, the chunk flush chain and the consumer of `forceSynchronousWrites()` before selecting a deterministic test seam.
+- Preserve both a clean-stop control and a child-process forced-termination test; the latter must stop the child before `stopServer()` can run.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, abrupt termination test or runtime recovery test was run as part of this source review. No persistence backend has been selected.
+
+
+## 14. Direct review of `ChunkMap.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ChunkMap` class body in chat as file 2 of the sequential source handoff. The class extends `SimpleRegionStorage`; its constructor passes the `syncWrites` argument into the base region storage and separately into `PoiManager`. The findings below are direct review of the pasted method bodies. The source JAR was not attached or fingerprinted.
+
+### 14.1 Non-flushing save path
+
+For `saveAllChunks(false)`, the method:
+- clears `nextChunkSaveTime`;
+- iterates the current `visibleChunkMap`;
+- calls `saveChunkIfNeeded` for each holder;
+- returns without an explicit `synchronize(...).join()`.
+
+A chunk is eligible only when it was accessible since the previous save, is ready for saving, is an `ImposterProtoChunk` or `LevelChunk`, remains dirty, and has passed its next-save-time check. `saveChunkIfNeeded` then invokes `save`; the normal serialization and region write are asynchronous. This is consistent with the server autosave path (`flush=false`) being a scheduling operation rather than a completion barrier.
+
+### 14.2 Flushing save path
+
+For `saveAllChunks(true)`, the method:
+1. snapshots visible holders whose `wasAccessibleSinceLastSave()` is true, and refreshes the accessibility marker;
+2. repeatedly waits for each holder's `isReadyForSaving()` through `mainThreadExecutor.managedBlock`, obtains the latest chunk, and calls `save` for eligible full/imposter chunks until an iteration schedules no additional saves;
+3. calls `poiManager.flushAll()`;
+4. calls `processUnloads(() -> true)`;
+5. calls the inherited `synchronize(true).join()`.
+
+Thus the target chunk-region storage has a concrete wait point in the flush path. From the previously reviewed `IOWorker.synchronize(true)` implementation, the per-worker synchronization snapshots pending write futures on its serial executor, awaits them with `CompletableFuture.allOf`, and flushes the associated region storage. The barrier is limited to this `ChunkMap`/region-storage worker; it is not a global barrier for player data, server/dimension SavedData, entity storage or other independent owners. The `PoiManager` is separately constructed with the same `syncWrites` flag and receives `flushAll()`; its internal wait/error contract is not established by this class body alone.
+
+The method itself does not loop on `hasWork()` until the entire chunk scheduler is quiescent. In graceful shutdown, `MinecraftServer.stopServer()` performs an outer `hasWork()` loop before invoking its final `saveAllChunks(..., flush=true)`. Do not generalize that shutdown pre-drain to every standalone invocation of a flush save.
+
+### 14.3 Async write path and error reporting
+
+`save(ChunkAccess)` calls `poiManager.flush(chunkPos)`, then `chunk.tryMarkSaved()`, snapshots with `SerializableChunkData.copyOf`, posts `ChunkDataEvent.Save`, and starts serialization using `CompletableFuture.supplyAsync(data::write, Util.backgroundExecutor())`. It submits `encodedData::join` to the inherited region write path.
+
+A `.handle(...)` dependent stage reports asynchronous failures through `reportChunkSaveFailure` and decrements `activeChunkWrites`, but the returned dependent future is discarded. This handler does not itself transform the original write future. Combined with the previously reviewed `IOWorker` behavior, pending write failures remain visible to the per-worker synchronization future; `synchronize(true).join()` should therefore fail when a captured pending chunk write fails, rather than silently treating that original write future as successful. Verify this against the exact runtime and the full `SimpleRegionStorage` delegation path.
+
+The asynchronous failure handler records/logs the error; this `ChunkMap.save` method does not restore the chunk's dirty marker after the earlier `tryMarkSaved()`. Therefore a failed write may leave the chunk considered clean until another mutation marks it dirty. This is a source-level retry/lost-update risk to test, not yet a reproduced failure.
+
+### 14.4 Active-write counter and shutdown quiescence
+
+`activeChunkWrites` is incremented before the snapshot/event/write setup and decremented in the asynchronous `handle` callback. The `catch` for a synchronous exception after the increment reports the failure and returns false, but does not decrement the counter. If `copyOf`, event dispatch or write submission throws synchronously after increment, this counter can leak. The eager-save loop uses the counter as a 128-write throttle, so a leaked count can suppress later eager saves. This is a conditional source-level defect hypothesis; an injected synchronous failure is needed to exercise it.
+
+`hasWork()` checks light work, pending unloads, the updating chunk map, POI work, drops, unload queue, worldgen/light dispatchers and distance-manager tickets. It does **not** check `activeChunkWrites` and does not explicitly inspect the inherited region I/O worker's pending futures. Therefore `MinecraftServer.stopServer()`'s outer `hasWork()` loop is not itself a chunk-disk-write barrier. The following `saveAllChunks(..., flush=true)` and `synchronize(true).join()` are the separate write wait.
+
+### 14.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| `saveAllChunks(false)` schedules eligible dirty visible chunks and returns without an explicit join | Directly reviewed |
+| `saveAllChunks(true)` waits for eligible chunks to become ready and calls `synchronize(true).join()` | Directly reviewed |
+| Previously reviewed IOWorker synchronization waits its pending writes and then flushes the region storage | Directly reviewed in the earlier IOWorker source handoff |
+| The ChunkMap flush synchronizes every owner in the world | False; it covers this region-storage worker, while POI and other owners are separate |
+| `hasWork()` proves that region-file writes have completed | False; active writes and I/O futures are not part of this predicate |
+| Async write failure restores the chunk dirty flag | Not present in this method |
+| A synchronous failure after `activeChunkWrites.incrementAndGet()` decrements the counter | Not present in the catch path |
+| Option A has a cross-owner durable acknowledgement barrier | Not established |
+
+### 14.6 Experiment implications
+
+1. Hold a chunk region write after it is registered with the IOWorker; invoke `ChunkMap.saveAllChunks(true)`; assert that it blocks/awaits until the held write resolves.
+2. Fail the write with IOException; verify that the per-worker synchronize future is exceptional and that the server records the failure.
+3. After the failure, inspect `chunk.isUnsaved()` and whether the next autosave/flush reschedules the chunk without a new mutation.
+4. Inject a synchronous failure after `activeChunkWrites` is incremented; assert the counter returns to baseline and eager saving does not become stuck. If no non-invasive seam exists, do not add a production hook merely to force this case.
+5. Independently hold/fail POI writes; inspect `PoiManager.flushAll()` rather than assuming it shares the chunk region worker.
+6. In the actual shutdown test, distinguish the outer `hasWork()` drain from the final region `synchronize(true)` barrier.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+
+## 15. Direct review of `ServerLevel.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ServerLevel` class body in chat as file 3 of the seven-file sequential source handoff. The findings below are direct review of the pasted class body, reconciled with the already reviewed `MinecraftServer`, `ChunkMap`, `ServerChunkCache` and `IOWorker` bodies. The source JAR was not attached or fingerprinted.
+
+### 15.1 Persistence participants constructed by each dimension
+
+The `ServerLevel` constructor reads `syncWrites = server.forceSynchronousWrites()` (the supplied `MinecraftServer` body returns `true`) and passes it into:
+- a separate entity-region `SimpleRegionStorage`, wrapped by `EntityStorage` and owned by `PersistentEntitySectionManager`;
+- `ServerChunkCache`, which constructs the dimension's chunk/POI storage stack.
+
+The dimension's `SavedDataStorage` is exposed through `getDataStorage()`, which delegates to `ServerChunkCache.getDataStorage()`. For example, dimension-scoped `Raids`, `EnderDragonFight` data and the world border are loaded from this storage. This is distinct from the server-scoped `MinecraftServer.getDataStorage()`. Some data, such as map data and map ID allocation in the supplied methods, instead uses server-scoped SavedData.
+
+A single world therefore has separate server-scoped and per-dimension SavedData participants, as well as chunk/POI and entity region-storage participants. Player data remains separate again.
+
+### 15.2 Exact `ServerLevel.save(progress, flush, noSave)` order
+
+When `noSave` is false, the method executes:
+
+1. `saveLevelData(flush)` — save the dimension's `SavedDataStorage`;
+2. `chunkSource.save(flush)` — from the previously reviewed `ServerChunkCache` source, this delegates into the dimension's `ChunkMap.saveAllChunks(flush)` path;
+3. when `flush=true`, call `entityManager.saveAll()`; otherwise call `entityManager.autoSave()`;
+4. post NeoForge `LevelEvent.Save`.
+
+When `flush=false`, dimension SavedData is scheduled with `scheduleSave()`, chunk writes are scheduled through the non-flushing chunk path, and entity writes are initiated through `autoSave()`. This path is not a completion barrier.
+
+When `flush=true`, the dimension SavedData path calls `saveAndJoin()`, the chunk path reaches the previously reviewed region I/O `synchronize(true).join()`, and the entity manager is asked to `saveAll()`. `EntityStorage.flush()` is now confirmed to join its own `SimpleRegionStorage` worker synchronization. The remaining uncertainty is whether and when `PersistentEntitySectionManager.saveAll()` invokes that flush, whether its auto-save path waits, and how failures reach the level-save caller; the method name alone is not evidence of this integration.
+
+### 15.3 `LevelEvent.Save` is not a global checkpoint
+
+The event is posted after the three calls above return. It is not emitted by an independent transaction coordinator and does not couple player files, server-scoped SavedData, per-dimension SavedData, chunk files, POI files and entity files into a single atomic operation.
+
+For the non-flushing path, the calls may only have scheduled asynchronous writes when the event is posted. Even for `flush=true`, any guarantees remain participant-specific and depend on each storage implementation's actual wait and error propagation.
+
+### 15.4 Meaning and limits of `forceSynchronousWrites()`
+
+The supplied server implementation returns `true`, and `ServerLevel` passes that flag to the entity `SimpleRegionStorage` and `ServerChunkCache`. The latter passes the flag into the chunk/POI storage constructors (directly visible in the reviewed `ChunkMap` constructor for the chunk and POI region paths).
+
+The previously reviewed `RegionFile` code uses its `syncWrites` option for the region-file channel open mode (including `DSYNC`) on the ordinary region-file path. This is a per-file channel write mode; it is not the same as awaiting worker queues, joining all participant futures, or committing separate owner files atomically. The previously identified oversized external `.mcc` file path uses a separately opened temporary-file channel and does not inherit proof of the region channel's `DSYNC` behavior.
+
+Therefore the name `forceSynchronousWrites` must not be interpreted as all world data being synchronously and atomically durable. Its actual effect is narrower and tied to the consumers.
+
+### 15.5 Close ordering
+
+The supplied `ServerLevel.close()` calls `super.close()` first and then `entityManager.close()`. This establishes the call order but not the internal completion semantics of either close. The exact base `Level.close()` implementation is outside the seven requested classes; the already reviewed `ServerChunkCache.close()` path and the still-unreviewed entity manager plus `SimpleRegionStorage.close()` path must be kept distinct. Do not assume closing the base level also flushes entity writes.
+
+### 15.6 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Entity storage is a separate region-storage participant constructed by each ServerLevel | Directly reviewed |
+| Per-dimension SavedData and server-scoped SavedData are separate | Directly reviewed with MinecraftServer and ServerLevel |
+| `ServerLevel.save` order is dimension SavedData → chunk/POI path → entity manager → LevelEvent.Save | Directly reviewed |
+| Non-flushing level save is a full completion barrier | False; it schedules asynchronous saves |
+| `flush=true` reaches dimension SavedData join and ChunkMap region-worker synchronization | Directly reviewed across the supplied source bodies |
+| `PersistentEntitySectionManager.saveAll()` invokes the entity-local flush and propagates completion/errors | Still requires manager integration source review |
+| `LevelEvent.Save` is a cross-owner atomic checkpoint | False |
+| `forceSynchronousWrites() == true` establishes global synchronous durability | False; it configures per-storage write behavior and does not join every owner |
+| `ServerLevel.close()` by itself proves entity writes are flushed | Not established; exact close implementation remains to be reviewed |
+| A cross-owner transaction or acknowledged durable barrier exists | Not established |
+
+### 15.7 Experiment implications
+
+1. Hold dimension SavedData, chunk region, POI and entity storage writes independently; establish which call/returned future waits for each.
+2. Test `LevelEvent.Save` callback timing under both `flush=false` and `flush=true`; do not use the event as an acknowledgement until the owner futures are explicitly observed.
+3. Reproduce the empty-dirty SavedData future bypass for both server-scoped and dimension-scoped `SavedDataStorage` instances.
+4. Verify entity manager `saveAll/autoSave/close` against `EntityStorage` and its region worker, including whether failures reach the caller.
+5. On region storage, compare ordinary in-region writes with oversized `.mcc` external writes; `syncWrites=true` on the region channel does not settle the external-file crash window.
+6. Treat each dimension independently: a multi-dimension flush runs one `ServerLevel.save` at a time and does not provide a world-wide multi-file transaction.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 16. Direct review of `PlayerList.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.players.PlayerList` class body in chat as file 4 of the seven-file sequential source handoff. The findings below are direct review of the pasted class body. The source JAR itself was not attached or fingerprinted.
+
+### 16.1 Player save fan-out
+
+`PlayerList.saveAll()` iterates the current online `players` list and invokes `save(player)` for each entry. `save(player)` returns immediately when `player.connection == null`; otherwise it invokes three independent persistence calls in order:
+
+1. `playerIo.save(player)` — player NBT through `PlayerDataStorage`;
+2. `stats.save()` if a stats counter is loaded for that UUID;
+3. `advancements.save()` if a PlayerAdvancements object is loaded for that UUID.
+
+The method returns `void`, creates no aggregate future and has no shared commit or result object for those three owners. The underlying player NBT call is a synchronous method invocation, but `PlayerDataStorage.save()` catches and logs `Exception` rather than returning a success result (see section 18). The stats and advancement implementations are separate writers whose error/flush contracts are not established by this class.
+
+### 16.2 Ordinary player removal and save order
+
+`PlayerList.remove(player)` performs the following relevant sequence:
+
+1. fires `EventHooks.firePlayerLoggedOut(player)`;
+2. resolves the level and awards `Stats.LEAVE_GAME`;
+3. calls `save(player)`;
+4. then processes mount/passenger cleanup, removes the player's ender pearls, removes the player entity from the level, clears advancement triggers and removes the player from active maps/lists (when this instance is the current map entry).
+
+This means logout event handlers and the leave-game stat award occur before the player save. Mount and ender-pearl cleanup occur after the player save and are separate entity/world operations. This class does not provide a transaction joining those operations with the player's NBT, stats, advancements and entity storage.
+
+### 16.3 Shutdown disconnect path — unresolved callback
+
+`PlayerList.removeAllForShutdown()` copies the current player list and calls `player.connection.disconnectForShutdown()` on each player. It does not directly invoke `saveAll()` or `save(player)` in this method.
+
+However, ordinary `PlayerList.remove()` does save the player after the logout hook and leave-game stat award. `MinecraftServer.stopServer()` first calls `playerList.saveAll()` and then `removeAllForShutdown()`. It is therefore not safe to conclude from these two classes alone that each player is saved only once during shutdown: the disconnect callback may enter `PlayerList.remove()` and cause another, later save. The exact call chain, callback timing and whether it is synchronous must be traced in `ServerGamePacketListenerImpl.disconnectForShutdown()` and its disconnect handler (not among the seven requested source files).
+
+### 16.4 Additional player persistence details
+
+- `loadPlayerData()` normally loads by the requested `NameAndId`, but for the singleplayer owner it can load the UUID recorded in the world's `WorldData` single-player UUID field. This is a load-time identity mapping; it does not change the save fan-out described above.
+- `respawn()` creates a replacement `ServerPlayer`, carries the connection over and calls `restoreFrom` on the new instance. This class does not call `PlayerList.save()` as part of the respawn method; its state-copy and later persistence behavior belongs to the player implementation and normal save path.
+- A player with a null connection is skipped by `save(player)` even if present in the list. This is an explicit guard against saving during an early, incomplete join.
+
+### 16.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| `saveAll()` iterates active online players and fans out to player NBT, stats and advancements | Directly reviewed |
+| `save(player)` skips when connection is null | Directly reviewed |
+| Player save fan-out is an aggregate transaction with one acknowledgement | False; three separate calls, no result object |
+| Logout hook and `LEAVE_GAME` stat occur before `save(player)` in `remove()` | Directly reviewed |
+| Mount/ender-pearl cleanup and player removal happen after the save call in `remove()` | Directly reviewed |
+| `removeAllForShutdown()` directly performs a player save | False; it calls `disconnectForShutdown()` |
+| Shutdown may cause a second save through the normal disconnect/removal callback | Plausible from the two reviewed classes; not confirmed without `ServerGamePacketListenerImpl` |
+| Stats/advancement writes have the same durability/error contract as PlayerDataStorage | Not established |
+
+### 16.6 Experiment implications
+
+1. Trace `disconnectForShutdown()` through the disconnect handler; record whether `PlayerList.remove()` runs, whether it runs on the server thread and whether this produces a second player/stats/advancements save after shutdown's initial `saveAll()`.
+2. Observe each of the three player persistence participants independently; inject/hold failures and check whether any failure reaches the server's save acknowledgement or only logs.
+3. Verify that logout event mutations and the `LEAVE_GAME` stat are reflected in the final player/stats/advancement snapshots.
+4. Test the null-connection guard explicitly for incomplete login and ensure it cannot silently exclude a player once an operation has been acknowledged.
+5. Treat player NBT, stats and advancements as independent owners in the two-owner ItemStack receipt/journal experiment; no cross-file atomicity is established by `PlayerList.saveAll()`.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 17. Direct review of `SavedDataStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.SavedDataStorage` class body in chat as file 5 of the seven-file sequential source handoff. This is a direct review of that pasted class body; the generated source JAR itself was not attached or fingerprinted.
+
+### 17.1 `pendingWriteFuture` serializes writes and cleanup tasks
+
+`pendingWriteFuture` starts as a completed future. Non-empty write batches are chained after it. In addition, `readTagFromDisk()` always appends `IOUtilities.tryCleanupTempFiles(dataFolder, dataFile.getFileName().toString())` to the same future in a `finally` block, using `thenRunAsync(..., Util.ioPool())`. The cleanup is therefore ordered after whatever was already in the chain, and future writes are ordered after cleanup if they are scheduled with dirty tags.
+
+This shared chain is not a barrier unless the caller actually returns/joins it. A cleanup task appended with `thenRunAsync` will not execute if the previous future completed exceptionally; subsequent save batches appended with `thenCompose` will likewise not start after an exceptional predecessor because this class does not recover the chain.
+
+### 17.2 Empty-dirty path bypasses both pending writes and cleanup
+
+`scheduleSave()` calls `collectDirtyTagsToSave()` before checking whether the returned map is empty. If it is empty, it returns a new `CompletableFuture.completedFuture(null)` without reading or returning `pendingWriteFuture`. It does not update the field either.
+
+`saveAndJoin()` is `scheduleSave().join()`. `close()` calls `saveAndJoin()` and sets `closed = true` only after that call returns. Therefore, when there are no newly dirty entries, both `saveAndJoin()` and `close()` may return without waiting for a previously queued write or cleanup task. In that case `close()` marks the storage closed even though the existing chain may still be running. If the pending chain is exceptional, this empty-dirty path may hide that failure as well. If there are dirty tags, the new batch is appended to the prior chain and `join()` waits for the accumulated chain (or propagates its exceptional completion).
+
+This confirms the empty-dirty/pending-future mechanism directly in the exact class body supplied in the current handoff. It remains a source-level control-flow finding; actual timing, disk behavior and crash consequences have not been reproduced.
+
+### 17.3 `IOException` is swallowed; dirty state is cleared before completion
+
+`tryWrite()` resolves the target path, then performs safe directory creation and `IOUtilities.writeNbtCompressed(tag, path)` inside a `try` that catches `IOException` and only logs it. The asynchronous `runAsync` task can consequently complete normally even though the file write failed with an `IOException`. This means a normally completed `pendingWriteFuture` / `saveAndJoin()` is not a reliable success acknowledgement for every SavedData file.
+
+`collectDirtyTagsToSave()` encodes each dirty value into a `CompoundTag` and immediately calls `data.setDirty(false)` before any asynchronous file write starts. If the later write fails with a caught `IOException`, this implementation does not restore the dirty flag; absent a new mutation, a later save may not retry that snapshot.
+
+### 17.4 Synchronous serialization exception edge case
+
+`collectDirtyTagsToSave()` performs encoding and dirty-flag clearing within one cache iteration, before the returned map is submitted. If encoding a later dirty SavedData throws, earlier entries may already have had their dirty flags cleared, while the method exits before `scheduleSave()` receives the partially accumulated map or schedules its writes. This is a source-visible edge case; include it in a focused test only if a controlled failing codec can be supplied safely.
+
+### 17.5 Consequences for server and dimension save paths
+
+Previously reviewed `MinecraftServer.saveAllChunks(..., flush=true)` and `ServerLevel.saveLevelData(true)` both call `SavedDataStorage.saveAndJoin()`. Thus the empty-dirty bypass and swallowed-`IOException` semantics apply to the server-scoped and per-dimension SavedDataStorage instances using this implementation. The `close()` method has the same empty-dirty weakness because it delegates to `saveAndJoin()`.
+
+NeoForge's `IOUtilities.writeNbtCompressed` still provides an individual-file temporary-write / force / replacement procedure from its separately reviewed source. That lower-level file helper does not repair the missing future join or convert the caught `IOException` into a failed future, and it does not provide a multi-owner transaction.
+
+### 17.6 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Empty dirty-tag map returns a completed future rather than `pendingWriteFuture` | Directly reviewed |
+| `saveAndJoin()` simply joins the future returned by `scheduleSave()` | Directly reviewed |
+| `close()` uses `saveAndJoin()` and then sets `closed = true` | Directly reviewed |
+| Pending future also serializes read-triggered temporary-file cleanup | Directly reviewed |
+| Empty-dirty `saveAndJoin()` / `close()` may return before prior write or cleanup work completes | Source-level consequence; runtime timing untested |
+| `tryWrite()` catches and logs `IOException` | Directly reviewed |
+| A caught file-write `IOException` can leave async task/future completed normally | Directly reviewed consequence |
+| Dirty flag is cleared before async write; caught write failure does not restore it | Directly reviewed |
+| A codec exception during collection may leave earlier entries clean although their snapshot batch was never scheduled | Directly reviewed control flow; reproduction not attempted |
+| `saveAndJoin()` proves all SavedData files durable or all errors surfaced | Not established; source shows counterexamples |
+
+### 17.7 Experiment implications
+
+1. Hold a non-empty asynchronous SavedData write, clear/retain all dirty flags, then call `saveAndJoin()` and `close()` with no newly dirty entries. Assert that the call returns while the held prior future is incomplete; verify close marks the storage closed.
+2. Repeat with a held `readTagFromDisk()` cleanup task to demonstrate that the same empty-dirty path bypasses the cleanup chain.
+3. Inject an `IOException` from the compressed writer. Verify that `tryWrite()` logs it, the returned future completes normally, the dirty flag remains false, and a subsequent empty save does not retry the file.
+4. Inject a failure in a later SavedData codec during `collectDirtyTagsToSave()` and inspect whether an earlier object's dirty flag was already cleared although no write batch was submitted.
+5. Cause a pending future to complete exceptionally and observe that empty-dirty save may hide the exception, whereas cleanup/save tasks appended with `thenRunAsync` / `thenCompose` do not execute after the failed predecessor.
+6. Run the tests independently against server-scoped and per-dimension SavedDataStorage instances; their independent owners do not share one global future.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 18. Direct review of `PlayerDataStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.PlayerDataStorage` class body in chat as file 6 of the seven-file sequential source handoff. This is a direct review of the pasted body; the generated source JAR itself was not attached or fingerprinted.
+
+### 18.1 Save path and file layout
+
+`save(Player)` runs synchronously in the caller's thread and performs these operations in order:
+
+1. Creates a scoped `ProblemReporter` and a `TagValueOutput` using the player's registry access.
+2. Calls `player.saveWithoutId(output)`.
+3. Creates a unique temporary file in the player data directory, with a UUID-based prefix and `.dat` suffix.
+4. Builds the `CompoundTag` and writes it with `NbtIo.writeCompressed(dataToStore, tmpFile)`.
+5. Calls `Util.safeReplaceFile(realFile, tmpFile, oldFile)`, where the destination is `<uuid>.dat` and the backup is `<uuid>.dat_old`.
+6. Calls `EventHooks.firePlayerSavingEvent(...)` after the replacement call returns.
+
+This is a synchronous call chain from `PlayerList.save()`; this method does not create or return a `CompletableFuture`. However, synchronous method return is not the same as a durability acknowledgement.
+
+### 18.2 Failure handling and acknowledgement
+
+The entire save sequence, including output creation, player serialization, temp-file creation, compressed writing, replacement and the post-replacement NeoForge event, is inside `catch (Exception ignored)`. On any caught exception the method emits only `LOGGER.warn("Failed to save player data for {}", player.getPlainTextName())`; the exception object is not included in the log call and is not rethrown. The method returns `void` in either case.
+
+`PlayerList.save()` therefore cannot distinguish a successful replacement from a failed player-data save. Because `PlayerDataStorage.save()` catches the exception internally, `PlayerList.save()` continues to the stats and advancements saves as though the player NBT call returned normally. The `PlayerList.saveAll()` loop has no aggregate result or per-player acknowledgement.
+
+The saving event occurs after `safeReplaceFile()`. It is not a durability signal. Since it is inside the same `try`, an exception thrown by an event listener would also be caught and logged as a player-save failure even though the file replacement call may already have completed.
+
+### 18.3 Durability and temporary-file handling limits
+
+The shown `save()` method contains no explicit `FileChannel.force()`, `FileDescriptor.sync()` or equivalent durability call, and it does not wait on a worker future. It delegates the final replacement to `Util.safeReplaceFile()` and serialization to `NbtIo.writeCompressed()`. Their internal implementations and filesystem guarantees were not supplied in this source body, so this audit does not claim that they never force data; rather, this method alone does not establish that guarantee.
+
+The temp file is created before `output.buildResult()` and before compressed writing. `save()` has no `finally` block that deletes the temp path on failure. If an exception occurs after creation but before the temp file is moved/replaced, an orphan temp file is possible unless `Util.safeReplaceFile()` or another cleanup mechanism removes it. That helper's exact failure cleanup behavior remains to be inspected.
+
+The constructor calls `playerDir.mkdirs()` but ignores its boolean result. If the directory is absent or not creatable, later temp creation/write fails inside `save()` and is reduced to the generic warning.
+
+### 18.4 Load fallback and corrupted-file backup
+
+`load(nameAndId)` first tries `<uuid>.dat`. If that load returns empty (missing file or a read/decompression exception), it calls `backup()` to copy an existing primary file to `<uuid>_corrupted_<timestamp>.dat`. It then attempts `<uuid>.dat_old` and applies `DataFixTypes.PLAYER.updateToCurrentVersion(...)` to whichever tag is selected.
+
+The fallback improves recoverability when the primary file cannot be read, but this class does not validate logical freshness or completeness of the backup. The corrupted primary is copied, not repaired in place. If both primary and `.dat_old` are unreadable/missing, `load()` returns empty. The backup-copy method catches and logs its own failures.
+
+### 18.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Player save serializes to a temp file before replacing `<uuid>.dat` | Directly reviewed |
+| Previous player file is passed as `<uuid>.dat_old` to `Util.safeReplaceFile` | Directly reviewed |
+| Save call is synchronous and returns no future/result | Directly reviewed |
+| Any caught `Exception` in the save sequence is logged and swallowed | Directly reviewed |
+| `PlayerList.saveAll()` can observe player-file save failure | No; `PlayerDataStorage.save()` returns `void` and swallows the exception |
+| Player save method explicitly calls a file force/sync API | Not present in supplied method body |
+| `Util.safeReplaceFile` and `NbtIo.writeCompressed` provide a specific durable-write guarantee | Not established by this class body |
+| Temporary file is always deleted on failure | Not established; no `finally` cleanup in this method |
+| Saving event runs after the replace call | Directly reviewed |
+| Load attempts `.dat_old` after primary load fails and copies corrupt primary aside | Directly reviewed |
+
+### 18.6 Experiment implications
+
+1. Inject failure at each stage: `saveWithoutId`, `buildResult`, temp creation, compressed write, safe replacement and the saving event. Record on-disk primary/old/temp files and the exact warning; verify `PlayerList.save()` continues to stats/advancements and gives no failure acknowledgement.
+2. Hold or fault the compressed writer and replacement call; compare method return with actual file contents. Test process termination between temp-file write and replacement.
+3. Inspect the target-version implementations of `NbtIo.writeCompressed` and `Util.safeReplaceFile` to establish whether file data is explicitly forced, whether moves are atomic/fallback, and who cleans abandoned temp files.
+4. Trigger a failing `firePlayerSavingEvent` listener after successful replacement to distinguish a post-write hook exception from a disk-write failure.
+5. Corrupt or remove the primary `.dat` while retaining a valid `.dat_old`; verify the corrupted-file copy, backup selection and datafix path. Also test both files missing/corrupt.
+6. Include player NBT, stats and advancements as separate persistence owners in the two-owner recovery tests. A normal return from `PlayerDataStorage.save()` is not proof that the NBT file reached durable storage.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 19. Direct review of `EntityStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.chunk.storage.EntityStorage` class body as file 7 of the sequential source handoff. This is a direct review of the pasted body; the generated source JAR itself was not attached or fingerprinted.
+
+### 19.1 Entity load path and asynchronous deserialization
+
+- `loadEntities(pos)` first checks the in-memory `emptyChunks` set and returns an already-completed empty result when the position is known empty.
+- Otherwise it calls `simpleRegionStorage.read(pos)`, attaches an error-reporting continuation, then deserializes the returned tag on `entityDeserializerQueue` through `thenApplyAsync`.
+- A read failure is reported through `reportChunkLoadFailure`; the original `loadFuture` is still the input to the returned `thenApplyAsync` chain, so this class does not turn a failed read into a successful empty-chunk result.
+- A stored-position mismatch is logged/reported, but the code continues through tag upgrade and entity parsing. A position-parse exception is also reported before parsing continues.
+- An absent region tag adds the packed position to `emptyChunks` and returns an empty `ChunkEntities`.
+
+### 19.2 Entity save path and failure visibility
+
+For a non-empty `ChunkEntities`:
+1. Each entity is serialized independently into a `TagValueOutput`.
+2. An exception from one entity's `save(output)` is caught and logged; that entity is omitted while serialization continues for the remaining entities.
+3. The method builds a chunk tag containing the resulting entity list and position, then calls `simpleRegionStorage.write(pos, chunkTag)`.
+4. The async write failure is reported through `reportChunkSaveFailure`; `storeEntities()` itself returns `void` and does not expose a completion future to its caller.
+5. `emptyChunks` is cleared immediately after scheduling the write, not after successful completion.
+
+This creates two distinct failure classes: a single entity can be absent from the persisted list except for the entity-specific log, while a later region-write failure is asynchronously reported. The class does not restore an entity or a dirty marker in either path.
+
+For an empty chunk, the method first adds the position to `emptyChunks`; only if the set changed does it schedule `IOWorker.STORE_EMPTY`. The in-memory marker is therefore updated before the asynchronous empty-region write completes. If that write fails, a later empty save in the same process will not enqueue another write because `emptyChunks.add(pos)` returns false. This is a source-level retry/stale-data hypothesis: if an older non-empty entity record remains on disk, a restart may read it again. It requires a targeted failure/restart test and is not a reproduced bug.
+
+### 19.3 Flush and close semantics
+
+- `flush(flushStorage)` calls `simpleRegionStorage.synchronize(flushStorage).join()`, then runs all pending entity-deserializer tasks through `entityDeserializerQueue.runAll()`.
+- Combined with the previously reviewed `IOWorker.synchronize`, the join waits for the entity region worker's pending write futures. With `flushStorage=true`, the worker also requests the underlying region storage flush. This is an entity-storage-local barrier, not a barrier for player NBT, stats, advancements, SavedData, POI or other dimensions.
+- The write-error callback in `reportSaveFailureIfPresent` reports the exception but does not itself convert the original worker write future into success; the exact propagation path is owned by `SimpleRegionStorage` / `IOWorker` and should be covered by an exceptional-write test.
+- `close()` delegates directly to `simpleRegionStorage.close()`; this method does not explicitly call `flush()` or drain `entityDeserializerQueue`. Whether the lower-level close waits for or flushes pending operations must be verified from the close implementation and the manager's call order.
+
+### 19.4 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Entity data is stored through a separate region-storage participant | Directly reviewed with `ServerLevel` construction |
+| Non-empty entity chunk writes are asynchronous and `storeEntities()` returns no future | Directly reviewed |
+| Per-entity serialization exceptions are caught and that entity is omitted from the chunk tag | Directly reviewed |
+| Empty-chunk marker is updated before async `STORE_EMPTY` completes | Directly reviewed |
+| Failed empty write is automatically retried by a later empty `storeEntities()` call in the same process | No; the in-memory set can suppress another write |
+| Save failures are reported through the server chunk-save failure callback | Directly reviewed |
+| `flush()` joins the entity region worker synchronization future | Directly reviewed; worker semantics supplied earlier |
+| Entity flush is a global world/player/SavedData durability barrier | No; it covers this region-storage worker only |
+| `close()` itself performs an explicit entity flush and deserializer drain | Not present in this method body |
+| Manager-level `saveAll()` / `close()` call ordering and integration | Still requires `PersistentEntitySectionManager` source review |
+
+### 19.5 Experiment implications
+
+1. Hold an entity-region write and verify `flush(false)` waits for it; verify `flush(true)` additionally invokes the storage flush. Inject an exceptional write and capture both the report callback and the `join()` result.
+2. Inject an exception for one entity during `e.save(output)`; verify that the rest of the chunk is written, the failing entity is absent, and no chunk-level save failure callback is emitted for that serialization exception.
+3. Start with a persisted non-empty entity chunk, transition it to empty, fail the `STORE_EMPTY` write, call `storeEntities()` with the same empty chunk again, then restart. Check whether stale entities are loaded because the in-memory marker suppressed a retry.
+4. Fail a non-empty entity region write after `emptyChunks.remove(pos)`; determine whether manager scheduling provides a later retry or the chunk remains represented as clean.
+5. Inspect `PersistentEntitySectionManager.saveAll()`, `autoSave()` and `close()` to prove when `flush()` and `storeEntities()` are called relative to the `ServerLevel.save()` / `ServerLevel.close()` path.
+6. Inspect `SimpleRegionStorage.close()` and its worker close semantics before treating `EntityStorage.close()` as a completion barrier.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, injected-I/O-failure test, crash injection or recovery test was run for this review. No persistence backend has been selected.
