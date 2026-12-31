@@ -1,53 +1,83 @@
-# ModuleRPG item hover tooltip
+# ModuleRPG item tooltip
 
-**Status:** implementation merged to the PR branch; Java 25 CI passed on code commit `b44b37574e1005e7938e7e142ab21d17c80f9c5a` and final PR head `072beaa3e5a07d061ef86946be807903cd02a267`; real-client visual verification pending.
+**Status:** player-facing summary/detail refinement in progress on PR #79; automated CI must be rerun after these changes. Manual real-client key/visual review remains required.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
-## Behaviour
+## Eligibility
 
-The tooltip keeps the regular Minecraft item name, enchantments, durability, attributes, lore and other vanilla lines. When the hovered stack has ModuleRPG data, an additional localized `ModuleRPG` section is appended below the vanilla content.
+Only armor, weapons and tools may become individualized RPG gear. The current allowlist accepts:
+- melee/ranged weapon archetypes;
+- tool archetypes;
+- defensive archetypes such as shields;
+- player-wearable armor with the vanilla EQUIPPABLE slot HEAD, CHEST, LEGS or FEET.
 
-An item is treated as ModuleRPG-related when at least one of these sources is present:
+Ammunition, arrows, fireworks, snowballs, eggs, throwable potions, ordinary consumables, storage, navigation and other utility items remain regular Minecraft items. They are not assigned an Instance UUID or RPG rarity/affixes/suffixes. A Data Map entry or even injected UUID/Definition components cannot override this eligibility rule.
 
-- `ITEM_ARCHETYPE` Data Map: family, roles and capabilities for the registered item type;
-- `ITEM_PROFILE` Data Map: ModuleRPG profile base damage and attack speed;
-- `ITEM_INSTANCE_STATE` Data Component: current per-stack item level.
+## Tooltip modes
 
-A vanilla or third-party item without any of these sources gets no ModuleRPG section; its existing tooltip remains unchanged.
+The client changes only the tooltip of an eligible gear stack carrying ModuleRPG instance-owned data:
 
-## Displayed values and limits
+- **No modifier:** concise RPG item summary replaces the vanilla tooltip.
+- **Ctrl:** detailed RPG item information, including the profile calculation caveat.
+- **Alt:** original Minecraft tooltip is left unchanged.
+- **Ctrl + Alt:** Ctrl takes precedence and shows the detailed view.
 
-- Archetype: localized family, roles and capabilities.
-- Profile: base damage and attack speed values labelled as ModuleRPG profile data.
-- Instance component: current item level.
+A regular mapped vanilla iron sword without an Instance ID/Definition keeps its normal Minecraft tooltip. The handler is client-only; no keyboard input is read on a dedicated server.
 
-The current `ItemRpgProfile` data is not applied to vanilla attributes or combat. The M0 `item_level` field remains provisional and does not affect gameplay or balance. The tooltip only displays data that already exists; it does not generate, mutate, identify or persist an item.
+The first line uses `ItemStack.getHoverName()`. This means the future affix/suffix name composer can provide the final display name in one place. RPG rarity color is not yet applied because no persisted RPG rarity component is currently available; the ordinary rarity color mapping is already recorded in D-109. Vanilla rarity must not be mistaken for ModuleRPG rarity.
 
-The tooltip is deliberately additive rather than replacing vanilla content, so vanilla details remain available for RPG-classified items.
+## Current rendered data
 
-## Client data availability
+The concise view currently shows only facts that already exist:
+- current display name;
+- provisional Item Level when the legacy Item Instance State component is present;
+- vanilla durability (remaining / maximum);
+- 
 
-The archetype and profile Data Maps are optionally synchronized to supporting clients with `mandatory=false`. This is required because the tooltip is assembled client-side from the hovered ItemStack and its registry holder. It does not force vanilla or non-supporting clients to install ModuleRPG.
+The detailed view currently shows:
+- Minecraft item registry ID;
+- RPG Definition ID and Instance UUID when present;
+- item archetype family/roles/capabilities and their Data Map source;
+- vanilla player-armor slot source where applicable;
+- static ItemRpgProfile base_damage / attack_speed and their Data Map source;
+- provisional Item Level and its Data Component source;
+- vanilla durability and its ItemStack component source.
 
-The handler uses the normal `ItemTooltipEvent` path and is independent of the current player, so it also tolerates tooltip generation during startup/search-tree population.
+Static ItemRpgProfile values are explicitly labelled as source profile values. They are not yet effective final stats, do not claim to represent resolved damage after modifiers, and do not alter vanilla combat. Q-021 remains open; a Stat Resolver and combat integration are not implemented.
+
+## Target summary order
+
+When the relevant systems expose real per-instance facts, the concise view will render:
+1. final item name with affix/suffix composition and rarity color;
+2. required character stats;
+3. required level;
+4. effective damage/protection values after calculation;
+5. set status and current set bonuses, when applicable;
+6. calculated effects and statuses, one effect per line;
+7. each rune slot as empty or the installed rune name;
+8. other item-specific effects;
+9. rarity;
+10. durability.
+
+The detailed view will reuse the same resolved values and attach provenance/explain data: source item definition, generated item facts, affixes, set/rune effects, player/context inputs, formula stages and modifier contributions. It must not perform a second or different calculation solely for display.
+
+## Data not yet available
+
+There is no persisted RPG rarity/name-composition component, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation for an RPG Item Instance. Those sections are therefore omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
+
+## Development-client verification
+
+The Gradle development profiles expose the opt-in commands only when `modulerpg.enableNetworkSmokeTests=true`:
+
+- `/modulerpg gearprobe` creates an individualized iron sword and diamond helmet at level 43 in two free inventory slots. Use these to check the default summary, Ctrl detail and Alt vanilla views. The command uses the same server-side ItemRpgInstanceFactory and does not replace occupied slots.
+- `/modulerpg syncprobe` creates a level-42 Nether Star as a non-gear control item. It must keep its normal vanilla tooltip; the old prototype state component alone must not qualify a non-gear item.
+
+An ordinary iron sword without RPG components and arrows are further vanilla-only controls.
 
 ## Verification
 
-Automated server GameTests cover:
-- an unclassified apple receives no ModuleRPG lines and retains its vanilla name;
-- a mapped iron sword receives family, role, capability and profile lines while retaining its vanilla name;
-- an ItemStack carrying only Item Instance State receives the ModuleRPG section and item-level line.
-
-A client-only observer test waits for the server-synced item Data Maps and verifies the real client-side `ItemStack.getTooltipLines` result for mapped, vanilla and state-bearing items.
-
-A manual hover check is still required in the user's client for visual placement and both RU/EN language presentation. Recommended samples:
-- iron sword: archetype + profile;
-- apple: vanilla-only fallback;
-- Nether Star with the existing level-42 debug component: instance-state line.
-
-The automated client observer does not replace a visual review of tooltip wrapping, screen-edge placement or interaction with other tooltip-modifying mods.
-
-
-## Automated verification record
-
-GitHub Actions PR run `52949338165` passed on PR head `072beaa3e5a07d061ef86946be807903cd02a267` (31 December 2026). Java 25 setup, `clean test runGameTestServer build`, `runSingleplayer --dry-run` and JAR upload all succeeded. GameTestServer reported all 19 required tests passed; both `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state` are explicitly PASSED. The client-only observer is compiled in the build but is not executed by the server-only GameTestServer workflow. Manual real-client hover and wrapping checks remain open.
+- Unit test: Control/Alt mode selection and Control precedence.
+- GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
+- Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile values and vanilla apple fallback.
+- GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
+- Manual client testing is still needed for actual key-hold switching, line wrapping and visual styling on the user's exact client.

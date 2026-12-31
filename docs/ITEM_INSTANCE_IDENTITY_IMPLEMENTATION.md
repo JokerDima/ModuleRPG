@@ -14,6 +14,8 @@ Platform: Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 The preparation API never mutates a live source stack or publishes an item. Callers must commit the instance and source remainder through a controlled destination transaction.
 
+The factory now applies the RPG gear allowlist: melee/ranged weapon roles, tool role, defensive gear role, or player-wearable armor slots (head/chest/legs/feet). Ammunition, throwable consumables, ordinary consumables and utility/storage items are rejected before identity assignment. Shields are accepted as defensive equipment.
+
 ## Important boundaries
 
 This is not yet a complete production item lifecycle:
