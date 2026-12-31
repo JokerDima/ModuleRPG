@@ -603,7 +603,7 @@ A clean stop/restart is not crash-injection evidence. GameTest alone cannot esta
 
 Implementation branch: `feature/formula-datapack-catalog`; initial implementation commit: `854961e7dc437de01f835bdefe434ae25571a636`; lifecycle/schema-hardening commit: `7ef89fe7f8ed052d1dfdcc61c126e70d332acd41`.
 
-New coverage includes pure JVM catalog loading (typed input binding, per-resource compile failure isolation, duplicate formula IDs, strict field allowlists including nested constant values, resource-ID matching, deterministic diagnostics and immutable results) plus a GameTest for initial per-server publication, revision increments and exact LKG retention on candidate construction failure.
+New coverage includes pure JVM catalog loading (typed input binding, per-resource compile failure isolation, strict field allowlists including nested constant values, resource-ID matching, deterministic diagnostics and immutable results) plus a GameTest for initial per-server publication, revision increments and exact LKG retention on candidate construction failure.
 
 Required automated gate on the final PR head:
 

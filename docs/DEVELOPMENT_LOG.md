@@ -1,7 +1,7 @@
 ## 2026-12-31 — Formula datapack catalog implementation started
 
 - Created `feature/formula-datapack-catalog` from main `d000c19`.
-- Added strict resource loader for `data/<namespace>/formulas/**/*.json`, resource-ID/definition-ID consistency, duplicate-ID rejection, per-resource diagnostics and bounded preparation input.
+- Added strict resource loader for `data/<namespace>/formulas/**/*.json`, resource-ID/definition-ID consistency, per-resource diagnostics and bounded preparation input.
 - Added typed input schema registration. The core schema remains empty until actual game-input IDs and types are designed; the loader does not invent player/item/combat contracts.
 - Added immutable per-server compiled formula snapshots with monotonic revisions and candidate-build LKG retention.
 - Added JVM catalog tests and a GameTest for initial publication, revision advancement and failed candidate retention.
