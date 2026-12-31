@@ -2,7 +2,6 @@ package dev.modulerpg.data.instance;
 
 import dev.modulerpg.ModuleRPG;
 import dev.modulerpg.data.definition.ItemDefinitionReloadListener;
-import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
