@@ -27,6 +27,7 @@
 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) | Делегированные полномочия, границы совместных решений, тестовая ответственность и условия самостоятельного merge |
 | [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) | Рабочий маршрут проектирования M1 Identity и Persistence |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
+| [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) | Implemented Formula Engine compile/evaluate slice and remaining M1 work |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
 | [M1_IDENTITY_CONTRACT.md](M1_IDENTITY_CONTRACT.md) | Instance ID, серверный реестр, lifecycle, duplicate detection и операции с предметом |
 | [M1_PERSISTENCE_CONTRACT.md](M1_PERSISTENCE_CONTRACT.md) | Владение данными, save/load, mutation, sync, schema evolution и backup boundary |

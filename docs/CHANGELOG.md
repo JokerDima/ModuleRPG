@@ -1,3 +1,12 @@
+## 2026-12-31 — Initial Formula Engine compile/evaluate core
+
+- Added finite typed formula values, a flat node graph with constants/inputs/operations/named stages, a closed operation vocabulary, static type/reference/cycle/complexity validation, deterministic evaluation and post-order explain trace.
+- Added safe runtime failures for missing inputs, type mismatch, division by zero, invalid clamp bounds and non-finite arithmetic results.
+- Added JVM tests for typed operations, nested stages, deterministic traces, dimension mismatches, graph cycles, limits and Codec validation.
+- This is the first pure core slice only: no datapack loader/catalog publication, Formula Builder, combat integration, stat resolver, damage packet or final unit/rounding policy is claimed.
+
+---
+
 ## 2026-12-31 — Initial vanilla item archetype catalog
 
 - Added a typed `modulerpg:item_archetype` Item Data Map with namespaced families, multiple roles per item and typed capabilities.
