@@ -37,7 +37,7 @@ The concise view currently shows facts that exist in the stack or item profile:
 
 The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
 
-Both modes end with one muted line: `Ctrl — подробности · Alt — Minecraft` (localized in RU/EN).
+Both modes end with one muted line: `Ctrl — подроб. · Alt — Minecraft` (localized in RU/EN).
 
 ## Target summary order
 
