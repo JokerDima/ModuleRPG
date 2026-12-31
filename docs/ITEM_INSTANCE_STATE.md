@@ -239,7 +239,7 @@ Diagnostic record использует стабильные code, severity, fiel
 
 **Открыто:** финальная production schema и semantics item_level, unique identity, stack-size policy для уникальных предметов, migration implementation, unknown/raw payload recovery, network synchronization и фактическое поведение на целевой версии после локального прогона.
 
-**Не реализовано:** gameplay integration, generation, migration между версиями, unique-item registry, anti-duplication и клиентский UI.
+**Не реализовано:** gameplay integration, generation, migration между версиями, unique-item registry и anti-duplication. Реализован начальный additive hover tooltip ModuleRPG; полноценные RPG-панели/детальные UI-представления ещё не входят в M0.
 
 
 ## 9. Runtime prototype and persistence verification boundary
@@ -359,3 +359,10 @@ Every individualized RPG Item Instance occupies exactly one ItemStack with `coun
 Current `main`: `405e1a1fc620d32b50d82ca51eac084545a72128`. See [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md).
 
 **Important distinction:** Item Instance State v1 is still a provisional stack component containing only schema version and item level; it does not contain Definition ID or unique Instance ID. Current source and legacy GameTests permit state-bearing stacks with count greater than one, split a single item for mutation, and allow merging when item+components match. These behaviors predate D-092 and are not the future individualized-item contract. Under D-092, an individualized RPG Item Instance must always have count=1, and different Instance IDs must never merge. Before M1, update the prototype tests and implement/test creation, clone, copy, split/merge rejection, transfer, save/load and recovery semantics. Do not claim D-092 runtime enforcement today.
+
+
+## Current M0 hover tooltip slice
+
+PR implementation adds a localized ModuleRPG section to the normal item tooltip when the item type has an RPG archetype/profile Data Map or the ItemStack carries Item Instance State. Vanilla tooltip lines remain visible. The Data Maps are optionally synchronized to supporting clients.
+
+The section can display family, roles, capabilities, ModuleRPG profile base damage/attack speed and the current provisional item level. It is presentation only: profile values do not change combat attributes, and item level remains a test/prototype field. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md).

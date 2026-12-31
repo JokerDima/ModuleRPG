@@ -613,3 +613,17 @@ Automated CI:
 The GameTest checks initial empty catalog publication, successful revision advancement and exact retention of the previous snapshot when candidate construction fails. Loader JVM tests cover typed input binding, invalid-resource isolation, strict field allowlists (including constant values), resource-ID matching, deterministic diagnostics and immutable results.
 
 Manual datapack reload smoke has **not** yet been run in the user's Minecraft installation. Use the constant scalar fixture in [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) to verify discovery and reload publication. The user's separate local baseline on parent main `d000c19` is additional evidence for that earlier commit, not a local run on PR #71.
+
+
+## ModuleRPG item hover tooltip — PR verification pending
+
+The tooltip implementation is additive: unclassified vanilla items get no ModuleRPG section, while an archetype/profile Data Map or Item Instance State component activates the localized ModuleRPG section. The original vanilla tooltip remains intact.
+
+Automated coverage added:
+- GameTest `m0_item_hover_tooltip_classification_and_profile` checks vanilla-only fallback, the iron-sword archetype/profile lines and preservation of the vanilla item name.
+- GameTest `m0_item_hover_tooltip_instance_state` checks that Item Instance State alone activates the ModuleRPG section and displays its current level.
+- Client-only test `m0_item_hover_tooltip_client_data_map_sync` waits for the optional synced Data Maps and checks actual client-side ItemStack tooltip generation for mapped, vanilla and instance-state samples.
+
+`ITEM_ARCHETYPE` and `ITEM_PROFILE` are now marked synced with `mandatory=false`; supporting clients receive the values used by the local tooltip, while vanilla/non-supporting clients are not made mandatory.
+
+The current profile values are display-only and do not alter vanilla combat attributes. The M0 item-level value remains provisional. A live visual hover check for tooltip layout and RU/EN rendering is still required after the branch builds.
