@@ -23,7 +23,7 @@
 - Workflow run: [52939388969](https://github.com/JokerDima/ModuleRPG/actions/runs/52939388969), conclusion `success`.
 - Выполнены `clean test runGameTestServer build`; лог содержит `All 15 required tests passed` и `BUILD SUCCESSFUL`.
 - `runSingleplayer --dry-run` завершился `BUILD SUCCESSFUL`; это подтверждает регистрацию Gradle run task, но не графический запуск клиента.
-- JAR artifact ID `18318664078`, name `ModuleRPG-test-build-8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`, SHA-256 `affb0e9b1deb8f041da7d... ` (полный digest: `affb0e9b1deb8f041da7d41052127a603`), expiry `2027-01-14T09:27:04Z`.
+- JAR artifact ID `18318664078`, name `ModuleRPG-test-build-8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`, SHA-256 `affb0e9b1deb8f041dbb3922b09905ff0791c3c10d7da107da7d41052127a603`, expiry `2027-01-14T09:27:04Z`.
 
 ## Точная граница подтверждения
 
