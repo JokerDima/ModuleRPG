@@ -28,7 +28,7 @@ This is not yet a complete production item lifecycle or full item generator:
 - There is no world-scoped ACTIVE/RETIRED identity registry.
 - There is no active-claim index or duplicate-claimant detection. A raw copy of an individualized ItemStack intentionally retains its ID; conflicts are not yet resolved by this slice.
 - There is no retirement/destruction protocol or automatic reconciliation for items in unloaded storage.
-- Non-craft generation policies are not implemented yet. Loot, mob drops, containers, smithing and furnace result pickup do not inherit the craft baseline. Only explicitly configured source policies may generate items in those paths.
+- Non-craft generation rules are loaded by exact source-kind/source-ID. A registered Global Loot Modifier connects loot-table output and entity-drop contexts to the common generator. A matching rule must provide `fixed_source_level` until ModuleRPG has runtime character/creature level resolvers; without it the source attempt is skipped. No default non-craft probabilities are enabled. Container population outside loot tables, smithing and furnace result pickup are not connected yet.
 - item_instance_state is now schema v2 with Item Level and ordinary rarity. Schema v1 values migrate to the same level with Common rarity. The v2 network projection synchronizes both fields.
 - No combat attributes, Stat Resolver, rarity, affixes, item-level progression or balance rules are changed.
 
