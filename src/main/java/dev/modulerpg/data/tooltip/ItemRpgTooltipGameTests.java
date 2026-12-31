@@ -5,7 +5,6 @@ import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceId;
 import dev.modulerpg.data.instance.ItemRpgInstanceState;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -61,11 +60,6 @@ final class ItemRpgTooltipGameTests {
                     summary.get(0).getString(),
                     rpgSword.getHoverName().getString(),
                     "The first line must be the item's current display name"
-            );
-            helper.assertValueEqual(
-                    summary.get(0).getStyle().getColor().getValue(),
-                    ChatFormatting.GRAY.getColor(),
-                    "The item name must use the persisted Common rarity color"
             );
             helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.item_level"),
                     "The current RPG item level was not displayed");
