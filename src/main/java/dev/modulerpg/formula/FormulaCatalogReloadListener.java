@@ -158,21 +158,25 @@ public final class FormulaCatalogReloadListener
         while (true) {
             int remainingResource = MAX_RESOURCE_CHARACTERS - resourceCharacters;
             int remainingTotal = MAX_TOTAL_CHARACTERS - budget.totalCharacters;
-            int allowance = Math.min(remainingResource, remainingTotal);
 
-            if (allowance == 0) {
-                int next = source.read();
-                if (next == -1) {
+            // Check the aggregate budget first. In particular, do not allow an
+            // exactly exhausted total budget to be misclassified as a per-file
+            // overflow and let a later resource continue with a negative allowance.
+            if (remainingTotal <= 0) {
+                if (source.read() == -1) {
                     break;
                 }
-                if (remainingResource == 0) {
-                    budget.totalCharacters++;
-                    throw new ResourceTooLargeException();
-                }
-                budget.totalCharacters++;
                 throw new TotalResourceBudgetExceededException();
             }
+            if (remainingResource <= 0) {
+                if (source.read() == -1) {
+                    break;
+                }
+                budget.totalCharacters++;
+                throw new ResourceTooLargeException();
+            }
 
+            int allowance = Math.min(remainingResource, remainingTotal);
             int requested = Math.min(buffer.length, allowance + 1);
             int read = source.read(buffer, 0, requested);
             if (read == -1) {
@@ -180,10 +184,10 @@ public final class FormulaCatalogReloadListener
             }
             if (read > allowance) {
                 budget.totalCharacters += read;
-                if (remainingResource <= remainingTotal) {
-                    throw new ResourceTooLargeException();
+                if (remainingTotal <= remainingResource) {
+                    throw new TotalResourceBudgetExceededException();
                 }
-                throw new TotalResourceBudgetExceededException();
+                throw new ResourceTooLargeException();
             }
 
             contents.append(buffer, 0, read);
