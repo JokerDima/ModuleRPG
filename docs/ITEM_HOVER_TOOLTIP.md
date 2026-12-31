@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** player-facing summary/detail refinement in progress on PR #79; automated CI must be rerun after these changes. Manual real-client key/visual review remains required.  
+**Status:** summary/detail modes are implemented on the tooltip branch; current generation branch adds persisted ordinary rarity to both modes. CI validation is rerun for each head. Manual real-client visual review is still required.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
@@ -24,7 +24,7 @@ The client changes only the tooltip of an eligible gear stack carrying ModuleRPG
 
 A regular mapped vanilla iron sword without an Instance ID/Definition keeps its normal Minecraft tooltip. The handler is client-only; no keyboard input is read on a dedicated server.
 
-The first line uses `ItemStack.getHoverName()`. This means the future affix/suffix name composer can provide the final display name in one place. RPG rarity color is not yet applied because no persisted RPG rarity component is currently available; the ordinary rarity color mapping is already recorded in D-109. Vanilla rarity must not be mistaken for ModuleRPG rarity.
+The first line uses `ItemStack.getHoverName()`. This means the future affix/suffix name composer can provide the final display name in one place. The persisted ordinary rarity is rendered using the D-109 colors: Common gray, Uncommon green, Rare blue, Mythic purple and Legendary gold. Vanilla item rarity is not used as a substitute for RPG rarity.
 
 ## Current rendered data
 
