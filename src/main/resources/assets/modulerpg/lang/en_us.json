@@ -91,5 +91,11 @@
   "tooltip.modulerpg.detail.profile_note": "Source profile values; these are not yet final stats after calculation.",
   "tooltip.modulerpg.detail.instance_state_source": "Source: item instance state (Data Component)",
   "tooltip.modulerpg.detail.durability_source": "Source: vanilla item durability component",
-  "tooltip.modulerpg.role.armor": "Armor"
+  "tooltip.modulerpg.role.armor": "Armor",
+  "tooltip.modulerpg.rarity": "Rarity: %s",
+  "tooltip.modulerpg.rarity.value.common": "Common",
+  "tooltip.modulerpg.rarity.value.uncommon": "Uncommon",
+  "tooltip.modulerpg.rarity.value.rare": "Rare",
+  "tooltip.modulerpg.rarity.value.mythic": "Mythic",
+  "tooltip.modulerpg.rarity.value.legendary": "Legendary"
 }
