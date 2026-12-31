@@ -1,0 +1,943 @@
+{
+  "values": {
+    "wooden_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "stone_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "copper_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "iron_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "golden_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "diamond_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "netherite_sword": {
+      "family": "modulerpg:sword",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack"
+      ]
+    },
+    "wooden_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "stone_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "copper_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "iron_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "golden_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "diamond_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "netherite_spear": {
+      "family": "modulerpg:spear",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "charge_attack",
+        "extended_reach"
+      ]
+    },
+    "wooden_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "stone_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "copper_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "iron_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "golden_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "diamond_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "netherite_axe": {
+      "family": "modulerpg:axe",
+      "roles": [
+        "melee_weapon",
+        "tool"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "mining",
+        "shield_disruption"
+      ]
+    },
+    "mace": {
+      "family": "modulerpg:mace",
+      "roles": [
+        "melee_weapon"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "smash_attack"
+      ]
+    },
+    "trident": {
+      "family": "modulerpg:trident",
+      "roles": [
+        "melee_weapon",
+        "throwable"
+      ],
+      "capabilities": [
+        "melee_attack",
+        "ranged_attack",
+        "projectile"
+      ]
+    },
+    "bow": {
+      "family": "modulerpg:bow",
+      "roles": [
+        "ranged_weapon"
+      ],
+      "capabilities": [
+        "ranged_attack",
+        "projectile"
+      ]
+    },
+    "crossbow": {
+      "family": "modulerpg:crossbow",
+      "roles": [
+        "ranged_weapon"
+      ],
+      "capabilities": [
+        "ranged_attack",
+        "projectile"
+      ]
+    },
+    "arrow": {
+      "family": "modulerpg:arrow",
+      "roles": [
+        "ammunition"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "spectral_arrow": {
+      "family": "modulerpg:arrow",
+      "roles": [
+        "ammunition"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "tipped_arrow": {
+      "family": "modulerpg:arrow",
+      "roles": [
+        "ammunition"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "firework_rocket": {
+      "family": "modulerpg:firework",
+      "roles": [
+        "ammunition"
+      ],
+      "capabilities": [
+        "projectile",
+        "crossbow_ammunition"
+      ]
+    },
+    "wind_charge": {
+      "family": "modulerpg:throwable",
+      "roles": [
+        "throwable"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "snowball": {
+      "family": "modulerpg:throwable",
+      "roles": [
+        "throwable"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "egg": {
+      "family": "modulerpg:throwable",
+      "roles": [
+        "throwable"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "splash_potion": {
+      "family": "modulerpg:throwable_potion",
+      "roles": [
+        "throwable"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "lingering_potion": {
+      "family": "modulerpg:throwable_potion",
+      "roles": [
+        "throwable"
+      ],
+      "capabilities": [
+        "projectile"
+      ]
+    },
+    "fire_charge": {
+      "family": "modulerpg:fire_charge",
+      "roles": [
+        "utility"
+      ],
+      "capabilities": [
+        "ignition",
+        "dispenser_projectile"
+      ]
+    },
+    "shield": {
+      "family": "modulerpg:shield",
+      "roles": [
+        "defense"
+      ],
+      "capabilities": [
+        "blocking"
+      ]
+    },
+    "wooden_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "stone_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "copper_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "iron_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "golden_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "diamond_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "netherite_pickaxe": {
+      "family": "modulerpg:pickaxe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "mining"
+      ]
+    },
+    "wooden_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "stone_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "copper_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "iron_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "golden_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "diamond_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "netherite_shovel": {
+      "family": "modulerpg:shovel",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "digging"
+      ]
+    },
+    "wooden_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "stone_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "copper_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "iron_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "golden_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "diamond_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "netherite_hoe": {
+      "family": "modulerpg:hoe",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "tilling"
+      ]
+    },
+    "shears": {
+      "family": "modulerpg:shears",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "shearing"
+      ]
+    },
+    "brush": {
+      "family": "modulerpg:brush",
+      "roles": [
+        "tool"
+      ],
+      "capabilities": [
+        "brushing"
+      ]
+    },
+    "fishing_rod": {
+      "family": "modulerpg:fishing_rod",
+      "roles": [
+        "tool",
+        "utility"
+      ],
+      "capabilities": [
+        "fishing"
+      ]
+    },
+    "flint_and_steel": {
+      "family": "modulerpg:ignition_tool",
+      "roles": [
+        "tool",
+        "utility"
+      ],
+      "capabilities": [
+        "ignition"
+      ]
+    },
+    "lead": {
+      "family": "modulerpg:lead",
+      "roles": [
+        "utility",
+        "transport"
+      ],
+      "capabilities": [
+        "entity_control"
+      ]
+    },
+    "carrot_on_a_stick": {
+      "family": "modulerpg:mount_control",
+      "roles": [
+        "transport"
+      ],
+      "capabilities": [
+        "mount_control"
+      ]
+    },
+    "warped_fungus_on_a_stick": {
+      "family": "modulerpg:mount_control",
+      "roles": [
+        "transport"
+      ],
+      "capabilities": [
+        "mount_control"
+      ]
+    },
+    "name_tag": {
+      "family": "modulerpg:name_tag",
+      "roles": [
+        "utility"
+      ],
+      "capabilities": [
+        "entity_naming"
+      ]
+    },
+    "compass": {
+      "family": "modulerpg:compass",
+      "roles": [
+        "navigation"
+      ],
+      "capabilities": [
+        "navigation"
+      ]
+    },
+    "recovery_compass": {
+      "family": "modulerpg:compass",
+      "roles": [
+        "navigation"
+      ],
+      "capabilities": [
+        "navigation"
+      ]
+    },
+    "clock": {
+      "family": "modulerpg:clock",
+      "roles": [
+        "navigation"
+      ],
+      "capabilities": [
+        "timekeeping"
+      ]
+    },
+    "spyglass": {
+      "family": "modulerpg:spyglass",
+      "roles": [
+        "navigation"
+      ],
+      "capabilities": [
+        "zoom"
+      ]
+    },
+    "goat_horn": {
+      "family": "modulerpg:goat_horn",
+      "roles": [
+        "utility"
+      ],
+      "capabilities": [
+        "signaling"
+      ]
+    },
+    "bucket": {
+      "family": "modulerpg:bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "liquid_container"
+      ]
+    },
+    "water_bucket": {
+      "family": "modulerpg:bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "liquid_container"
+      ]
+    },
+    "lava_bucket": {
+      "family": "modulerpg:bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "liquid_container"
+      ]
+    },
+    "milk_bucket": {
+      "family": "modulerpg:bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "liquid_container"
+      ]
+    },
+    "powder_snow_bucket": {
+      "family": "modulerpg:bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "liquid_container"
+      ]
+    },
+    "axolotl_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "cod_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "pufferfish_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "salmon_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "tropical_fish_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "tadpole_bucket": {
+      "family": "modulerpg:mob_bucket",
+      "roles": [
+        "utility",
+        "storage"
+      ],
+      "capabilities": [
+        "entity_container"
+      ]
+    },
+    "bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "white_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "orange_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "magenta_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "light_blue_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "yellow_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "lime_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "pink_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "gray_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "light_gray_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "cyan_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "purple_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "blue_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "brown_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "green_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "red_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    },
+    "black_bundle": {
+      "family": "modulerpg:bundle",
+      "roles": [
+        "storage"
+      ],
+      "capabilities": [
+        "partial_stack_storage"
+      ]
+    }
+  }
+}
