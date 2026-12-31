@@ -5,6 +5,7 @@ import dev.modulerpg.data.archetype.ItemRpgItemArchetypeSnapshotLifecycle;
 import dev.modulerpg.data.instance.ItemRpgCraftingEventHandler;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgGenerationRuleReloadListener;
+import dev.modulerpg.data.instance.ItemRpgSourceLootModifier;
 import dev.modulerpg.data.instance.ItemRpgInstanceStateNetwork;
 import dev.modulerpg.data.instance.ItemRpgInstanceStateNetworkSmokeCommand;
 import dev.modulerpg.data.definition.ItemDefinitionReloadListener;
@@ -38,6 +39,7 @@ public class ModuleRPG {
         modEventBus.addListener(ItemRpgDataMaps::register);
         ItemRpgInstanceComponents.register(modEventBus);
         modEventBus.addListener(ItemRpgInstanceStateNetwork::register);
+        ItemRpgSourceLootModifier.register(modEventBus);
 
         NeoForge.EVENT_BUS.addListener(ItemDefinitionReloadListener::register);
         NeoForge.EVENT_BUS.addListener(ItemRpgGenerationRuleReloadListener::register);
