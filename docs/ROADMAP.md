@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-31):** current main is `d000c19cc4a965c0ba4c2ea57920f81ee14e8c45`; it includes the Item Archetype Catalog and first pure Formula Engine core. Developer-local `clean test runGameTestServer build` passed on this exact main; all 14 required GameTests passed. The formula datapack catalog is being developed on `feature/formula-datapack-catalog`; its verification is not yet complete.
+**Статус main (2026-12-31):** current main is `396631354a55f1756de7f232450d085b17320a15` (PR #71 merged). CI passed on the final PR head and post-merge main: `clean test runGameTestServer build`, all 15 required GameTests, `runSingleplayer --dry-run` and JAR artifact upload. The user's local `d000c19` baseline remains separately verified; no user-side datapack reload smoke has yet been reported.
 
 ## Принципы планирования
 
@@ -62,7 +62,7 @@
 
 ## M1 — Formula Engine и стенд вычислений
 - [x] Первый pure Formula Engine core slice: typed finite values, flat expression graph, type/complexity compiler, deterministic evaluator and explain trace (full M1 is still open; see `FORMULA_ENGINE_IMPLEMENTATION.md`).
-- [x] Первый Formula datapack catalog slice на feature branch: strict bounded resource loading, typed input schema registry, per-server immutable revisioned snapshots and candidate-build LKG retention; branch CI/review pending.
+- [x] Formula datapack catalog slice merged in PR #71: strict bounded resource loading, typed input schema registry, per-server immutable revisioned snapshots and candidate-build LKG retention; CI passed (15 required GameTests). Manual datapack reload smoke remains pending.
 - [ ] Типизированные определения величин и размерностей (damage, armor, resistance, duration, multiplier, percent, points и др.).
 - [ ] Декларативное дерево выражений с вложенностью, скобками и именованными стадиями.
 - [ ] Контролируемый Core набор математических операций; без пользовательской регистрации произвольных операций.

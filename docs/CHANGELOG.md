@@ -1,10 +1,10 @@
-## [Unreleased] — Formula datapack catalog (feature branch; verification pending)
+## 2026-12-31 — PR #71 merged: Formula datapack catalog
 
 - Added a retained NeoForge server reload listener for `data/<namespace>/formulas/**/*.json`, strict schema validation, bounded resource reads and source-aware diagnostics.
 - Added typed input schema registration, Formula Engine compilation, per-resource failure isolation and immutable per-server revisioned catalog snapshots.
 - Added atomic candidate publication with last-known-good retention, JVM catalog loader tests and a GameTest for initial snapshot publication/revision/LKG behavior.
 - This change does not add gameplay inputs, default gameplay formulas, combat/stat integration, Formula Builder, cross-formula dependency resolution or scenario testing.
-- Branch CI and Gradle verification are pending; this entry is not a claim of merged or verified runtime code.
+- PR #71 merged as `396631354a55f1756de7f232450d085b17320a15`. CI passed on the final PR head and post-merge main: `clean test runGameTestServer build`, all 15 required GameTests, `runSingleplayer --dry-run`, and JAR upload. Manual datapack reload smoke remains unverified.
 
 ---
 
