@@ -1,3 +1,13 @@
+## 2026-12-31 — Live source-aware loot pipeline test slice
+
+- Added `m1_item_loot_modifier_exact_source_pipeline`, which calls the actual vanilla zombie and simple-dungeon loot tables through `LootTable.getRandomItems(LootParams, seed)`, invoking the registered Global Loot Modifier.
+- The GameTest temporarily installs deterministic source rules for zombie and simple-dungeon sources, compares same-seed vanilla output before/after, checks the explicit Definition, Item Level, rarity, new identity and count-one invariant, then restores the original server rule snapshot in `finally`.
+- Added a disposable-world-only datapack fixture under `test-fixtures/live-source-loot-pack`; it is not part of production resources and enables guaranteed test drops only when explicitly installed.
+- Added [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md) with RU-first instructions, English equivalent, exact commands and evidence boundaries.
+- CI for this commit and the manual disposable-world mob/chest smoke are pending. The automated test exercises loot-table generation but does not yet test physical chest inventory population or the full entity-death event dispatch.
+
+---
+
 ## 2026-12-31 — PR #82 expanded integrated-client verification and D-129 localization rule
 
 - User confirmed the updated Russian tooltip hint is visible as intended: `Ctrl — подроб. · Alt — Прочее`.

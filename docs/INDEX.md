@@ -37,6 +37,7 @@
 | [ITEM_INSTANCE_STATE.md](ITEM_INSTANCE_STATE.md) | Исторический provisional M0 ItemStack state; читать с учётом D-092 и M1 документов |
 | [ITEM_INSTANCE_GENERATION_MODEL.md](ITEM_INSTANCE_GENERATION_MODEL.md) | Модель RPG Item Instance, сохранённых generated facts и стратегий числовой генерации |
 | [ITEM_GENERATION_RULES.md](ITEM_GENERATION_RULES.md) | Datapack rules for source-aware generation: candidates, chance, item level and ordinary rarity |
+| [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md) | Автоматическая проверка Global Loot Modifier и ручной smoke для мобов и loot tables / Live loot integration test and disposable-world procedure |
 | [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md) | User-confirmed integrated-client verification and remaining manual checks for PR #82 |
 | [ITEM_UPDATE_PIPELINE_DESIGN.md](ITEM_UPDATE_PIPELINE_DESIGN.md) | Единая очередь запросов/ответов, global balance revision, retries, idempotency и тестовая матрица |
 | [ITEM_UPDATE_CRASH_CONSISTENCY.md](ITEM_UPDATE_CRASH_CONSISTENCY.md) | Анализ crash windows, варианты транзакционного хранения, recovery protocol и crash-injection tests |

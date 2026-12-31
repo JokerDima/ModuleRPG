@@ -1,3 +1,13 @@
+# Source-aware live loot pipeline — new integration test (2026-12-31)
+
+The branch `feature/live-source-loot-tests` adds `m1_item_loot_modifier_exact_source_pipeline`. It retrieves the vanilla zombie and simple-dungeon loot tables from the active server registries and calls the non-raw `LootTable.getRandomItems(LootParams, seed)` API, which executes Global Loot Modifiers. The test compares same-seed results with an empty rule catalog versus two temporary exact-source rules, verifies preservation of vanilla item counts, checks generated UUID/Definition/level/rarity/count/max-stack, and verifies unrelated skeleton and chest-table sources do not generate RPG gear. The temporary server rule snapshot is restored in a `finally` block.
+
+An opt-in fixture for a manual disposable-world test is under `test-fixtures/live-source-loot-pack`; it must never be copied into production `src/main/resources/data`. Full procedure and limitations: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+
+**Evidence status:** this test and fixture have been added to the branch; the CI run and manual mob-kill / `/loot give` smoke are pending. The GameTest does not simulate the full entity death dispatch or physical chest BlockEntity population.
+
+---
+
 # Свежий локальный baseline — 2026-12-30
 
 На ветке PR #60 разработчик подтвердил на exact commit `f645df8986a5fc8330f14ccef89050c946d47d12`:

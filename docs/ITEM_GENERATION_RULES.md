@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click crafting of iron swords and iron boots is confirmed, including a full-inventory stop; crafting of an iron pickaxe, shovel and axe is also confirmed. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. User-confirmed client checks cover iron swords, boots, pickaxe, shovel and axe, including full-inventory Shift-click behavior. A real-table Global Loot Modifier GameTest and isolated disposable-world fixture have been added; CI and the manual mob/chest smoke are pending. Container population outside loot-table output, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 
@@ -105,7 +105,11 @@ The user confirmed the following integrated-client checks on the source-aware br
 - Shift-click filling was continued until the player inventory was full; further transfer stopped, ingredients remained, and already-created boots retained RPG tooltip/level 1 when dropped.
 - Crafting also produced RPG windows and Item Level 1 for an iron pickaxe, shovel and axe.
 
-This is developer-provided manual evidence, not an automated assertion. Helmet-specific crafting, explicit UUID uniqueness inspection, an English-client visual smoke, and non-craft loot generation remain unverified. The exact test record is [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+This is developer-provided manual evidence, not an automated assertion. Helmet-specific crafting, explicit UUID uniqueness inspection and an English-client visual smoke remain unverified. The live mob/loot-table integration test and disposable-world fixture are described in [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md); their CI/manual results must be recorded before this source path is considered verified. The exact test record is [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+
+## Live loot pipeline verification
+
+A new GameTest now invokes the real registered Global Loot Modifier through the normal `LootTable.getRandomItems(LootParams, seed)` path for the vanilla zombie and simple-dungeon tables, checks exact entity/table matching and vanilla-loot retention, and restores a temporary test-only rule snapshot. Its CI result is pending. An isolated datapack fixture for a disposable-world mob-kill and chest-table smoke lives under `test-fixtures/live-source-loot-pack`; it is not included in production data resources. Procedure and evidence limits: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
 
 ## Current implementation boundary
 

@@ -1,3 +1,11 @@
+## 2026-12-31 — Live loot pipeline integration coverage added
+
+The separate `feature/live-source-loot-tests` branch now adds an automated test for the registered Global Loot Modifier through the real vanilla zombie and simple-dungeon LootTable APIs. It uses a temporary test snapshot, same-seed vanilla-output comparisons and exact-source negative controls; no production drop rules are enabled. A manual-only test datapack and bilingual instructions are added. CI and disposable-world client verification are pending. This slice does not yet integrate physical chest inventory population, nor does the automated GameTest invoke the full mob death event handler.
+
+Evidence and procedure: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+
+---
+
 ## 2026-12-31 — Extended crafting verification and localization contract
 
 The developer additionally verified Shift-click crafting to inventory capacity with iron boots: further transfer stopped when full, ingredients remained available, and dropped generated boots retained RPG tooltip and level 1. Iron pickaxe, shovel and axe also received RPG tooltip and level 1 from crafting. The revised Russian tooltip hint was visually confirmed in the rebuilt client.

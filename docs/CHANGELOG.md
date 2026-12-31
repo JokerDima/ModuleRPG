@@ -1,3 +1,12 @@
+## 2026-12-31 — Source-aware live loot integration test added
+
+- Added a GameTest that rolls the real vanilla zombie and simple-dungeon loot tables through the registered Global Loot Modifier, checking exact source matching and vanilla loot retention.
+- Added an isolated datapack fixture for a disposable-world smoke test. No production non-craft rule or default drop probability is enabled.
+- Added RU-first and EN-equivalent instructions in [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+- CI and manual singleplayer loot tests are pending; physical chest-container population remains outside this integration.
+
+---
+
 ## 2026-12-31 — Source-aware crafting follow-up and bilingual UI rule
 
 - Confirmed in the integrated client that Shift-click crafting stops when the player inventory is full; ingredients remain available and generated boots retain RPG data when dropped.
