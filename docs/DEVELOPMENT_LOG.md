@@ -662,3 +662,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Added separate player NBT/stats/advancements persistence and logout-ordering cases to the experiment plan.
 - Updated the save lifecycle audit, experiment plan and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — SavedDataStorage persistence scheduling source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.storage.SavedDataStorage` class body as file 5 of the sequential source handoff.
+- Confirmed `scheduleSave()` returns a fresh completed future when no dirty snapshots exist, bypassing the existing `pendingWriteFuture`; `saveAndJoin()` joins only the returned future, and `close()` can mark storage closed before prior queued work completes.
+- Confirmed the same `pendingWriteFuture` chains async SavedData writes and temporary-file cleanup appended in `readTagFromDisk()`'s `finally` block.
+- Confirmed `tryWrite()` catches/logs `IOException`; the async task can finish normally despite a failed file write. Dirty flags are cleared before async completion and are not restored on this path.
+- Recorded the partial-batch codec exception edge case: earlier dirty flags may be cleared before a later encode throws and aborts scheduling of the accumulated snapshot map.
+- Applied the findings to both server-scoped and per-dimension SavedData owners; NeoForge atomic per-file output does not create a future join or cross-owner transaction.
+- Updated the save lifecycle audit, experiment plan, development log and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.

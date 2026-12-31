@@ -221,59 +221,15 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15) and `PlayerList.java` (section 16). Continue with the remaining three classes:
-1. `SavedDataStorage.java`: reconcile `scheduleSave`, `saveAndJoin`, pending-future behavior, swallowed errors and close.
-2. `PlayerDataStorage.java`: reconcile player file write, replacement, durability and error propagation.
-3. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
+The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16) and `SavedDataStorage.java` (section 17). Continue with the remaining two classes:
+1. `PlayerDataStorage.java`: reconcile player file write, replacement, durability, temporary-file cleanup and error propagation.
+2. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
 
-Earlier source bodies for several of these classes were also reviewed in prior handoffs. The current review is reconciling them with the same seven-file sequence. Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted.
+The directly supplied `SavedDataStorage.java` body confirms at source level that an empty dirty-tag map bypasses `pendingWriteFuture`, that `close()` delegates to this same path, that temporary-file cleanup is chained onto the same future, and that write `IOException` is logged and swallowed after dirty flags have been cleared. Exact runtime timing and crash-recovery effects remain to be tested.
+
+Earlier source bodies for several classes were also reviewed in prior handoffs. The current review is reconciling them with the same seven-file sequence. Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted.
 
 After the seven classes, inspect `ServerGamePacketListenerImpl.disconnectForShutdown` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger the ordinary player removal/save path. Trace POI internals and call sites for `RecreatingSimpleRegionStorage` as needed. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
-## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
-
-The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. The findings below are direct review of those supplied bodies. They have not yet been independently re-extracted from the generated source JAR, and no runtime crash experiment has been run.
-
-### 10.1 ServerLevel save ordering and close
-
-When noSave is false, the supplied ServerLevel.save body performs: (1) saveLevelData(flush); (2) chunkSource.save(flush); (3) entityManager.saveAll() if flush is true, otherwise entityManager.autoSave(); (4) posts NeoForge LevelEvent.Save. The event follows those calls but is not a transaction across their independent owners. A method returning is not by itself proof that every write succeeded durably.
-
-The supplied ServerLevel.close() calls super.close() and then entityManager.close(). This is a separate close path, not a cross-owner commit. The constructor passes server.forceSynchronousWrites() into entity and chunk storage; its meaning must be established from downstream implementation, not inferred from its name.
-
-### 10.2 PlayerList and PlayerDataStorage
-
-PlayerList.saveAll() loops over online players and calls save(player). That method calls playerIo.save(player), then stats.save() if loaded, then advancements.save() if loaded. These are separate persistence operations; the loop has no aggregate future or cross-file transaction.
-
-PlayerDataStorage.save() serializes player NBT, writes a compressed temporary file in the player-data directory, then calls Util.safeReplaceFile(realFile, tmpFile, oldFile). The previous file is retained as .dat_old. Exceptions are caught and logged rather than reported to PlayerList.saveAll(). No explicit file-channel force/fsync appears in this supplied method body. This is a replacement/backup strategy, not a demonstrated durable acknowledgement protocol. Stats and advancements remain separate owners whose implementations were not included.
-
-### 10.3 EntityStorage
-
-EntityStorage.storeEntities() calls simpleRegionStorage.write(...) and attaches asynchronous failure reporting; it does not join the write in that method. EntityStorage.flush(flushStorage) calls simpleRegionStorage.synchronize(flushStorage).join(), then drains the entity-deserializer queue. The guarantee is bounded by the reviewed SimpleRegionStorage/IOWorker implementation and the way failures propagate through the complete chain. Entity data is stored separately from chunk NBT and player files.
-
-### 10.4 SavedDataStorage: pending-future bypass and swallowed write errors
-
-The supplied scheduleSave() first collects dirty tags. If the collection is empty, it immediately returns CompletableFuture.completedFuture(null); it does not return or join pendingWriteFuture. When dirty tags exist, it chains the new write batch after pendingWriteFuture and returns the updated chain. saveAndJoin() is only scheduleSave().join().
-
-Therefore, if an earlier write batch is still pending and a later saveAndJoin() finds no newly dirty SavedData, that call can return immediately without waiting for the earlier pendingWriteFuture. This confirms the MC-314624 mechanism at source level for the supplied implementation. It does not establish runtime timing or prove every /save-all flush invocation encounters it; exact-runtime reproduction remains required.
-
-A second weakness is visible in tryWrite(): it catches IOException and only logs it. The asynchronous task can therefore complete normally from the future's perspective even though the file write failed. A successful saveAndJoin() is not a reliable per-file success acknowledgement. collectDirtyTagsToSave() also clears each object's dirty flag immediately after encoding and before the asynchronous write succeeds. Since write errors are swallowed, failed data may not be retried unless another mutation marks it dirty again.
-
-### 10.5 Updated owner/barrier matrix
-
-| Owner | Write behavior | Wait/acknowledgement | Error visibility |
-|---|---|---|---|
-| Player NBT | Synchronous temp-file write and safe replacement | Returns after replacement call | Exceptions caught and logged |
-| Player stats / advancements | Separate save calls | Not established by supplied methods | Implementations still need review |
-| Entity region data | Asynchronous region write | EntityStorage.flush joins storage synchronization | Failure reported/logged; full propagation needs test |
-| Chunk region data | Async serialization/write stages in reviewed ChunkMap patch | Full ChunkMap/IOWorker barrier still needs review | Full path needs review |
-| SavedData | Async tasks chained in pendingWriteFuture | Empty-dirty scheduleSave returns completed future rather than joining prior chain | tryWrite swallows IOException; dirty flag cleared before write |
-| Level metadata | saveLevelData uses join or scheduling path | Depends on SavedDataStorage behavior | Same SavedData limitations |
-
-### 10.6 Revised conclusion
-
-The source audit now establishes a concrete empty-dirty path that can bypass an outstanding SavedData write future, and a write task that suppresses IOExceptions. PlayerData has an independent replacement/error-handling path. Entity storage has a separate synchronize-and-join path, but that does not synchronize player data or SavedData. No common cross-owner durable transaction or success acknowledgement has been identified.
-
-Option A remains unproven and must not be accepted as crash-safe. This strengthens the need for deterministic tests and failure-aware storage; it does not by itself select SQLite or another backend.
-
 
 ## 13. Direct review of `MinecraftServer.java` supplied by the user — 2026-12-31
 
@@ -556,5 +512,65 @@ However, ordinary `PlayerList.remove()` does save the player after the logout ho
 3. Verify that logout event mutations and the `LEAVE_GAME` stat are reflected in the final player/stats/advancement snapshots.
 4. Test the null-connection guard explicitly for incomplete login and ensure it cannot silently exclude a player once an operation has been acknowledged.
 5. Treat player NBT, stats and advancements as independent owners in the two-owner ItemStack receipt/journal experiment; no cross-file atomicity is established by `PlayerList.saveAll()`.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 17. Direct review of `SavedDataStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.SavedDataStorage` class body in chat as file 5 of the seven-file sequential source handoff. This is a direct review of that pasted class body; the generated source JAR itself was not attached or fingerprinted.
+
+### 17.1 `pendingWriteFuture` serializes writes and cleanup tasks
+
+`pendingWriteFuture` starts as a completed future. Non-empty write batches are chained after it. In addition, `readTagFromDisk()` always appends `IOUtilities.tryCleanupTempFiles(dataFolder, dataFile.getFileName().toString())` to the same future in a `finally` block, using `thenRunAsync(..., Util.ioPool())`. The cleanup is therefore ordered after whatever was already in the chain, and future writes are ordered after cleanup if they are scheduled with dirty tags.
+
+This shared chain is not a barrier unless the caller actually returns/joins it. A cleanup task appended with `thenRunAsync` will not execute if the previous future completed exceptionally; subsequent save batches appended with `thenCompose` will likewise not start after an exceptional predecessor because this class does not recover the chain.
+
+### 17.2 Empty-dirty path bypasses both pending writes and cleanup
+
+`scheduleSave()` calls `collectDirtyTagsToSave()` before checking whether the returned map is empty. If it is empty, it returns a new `CompletableFuture.completedFuture(null)` without reading or returning `pendingWriteFuture`. It does not update the field either.
+
+`saveAndJoin()` is `scheduleSave().join()`. `close()` calls `saveAndJoin()` and sets `closed = true` only after that call returns. Therefore, when there are no newly dirty entries, both `saveAndJoin()` and `close()` may return without waiting for a previously queued write or cleanup task. In that case `close()` marks the storage closed even though the existing chain may still be running. If the pending chain is exceptional, this empty-dirty path may hide that failure as well. If there are dirty tags, the new batch is appended to the prior chain and `join()` waits for the accumulated chain (or propagates its exceptional completion).
+
+This confirms the empty-dirty/pending-future mechanism directly in the exact class body supplied in the current handoff. It remains a source-level control-flow finding; actual timing, disk behavior and crash consequences have not been reproduced.
+
+### 17.3 `IOException` is swallowed; dirty state is cleared before completion
+
+`tryWrite()` resolves the target path, then performs safe directory creation and `IOUtilities.writeNbtCompressed(tag, path)` inside a `try` that catches `IOException` and only logs it. The asynchronous `runAsync` task can consequently complete normally even though the file write failed with an `IOException`. This means a normally completed `pendingWriteFuture` / `saveAndJoin()` is not a reliable success acknowledgement for every SavedData file.
+
+`collectDirtyTagsToSave()` encodes each dirty value into a `CompoundTag` and immediately calls `data.setDirty(false)` before any asynchronous file write starts. If the later write fails with a caught `IOException`, this implementation does not restore the dirty flag; absent a new mutation, a later save may not retry that snapshot.
+
+### 17.4 Synchronous serialization exception edge case
+
+`collectDirtyTagsToSave()` performs encoding and dirty-flag clearing within one cache iteration, before the returned map is submitted. If encoding a later dirty SavedData throws, earlier entries may already have had their dirty flags cleared, while the method exits before `scheduleSave()` receives the partially accumulated map or schedules its writes. This is a source-visible edge case; include it in a focused test only if a controlled failing codec can be supplied safely.
+
+### 17.5 Consequences for server and dimension save paths
+
+Previously reviewed `MinecraftServer.saveAllChunks(..., flush=true)` and `ServerLevel.saveLevelData(true)` both call `SavedDataStorage.saveAndJoin()`. Thus the empty-dirty bypass and swallowed-`IOException` semantics apply to the server-scoped and per-dimension SavedDataStorage instances using this implementation. The `close()` method has the same empty-dirty weakness because it delegates to `saveAndJoin()`.
+
+NeoForge's `IOUtilities.writeNbtCompressed` still provides an individual-file temporary-write / force / replacement procedure from its separately reviewed source. That lower-level file helper does not repair the missing future join or convert the caught `IOException` into a failed future, and it does not provide a multi-owner transaction.
+
+### 17.6 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Empty dirty-tag map returns a completed future rather than `pendingWriteFuture` | Directly reviewed |
+| `saveAndJoin()` simply joins the future returned by `scheduleSave()` | Directly reviewed |
+| `close()` uses `saveAndJoin()` and then sets `closed = true` | Directly reviewed |
+| Pending future also serializes read-triggered temporary-file cleanup | Directly reviewed |
+| Empty-dirty `saveAndJoin()` / `close()` may return before prior write or cleanup work completes | Source-level consequence; runtime timing untested |
+| `tryWrite()` catches and logs `IOException` | Directly reviewed |
+| A caught file-write `IOException` can leave async task/future completed normally | Directly reviewed consequence |
+| Dirty flag is cleared before async write; caught write failure does not restore it | Directly reviewed |
+| A codec exception during collection may leave earlier entries clean although their snapshot batch was never scheduled | Directly reviewed control flow; reproduction not attempted |
+| `saveAndJoin()` proves all SavedData files durable or all errors surfaced | Not established; source shows counterexamples |
+
+### 17.7 Experiment implications
+
+1. Hold a non-empty asynchronous SavedData write, clear/retain all dirty flags, then call `saveAndJoin()` and `close()` with no newly dirty entries. Assert that the call returns while the held prior future is incomplete; verify close marks the storage closed.
+2. Repeat with a held `readTagFromDisk()` cleanup task to demonstrate that the same empty-dirty path bypasses the cleanup chain.
+3. Inject an `IOException` from the compressed writer. Verify that `tryWrite()` logs it, the returned future completes normally, the dirty flag remains false, and a subsequent empty save does not retry the file.
+4. Inject a failure in a later SavedData codec during `collectDirtyTagsToSave()` and inspect whether an earlier object's dirty flag was already cleared although no write batch was submitted.
+5. Cause a pending future to complete exceptionally and observe that empty-dirty save may hide the exception, whereas cleanup/save tasks appended with `thenRunAsync` / `thenCompose` do not execute after the failed predecessor.
+6. Run the tests independently against server-scoped and per-dimension SavedDataStorage instances; their independent owners do not share one global future.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.

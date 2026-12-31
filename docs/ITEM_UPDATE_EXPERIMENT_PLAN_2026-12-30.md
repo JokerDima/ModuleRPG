@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities and the supplied vanilla chunk-storage classes directly reviewed; remaining save orchestration classes pending; experiment design only; no runtime code or tests added; no backend selected.
+**Status:** IOUtilities and five of seven sequential save-lifecycle source classes directly reviewed; `PlayerDataStorage.java` and `EntityStorage.java` remain in the current handoff; experiment design only; no runtime code or tests added; no backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -218,3 +218,23 @@ Priority tests: trace shutdown disconnect callback, hold/fail each player data o
 The next sequential inputs are `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`.
 
 **Evidence boundary:** direct review of pasted `PlayerList.java`; no source JAR hash/archive attached. Related `PlayerDataStorage` findings from an earlier paste still need same-sequence reconciliation. No build, hook, runtime test or backend selection.
+
+## 14. SavedDataStorage source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.SavedDataStorage` class body as file 5 in the sequential source handoff. See section 17 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Confirmed directly from the source:
+- `scheduleSave()` collects dirty snapshots and clears dirty flags before async writes are launched. An empty map returns a fresh completed future without returning or joining `pendingWriteFuture`.
+- `saveAndJoin()` is just `scheduleSave().join()`; `close()` calls it then marks the storage closed. If no new data is dirty, close can return while prior writes remain pending.
+- `pendingWriteFuture` serializes both async write batches and temporary-file cleanup appended in `readTagFromDisk()`'s `finally` block. The empty-dirty branch bypasses both.
+- `tryWrite()` catches and logs `IOException`; the async task may complete normally even though the file was not written. Dirty state is not restored after this caught failure.
+- A codec exception while collecting a batch can occur after earlier objects have already been marked clean but before the batch is returned/scheduled.
+- An exceptional prior chain is not recovered: queued `thenRunAsync` cleanup and `thenCompose` write batches do not run after an exceptional predecessor, while the empty-dirty path can hide that failure.
+
+These findings apply separately to server-scoped and dimension-scoped SavedDataStorage instances. NeoForge's atomic per-file writer does not create a future join or cross-owner transaction.
+
+Priority tests: hold pending write and cleanup futures across empty-dirty `saveAndJoin()`/`close()`; inject writer `IOException`; inject codec failure partway through collection; test exceptional predecessor behavior; run independently for server and dimension storage.
+
+The remaining sequential source files are `PlayerDataStorage.java` and `EntityStorage.java`.
+
+**Evidence boundary:** direct review of the pasted source body. The source JAR archive/hash was not supplied. No build, hook, runtime test or backend selection.
