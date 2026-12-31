@@ -1,6 +1,6 @@
 {
   "values": {
-    "wooden_sword": {
+    "minecraft:wooden_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -9,7 +9,7 @@
         "melee_attack"
       ]
     },
-    "stone_sword": {
+    "minecraft:stone_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -18,7 +18,7 @@
         "melee_attack"
       ]
     },
-    "copper_sword": {
+    "minecraft:copper_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -27,7 +27,7 @@
         "melee_attack"
       ]
     },
-    "iron_sword": {
+    "minecraft:iron_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -36,7 +36,7 @@
         "melee_attack"
       ]
     },
-    "golden_sword": {
+    "minecraft:golden_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -45,7 +45,7 @@
         "melee_attack"
       ]
     },
-    "diamond_sword": {
+    "minecraft:diamond_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -54,7 +54,7 @@
         "melee_attack"
       ]
     },
-    "netherite_sword": {
+    "minecraft:netherite_sword": {
       "family": "modulerpg:sword",
       "roles": [
         "melee_weapon"
@@ -63,7 +63,7 @@
         "melee_attack"
       ]
     },
-    "wooden_spear": {
+    "minecraft:wooden_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -74,7 +74,7 @@
         "extended_reach"
       ]
     },
-    "stone_spear": {
+    "minecraft:stone_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -85,7 +85,7 @@
         "extended_reach"
       ]
     },
-    "copper_spear": {
+    "minecraft:copper_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -96,7 +96,7 @@
         "extended_reach"
       ]
     },
-    "iron_spear": {
+    "minecraft:iron_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -107,7 +107,7 @@
         "extended_reach"
       ]
     },
-    "golden_spear": {
+    "minecraft:golden_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -118,7 +118,7 @@
         "extended_reach"
       ]
     },
-    "diamond_spear": {
+    "minecraft:diamond_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -129,7 +129,7 @@
         "extended_reach"
       ]
     },
-    "netherite_spear": {
+    "minecraft:netherite_spear": {
       "family": "modulerpg:spear",
       "roles": [
         "melee_weapon"
@@ -140,7 +140,7 @@
         "extended_reach"
       ]
     },
-    "wooden_axe": {
+    "minecraft:wooden_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -152,7 +152,7 @@
         "shield_disruption"
       ]
     },
-    "stone_axe": {
+    "minecraft:stone_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -164,7 +164,7 @@
         "shield_disruption"
       ]
     },
-    "copper_axe": {
+    "minecraft:copper_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -176,7 +176,7 @@
         "shield_disruption"
       ]
     },
-    "iron_axe": {
+    "minecraft:iron_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -188,7 +188,7 @@
         "shield_disruption"
       ]
     },
-    "golden_axe": {
+    "minecraft:golden_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -200,7 +200,7 @@
         "shield_disruption"
       ]
     },
-    "diamond_axe": {
+    "minecraft:diamond_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -212,7 +212,7 @@
         "shield_disruption"
       ]
     },
-    "netherite_axe": {
+    "minecraft:netherite_axe": {
       "family": "modulerpg:axe",
       "roles": [
         "melee_weapon",
@@ -224,7 +224,7 @@
         "shield_disruption"
       ]
     },
-    "mace": {
+    "minecraft:mace": {
       "family": "modulerpg:mace",
       "roles": [
         "melee_weapon"
@@ -234,7 +234,7 @@
         "smash_attack"
       ]
     },
-    "trident": {
+    "minecraft:trident": {
       "family": "modulerpg:trident",
       "roles": [
         "melee_weapon",
@@ -246,7 +246,7 @@
         "projectile"
       ]
     },
-    "bow": {
+    "minecraft:bow": {
       "family": "modulerpg:bow",
       "roles": [
         "ranged_weapon"
@@ -256,7 +256,7 @@
         "projectile"
       ]
     },
-    "crossbow": {
+    "minecraft:crossbow": {
       "family": "modulerpg:crossbow",
       "roles": [
         "ranged_weapon"
@@ -266,7 +266,7 @@
         "projectile"
       ]
     },
-    "arrow": {
+    "minecraft:arrow": {
       "family": "modulerpg:arrow",
       "roles": [
         "ammunition"
@@ -275,7 +275,7 @@
         "projectile"
       ]
     },
-    "spectral_arrow": {
+    "minecraft:spectral_arrow": {
       "family": "modulerpg:arrow",
       "roles": [
         "ammunition"
@@ -284,7 +284,7 @@
         "projectile"
       ]
     },
-    "tipped_arrow": {
+    "minecraft:tipped_arrow": {
       "family": "modulerpg:arrow",
       "roles": [
         "ammunition"
@@ -293,7 +293,7 @@
         "projectile"
       ]
     },
-    "firework_rocket": {
+    "minecraft:firework_rocket": {
       "family": "modulerpg:firework",
       "roles": [
         "ammunition"
@@ -303,7 +303,7 @@
         "crossbow_ammunition"
       ]
     },
-    "wind_charge": {
+    "minecraft:wind_charge": {
       "family": "modulerpg:throwable",
       "roles": [
         "throwable"
@@ -312,7 +312,7 @@
         "projectile"
       ]
     },
-    "snowball": {
+    "minecraft:snowball": {
       "family": "modulerpg:throwable",
       "roles": [
         "throwable"
@@ -321,7 +321,7 @@
         "projectile"
       ]
     },
-    "egg": {
+    "minecraft:egg": {
       "family": "modulerpg:throwable",
       "roles": [
         "throwable"
@@ -330,7 +330,7 @@
         "projectile"
       ]
     },
-    "splash_potion": {
+    "minecraft:splash_potion": {
       "family": "modulerpg:throwable_potion",
       "roles": [
         "throwable"
@@ -339,7 +339,7 @@
         "projectile"
       ]
     },
-    "lingering_potion": {
+    "minecraft:lingering_potion": {
       "family": "modulerpg:throwable_potion",
       "roles": [
         "throwable"
@@ -348,7 +348,7 @@
         "projectile"
       ]
     },
-    "fire_charge": {
+    "minecraft:fire_charge": {
       "family": "modulerpg:fire_charge",
       "roles": [
         "utility"
@@ -358,7 +358,7 @@
         "dispenser_projectile"
       ]
     },
-    "shield": {
+    "minecraft:shield": {
       "family": "modulerpg:shield",
       "roles": [
         "defense"
@@ -367,7 +367,7 @@
         "blocking"
       ]
     },
-    "wooden_pickaxe": {
+    "minecraft:wooden_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -376,7 +376,7 @@
         "mining"
       ]
     },
-    "stone_pickaxe": {
+    "minecraft:stone_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -385,7 +385,7 @@
         "mining"
       ]
     },
-    "copper_pickaxe": {
+    "minecraft:copper_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -394,7 +394,7 @@
         "mining"
       ]
     },
-    "iron_pickaxe": {
+    "minecraft:iron_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -403,7 +403,7 @@
         "mining"
       ]
     },
-    "golden_pickaxe": {
+    "minecraft:golden_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -412,7 +412,7 @@
         "mining"
       ]
     },
-    "diamond_pickaxe": {
+    "minecraft:diamond_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -421,7 +421,7 @@
         "mining"
       ]
     },
-    "netherite_pickaxe": {
+    "minecraft:netherite_pickaxe": {
       "family": "modulerpg:pickaxe",
       "roles": [
         "tool"
@@ -430,7 +430,7 @@
         "mining"
       ]
     },
-    "wooden_shovel": {
+    "minecraft:wooden_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -439,7 +439,7 @@
         "digging"
       ]
     },
-    "stone_shovel": {
+    "minecraft:stone_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -448,7 +448,7 @@
         "digging"
       ]
     },
-    "copper_shovel": {
+    "minecraft:copper_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -457,7 +457,7 @@
         "digging"
       ]
     },
-    "iron_shovel": {
+    "minecraft:iron_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -466,7 +466,7 @@
         "digging"
       ]
     },
-    "golden_shovel": {
+    "minecraft:golden_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -475,7 +475,7 @@
         "digging"
       ]
     },
-    "diamond_shovel": {
+    "minecraft:diamond_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -484,7 +484,7 @@
         "digging"
       ]
     },
-    "netherite_shovel": {
+    "minecraft:netherite_shovel": {
       "family": "modulerpg:shovel",
       "roles": [
         "tool"
@@ -493,7 +493,7 @@
         "digging"
       ]
     },
-    "wooden_hoe": {
+    "minecraft:wooden_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -502,7 +502,7 @@
         "tilling"
       ]
     },
-    "stone_hoe": {
+    "minecraft:stone_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -511,7 +511,7 @@
         "tilling"
       ]
     },
-    "copper_hoe": {
+    "minecraft:copper_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -520,7 +520,7 @@
         "tilling"
       ]
     },
-    "iron_hoe": {
+    "minecraft:iron_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -529,7 +529,7 @@
         "tilling"
       ]
     },
-    "golden_hoe": {
+    "minecraft:golden_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -538,7 +538,7 @@
         "tilling"
       ]
     },
-    "diamond_hoe": {
+    "minecraft:diamond_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -547,7 +547,7 @@
         "tilling"
       ]
     },
-    "netherite_hoe": {
+    "minecraft:netherite_hoe": {
       "family": "modulerpg:hoe",
       "roles": [
         "tool"
@@ -556,7 +556,7 @@
         "tilling"
       ]
     },
-    "shears": {
+    "minecraft:shears": {
       "family": "modulerpg:shears",
       "roles": [
         "tool"
@@ -565,7 +565,7 @@
         "shearing"
       ]
     },
-    "brush": {
+    "minecraft:brush": {
       "family": "modulerpg:brush",
       "roles": [
         "tool"
@@ -574,7 +574,7 @@
         "brushing"
       ]
     },
-    "fishing_rod": {
+    "minecraft:fishing_rod": {
       "family": "modulerpg:fishing_rod",
       "roles": [
         "tool",
@@ -584,7 +584,7 @@
         "fishing"
       ]
     },
-    "flint_and_steel": {
+    "minecraft:flint_and_steel": {
       "family": "modulerpg:ignition_tool",
       "roles": [
         "tool",
@@ -594,7 +594,7 @@
         "ignition"
       ]
     },
-    "lead": {
+    "minecraft:lead": {
       "family": "modulerpg:lead",
       "roles": [
         "utility",
@@ -604,7 +604,7 @@
         "entity_control"
       ]
     },
-    "carrot_on_a_stick": {
+    "minecraft:carrot_on_a_stick": {
       "family": "modulerpg:mount_control",
       "roles": [
         "transport"
@@ -613,7 +613,7 @@
         "mount_control"
       ]
     },
-    "warped_fungus_on_a_stick": {
+    "minecraft:warped_fungus_on_a_stick": {
       "family": "modulerpg:mount_control",
       "roles": [
         "transport"
@@ -622,7 +622,7 @@
         "mount_control"
       ]
     },
-    "name_tag": {
+    "minecraft:name_tag": {
       "family": "modulerpg:name_tag",
       "roles": [
         "utility"
@@ -631,7 +631,7 @@
         "entity_naming"
       ]
     },
-    "compass": {
+    "minecraft:compass": {
       "family": "modulerpg:compass",
       "roles": [
         "navigation"
@@ -640,7 +640,7 @@
         "navigation"
       ]
     },
-    "recovery_compass": {
+    "minecraft:recovery_compass": {
       "family": "modulerpg:compass",
       "roles": [
         "navigation"
@@ -649,7 +649,7 @@
         "navigation"
       ]
     },
-    "clock": {
+    "minecraft:clock": {
       "family": "modulerpg:clock",
       "roles": [
         "navigation"
@@ -658,7 +658,7 @@
         "timekeeping"
       ]
     },
-    "spyglass": {
+    "minecraft:spyglass": {
       "family": "modulerpg:spyglass",
       "roles": [
         "navigation"
@@ -667,7 +667,7 @@
         "zoom"
       ]
     },
-    "goat_horn": {
+    "minecraft:goat_horn": {
       "family": "modulerpg:goat_horn",
       "roles": [
         "utility"
@@ -676,117 +676,127 @@
         "signaling"
       ]
     },
-    "bucket": {
+    "minecraft:bucket": {
       "family": "modulerpg:bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
-        "liquid_container"
+        "bucket_container"
       ]
     },
-    "water_bucket": {
+    "minecraft:water_bucket": {
       "family": "modulerpg:bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "liquid_container"
       ]
     },
-    "lava_bucket": {
+    "minecraft:lava_bucket": {
       "family": "modulerpg:bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "liquid_container"
       ]
     },
-    "milk_bucket": {
+    "minecraft:milk_bucket": {
       "family": "modulerpg:bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "liquid_container"
       ]
     },
-    "powder_snow_bucket": {
+    "minecraft:powder_snow_bucket": {
       "family": "modulerpg:bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
-        "liquid_container"
+        "bucket_container",
+        "block_content_container"
       ]
     },
-    "axolotl_bucket": {
+    "minecraft:axolotl_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "cod_bucket": {
+    "minecraft:cod_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "pufferfish_bucket": {
+    "minecraft:pufferfish_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "salmon_bucket": {
+    "minecraft:salmon_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "tropical_fish_bucket": {
+    "minecraft:tropical_fish_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "tadpole_bucket": {
+    "minecraft:tadpole_bucket": {
       "family": "modulerpg:mob_bucket",
       "roles": [
         "utility",
         "storage"
       ],
       "capabilities": [
+        "bucket_container",
         "entity_container"
       ]
     },
-    "bundle": {
+    "minecraft:bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -795,7 +805,7 @@
         "partial_stack_storage"
       ]
     },
-    "white_bundle": {
+    "minecraft:white_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -804,7 +814,7 @@
         "partial_stack_storage"
       ]
     },
-    "orange_bundle": {
+    "minecraft:orange_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -813,7 +823,7 @@
         "partial_stack_storage"
       ]
     },
-    "magenta_bundle": {
+    "minecraft:magenta_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -822,7 +832,7 @@
         "partial_stack_storage"
       ]
     },
-    "light_blue_bundle": {
+    "minecraft:light_blue_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -831,7 +841,7 @@
         "partial_stack_storage"
       ]
     },
-    "yellow_bundle": {
+    "minecraft:yellow_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -840,7 +850,7 @@
         "partial_stack_storage"
       ]
     },
-    "lime_bundle": {
+    "minecraft:lime_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -849,7 +859,7 @@
         "partial_stack_storage"
       ]
     },
-    "pink_bundle": {
+    "minecraft:pink_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -858,7 +868,7 @@
         "partial_stack_storage"
       ]
     },
-    "gray_bundle": {
+    "minecraft:gray_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -867,7 +877,7 @@
         "partial_stack_storage"
       ]
     },
-    "light_gray_bundle": {
+    "minecraft:light_gray_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -876,7 +886,7 @@
         "partial_stack_storage"
       ]
     },
-    "cyan_bundle": {
+    "minecraft:cyan_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -885,7 +895,7 @@
         "partial_stack_storage"
       ]
     },
-    "purple_bundle": {
+    "minecraft:purple_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -894,7 +904,7 @@
         "partial_stack_storage"
       ]
     },
-    "blue_bundle": {
+    "minecraft:blue_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -903,7 +913,7 @@
         "partial_stack_storage"
       ]
     },
-    "brown_bundle": {
+    "minecraft:brown_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -912,7 +922,7 @@
         "partial_stack_storage"
       ]
     },
-    "green_bundle": {
+    "minecraft:green_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -921,7 +931,7 @@
         "partial_stack_storage"
       ]
     },
-    "red_bundle": {
+    "minecraft:red_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
@@ -930,7 +940,7 @@
         "partial_stack_storage"
       ]
     },
-    "black_bundle": {
+    "minecraft:black_bundle": {
       "family": "modulerpg:bundle",
       "roles": [
         "storage"
