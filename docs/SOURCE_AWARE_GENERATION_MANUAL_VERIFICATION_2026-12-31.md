@@ -29,10 +29,9 @@ This record contains developer-provided observations from the integrated singlep
 ## Not confirmed by this run
 
 - Shift-click crafting of helmets.
-- Explicitly inspect that all generated UUIDs are pairwise distinct.
-- Manual inspection that all generated UUIDs are pairwise distinct.
+- Explicit manual inspection that all generated UUIDs are pairwise distinct.
 - Non-craft source generation from an actual mob drop or loot-table chest.
-- None for the visible RU hint in the tested client: `Alt — Прочее` appeared as intended. The EN wording is present in `en_us.json`; a separate EN-client visual smoke is still desirable.
+- Separate visual smoke of the English tooltip wording in an English-language client.
 
 ## Automated evidence boundary
 
