@@ -23,20 +23,26 @@ Deterministic test rules:
 | `minecraft:chests/simple_dungeon` loot table | Diamond Helmet | 27 | Rare |
 
 The test:
-- rolls each vanilla table once with an empty source-rule catalog and selects a seed that produces vanilla loot;
-- rolls the same table with the same seed while the matching test rule is active;
-- checks that all vanilla item counts are retained and exactly one configured RPG item is added;
+- enables two temporary exact-source rules for a real zombie entity context and the real simple-dungeon chest loot table;
+- calls each actual vanilla table once through `LootTable.getRandomItems(LootParams, seed)`, which invokes the registered Global Loot Modifier;
+- uses a package-private GameTest observer inside that same `doApply` invocation to capture the vanilla list immediately before the ModuleRPG rule and the resulting list immediately after it;
+- verifies that every original vanilla item count is still present and exactly one configured RPG stack was appended;
 - checks the explicit RPG Definition, fresh Instance ID, Item Level, rarity, count=1 and max-stack=1;
 - confirms that a Skeleton and an unrelated chest loot table do not match either rule;
-- restores the original server rule snapshot even when an assertion fails.
+- restores both the previous rule snapshot and observer even when an assertion fails.
+
+The chest table `minecraft:chests/simple_dungeon` defines its own `random_sequence`. Consequently, making two independent calls with the same numeric seed is not a valid equality baseline for this table. The test deliberately compares the input and output of the *same modifier invocation* instead of rerolling the chest table.
 
 Тест:
-- сначала генерирует ванильный лут с пустым каталогом правил и выбирает seed, при котором исходная таблица выдаёт предметы;
-- повторяет генерацию с тем же seed при активном тестовом правиле;
-- проверяет сохранность количества всех исходных предметов и добавление ровно одного RPG-предмета;
+- включает два временных правила с точным совпадением: для реального контекста зомби и для настоящей таблицы сундука simple-dungeon;
+- один раз вызывает каждую ванильную таблицу через `LootTable.getRandomItems(LootParams, seed)`, который запускает зарегистрированный Global Loot Modifier;
+- использует package-private observer в рамках того же вызова `doApply`: фиксирует ванильный список непосредственно до применения правила ModuleRPG и итоговый список сразу после него;
+- проверяет, что количество каждого исходного ванильного предмета сохранилось и добавлен ровно один RPG-стак;
 - проверяет явный RPG Definition, новую Instance ID, уровень, редкость, count=1 и max-stack=1;
 - проверяет, что скелет и другая таблица сундука не подходят под правила;
-- восстанавливает исходный серверный snapshot правил даже при ошибке проверки.
+- восстанавливает исходный snapshot правил и observer даже при ошибке проверки.
+
+Таблица `minecraft:chests/simple_dungeon` объявляет собственную `random_sequence`. Поэтому два независимых вызова с одинаковым числовым seed не являются корректной базой для сравнения этой таблицы. Тест сравнивает входной и выходной списки *в рамках одного вызова модификатора*, не выполняя повторный бросок таблицы.
 
 This GameTest exercises the real registered modifier and loot-table invocation, but it does not simulate the complete vanilla entity-death event or the physical chest block-entity population lifecycle. The disposable-world steps below cover an actual mob kill and the command-driven exact chest-table path. Container population outside loot-table output remains a separate integration.
 

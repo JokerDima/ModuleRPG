@@ -1,6 +1,6 @@
 ## 2026-12-31 — Live loot pipeline integration coverage added
 
-The separate `feature/live-source-loot-tests` branch now adds an automated test for the registered Global Loot Modifier through the real vanilla zombie and simple-dungeon LootTable APIs. It uses a temporary test snapshot, same-seed vanilla-output comparisons and exact-source negative controls; no production drop rules are enabled. A manual-only test datapack and bilingual instructions are added. CI and disposable-world client verification are pending. This slice does not yet integrate physical chest inventory population, nor does the automated GameTest invoke the full mob death event handler.
+The separate `feature/live-source-loot-tests` branch now adds an automated test for the registered Global Loot Modifier through the real vanilla zombie and simple-dungeon LootTable APIs. It uses a temporary rule snapshot, an observer that compares the original and modified lists during the same modifier invocation (necessary because the simple-dungeon table has its own `random_sequence`), and exact-source negative controls; no production drop rules are enabled. A manual-only test datapack and bilingual instructions are added. CI and disposable-world client verification are pending. This slice does not yet integrate physical chest inventory population, nor does the automated GameTest invoke the full mob death event handler.
 
 Evidence and procedure: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
 

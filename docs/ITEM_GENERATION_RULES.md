@@ -109,7 +109,7 @@ This is developer-provided manual evidence, not an automated assertion. Helmet-s
 
 ## Live loot pipeline verification
 
-A new GameTest now invokes the real registered Global Loot Modifier through the normal `LootTable.getRandomItems(LootParams, seed)` path for the vanilla zombie and simple-dungeon tables, checks exact entity/table matching and vanilla-loot retention, and restores a temporary test-only rule snapshot. Its CI result is pending. An isolated datapack fixture for a disposable-world mob-kill and chest-table smoke lives under `test-fixtures/live-source-loot-pack`; it is not included in production data resources. Procedure and evidence limits: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+A new GameTest now invokes the real registered Global Loot Modifier through the normal `LootTable.getRandomItems(LootParams, seed)` path for the vanilla zombie and simple-dungeon tables. A package-private observer captures the original vanilla loot and modified list during the same `doApply` call; this avoids assuming that repeated simple-dungeon rolls are identical despite the table's own `random_sequence`. The test checks exact entity/table matching, preservation of every original item count, one appended RPG stack, and restores the temporary rule snapshot and observer. Its CI result is pending. An isolated datapack fixture for a disposable-world mob-kill and chest-table smoke lives under `test-fixtures/live-source-loot-pack`; it is not included in production data resources. Procedure and evidence limits: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
 
 ## Current implementation boundary
 

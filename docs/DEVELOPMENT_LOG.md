@@ -1,3 +1,12 @@
+## 2026-12-31 — Loot integration test corrected for random-sequence tables
+
+- The first live-loot GameTest revision compared separate `minecraft:chests/simple_dungeon` rolls by reusing the numeric seed. CI showed a missing `melon_seeds` item in the comparison. This was an invalid test assumption: the vanilla table declares its own `random_sequence`, so separate invocations are not a stable same-seed equality baseline.
+- The current implementation captures the original vanilla list and the post-generation list inside the same registered Global Loot Modifier invocation via a package-private GameTest observer. It compares all original item counts and verifies exactly one appended RPG stack without re-rolling the chest table.
+- The observer and temporary rule snapshot are always restored in `finally`. No production loot rules or chances were added.
+- The new corrected GameTest commit is awaiting CI.
+
+---
+
 ## 2026-12-31 — Live source-aware loot pipeline test slice
 
 - Added `m1_item_loot_modifier_exact_source_pipeline`, which calls the actual vanilla zombie and simple-dungeon loot tables through `LootTable.getRandomItems(LootParams, seed)`, invoking the registered Global Loot Modifier.
