@@ -30,7 +30,9 @@ public enum ItemRpgItemCapability {
     TIMEKEEPING("timekeeping"),
     ZOOM("zoom"),
     SIGNALING("signaling"),
+    BUCKET_CONTAINER("bucket_container"),
     LIQUID_CONTAINER("liquid_container"),
+    BLOCK_CONTENT_CONTAINER("block_content_container"),
     ENTITY_CONTAINER("entity_container"),
     PARTIAL_STACK_STORAGE("partial_stack_storage"),
     BLOCKING("blocking");
