@@ -22,6 +22,13 @@ public final class ItemRpgCraftingEventHandler {
         }
 
         ItemStack craftedOutput = event.getCrafting();
+        // On CraftingMenu quick-move the vanilla result stack may already be
+        // consumed by the transfer before ItemCraftedEvent is posted. The
+        // quick-move mixin handles that path before insertion.
+        if (craftedOutput == null || craftedOutput.isEmpty()) {
+            return;
+        }
+
         ItemRpgItemGenerationService.Result result = ItemRpgItemGenerationService.prepareCrafted(
                 level,
                 craftedOutput,
