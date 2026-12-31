@@ -221,14 +221,17 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-Before implementing hooks, inspect the remaining exact source bodies:
-1. `MinecraftServer.java`: `saveEverything`, `saveAllChunks`, shutdown path and relevant save futures.
-2. `ChunkMap.java`: `saveAllChunks`, chunk save scheduling, wait/join and error propagation.
-3. `SavedDataStorage.java`: `scheduleSave`, `saveAndJoin`, pending future management and close behavior.
-4. `PlayerDataStorage.java`: write implementation and error propagation.
-5. `EntityStorage.java`: entity save queue, flush/close behavior and interaction with chunk saves.
+The sequential source handoff from the user is in progress. `MinecraftServer.java` has now been directly reviewed; see section 13. Continue with the remaining six files from the same generated source artifact:
+1. `ChunkMap.java`: `saveAllChunks`, chunk save scheduling, wait/join, `hasWork()` semantics and error propagation.
+2. `ServerLevel.java`: re-check the level save/close call path and the consumer of `forceSynchronousWrites()`.
+3. `PlayerList.java`: re-check player-save ordering, removal and shutdown behavior.
+4. `SavedDataStorage.java`: re-check `scheduleSave`, `saveAndJoin`, pending-future management, swallowed errors and close behavior.
+5. `PlayerDataStorage.java`: re-check the write implementation and error propagation.
+6. `EntityStorage.java`: re-check entity write queue, flush/close behavior and interaction with chunk saves.
 
-Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path should be added to the test matrix as a distinct crash case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
+Some of these classes were already directly reviewed from earlier user-pasted source bodies (sections 10 and 11). The current sequential handoff is an opportunity to reconcile those findings against the same seven-file source set. Keep the provenance distinction: pasted source bodies were reviewed directly, but the source JAR itself has not been attached or independently fingerprinted.
+
+Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path remains a separate crash-test case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
 
 ## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
 
@@ -274,3 +277,90 @@ A second weakness is visible in tryWrite(): it catches IOException and only logs
 The source audit now establishes a concrete empty-dirty path that can bypass an outstanding SavedData write future, and a write task that suppresses IOExceptions. PlayerData has an independent replacement/error-handling path. Entity storage has a separate synchronize-and-join path, but that does not synchronize player data or SavedData. No common cross-owner durable transaction or success acknowledgement has been identified.
 
 Option A remains unproven and must not be accepted as crash-safe. This strengthens the need for deterministic tests and failure-aware storage; it does not by itself select SQLite or another backend.
+
+
+## 13. Direct review of `MinecraftServer.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.MinecraftServer` class body in chat as the first file of a sequential source handoff. The body includes the NeoForge integration imports and methods for the target project runtime. The method bodies below were directly reviewed. The individual source JAR filename/hash and archive were not included with this paste, so this is direct source-body review, not independent artifact fingerprint verification.
+
+### 13.1 Separate server and player persistence owners
+
+The constructor creates:
+- server-scoped `SavedDataStorage` rooted at `LevelResource.DATA`;
+- `PlayerDataStorage` from `storageSource.createPlayerStorage()`.
+
+The server `SavedDataStorage` holds server-level state such as world-generation settings, random sequences, game rules, boss events and scheduled events. `getDataStorage()` returns this server-scoped storage. Player files are a separate persistence owner; dimension-level `SavedDataStorage` is also separate from the server-scoped instance.
+
+This confirms separate ownership domains, not a transaction among them.
+
+### 13.2 `saveAllChunks(silent, flush, force)`
+
+The supplied method has this explicit order:
+
+1. Store dirty scoreboard state into server `SavedDataStorage`.
+2. Iterate every `ServerLevel` and call `level.save(null, flush, DEBUG_DONT_SAVE_WORLD || level.noSave && !force)`.
+3. Save the global `WorldData` tag through `storageSource.saveDataTag(...)`.
+4. If `flush` is true, call server `savedDataStorage.saveAndJoin()`; otherwise call `savedDataStorage.scheduleSave()`.
+5. Return a boolean set to true when at least one level was iterated.
+
+Important boundaries:
+- The return value reports whether a level was iterated; it is not a per-file or aggregate I/O-success result.
+- The method does not itself collect a completion future for every persistence owner. The wait/error semantics of `level.save` still depend on `ServerLevel`, `ChunkMap`, chunk/entity workers and their storage implementations.
+- `WorldData` is written through `storageSource.saveDataTag`, separately from the server SavedData call.
+- `flush=true` does call `saveAndJoin()`, but the actual guarantee is limited by the supplied `SavedDataStorage` implementation. The previously reviewed empty-dirty/pending-future path and swallowed `IOException` behavior remain material risks and must be checked against this same source set and reproduced at runtime.
+
+### 13.3 Autosave and explicit `saveEverything`
+
+`saveEverything` sets `isSaving`, calls `PlayerList.saveAll()`, then `saveAllChunks(...)`, checks low disk space and clears `isSaving` in `finally`.
+
+The autosave path calls `saveEverything(true, false, false)`. Therefore it requests the non-flushing path: level saves receive `flush=false`, and server SavedData uses `scheduleSave()`. The `"Autosave finished"` log is emitted after this call returns; it must not be interpreted as proof that all asynchronously scheduled file writes have finished.
+
+The player save call precedes level/world save orchestration. The method exposes no transaction or shared commit record spanning player data, world metadata, chunks/entities and server SavedData.
+
+### 13.4 Graceful shutdown order
+
+The supplied `stopServer()` body performs the following sequence:
+
+1. Close packet processing and stop the network connection.
+2. Set `isSaving=true`; call `playerList.saveAll()`, then `playerList.removeAllForShutdown()`.
+3. Set `noSave=false` for all levels.
+4. While any `ChunkMap.hasWork()` returns true, deactivate closing tickets, tick each level's chunk source and wait for the next server tick.
+5. Call `saveAllChunks(false, true, false)`.
+6. Close every level and post `LevelEvent.Unload`.
+7. Clear `isSaving`, close server-scoped `SavedDataStorage`, close resources and finally close the world storage access.
+
+The source makes the player-save-before-chunk-drain ordering explicit. There is no second `playerList.saveAll()` visible after the drain/final world save in this method. Whether shutdown-time removal or another close callback can mutate relevant player-owned state must be checked in the exact `PlayerList`/level close implementations.
+
+The loop's guarantee depends on the exact meaning of `ChunkMap.hasWork()` and the subsequent save/flush implementation; those bodies are still pending in the current sequential handoff. Level close occurs after the server-level `saveAllChunks` call and may invoke additional owner-specific close/flush work. Do not treat the ordering alone as a cross-owner atomic commit.
+
+### 13.5 Shutdown is not crash injection
+
+`runServer()` invokes `stopServer()` from its `finally` block after the main loop exits or after the exception handler runs. A normal stop and a caught server exception therefore enter cleanup. A forced process termination that prevents Java finalizers/finally execution bypasses this shutdown sequence and is required to test the abrupt-crash windows.
+
+### 13.6 Additional source lead: synchronous-write flag
+
+The supplied class implements `forceSynchronousWrites()` as `return true`. The flag is passed into level/storage construction elsewhere, but the flag's concrete effect must be traced at its consumers. The method name alone is not evidence that every owner is synchronously persisted or that writes are power-loss durable.
+
+### 13.7 Updated evidence table
+
+| Claim | Status |
+|---|---|
+| Server-scoped SavedData and player data are separate persistence owners | Directly reviewed in supplied `MinecraftServer.java` |
+| `saveAllChunks` orders scoreboard, per-level save, world-data tag, then server SavedData | Directly reviewed |
+| `saveAllChunks` boolean means all writes succeeded | False; it reflects whether a level was iterated |
+| Autosave uses non-flushing level save and `scheduleSave()` | Directly reviewed |
+| Graceful stop saves players, drains `ChunkMap.hasWork()`, then invokes `saveAllChunks(..., flush=true)` | Directly reviewed |
+| Graceful shutdown is equivalent to abrupt-process crash injection | False |
+| `forceSynchronousWrites()` makes every persistence owner durable | Not established; consumers must be traced |
+| A cross-owner atomic commit or acknowledged durable barrier exists | Not established |
+| Option A is crash-safe | Not established; no runtime experiment has been run |
+
+### 13.8 Immediate implications for the experiment
+
+- Exercise the actual autosave-to-shutdown sequence: an autosave can schedule a SavedData write with `flush=false`; a later shutdown calls `saveAndJoin()`. Under the already reviewed empty-dirty `scheduleSave()` implementation, the later call may not join an earlier pending future if there are no newly dirty tags. Confirm this against the exact `SavedDataStorage.java` in the current sequential handoff and reproduce with a held writer.
+- Do not use the boolean returned by `saveAllChunks` as a success signal in the harness.
+- Treat the player save, server SavedData, world-data tag, each dimension's SavedData, chunk writes and entity writes as separate participants until their completion/error contracts are established.
+- Instrument/observe `ChunkMap.hasWork()`, the chunk flush chain and the consumer of `forceSynchronousWrites()` before selecting a deterministic test seam.
+- Preserve both a clean-stop control and a child-process forced-termination test; the latter must stop the child before `stopServer()` can run.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, abrupt termination test or runtime recovery test was run as part of this source review. No persistence backend has been selected.

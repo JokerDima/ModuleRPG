@@ -142,3 +142,23 @@ The MC-314624 mechanism is now confirmed at source level in the supplied SavedDa
 - ChunkMap full method bodies and exact all-writes barrier/error semantics remain to be inspected.
 - No Gradle build, unit test, GameTest, delayed-write test, abrupt process termination test or runtime crash-recovery test was run as part of this source review.
 - No persistence backend selected; Option A remains unproven, and SQLite remains an allowed fallback rather than a selected design.
+
+
+## 10. MinecraftServer source handoff — direct review 2026-12-31
+
+The user pasted the complete `net.minecraft.server.MinecraftServer` source body as file 1 in a sequential seven-file handoff. See section 13 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) for the method-by-method findings.
+
+Newly confirmed from this body:
+- server-scoped SavedData and player data are distinct storage owners;
+- `saveEverything` saves online players before levels/world state;
+- autosave calls `saveEverything(true, false, false)`, so it schedules rather than flushes server SavedData;
+- `saveAllChunks` calls each level save, then saves the global world-data tag, then calls `saveAndJoin()` only for `flush=true`, otherwise `scheduleSave()`;
+- the `saveAllChunks` boolean is not a write-success status;
+- graceful shutdown saves players, drains `ChunkMap.hasWork()`, then runs `saveAllChunks(..., flush=true)`, closes levels and closes server SavedData;
+- the server calls shutdown cleanup from `runServer()`'s `finally`, so abrupt child-process termination must bypass the shutdown path.
+
+The already observed SavedData empty-dirty/pending-future issue becomes a concrete sequence to reproduce: hold a write scheduled by autosave, then perform a later flush/shutdown with no newly dirty data and verify whether the earlier future is joined. This remains a runtime hypothesis until tested against the exact source artifact/runtime.
+
+The supplied `forceSynchronousWrites()` returns true; its consumers and actual guarantee remain open. The next source required for the central chunk barrier is `ChunkMap.java`. Also continue the sequential handoff with `ServerLevel.java`, `PlayerList.java`, `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java` to reconcile all owner contracts against one artifact.
+
+**Evidence boundary:** direct review of the pasted source body; the source JAR itself was not attached or fingerprinted. No runtime test, build, hook or production code change was made.

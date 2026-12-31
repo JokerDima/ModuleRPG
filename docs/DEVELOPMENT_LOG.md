@@ -613,3 +613,15 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Confirmed EntityStorage.storeEntities() does not wait for its asynchronous write; EntityStorage.flush() joins SimpleRegionStorage.synchronize().
 - Recorded ServerLevel save order and LevelEvent.Save placement, without treating the event as a cross-owner commit.
 - Updated the save audit and experiment plan. Source review only: no runtime reproduction, Gradle build, tests or crash-injection test was run; ChunkMap completion/error semantics remain open; no backend selected.
+
+
+## 2026-12-31 — MinecraftServer save orchestration source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.MinecraftServer` source body as the first file in a sequential source handoff.
+- Confirmed the source-level order in `saveAllChunks`: dirty scoreboard → each `ServerLevel.save` → global `WorldData` tag → server SavedData `saveAndJoin` for flush or `scheduleSave` otherwise.
+- Confirmed autosave uses `saveEverything(true, false, false)`, so it follows the non-flushing path; its "finished" log does not establish completion of all asynchronous writes.
+- Confirmed the graceful stop order: player save/removal → wait while any `ChunkMap.hasWork()` → final `saveAllChunks(..., flush=true)` → level close/unload → server SavedData close → world storage close.
+- The `saveAllChunks` boolean indicates whether at least one level was iterated, not aggregate write success. `forceSynchronousWrites()` returns true, but its consumers still need review.
+- This identifies a high-priority test sequence: hold an autosave-scheduled SavedData write, then invoke a later flush/shutdown with no new dirty entries and observe whether the earlier future is joined. This is not yet a runtime reproduction.
+- Updated the save lifecycle audit and experiment plan. Source provenance is direct user-pasted body review; the source JAR was not attached or fingerprinted.
+- No runtime/test code or hooks added; no Gradle build, GameTest, delayed-write or abrupt-process termination test run; no persistence backend selected.
