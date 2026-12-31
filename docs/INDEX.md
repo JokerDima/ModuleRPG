@@ -14,8 +14,8 @@
 8. [ARCHITECTURE.md](ARCHITECTURE.md) — техническая архитектура.
 9. [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) — актуальная рабочая область проектирования идентичности и persistence M1.
 10. [ROADMAP.md](ROADMAP.md) — порядок реализации и критерии завершения этапов.
-11. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — аудит текущего main и M1 blockers.
-12. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) — состояние кода и evidence.
+11. [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md) — запуск тестового клиента в одиночном мире и проверка M0 runtime.\n12. [SOURCE_AUDIT_2026-12-30.md](SOURCE_AUDIT_2026-12-30.md) — аудит текущего main и M1 blockers.
+13. [AUDIT.md](AUDIT.md), [VERIFICATION.md](VERIFICATION.md), [TESTING.md](TESTING.md) — состояние кода и evidence.
 
 ## Карта документов
 
