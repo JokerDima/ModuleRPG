@@ -625,3 +625,16 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - This identifies a high-priority test sequence: hold an autosave-scheduled SavedData write, then invoke a later flush/shutdown with no new dirty entries and observe whether the earlier future is joined. This is not yet a runtime reproduction.
 - Updated the save lifecycle audit and experiment plan. Source provenance is direct user-pasted body review; the source JAR was not attached or fingerprinted.
 - No runtime/test code or hooks added; no Gradle build, GameTest, delayed-write or abrupt-process termination test run; no persistence backend selected.
+
+
+## 2026-12-31 — ChunkMap chunk-write barrier source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.level.ChunkMap` class body as file 2 of the sequential source handoff.
+- Confirmed the difference between `saveAllChunks(false)` (schedules eligible asynchronous chunk writes and returns) and `saveAllChunks(true)` (waits for chunks to be ready, processes POI/unloads and calls inherited `synchronize(true).join()`).
+- Combined with the previously reviewed IOWorker implementation, the synchronization is a per-region-worker barrier for pending chunk writes, not a global barrier for player data, SavedData, POI and other independent persistence owners.
+- Confirmed `hasWork()` omits both `activeChunkWrites` and the inherited region worker's pending write futures; shutdown's outer loop is not itself the disk-write barrier. The final flush is a separate wait.
+- Identified retry risk: `tryMarkSaved()` precedes async serialization/write, and the asynchronous failure handler reports the error but does not re-mark the chunk dirty in this method.
+- Identified a conditional active-write counter leak: a synchronous exception after `activeChunkWrites.incrementAndGet()` reaches a catch path that does not decrement it.
+- Added deterministic test cases for held writes, exceptional completion, dirty retry, sync exception/counter behavior, POI independence and shutdown ordering.
+- Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; no source JAR archive/hash was attached.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.

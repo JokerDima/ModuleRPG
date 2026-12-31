@@ -162,3 +162,22 @@ The already observed SavedData empty-dirty/pending-future issue becomes a concre
 The supplied `forceSynchronousWrites()` returns true; its consumers and actual guarantee remain open. The next source required for the central chunk barrier is `ChunkMap.java`. Also continue the sequential handoff with `ServerLevel.java`, `PlayerList.java`, `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java` to reconcile all owner contracts against one artifact.
 
 **Evidence boundary:** direct review of the pasted source body; the source JAR itself was not attached or fingerprinted. No runtime test, build, hook or production code change was made.
+
+
+## 11. ChunkMap source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ChunkMap` source body as file 2 in the sequential source handoff. See section 14 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Newly confirmed:
+- `saveAllChunks(false)` walks eligible visible dirty chunks and schedules async writes without an explicit wait;
+- `saveAllChunks(true)` waits for eligible chunks to be ready, attempts saves, calls POI flush/unload processing and then inherited `synchronize(true).join()`;
+- the previously reviewed IOWorker path provides a per-region-worker wait for its pending writes and flushes the region storage; this is not a world-wide owner barrier;
+- `hasWork()` checks chunk scheduling/unload/light/POI/ticket activity, but omits `activeChunkWrites` and the region worker's pending write futures. The server shutdown loop therefore does not itself wait for chunk disk writes; the final flush synchronization is the separate wait;
+- `tryMarkSaved()` is called before async serialization/write. The async failure handler reports the error but this method does not re-mark the chunk dirty; rescheduling after failure needs a runtime test;
+- the synchronous catch path after `activeChunkWrites.incrementAndGet()` does not decrement that counter, creating a conditional counter-leak hypothesis if snapshot/event/write submission throws synchronously.
+
+Priority tests added: held region write vs `synchronize(true)`; exceptional completion; dirty-marker state/retry after async failure; synchronous exception/counter leak; independent POI flush; shutdown's `hasWork` drain versus the final I/O barrier.
+
+The next sequential input is `ServerLevel.java`; then reconcile `PlayerList.java`, `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java` against this same target source set.
+
+**Evidence boundary:** direct review of the pasted class body plus previously reviewed IOWorker behavior; source JAR fingerprint not supplied. No build, runtime test, test hook or production code change; no backend selected.

@@ -221,15 +221,14 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The sequential source handoff from the user is in progress. `MinecraftServer.java` has now been directly reviewed; see section 13. Continue with the remaining six files from the same generated source artifact:
-1. `ChunkMap.java`: `saveAllChunks`, chunk save scheduling, wait/join, `hasWork()` semantics and error propagation.
-2. `ServerLevel.java`: re-check the level save/close call path and the consumer of `forceSynchronousWrites()`.
-3. `PlayerList.java`: re-check player-save ordering, removal and shutdown behavior.
-4. `SavedDataStorage.java`: re-check `scheduleSave`, `saveAndJoin`, pending-future management, swallowed errors and close behavior.
-5. `PlayerDataStorage.java`: re-check the write implementation and error propagation.
-6. `EntityStorage.java`: re-check entity write queue, flush/close behavior and interaction with chunk saves.
+The user has now supplied and the review has directly covered `MinecraftServer.java` (section 13) and `ChunkMap.java` (section 14). Continue the sequential handoff with the remaining five files from the same generated source artifact:
+1. `ServerLevel.java`: re-check level save/close ordering and the consumer of `forceSynchronousWrites()`.
+2. `PlayerList.java`: re-check player-save ordering, removal and shutdown behavior.
+3. `SavedDataStorage.java`: re-check `scheduleSave`, `saveAndJoin`, pending-future management, swallowed errors and close behavior.
+4. `PlayerDataStorage.java`: re-check the write implementation and error propagation.
+5. `EntityStorage.java`: re-check entity write queue, flush/close behavior and interaction with chunk saves.
 
-Some of these classes were already directly reviewed from earlier user-pasted source bodies (sections 10 and 11). The current sequential handoff is an opportunity to reconcile those findings against the same seven-file source set. Keep the provenance distinction: pasted source bodies were reviewed directly, but the source JAR itself has not been attached or independently fingerprinted.
+Some classes were already directly reviewed from earlier user-pasted source bodies (sections 10 and 11). The sequential handoff is reconciling all seven class bodies against one another. Keep the provenance distinction: pasted source bodies were reviewed directly, but the source JAR itself has not been attached or independently fingerprinted.
 
 Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path remains a separate crash-test case. Do not add production runtime hooks yet: first choose a source-grounded deterministic test seam and determine whether the relevant worker can be delayed without blocking the server thread.
 
@@ -364,3 +363,69 @@ The supplied class implements `forceSynchronousWrites()` as `return true`. The f
 - Preserve both a clean-stop control and a child-process forced-termination test; the latter must stop the child before `stopServer()` can run.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, abrupt termination test or runtime recovery test was run as part of this source review. No persistence backend has been selected.
+
+
+## 14. Direct review of `ChunkMap.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.level.ChunkMap` class body in chat as file 2 of the sequential source handoff. The class extends `SimpleRegionStorage`; its constructor passes the `syncWrites` argument into the base region storage and separately into `PoiManager`. The findings below are direct review of the pasted method bodies. The source JAR was not attached or fingerprinted.
+
+### 14.1 Non-flushing save path
+
+For `saveAllChunks(false)`, the method:
+- clears `nextChunkSaveTime`;
+- iterates the current `visibleChunkMap`;
+- calls `saveChunkIfNeeded` for each holder;
+- returns without an explicit `synchronize(...).join()`.
+
+A chunk is eligible only when it was accessible since the previous save, is ready for saving, is an `ImposterProtoChunk` or `LevelChunk`, remains dirty, and has passed its next-save-time check. `saveChunkIfNeeded` then invokes `save`; the normal serialization and region write are asynchronous. This is consistent with the server autosave path (`flush=false`) being a scheduling operation rather than a completion barrier.
+
+### 14.2 Flushing save path
+
+For `saveAllChunks(true)`, the method:
+1. snapshots visible holders whose `wasAccessibleSinceLastSave()` is true, and refreshes the accessibility marker;
+2. repeatedly waits for each holder's `isReadyForSaving()` through `mainThreadExecutor.managedBlock`, obtains the latest chunk, and calls `save` for eligible full/imposter chunks until an iteration schedules no additional saves;
+3. calls `poiManager.flushAll()`;
+4. calls `processUnloads(() -> true)`;
+5. calls the inherited `synchronize(true).join()`.
+
+Thus the target chunk-region storage has a concrete wait point in the flush path. From the previously reviewed `IOWorker.synchronize(true)` implementation, the per-worker synchronization snapshots pending write futures on its serial executor, awaits them with `CompletableFuture.allOf`, and flushes the associated region storage. The barrier is limited to this `ChunkMap`/region-storage worker; it is not a global barrier for player data, server/dimension SavedData, entity storage or other independent owners. The `PoiManager` is separately constructed with the same `syncWrites` flag and receives `flushAll()`; its internal wait/error contract is not established by this class body alone.
+
+The method itself does not loop on `hasWork()` until the entire chunk scheduler is quiescent. In graceful shutdown, `MinecraftServer.stopServer()` performs an outer `hasWork()` loop before invoking its final `saveAllChunks(..., flush=true)`. Do not generalize that shutdown pre-drain to every standalone invocation of a flush save.
+
+### 14.3 Async write path and error reporting
+
+`save(ChunkAccess)` calls `poiManager.flush(chunkPos)`, then `chunk.tryMarkSaved()`, snapshots with `SerializableChunkData.copyOf`, posts `ChunkDataEvent.Save`, and starts serialization using `CompletableFuture.supplyAsync(data::write, Util.backgroundExecutor())`. It submits `encodedData::join` to the inherited region write path.
+
+A `.handle(...)` dependent stage reports asynchronous failures through `reportChunkSaveFailure` and decrements `activeChunkWrites`, but the returned dependent future is discarded. This handler does not itself transform the original write future. Combined with the previously reviewed `IOWorker` behavior, pending write failures remain visible to the per-worker synchronization future; `synchronize(true).join()` should therefore fail when a captured pending chunk write fails, rather than silently treating that original write future as successful. Verify this against the exact runtime and the full `SimpleRegionStorage` delegation path.
+
+The asynchronous failure handler records/logs the error; this `ChunkMap.save` method does not restore the chunk's dirty marker after the earlier `tryMarkSaved()`. Therefore a failed write may leave the chunk considered clean until another mutation marks it dirty. This is a source-level retry/lost-update risk to test, not yet a reproduced failure.
+
+### 14.4 Active-write counter and shutdown quiescence
+
+`activeChunkWrites` is incremented before the snapshot/event/write setup and decremented in the asynchronous `handle` callback. The `catch` for a synchronous exception after the increment reports the failure and returns false, but does not decrement the counter. If `copyOf`, event dispatch or write submission throws synchronously after increment, this counter can leak. The eager-save loop uses the counter as a 128-write throttle, so a leaked count can suppress later eager saves. This is a conditional source-level defect hypothesis; an injected synchronous failure is needed to exercise it.
+
+`hasWork()` checks light work, pending unloads, the updating chunk map, POI work, drops, unload queue, worldgen/light dispatchers and distance-manager tickets. It does **not** check `activeChunkWrites` and does not explicitly inspect the inherited region I/O worker's pending futures. Therefore `MinecraftServer.stopServer()`'s outer `hasWork()` loop is not itself a chunk-disk-write barrier. The following `saveAllChunks(..., flush=true)` and `synchronize(true).join()` are the separate write wait.
+
+### 14.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| `saveAllChunks(false)` schedules eligible dirty visible chunks and returns without an explicit join | Directly reviewed |
+| `saveAllChunks(true)` waits for eligible chunks to become ready and calls `synchronize(true).join()` | Directly reviewed |
+| Previously reviewed IOWorker synchronization waits its pending writes and then flushes the region storage | Directly reviewed in the earlier IOWorker source handoff |
+| The ChunkMap flush synchronizes every owner in the world | False; it covers this region-storage worker, while POI and other owners are separate |
+| `hasWork()` proves that region-file writes have completed | False; active writes and I/O futures are not part of this predicate |
+| Async write failure restores the chunk dirty flag | Not present in this method |
+| A synchronous failure after `activeChunkWrites.incrementAndGet()` decrements the counter | Not present in the catch path |
+| Option A has a cross-owner durable acknowledgement barrier | Not established |
+
+### 14.6 Experiment implications
+
+1. Hold a chunk region write after it is registered with the IOWorker; invoke `ChunkMap.saveAllChunks(true)`; assert that it blocks/awaits until the held write resolves.
+2. Fail the write with IOException; verify that the per-worker synchronize future is exceptional and that the server records the failure.
+3. After the failure, inspect `chunk.isUnsaved()` and whether the next autosave/flush reschedules the chunk without a new mutation.
+4. Inject a synchronous failure after `activeChunkWrites` is incremented; assert the counter returns to baseline and eager saving does not become stuck. If no non-invasive seam exists, do not add a production hook merely to force this case.
+5. Independently hold/fail POI writes; inspect `PoiManager.flushAll()` rather than assuming it shares the chunk region worker.
+6. In the actual shutdown test, distinguish the outer `hasWork()` drain from the final region `synchronize(true)` barrier.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
