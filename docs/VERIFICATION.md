@@ -1,3 +1,38 @@
+# Актуальная проверка — Windows singleplayer smoke и main после PR #71 (2026-12-31)
+
+**Текущий GitHub main на момент фиксации:** `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b` (PR #71 уже merged). Ниже отдельно разделены пользовательское локальное свидетельство и GitHub Actions evidence.
+
+## Локальная проверка разработчиком — 2026-12-31
+
+- Среда: Windows PowerShell; 64-bit Java `25.0.5.0.3` LTS; рабочий каталог `C:\Users\Admin\Documents\git\ModuleRPG`.
+- Команда `.\gradlew.bat --no-daemon clean test runGameTestServer build` завершилась `BUILD SUCCESSFUL in 28s`; Gradle сообщил 10 actionable tasks executed.
+- GameTestServer обнаружил 14 именованных ModuleRPG tests; все они завершились `Passed`. Общий итог framework: `All 15 required tests passed` (включая Minecraft default test).
+- `.\gradlew.bat runSingleplayer` успешно запустил клиент и Integrated Server на целевых версиях Minecraft 26.4.1 / NeoForge 26.4.1.5-beta. Игра создала новый мир в `run\singleplayer`.
+- Startup snapshots: 2 Item Profiles, 98 Item Archetypes и пустой Formula catalog (0 formulas / 0 diagnostics). Пустой Formula catalog ожидаем: игровые input IDs и default formulas ещё не объявлены.
+- `/modulerpg syncprobe` создал Nether Star с уровнем 42. Клиентские тесты получения server component и inventory slot move перешли в `PASSED`.
+- F8 в открытом сундуке применил server-authoritative mutation: menu slot 0, container slot 0, item level 42 → 43.
+- `m0_item_instance_state_second_client_observes_shared_container_action` перешёл в `PASSED`; в данном прогоне это framework observer test, а не доказательство отдельного подключения второго реального клиента.
+- F9 отклонён сервером с `STALE_STATE`; F10 с menu slot 999 отклонён с `INVALID_MENU_SLOT`.
+- Во время прогона видны intentional LKG/invalid-document failure-injection stack traces; соответствующие GameTests имеют статус `PASSED`. Они не являются падением всего тестового запуска.
+- Процесс Gradle оставался на `85% EXECUTING` для `:runSingleplayer`, пока клиент Minecraft был открыт. Это нормальный lifecycle run task; закрытие клиента штатно завершает задачу.
+- Точный local Git HEAD не был включён в предоставленный console capture. Не приписывать пользовательский local smoke конкретному SHA до отдельной записи `git rev-parse HEAD`. CI evidence ниже привязано к точному SHA.
+
+## GitHub Actions — post-merge main evidence
+
+- Exact main commit: `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`.
+- Workflow run: [52939388969](https://github.com/JokerDima/ModuleRPG/actions/runs/52939388969), conclusion `success`.
+- Выполнены `clean test runGameTestServer build`; лог содержит `All 15 required tests passed` и `BUILD SUCCESSFUL`.
+- `runSingleplayer --dry-run` завершился `BUILD SUCCESSFUL`; это подтверждает регистрацию Gradle run task, но не графический запуск клиента.
+- JAR artifact ID `18318664078`, name `ModuleRPG-test-build-8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`, SHA-256 `affb0e9b1deb8f041dbb3922b09905ff0791c3c10d7da107da7d41052127a603`, expiry `2027-01-14T09:27:04Z`.
+
+## Точная граница подтверждения
+
+Подтверждены локальная компиляция/сборочный Gradle command, все 15 required GameTests, запуск integrated client/server и указанный server-authoritative Item Instance State smoke path. Не подтверждены визуальный F6 HUD этим конкретным console capture, ручное редактирование formula datapack + `/reload`, gameplay integration формул/статов/боя, независимое подключение второго клиента в этом запуске, Item Update Pipeline, UUID identity enforcement и crash recovery.
+
+Предыдущая верхняя запись после PR #59 и все более ранние сведения ниже остаются историческими evidence checkpoints; они не переопределяют проверку 2026-12-31.
+
+---
+
 # Актуальная проверка после PR #59 — 2026-12-30
 
 Свежая локальная проверка выполнена разработчиком на документационной ветке PR #60, точный проверенный code head: `f645df8986a5fc8330f14ccef89050c946d47d12`. На Windows PowerShell 5.1 / Java 25.0.5.0.3 LTS:

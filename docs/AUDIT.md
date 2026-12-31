@@ -269,3 +269,13 @@ The current main HEAD at the start of this documentation branch was `34794bd3e47
 - Item Instance State v1 stores only schema version and provisional item level. No migration/recovery or production identity model exists; network codec assumes schema v1.
 - No gameplay consumer was found for the Definition catalog or profile snapshot in the audited code paths; no Formula Engine, Stat Resolver or generated-item pipeline exists.
 - PR #57 is documentation-only; no runtime source changed. No Gradle/test/GameTest/runtime commands were run for this audit. GitHub reports zero checks and zero statuses for audited merge commit; no CI success claimed.
+
+
+## 18. Windows singleplayer verification checkpoint — 2026-12-31
+
+- GitHub `main` at this documentation checkpoint is `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`; PR #71 Formula datapack catalog is merged.
+- Developer-provided Windows PowerShell evidence confirms successful `clean test runGameTestServer build`, all 15 required GameTests, and interactive `runSingleplayer` startup with an Integrated Server.
+- The interactive M0 smoke path confirms server-to-client Item Instance State delivery, inventory slot-move observation, chest action level 42→43, and server rejection of stale and invalid-slot client intents.
+- The run's formula snapshot is empty by design; no gameplay input schema/default formula is registered and there is no Stat Resolver/combat integration. The Formula Engine compile/evaluate core and datapack catalog are implemented, but not connected to RPG gameplay.
+- This is a verification/status checkpoint, not a new comprehensive source audit. The user's console capture did not include local `git rev-parse HEAD`; its interactive evidence is not tied to an exact local SHA. Exact-main CI is separately recorded in [VERIFICATION.md](VERIFICATION.md).
+- No new runtime source, test source, Gradle configuration, schema or gameplay behavior changed as part of this documentation record. No claim is made for independent second-client connection, formula datapack manual reload, gameplay combat, identity UUID enforcement or crash recovery.

@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-31):** `main` находится на `396631354a55f1756de7f232450d085b17320a15`. PR #71 добавил первый Formula datapack catalog: строгую ограниченную загрузку `data/<namespace>/formulas/**/*.json`, типизированную компиляцию и per-server immutable revisioned snapshots с LKG при ошибке сборки кандидата. CI на финальном PR head и post-merge CI прошли: `clean test runGameTestServer build`, 15/15 required GameTests, `runSingleplayer --dry-run` и JAR artifact. Игровые input IDs и формулы по умолчанию не объявлены; формулы ещё не связаны с combat/Stat Resolver. Ручной datapack reload smoke пока не выполнен. Полный M1, Item Update Pipeline и D-092 identity enforcement остаются отдельными задачами.
+> **Текущее состояние (2026-12-31):** runtime source baseline после PR #71 и до документационного PR #73 — `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b` (PR #73 меняет только документацию, runtime source не меняется). PR #71 добавил Formula datapack catalog: строгую загрузку `data/<namespace>/formulas/**/*.json`, типизированную компиляцию и per-server immutable revisioned snapshots с LKG при ошибке сборки кандидата. CI на финальном PR head и post-merge CI прошли: `clean test runGameTestServer build`, 15/15 required GameTests, `runSingleplayer --dry-run` и JAR artifact. Дополнительно разработчик подтвердил локальный Windows smoke test: `clean test runGameTestServer build` — `BUILD SUCCESSFUL`, 15/15 required GameTests; `runSingleplayer` запустил integrated server, Item Instance State был синхронизирован, изменение 42→43 принято, устаревший и некорректный slot requests отклонены. Точный локальный Git HEAD в присланном console capture не напечатан; локальная проверка не приписывается SHA без этой сверки. Игровые input IDs и формулы по умолчанию не объявлены; формулы ещё не связаны с combat/Stat Resolver. Ручной datapack reload smoke пока не выполнен. Полный M1, Item Update Pipeline и D-092 identity enforcement остаются отдельными задачами.
 
 ## Тестовый запуск в одиночной игре
 
@@ -75,7 +75,7 @@
 - [x] Первый world-scoped Item Profile Overrides vertical slice поверх effective Item Data Maps (PR #50; 13 required GameTests и dedicated-server startup/reload/reversion smoke подтверждены разработчиком).
 - [x] Datapack Item Definition resource loader с отдельным immutable catalog, typed validation и per-resource diagnostics (PR #52; `clean test`, 13 required regression GameTests и dedicated-server startup/reload/invalid-resource smoke подтверждены разработчиком).
 - [ ] Реализация полного data pipeline и Scanner/Classifier.
-- [ ] Реализация Formula Engine и тестового стенда баланса.
+- [x] Базовое ядро Formula Engine (typed compile/evaluate) и Formula datapack catalog с revisioned snapshots/LKG; gameplay input IDs, Stat Resolver, combat integration и тестовый стенд баланса остаются открытыми.
 - [ ] Реализация предметов, характеристик, боя, лута и прогрессии.
 
 Подробности среды и точные команды: [VERIFICATION.md](docs/VERIFICATION.md).
