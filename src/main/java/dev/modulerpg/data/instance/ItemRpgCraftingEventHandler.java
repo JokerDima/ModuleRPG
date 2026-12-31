@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Prediction;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /** Converts eligible crafting outputs into independent RPG Item Instances on the server. */
@@ -68,7 +69,7 @@ public final class ItemRpgCraftingEventHandler {
             ItemStack extra = prepared.instances().get(index);
             player.getInventory().add(extra);
             if (!extra.isEmpty()) {
-                player.drop(extra, false);
+                player.drop(extra, false, Prediction.SERVER_ONLY);
             }
         }
 
