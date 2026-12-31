@@ -51,6 +51,7 @@ public final class ItemRpgTooltipContent {
         addItemLevel(lines, stack);
         addRarity(lines, stack);
         addDurability(lines, stack);
+        addControlsHint(lines);
         return List.copyOf(lines);
     }
 
@@ -78,7 +79,13 @@ public final class ItemRpgTooltipContent {
         addItemLevel(lines, stack);
         addRarity(lines, stack);
         addDurability(lines, stack);
+        addControlsHint(lines);
         return List.copyOf(lines);
+    }
+
+    private static void addControlsHint(List<Component> lines) {
+        lines.add(Component.translatable("tooltip.modulerpg.controls")
+                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
     private static void addProfileValues(List<Component> lines, ItemStack stack) {
