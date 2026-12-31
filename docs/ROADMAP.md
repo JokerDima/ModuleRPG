@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-31):** current main is `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b` (PR #71 merged). Post-merge CI passed `clean test runGameTestServer build`, all 15 required GameTests, `runSingleplayer --dry-run` and JAR artifact upload. Developer-provided Windows run additionally confirmed successful local `clean test runGameTestServer build`, 15/15 required GameTests and the integrated singleplayer Item Instance State smoke path (component delivery, inventory move, chest mutation 42→43, and rejection of `STALE_STATE` / `INVALID_MENU_SLOT`). The local console capture did not include `git rev-parse HEAD`, so that manual run is not tied to an exact local SHA. Formula datapack manual reload smoke remains unverified.
+**Runtime source baseline (2026-12-31):** code after PR #71 and before documentation-only PR #73 is `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`; PR #73 does not change runtime source. Post-merge CI passed `clean test runGameTestServer build`, all 15 required GameTests, `runSingleplayer --dry-run` and JAR artifact upload. Developer-provided Windows run additionally confirmed successful local `clean test runGameTestServer build`, 15/15 required GameTests and the integrated singleplayer Item Instance State smoke path (component delivery, inventory move, chest mutation 42→43, and rejection of `STALE_STATE` / `INVALID_MENU_SLOT`). The local console capture did not include `git rev-parse HEAD`, so that manual run is not tied to an exact local SHA. Formula datapack manual reload smoke remains unverified.
 
 ## Принципы планирования
 
@@ -417,7 +417,7 @@ No runtime code, test hook or crash experiment has been implemented. No backend 
 
 ## Current technical checkpoint after PR #71 and Windows smoke — 2026-12-31
 
-- Current `main`: `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`.
+- Runtime source baseline before this documentation-only PR: `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`.
 - Formula Engine pure compile/evaluate core and Formula datapack loading/revisioned snapshots/LKG are implemented. The catalog is intentionally empty until gameplay input IDs and formula resources are authored; no Stat Resolver or combat consumer exists.
 - Windows integrated singleplayer test is developer-verified: all 15 required GameTests passed; the live client/server smoke confirmed Item Instance State delivery, slot movement, chest-held state mutation 42→43 and rejection of stale/invalid-slot intents. Exact evidence and boundaries are in [VERIFICATION.md](VERIFICATION.md) and [SINGLEPLAYER_TEST_BUILD.md](SINGLEPLAYER_TEST_BUILD.md).
 - This verifies the current M0 development test surface; it does not close M1 identity, persistence, crash consistency or RPG gameplay.
