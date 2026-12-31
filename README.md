@@ -4,6 +4,12 @@
 
 > **Текущее состояние (2026-12-30):** PR #59 обновил M1 Identity/Persistence design без изменения runtime. Свежая локальная проверка существующего M0 кода выполнена разработчиком на точном commit `f645df8986a5fc8330f14ccef89050c946d47d12`: `clean test` и `runGameTestServer` завершились `BUILD SUCCESSFUL`, все 13 required GameTests прошли (summary содержит 12 именованных ModuleRPG tests). Подробности и ограничения — [LOCAL_BASELINE_VERIFICATION_2026-12-30.md](docs/LOCAL_BASELINE_VERIFICATION_2026-12-30.md). Это baseline M0, а не тестирование M1. Item Instance State остаётся prototype без Instance UUID и balance revision; legacy tests допускают state-bearing multi-count stacks/split/merge и не подтверждают D-092. Item Update Pipeline, UUID registry, global balance revision, Formula Engine и Stat Resolver пока не реализованы. Для Pipeline подготовлен отдельный анализ crash consistency: [ITEM_UPDATE_CRASH_CONSISTENCY.md](docs/ITEM_UPDATE_CRASH_CONSISTENCY.md). Ключевой риск — независимое сохранение ItemStack и world journal; backend и гарантия durable acknowledgement ещё не выбраны. GitHub Actions/CI pass не заявляется; Gradle сообщил о deprecated features, несовместимых с Gradle 10. См. [SOURCE_AUDIT_2026-12-30.md](docs/SOURCE_AUDIT_2026-12-30.md) и [ITEM_UPDATE_PIPELINE_DESIGN.md](docs/ITEM_UPDATE_PIPELINE_DESIGN.md).
 
+## Тестовый запуск в одиночной игре
+
+Для проверки уже реализованного M0 runtime подготовлен отдельный Gradle-профиль `runSingleplayer`.
+Он открывает чистый каталог `run/singleplayer` и включает development-only инструменты проверки синхронизации Item Instance State.
+Пошаговая инструкция и ограничения тестового билда: [docs/SINGLEPLAYER_TEST_BUILD.md](docs/SINGLEPLAYER_TEST_BUILD.md).
+
 ## Цель проекта
 
 - Автоматически обнаруживать предметы, существ и зачарования сторонних модов.

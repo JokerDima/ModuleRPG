@@ -52,6 +52,14 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
         }
+        // Separate integrated-server profile for manual singleplayer smoke testing.
+        // Keep the opt-in debug commands/HUD enabled only in this development run.
+        singleplayer {
+            client()
+            gameDirectory = project.file('run/singleplayer')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'modulerpg.enableNetworkSmokeTests', 'true'
+        }
         server {
             server()
             gameDirectory = project.file('run/network-smoke/server')
