@@ -28,22 +28,14 @@ The first line uses `ItemStack.getHoverName()`. This means the future affix/suff
 
 ## Current rendered data
 
-The concise view currently shows only facts that already exist:
+The concise view currently shows facts that exist in the stack or item profile:
 - current display name;
-- provisional Item Level when the legacy Item Instance State component is present;
-- vanilla durability (remaining / maximum);
-- 
+- base damage and attack speed when an Item Profile Data Map exists;
+- Item Level when instance state exists;
+- ordinary RPG rarity when instance state exists;
+- vanilla durability (remaining / maximum).
 
-The detailed view currently shows:
-- Minecraft item registry ID;
-- RPG Definition ID and Instance UUID when present;
-- item archetype family/roles/capabilities and their Data Map source;
-- vanilla player-armor slot source where applicable;
-- static ItemRpgProfile base_damage / attack_speed and their Data Map source;
-- provisional Item Level and its Data Component source;
-- vanilla durability and its ItemStack component source.
-
-Static ItemRpgProfile values are explicitly labelled as source profile values. They are not yet effective final stats, do not claim to represent resolved damage after modifiers, and do not alter vanilla combat. Q-021 remains open; a Stat Resolver and combat integration are not implemented.
+The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
 
 ## Target summary order
 
@@ -63,7 +55,7 @@ The detailed view will reuse the same resolved values and attach provenance/expl
 
 ## Data not yet available
 
-There is no persisted RPG rarity/name-composition component, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation for an RPG Item Instance. Those sections are therefore omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
+Ordinary rarity is now persisted in Item Instance State schema v2 (legacy v1 items migrate to Common). There is not yet a generated-name composition for affixes/suffixes, requirements model, effective-stat snapshot/Stat Resolver, set evaluator, rune-slot state or final effect/status aggregation. Those sections are omitted rather than filled with placeholders or guessed values. The existing Formula Engine explain trace is a building block, not yet a gameplay Stat Resolver.
 
 ## Development-client verification
 
