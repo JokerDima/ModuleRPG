@@ -134,10 +134,14 @@ public final class ItemRpgItemGenerationService {
                 ((ItemRpgDefinitionResolver.Resolved) resolution).definitionId();
 
         ItemRpgGenerationRule.ItemLevelPolicy levelPolicy = rule.itemLevel();
+        int sourceLevel = levelPolicy.fixedSourceLevel().orElse(context.sourceLevel());
+        if (sourceLevel < 1) {
+            return new Skipped(SkipReason.SOURCE_LEVEL_UNAVAILABLE);
+        }
         int offsetWidth = (int) ((long) levelPolicy.sourceLevelOffsetMax()
                 - levelPolicy.sourceLevelOffsetMin() + 1L);
         int offset = levelPolicy.sourceLevelOffsetMin() + random.nextInt(offsetWidth);
-        long sourceAdjustedLevel = (long) context.sourceLevel() + offset;
+        long sourceAdjustedLevel = (long) sourceLevel + offset;
         int itemLevel = (int) Math.max(
                 levelPolicy.minimumItemLevel(),
                 Math.min(levelPolicy.maximumItemLevel(), sourceAdjustedLevel)
@@ -225,7 +229,8 @@ public final class ItemRpgItemGenerationService {
         NOT_ELIGIBLE_GEAR,
         ALREADY_HAS_INSTANCE_DATA,
         NO_SOURCE_RULE,
-        CHANCE_NOT_MET
+        CHANCE_NOT_MET,
+        SOURCE_LEVEL_UNAVAILABLE
     }
 
     public enum Reason {
