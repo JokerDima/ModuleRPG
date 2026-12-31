@@ -71,6 +71,16 @@ final class ItemRpgItemArchetypeGameTests {
                             .hasCapability(ItemRpgItemCapability.CROSSBOW_AMMUNITION),
                     "Firework rocket must be identified as crossbow ammunition");
 
+            for (String arrowId : new String[] {
+                    "minecraft:arrow",
+                    "minecraft:spectral_arrow",
+                    "minecraft:tipped_arrow"
+            }) {
+                helper.assertTrue(require(snapshot, arrowId)
+                                .hasCapability(ItemRpgItemCapability.CROSSBOW_AMMUNITION),
+                        arrowId + " must be identified as crossbow ammunition");
+            }
+
             helper.assertTrue(require(snapshot, "minecraft:copper_pickaxe")
                             .hasCapability(ItemRpgItemCapability.MINING),
                     "Pickaxe must expose mining capability");
