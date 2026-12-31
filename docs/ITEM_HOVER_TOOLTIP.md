@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** default summary / Ctrl detail / Alt vanilla presentation implemented in PR #79; automated CI passed on PR head `45f0360f13523788e369870d09766bda9285df64`. Manual real-client key/visual review remains required.  
+**Status:** player-facing summary/detail refinement in progress on PR #79; automated CI must be rerun after these changes. Manual real-client key/visual review remains required.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
@@ -17,8 +17,8 @@ Ammunition, arrows, fireworks, snowballs, eggs, throwable potions, ordinary cons
 
 The client changes only the tooltip of an eligible gear stack carrying ModuleRPG instance-owned data:
 
-- **No modifier:** concise ModuleRPG summary replaces the vanilla tooltip.
-- **Ctrl:** detailed ModuleRPG breakdown, including the sources currently available.
+- **No modifier:** concise RPG item summary replaces the vanilla tooltip.
+- **Ctrl:** detailed RPG item information, including the profile calculation caveat.
 - **Alt:** original Minecraft tooltip is left unchanged.
 - **Ctrl + Alt:** Ctrl takes precedence and shows the detailed view.
 
@@ -32,7 +32,7 @@ The concise view currently shows only facts that already exist:
 - current display name;
 - provisional Item Level when the legacy Item Instance State component is present;
 - vanilla durability (remaining / maximum);
-- the Ctrl/Alt control hint.
+- 
 
 The detailed view currently shows:
 - Minecraft item registry ID;
@@ -78,6 +78,6 @@ An ordinary iron sword without RPG components and arrows are further vanilla-onl
 
 - Unit test: Control/Alt mode selection and Control precedence.
 - GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
-- Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile source and vanilla apple fallback.
+- Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile values and vanilla apple fallback.
 - GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
 - Manual client testing is still needed for actual key-hold switching, line wrapping and visual styling on the user's exact client.
