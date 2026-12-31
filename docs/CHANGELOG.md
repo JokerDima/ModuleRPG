@@ -1,3 +1,13 @@
+## 2026-12-31 — Initial vanilla item archetype catalog
+
+- Added a typed `modulerpg:item_archetype` Item Data Map with namespaced families, multiple roles per item and typed capabilities.
+- Classified 98 vanilla Minecraft 26.4.1 items from the requested equipment/utility set, including all seven material tiers, spears, axes with both weapon/tool roles, projectiles, shield, buckets and all colored bundles.
+- Added deterministic per-server immutable snapshot publication on server start and data reload, with last-known-good retention on a failed build.
+- Added JVM Codec tests and a GameTest covering multi-role weapons and representative tool/storage capabilities.
+- This is classification data only: it does not change vanilla combat, stats, reach, durability or tool behavior. Verification is pending the branch CI run.
+
+---
+
 ## 2026-12-31 — Singleplayer test profile and build verification workflow
 
 - Added a dedicated ModDevGradle `runSingleplayer` run with its own `run/singleplayer` directory and opt-in M0 network-smoke diagnostics; the existing `client`, `client2`, `server` and `gameTestServer` profiles remain unchanged.
