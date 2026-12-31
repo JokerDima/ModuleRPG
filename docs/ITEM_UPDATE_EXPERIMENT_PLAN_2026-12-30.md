@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities and all seven sequential save-lifecycle source classes directly reviewed; ancillary manager/close/disconnect/helper source checks and experiment design remain; no runtime code or tests added; no backend selected.
+**Status:** all seven sequential save-lifecycle source classes and NeoForge IOUtilities directly reviewed; two real-SavedDataStorage GameTests passed in CI (17/17 required GameTests overall); empty-dirty pending-future runtime seam, ancillary integration and crash/recovery tests remain; no production persistence backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -91,10 +91,12 @@ If A cannot meet these criteria with a simple maintainable barrier, compare B an
 | IOUtilities.atomicWrite source review | Directly reviewed |
 | Vanilla source archive extraction on user's PC | User-confirmed via console output |
 | Independent review of vanilla archive contents | Pending attachment |
-| Exact save/flush call graph | Pending |
-| Deterministic test seam selection | Pending source review |
-| Runtime harness | Not implemented |
-| Abrupt process-termination test | Not run |
+| Seven-class save/flush control flow | Directly reviewed from supplied source bodies |
+| Ancillary manager/close/disconnect integration | Pending |
+| Deterministic filesystem-failure test seam | Passed in target-version SavedDataStorage GameTest |
+| Deterministic hold of an existing pending write | Pending; no safe source-grounded seam selected |
+| SavedDataStorage runtime characterization | Both GameTests passed; 17 required GameTests passed overall (run `52947551213`) |
+| Abrupt process-termination/restart test | Not run |
 | Option A/B/C decision | Open |
 
 
@@ -275,3 +277,15 @@ Newly confirmed:
 The seven source classes in this sequential handoff are now all directly reviewed. Remaining source work concerns integration/helpers: `PersistentEntitySectionManager`, `SimpleRegionStorage.close()`, `ServerGamePacketListenerImpl.disconnectForShutdown()`, `Util.safeReplaceFile` and `NbtIo.writeCompressed`, plus POI/recreating-storage call sites as needed.
 
 **Evidence boundary:** direct review of the pasted source body; source JAR archive/hash not supplied. No build, hook, runtime test, crash injection, recovery test or backend selection.
+
+
+## 17. First executable target-version SavedDataStorage characterization — 2026-12-31
+
+Added `src/main/java/dev/modulerpg/persistence/SavedDataStorageCharacterizationGameTests.java` with two enabled NeoForge GameTests against the real Minecraft storage class:
+
+- `m1_saved_data_storage_round_trip`: isolated temporary directory, target 3-argument `SavedDataType`, real `scheduleSave/saveAndJoin/close`, reopen a fresh storage instance and verify the integer payload survives the file round trip.
+- `m1_saved_data_storage_write_failure_contract`: use a regular file as the data-directory root so creation of the namespaced data directory fails. Verify the dirty flag is cleared synchronously during snapshot collection, the returned write future joins normally, and the target file is absent. This is a characterization of the swallowed `IOException` behavior, not a passing durability policy.
+
+No reflection, worker-pool saturation, timing sleeps or production test hooks are used. The async pending-future empty-dirty bypass remains source-confirmed but is not yet dynamically reproduced; its test needs a deterministic write barrier that controls the actual `SavedDataStorage` worker path.
+
+**Validation passed:** both named GameTests passed in Java 25 CI on commit `555e5ceba231326b658972e92bba6c4fed91d088` (run `52947551213`); GameTestServer reported all 17 required tests passed. The full workflow also completed unit tests, mod build, singleplayer task dry-run and JAR upload. The deliberate invalid-path test emitted the expected `Could not save data` error log while its own test status was PASSED. This does not test the pending-future empty-dirty branch, abrupt process termination or restart recovery.
