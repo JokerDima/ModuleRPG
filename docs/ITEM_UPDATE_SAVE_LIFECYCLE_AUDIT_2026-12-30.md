@@ -221,15 +221,14 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The user has now supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14) and `ServerLevel.java` (section 15). Continue with the remaining four classes from the requested source set:
-1. `PlayerList.java`: reconcile player save, player removal and shutdown ordering.
-2. `SavedDataStorage.java`: reconcile `scheduleSave`, `saveAndJoin`, pending-future behavior, swallowed errors and close.
-3. `PlayerDataStorage.java`: reconcile player file write, replacement, durability and error propagation.
-4. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
+The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15) and `PlayerList.java` (section 16). Continue with the remaining three classes:
+1. `SavedDataStorage.java`: reconcile `scheduleSave`, `saveAndJoin`, pending-future behavior, swallowed errors and close.
+2. `PlayerDataStorage.java`: reconcile player file write, replacement, durability and error propagation.
+3. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
 
-Several classes were previously reviewed from earlier user-pasted source bodies (sections 10 and 11). The current handoff is reconciling all relevant bodies in one sequence. The user has pasted source text directly; the generated source JAR itself has not been attached or independently fingerprinted.
+Earlier source bodies for several of these classes were also reviewed in prior handoffs. The current review is reconciling them with the same seven-file sequence. Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted.
 
-Then trace call sites for `RecreatingSimpleRegionStorage` before treating it as part of ordinary world persistence. The oversized `.mcc` path remains a separate crash-test case. Do not add production runtime hooks until a deterministic source-grounded test seam is selected.
+After the seven classes, inspect `ServerGamePacketListenerImpl.disconnectForShutdown` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger the ordinary player removal/save path. Trace POI internals and call sites for `RecreatingSimpleRegionStorage` as needed. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
 ## 10. Direct review of remaining supplied save-orchestration sources — 2026-12-30
 
 The user supplied complete source bodies for ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage. The findings below are direct review of those supplied bodies. They have not yet been independently re-extracted from the generated source JAR, and no runtime crash experiment has been run.
@@ -326,7 +325,7 @@ The supplied `stopServer()` body performs the following sequence:
 6. Close every level and post `LevelEvent.Unload`.
 7. Clear `isSaving`, close server-scoped `SavedDataStorage`, close resources and finally close the world storage access.
 
-The source makes the player-save-before-chunk-drain ordering explicit. There is no second `playerList.saveAll()` visible after the drain/final world save in this method. Whether shutdown-time removal or another close callback can mutate relevant player-owned state must be checked in the exact `PlayerList`/level close implementations.
+The source makes the initial player-save-before-chunk-drain ordering explicit; there is no second `playerList.saveAll()` loop after the drain/final world save. However, the supplied `PlayerList.removeAllForShutdown()` initiates `disconnectForShutdown()` for each player, and `PlayerList.remove()` itself saves the player again after the logout event and `LEAVE_GAME` award. Whether the shutdown disconnect callback actually enters that removal path, and exactly when it runs, depends on `ServerGamePacketListenerImpl`, which is outside the seven requested classes. Therefore do not state that shutdown performs only one player save; verify the disconnect callback chain.
 
 The loop's guarantee depends on the exact meaning of `ChunkMap.hasWork()` and the subsequent save/flush implementation; those bodies are still pending in the current sequential handoff. Level close occurs after the server-level `saveAllChunks` call and may invoke additional owner-specific close/flush work. Do not treat the ordering alone as a cross-owner atomic commit.
 
@@ -497,5 +496,65 @@ The supplied `ServerLevel.close()` calls `super.close()` first and then `entityM
 4. Verify entity manager `saveAll/autoSave/close` against `EntityStorage` and its region worker, including whether failures reach the caller.
 5. On region storage, compare ordinary in-region writes with oversized `.mcc` external writes; `syncWrites=true` on the region channel does not settle the external-file crash window.
 6. Treat each dimension independently: a multi-dimension flush runs one `ServerLevel.save` at a time and does not provide a world-wide multi-file transaction.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 16. Direct review of `PlayerList.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.server.players.PlayerList` class body in chat as file 4 of the seven-file sequential source handoff. The findings below are direct review of the pasted class body. The source JAR itself was not attached or fingerprinted.
+
+### 16.1 Player save fan-out
+
+`PlayerList.saveAll()` iterates the current online `players` list and invokes `save(player)` for each entry. `save(player)` returns immediately when `player.connection == null`; otherwise it invokes three independent persistence calls in order:
+
+1. `playerIo.save(player)` — player NBT through `PlayerDataStorage`;
+2. `stats.save()` if a stats counter is loaded for that UUID;
+3. `advancements.save()` if a PlayerAdvancements object is loaded for that UUID.
+
+The method returns `void`, creates no aggregate future and has no shared commit or result object for those three owners. The underlying player NBT call is a synchronous method invocation, but the previously reviewed `PlayerDataStorage` body catches and logs write exceptions rather than returning a success result; the exact file body is still to be reconciled in this sequence. The stats and advancement implementations are separate writers whose error/flush contracts are not established by this class.
+
+### 16.2 Ordinary player removal and save order
+
+`PlayerList.remove(player)` performs the following relevant sequence:
+
+1. fires `EventHooks.firePlayerLoggedOut(player)`;
+2. resolves the level and awards `Stats.LEAVE_GAME`;
+3. calls `save(player)`;
+4. then processes mount/passenger cleanup, removes the player's ender pearls, removes the player entity from the level, clears advancement triggers and removes the player from active maps/lists (when this instance is the current map entry).
+
+This means logout event handlers and the leave-game stat award occur before the player save. Mount and ender-pearl cleanup occur after the player save and are separate entity/world operations. This class does not provide a transaction joining those operations with the player's NBT, stats, advancements and entity storage.
+
+### 16.3 Shutdown disconnect path — unresolved callback
+
+`PlayerList.removeAllForShutdown()` copies the current player list and calls `player.connection.disconnectForShutdown()` on each player. It does not directly invoke `saveAll()` or `save(player)` in this method.
+
+However, ordinary `PlayerList.remove()` does save the player after the logout hook and leave-game stat award. `MinecraftServer.stopServer()` first calls `playerList.saveAll()` and then `removeAllForShutdown()`. It is therefore not safe to conclude from these two classes alone that each player is saved only once during shutdown: the disconnect callback may enter `PlayerList.remove()` and cause another, later save. The exact call chain, callback timing and whether it is synchronous must be traced in `ServerGamePacketListenerImpl.disconnectForShutdown()` and its disconnect handler (not among the seven requested source files).
+
+### 16.4 Additional player persistence details
+
+- `loadPlayerData()` normally loads by the requested `NameAndId`, but for the singleplayer owner it can load the UUID recorded in the world's `WorldData` single-player UUID field. This is a load-time identity mapping; it does not change the save fan-out described above.
+- `respawn()` creates a replacement `ServerPlayer`, carries the connection over and calls `restoreFrom` on the new instance. This class does not call `PlayerList.save()` as part of the respawn method; its state-copy and later persistence behavior belongs to the player implementation and normal save path.
+- A player with a null connection is skipped by `save(player)` even if present in the list. This is an explicit guard against saving during an early, incomplete join.
+
+### 16.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| `saveAll()` iterates active online players and fans out to player NBT, stats and advancements | Directly reviewed |
+| `save(player)` skips when connection is null | Directly reviewed |
+| Player save fan-out is an aggregate transaction with one acknowledgement | False; three separate calls, no result object |
+| Logout hook and `LEAVE_GAME` stat occur before `save(player)` in `remove()` | Directly reviewed |
+| Mount/ender-pearl cleanup and player removal happen after the save call in `remove()` | Directly reviewed |
+| `removeAllForShutdown()` directly performs a player save | False; it calls `disconnectForShutdown()` |
+| Shutdown may cause a second save through the normal disconnect/removal callback | Plausible from the two reviewed classes; not confirmed without `ServerGamePacketListenerImpl` |
+| Stats/advancement writes have the same durability/error contract as PlayerDataStorage | Not established |
+
+### 16.6 Experiment implications
+
+1. Trace `disconnectForShutdown()` through the disconnect handler; record whether `PlayerList.remove()` runs, whether it runs on the server thread and whether this produces a second player/stats/advancements save after shutdown's initial `saveAll()`.
+2. Observe each of the three player persistence participants independently; inject/hold failures and check whether any failure reaches the server's save acknowledgement or only logs.
+3. Verify that logout event mutations and the `LEAVE_GAME` stat are reflected in the final player/stats/advancement snapshots.
+4. Test the null-connection guard explicitly for incomplete login and ensure it cannot silently exclude a player once an operation has been acknowledged.
+5. Treat player NBT, stats and advancements as independent owners in the two-owner ItemStack receipt/journal experiment; no cross-file atomicity is established by `PlayerList.saveAll()`.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.

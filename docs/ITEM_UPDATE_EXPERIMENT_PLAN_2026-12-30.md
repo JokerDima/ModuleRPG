@@ -201,3 +201,20 @@ Priority experiment additions: hold dimension SavedData/chunk/POI/entity writes 
 The next sequential input is `PlayerList.java`; then reconcile `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`.
 
 **Evidence boundary:** direct review of the pasted source body and previously reviewed related classes; source JAR archive/hash not supplied. No build, test, hook, production change or backend selection.
+
+## 13. PlayerList source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.server.players.PlayerList` class body as file 4 in the sequential source handoff. See section 16 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Newly confirmed:
+- `PlayerList.saveAll()` iterates active online players and calls `save(player)`; each player save fans out sequentially to player NBT, stats and advancements, with no aggregate future/acknowledgement.
+- `save(player)` skips players with `connection == null`.
+- ordinary `remove(player)` fires the logout event and awards `LEAVE_GAME` before saving, then performs mount/ender-pearl/player-entity cleanup after the save call.
+- `removeAllForShutdown()` invokes `disconnectForShutdown()` rather than directly saving. Because `MinecraftServer.stopServer()` calls `saveAll()` first, a later disconnect callback may perform an additional save through `remove(player)`; this must be traced in `ServerGamePacketListenerImpl` before claiming the exact shutdown count/order.
+- stats and advancement persistence are separate from PlayerDataStorage; their error and durability semantics remain unverified.
+
+Priority tests: trace shutdown disconnect callback, hold/fail each player data owner, verify logout event and leave-stat ordering, exercise null connection, and include all player persistence participants in cross-owner recovery testing.
+
+The next sequential inputs are `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`.
+
+**Evidence boundary:** direct review of pasted `PlayerList.java`; no source JAR hash/archive attached. Related `PlayerDataStorage` findings from an earlier paste still need same-sequence reconciliation. No build, hook, runtime test or backend selection.

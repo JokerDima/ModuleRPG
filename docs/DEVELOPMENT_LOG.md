@@ -651,3 +651,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Added dimension-vs-server SavedData, event timing, entity write completion and POI independence test cases.
 - Updated the save lifecycle audit, experiment plan and index. The body was directly reviewed from chat; the source JAR archive/hash was not supplied.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — PlayerList persistence and shutdown removal source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.server.players.PlayerList` source body as file 4 of the sequential source handoff.
+- Confirmed `saveAll()` iterates active players and fans each save out to player NBT, stats and advancements with no aggregate future or success acknowledgement; players with null connections are skipped.
+- Confirmed ordinary `remove(player)` fires the logout event and awards `LEAVE_GAME` before calling `save(player)`, then processes mount/ender-pearl/player removal afterward.
+- Confirmed `removeAllForShutdown()` calls `disconnectForShutdown()` rather than directly saving. Because `MinecraftServer.stopServer()` calls `saveAll()` first, a later disconnect callback may enter `remove()` and save again. This needs `ServerGamePacketListenerImpl` review; no second-save claim is made yet.
+- Updated the earlier shutdown source note to include the possible disconnect-triggered player save and added a follow-up source check.
+- Added separate player NBT/stats/advancements persistence and logout-ordering cases to the experiment plan.
+- Updated the save lifecycle audit, experiment plan and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
