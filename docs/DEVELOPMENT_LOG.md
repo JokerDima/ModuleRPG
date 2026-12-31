@@ -1,3 +1,13 @@
+## 2026-12-31 — Initial Formula Engine compile/evaluate core
+
+- Added `dev.modulerpg.formula` pure domain model: typed finite values, stable operation IDs, flat node graph, formula definition and graph complexity limits.
+- Added `FormulaCompiler` for duplicate/missing node detection, input schema/type checking, operation arity/dimensional typing, cycle detection, root output typing and depth/node bounds.
+- Added `FormulaEvaluator` for deterministic, memoized evaluation and explain trace. Runtime errors return structured diagnostics instead of writing invalid results into persistent state.
+- Added JVM tests covering data model Codec, arithmetic semantics, nested stages, dimensions, cycles/limits, runtime inputs, divide-by-zero, clamp bounds and overflow.
+- This is not a full M1 implementation: formula datapack loading, revisioned snapshots/atomic publish, semantic authoring validation, resolver and gameplay integration remain open.
+
+---
+
 ## 2026-12-31 — Initial vanilla item archetype catalog
 
 - Added `ItemRpgItemRole`, `ItemRpgItemCapability` and `ItemRpgItemArchetype` as a typed data-driven classification contract. Family IDs are namespaced; an item can have multiple roles (for example axe = melee weapon + tool).
