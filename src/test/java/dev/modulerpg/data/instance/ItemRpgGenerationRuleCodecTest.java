@@ -37,6 +37,7 @@ final class ItemRpgGenerationRuleCodecTest {
         assertEquals(99, decoded.itemLevel().maximumItemLevel());
         assertEquals(-2, decoded.itemLevel().sourceLevelOffsetMin());
         assertEquals(3, decoded.itemLevel().sourceLevelOffsetMax());
+        assertEquals(java.util.Optional.of(43), decoded.itemLevel().fixedSourceLevel());
         assertEquals(ItemRpgOrdinaryRarity.COMMON, decoded.rarityWeights().getFirst().rarity());
 
         JsonObject encoded = ItemRpgGenerationRule.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
@@ -158,6 +159,7 @@ final class ItemRpgGenerationRuleCodecTest {
         itemLevel.addProperty("maximum", 99);
         itemLevel.addProperty("source_level_offset_min", -2);
         itemLevel.addProperty("source_level_offset_max", 3);
+        itemLevel.addProperty("fixed_source_level", 43);
         json.add("item_level", itemLevel);
 
         JsonArray rarities = new JsonArray();
