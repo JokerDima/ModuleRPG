@@ -104,6 +104,12 @@ java -version
 - Item Profile Data Maps и Item Definition catalog загружают данные, но не соединены в полный pipeline генерации/применения характеристик.
 - В этом билде нет RPG боя, навыков, монстров ModuleRPG, affix/rarity, лута или прогрессии.
 
+## Результат автоматической проверки (2026-12-31)
+
+GitHub Actions на ветке `test/singleplayer-smoke-build`, commit `9d680096b8834b62aed9d41b3ce164b361dcba55`, завершился успешно в PR run `52927389308` и push run `52927384193`. Выполнены `clean test runGameTestServer build`; GameTestServer сообщил `All 13 required tests passed`. JAR был сформирован и опубликован как Actions artifact. Это подтверждает автоматические тесты и Gradle build, но не заменяет ручной интерактивный запуск графического клиента на Windows.
+
+Скачанный JAR — обычный собранный мод. F6 HUD и F8–F10 smoke-инструменты включаются только JVM property `modulerpg.enableNetworkSmokeTests=true`, которую задаёт Gradle-профиль `runSingleplayer`. Поэтому для описанного интерактивного smoke-сценария запускай `runSingleplayer`, а не просто копируй JAR в обычный `mods` каталог.
+
 ## CI artifact
 
 Workflow `.github/workflows/test-build.yml` выполняет те же автоматические проверки для PR/push в `main` и публикует JAR как GitHub Actions artifact с именем `ModuleRPG-test-build-<commit-sha>` на 14 дней. Локальный запуск `runSingleplayer` остаётся отдельной ручной проверкой: CI не запускает графический Minecraft-клиент и не доказывает визуальное или интерактивное поведение одиночного мира.
