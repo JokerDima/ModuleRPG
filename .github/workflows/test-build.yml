@@ -32,7 +32,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests, NeoForge GameTests and build
-        run: ./gradlew --no-daemon clean test runGameTestServer build
+        run: bash ./gradlew --no-daemon clean test runGameTestServer build
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
