@@ -17,8 +17,9 @@ The preparation API never mutates a live source stack or publishes an item. Call
 The factory now applies the RPG gear allowlist: melee/ranged weapon roles, tool role, defensive gear role, or player-wearable armor slots (head/chest/legs/feet). Ammunition, throwable consumables, ordinary consumables and utility/storage items are rejected before identity assignment. Shields are accepted as defensive equipment.
 
 - modulerpg:item_definition explicitly maps 80 built-in eligible items to stable modulerpg:base_items/... Definition IDs. ItemRpgDefinitionResolver also accepts explicit ItemRpgDefinition catalog matches and rejects unresolved, ambiguous or conflicting mappings; it never creates an ID from a registry key.
-- Ordinary crafting is connected through the server-side PlayerEvent.ItemCraftedEvent. Every output unit is individualized with a fresh UUIDv7, explicit Definition ID, level 1, Common rarity and count one. Unsupported item categories are skipped; repeat processing of an already individualized stack is a no-op.
-- Multi-count gear outputs become separate instances; extra results are returned to inventory or dropped when it is full.
+- Ordinary crafting is connected through the server-side PlayerEvent.ItemCraftedEvent for normal result pickup. Every output unit is individualized with a fresh UUIDv7, explicit Definition ID, level 1, Common rarity and count one. Unsupported item categories are skipped; repeat processing of an already individualized stack is a no-op.
+- CraftingMenu shift-click is individualized before vanilla moves the result into player inventory. The mixin prepares count-one RPG instances in the result slot before transfer; post-transfer ItemCraftedEvent payloads are not relied on to mutate already-inserted stacks.
+- Multi-count gear outputs become separate instances. The quick-move path checks that there are enough empty player-inventory slots for every unique output before allowing the transfer; extra outputs are inserted separately after the first succeeds. If there is insufficient room, shift-move is declined and the recipe remains available for ordinary pickup.
 
 
 ## Important boundaries
