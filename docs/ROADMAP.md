@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Статус main (2026-12-30):** PR #55 merged; current main is `8275b1d2552940bc9036a4b2a8d3d34e2b2cee74`. PR #55 consolidated the RPG systems design and reconciled project documentation; no runtime source or tests changed. The M0 runtime baseline and evidence remain as recorded in VERIFICATION.md and TESTING.md. GitHub reports no check runs/statuses for the PR #55 merge commit; CI success is not claimed.
+**Статус main (2026-12-31):** current main is `d000c19cc4a965c0ba4c2ea57920f81ee14e8c45`; it includes the Item Archetype Catalog and first pure Formula Engine core. Developer-local `clean test runGameTestServer build` passed on this exact main; all 14 required GameTests passed. The formula datapack catalog is being developed on `feature/formula-datapack-catalog`; its verification is not yet complete.
 
 ## Принципы планирования
 
@@ -62,6 +62,7 @@
 
 ## M1 — Formula Engine и стенд вычислений
 - [x] Первый pure Formula Engine core slice: typed finite values, flat expression graph, type/complexity compiler, deterministic evaluator and explain trace (full M1 is still open; see `FORMULA_ENGINE_IMPLEMENTATION.md`).
+- [x] Первый Formula datapack catalog slice на feature branch: strict bounded resource loading, typed input schema registry, per-server immutable revisioned snapshots and candidate-build LKG retention; branch CI/review pending.
 - [ ] Типизированные определения величин и размерностей (damage, armor, resistance, duration, multiplier, percent, points и др.).
 - [ ] Декларативное дерево выражений с вложенностью, скобками и именованными стадиями.
 - [ ] Контролируемый Core набор математических операций; без пользовательской регистрации произвольных операций.
