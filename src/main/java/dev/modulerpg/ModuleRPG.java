@@ -2,6 +2,7 @@ package dev.modulerpg;
 
 import com.mojang.logging.LogUtils;
 import dev.modulerpg.data.archetype.ItemRpgItemArchetypeSnapshotLifecycle;
+import dev.modulerpg.data.instance.ItemRpgCraftingEventHandler;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceStateNetwork;
 import dev.modulerpg.data.instance.ItemRpgInstanceStateNetworkSmokeCommand;
@@ -38,6 +39,7 @@ public class ModuleRPG {
         modEventBus.addListener(ItemRpgInstanceStateNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(ItemDefinitionReloadListener::register);
+        NeoForge.EVENT_BUS.addListener(ItemRpgCraftingEventHandler::onItemCrafted);
         NeoForge.EVENT_BUS.addListener(FormulaCatalogReloadListener::register);
         NeoForge.EVENT_BUS.addListener(ProfileSnapshotLifecycle::onServerStarted);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfileSnapshotLifecycle::onServerDataLoad);
