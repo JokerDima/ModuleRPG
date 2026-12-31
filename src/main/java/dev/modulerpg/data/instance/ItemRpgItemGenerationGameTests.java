@@ -51,7 +51,7 @@ final class ItemRpgItemGenerationGameTests {
             helper.assertValueEqual(first.getCount(), 1, "The first RPG instance must have count one");
             helper.assertValueEqual(second.getCount(), 1, "The second RPG instance must have count one");
             helper.assertTrue(!first.get(ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get())
-                            .equals(second.get(ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get()),
+                             .equals(second.get(ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get())),
                     "Crafted output units must never share an Instance UUID");
             helper.assertValueEqual(first.get(ItemRpgInstanceComponents.ITEM_DEFINITION_ID.get()),
                     IRON_SWORD_DEFINITION, "The first RPG item must carry the resolved Definition ID");
@@ -123,9 +123,7 @@ final class ItemRpgItemGenerationGameTests {
                     "Wearable armor must resolve its declared Definition ID");
             helper.assertValueEqual(
                     preparedHelmet.instances().getFirst()
-                            .get(ItemRpgInstanceState.craftedBaseline() == null
-                                    ? ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get()
-                                    : ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
+                            .get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
                             .ordinaryRarity(),
                     ItemRpgOrdinaryRarity.COMMON,
                     "Crafted armor must start at Common rarity"
