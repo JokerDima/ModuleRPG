@@ -72,6 +72,13 @@ final class ItemRpgLootPipelineGameTests {
                             resources,
                             ItemRpgGenerationRuleLoadResult.empty()
                     );
+            Map<Identifier, LootObservation> observations = new HashMap<>();
+            ItemRpgSourceLootModifier.GameTestObserver originalObserver =
+                    ItemRpgSourceLootModifier.swapGameTestObserver((source, original, modified) ->
+                            observations.put(source.sourceId(), new LootObservation(
+                                    source.sourceKind(), original, modified
+                            ))
+                    );
             try {
                 Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, 1, 1, 1);
                 Skeleton skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, 3, 1, 1);
@@ -90,22 +97,19 @@ final class ItemRpgLootPipelineGameTests {
                 LootParams skeletonParams = entityLootParams(level, skeleton);
                 LootParams chestParams = chestLootParams(level);
 
-                BaselineLoot zombieBaseline = findNonEmptyBaseline(zombieTable, zombieParams);
-                BaselineLoot chestBaseline = findNonEmptyBaseline(chestTable, chestParams);
-
                 ItemRpgGenerationRuleCatalog configuredCatalog = configuredTestRules();
                 ItemRpgGenerationRuleReloadListener.swapResultForGameTest(
                         resources,
                         new ItemRpgGenerationRuleLoadResult(configuredCatalog, List.of())
                 );
 
-                List<ItemStack> zombieLoot = roll(zombieTable, zombieParams, zombieBaseline.seed());
-                List<ItemStack> chestLoot = roll(chestTable, chestParams, chestBaseline.seed());
+                List<ItemStack> zombieLoot = roll(zombieTable, zombieParams, 0x5EEDL);
+                List<ItemStack> chestLoot = roll(chestTable, chestParams, 0xC0FFEE);
 
-                assertVanillaItemsPreserved(helper, zombieBaseline.stacks(), zombieLoot,
-                        "Entity loot must retain every vanilla zombie drop");
-                assertVanillaItemsPreserved(helper, chestBaseline.stacks(), chestLoot,
-                        "Chest loot must retain every vanilla simple-dungeon item");
+                assertVanillaItemsPreserved(helper, observations.get(ZOMBIE_TYPE_ID),
+                        "Entity loot must retain every vanilla zombie drop in the same modifier invocation");
+                assertVanillaItemsPreserved(helper, observations.get(SIMPLE_DUNGEON_TABLE_ID),
+                        "Chest loot must retain every vanilla simple-dungeon item in the same modifier invocation");
 
                 ItemStack generatedSword = findSingleGeneratedItem(helper, zombieLoot, Items.IRON_SWORD,
                         "The exact zombie entity source must add one RPG iron sword");
@@ -140,6 +144,7 @@ final class ItemRpgLootPipelineGameTests {
                 assertNoGeneratedRpgItems(helper, unrelatedChestLoot,
                         "An unrelated chest table must not match the simple-dungeon rule");
             } finally {
+                ItemRpgSourceLootModifier.swapGameTestObserver(originalObserver);
                 ItemRpgGenerationRuleReloadListener.swapResultForGameTest(resources, originalSnapshot);
             }
 
@@ -208,16 +213,6 @@ final class ItemRpgLootPipelineGameTests {
                 .create(LootContextParamSets.CHEST);
     }
 
-    private static BaselineLoot findNonEmptyBaseline(LootTable table, LootParams params) {
-        for (long seed = 0; seed < 256; seed++) {
-            List<ItemStack> generated = roll(table, params, seed);
-            if (!generated.isEmpty()) {
-                return new BaselineLoot(seed, generated);
-            }
-        }
-        throw new AssertionError("The vanilla loot table did not produce any items in 256 deterministic rolls");
-    }
-
     private static List<ItemStack> roll(LootTable table, LootParams params, long seed) {
         // NeoForge's getRandomItems path applies Global Loot Modifiers; getRandomItemsRaw does not.
         return List.copyOf(table.getRandomItems(params, seed));
@@ -225,20 +220,29 @@ final class ItemRpgLootPipelineGameTests {
 
     private static void assertVanillaItemsPreserved(
             GameTestHelper helper,
-            List<ItemStack> vanillaLoot,
-            List<ItemStack> modifiedLoot,
+            LootObservation observation,
             String message
     ) {
+        helper.assertTrue(observation != null, message + ": loot modifier was not invoked for the exact source");
+        helper.assertFalse(observation.originalLoot().isEmpty(), message + ": vanilla loot was empty before modification");
+
         Map<Item, Integer> expectedCounts = new HashMap<>();
-        vanillaLoot.forEach(stack -> expectedCounts.merge(stack.getItem(), stack.getCount(), Integer::sum));
+        observation.originalLoot().forEach(stack ->
+                expectedCounts.merge(stack.getItem(), stack.getCount(), Integer::sum));
         expectedCounts.forEach((item, expectedCount) -> {
-            int actualCount = modifiedLoot.stream()
+            int actualCount = observation.modifiedLoot().stream()
                     .filter(stack -> stack.getItem() == item)
                     .mapToInt(ItemStack::getCount)
                     .sum();
             helper.assertTrue(actualCount >= expectedCount,
                     message + ": missing or reduced vanilla item " + item);
         });
+
+        helper.assertValueEqual(
+                observation.modifiedLoot().size(),
+                observation.originalLoot().size() + 1,
+                message + ": the source rule must append exactly one new RPG stack"
+        );
     }
 
     private static ItemStack findSingleGeneratedItem(
@@ -296,6 +300,10 @@ final class ItemRpgLootPipelineGameTests {
                 message);
     }
 
-    private record BaselineLoot(long seed, List<ItemStack> stacks) {}
+    private record LootObservation(
+            ItemRpgGenerationSourceKind sourceKind,
+            List<ItemStack> originalLoot,
+            List<ItemStack> modifiedLoot
+    ) {}
 
 }
