@@ -73,6 +73,8 @@ final class ItemRpgTooltipGameTests {
                     "Attack speed must be shown in the concise view");
             helper.assertFalse(hasTranslation(summary, "tooltip.modulerpg.summary.header"),
                     "The redundant ModuleRPG summary heading must not be displayed");
+            helper.assertTrue(hasTranslation(summary, "tooltip.modulerpg.controls"),
+                    "The concise one-line Ctrl/Alt controls hint was not displayed");
 
             List<Component> detailed = ItemRpgTooltipContent.create(
                     rpgSword,
@@ -92,6 +94,8 @@ final class ItemRpgTooltipGameTests {
                     "The detailed view did not include ordinary rarity");
             helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.durability"),
                     "The detailed view did not include durability");
+            helper.assertTrue(hasTranslation(detailed, "tooltip.modulerpg.controls"),
+                    "The detailed one-line Ctrl/Alt controls hint was not displayed");
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.item_id"),
                     "Internal item identifiers must not be shown to players");
             helper.assertFalse(hasTranslation(detailed, "tooltip.modulerpg.detail.definition_id"),
