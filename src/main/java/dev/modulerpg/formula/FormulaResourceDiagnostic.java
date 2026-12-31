@@ -18,7 +18,6 @@ public record FormulaResourceDiagnostic(
         INVALID_SHAPE,
         UNKNOWN_FIELD,
         RESOURCE_ID_MISMATCH,
-        DUPLICATE_FORMULA_ID,
         COMPILATION_FAILED
     }
 

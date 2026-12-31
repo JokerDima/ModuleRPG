@@ -5,8 +5,6 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,32 +50,10 @@ public final class FormulaCatalogLoader {
                         diagnostics
                 ));
 
-        Map<Identifier, List<Identifier>> resourceIdsByFormula = new HashMap<>();
-        decodedByResource.forEach((resourceId, definition) ->
-                resourceIdsByFormula.computeIfAbsent(definition.id(), ignored -> new ArrayList<>())
-                        .add(resourceId));
-
-        Set<Identifier> duplicateIds = new HashSet<>();
-        resourceIdsByFormula.forEach((formulaId, resourceIds) -> {
-            if (resourceIds.size() > 1) {
-                duplicateIds.add(formulaId);
-                resourceIds.stream().sorted(Comparator.comparing(Identifier::toString)).forEach(resourceId ->
-                        diagnostics.add(diagnostic(
-                                FormulaResourceDiagnostic.Code.DUPLICATE_FORMULA_ID,
-                                resourceId,
-                                formulaId,
-                                "id",
-                                "Formula ID is declared by more than one resource"
-                        )));
-            }
-        });
-
+        // Resource identity is one-to-one with formula identity because decodeResource()
+        // requires the JSON ID to equal its data/<namespace>/formulas/<path>.json location.
         Map<Identifier, CompiledFormula> compiled = new LinkedHashMap<>();
         decodedByResource.forEach((resourceId, definition) -> {
-            if (duplicateIds.contains(definition.id())) {
-                return;
-            }
-
             FormulaCompilationResult result = FormulaEngine.compile(definition, inputTypes);
             if (!result.successful()) {
                 result.diagnostics().forEach(problem -> diagnostics.add(diagnostic(

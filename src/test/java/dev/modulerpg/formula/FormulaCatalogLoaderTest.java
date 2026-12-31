@@ -172,22 +172,6 @@ class FormulaCatalogLoaderTest {
     }
 
     @Test
-    void duplicateFormulaIdsRejectEveryConflictingResource() {
-        FormulaCatalogLoadResult result = load(Map.of(
-                resource("weapon/one"),
-                json(constantFormula("modulerpg:weapon/shared", 1.0)),
-                resource("weapon/two"),
-                json(constantFormula("modulerpg:weapon/shared", 2.0))
-        ), Map.of());
-
-        assertTrue(result.formulas().isEmpty());
-        assertEquals(2, result.diagnostics().stream()
-                .filter(diagnostic -> diagnostic.code()
-                        == FormulaResourceDiagnostic.Code.DUPLICATE_FORMULA_ID)
-                .count());
-    }
-
-    @Test
     void unknownFieldsInsideConstantValueAreRejected() {
         FormulaCatalogLoadResult result = load(Map.of(
                 resource("weapon/nested_field"),
