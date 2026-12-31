@@ -20,7 +20,7 @@
 
 ```powershell
 git clone --branch test/singleplayer-smoke-build https://github.com/JokerDima/ModuleRPG.git
-Set-Location .\u005cModuleRPG
+Set-Location .\ModuleRPG
 ```
 
 Если репозиторий уже существует локально:
