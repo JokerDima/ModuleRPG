@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities and all seven sequential save-lifecycle source classes directly reviewed; ancillary manager/close/disconnect/helper source checks and experiment design remain; no runtime code or tests added; no backend selected.
+**Status:** all seven sequential save-lifecycle source classes and NeoForge IOUtilities directly reviewed; initial real-SavedDataStorage GameTests authored (CI pending); empty-dirty pending-future runtime seam, ancillary integration and crash/recovery tests remain; no production persistence backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -91,10 +91,12 @@ If A cannot meet these criteria with a simple maintainable barrier, compare B an
 | IOUtilities.atomicWrite source review | Directly reviewed |
 | Vanilla source archive extraction on user's PC | User-confirmed via console output |
 | Independent review of vanilla archive contents | Pending attachment |
-| Exact save/flush call graph | Pending |
-| Deterministic test seam selection | Pending source review |
-| Runtime harness | Not implemented |
-| Abrupt process-termination test | Not run |
+| Seven-class save/flush control flow | Directly reviewed from supplied source bodies |
+| Ancillary manager/close/disconnect integration | Pending |
+| Deterministic filesystem-failure test seam | Implemented in SavedDataStorage GameTest; CI pending |
+| Deterministic hold of an existing pending write | Pending; no safe source-grounded seam selected |
+| SavedDataStorage runtime characterization | Two GameTests authored; CI pending |
+| Abrupt process-termination/restart test | Not run |
 | Option A/B/C decision | Open |
 
 
