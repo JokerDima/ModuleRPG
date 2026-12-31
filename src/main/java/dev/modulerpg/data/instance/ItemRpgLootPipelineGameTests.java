@@ -1,6 +1,5 @@
 package dev.modulerpg.data.instance;
 
-import dev.modulerpg.data.definition.ItemDefinitionCatalog;
 import dev.modulerpg.data.definition.RegistryObjectId;
 import dev.modulerpg.data.definition.RpgDefinitionId;
 import java.util.HashMap;
@@ -13,8 +12,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,8 +34,6 @@ import net.neoforged.testframework.gametest.GameTest;
 final class ItemRpgLootPipelineGameTests {
     private static final Identifier ZOMBIE_TYPE_ID =
             Identifier.fromNamespaceAndPath("minecraft", "zombie");
-    private static final Identifier SKELETON_TYPE_ID =
-            Identifier.fromNamespaceAndPath("minecraft", "skeleton");
     private static final Identifier ZOMBIE_TABLE_ID =
             Identifier.fromNamespaceAndPath("minecraft", "entities/zombie");
     private static final Identifier SKELETON_TABLE_ID =
