@@ -1,3 +1,11 @@
+## 2026-12-31 — Live loot pipeline automated verification passed
+
+- GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on exact head `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`: Java 25, `clean test runGameTestServer build`, 26/26 required GameTests, `runSingleplayer --dry-run`, and JAR artifact upload.
+- The new `m1_item_loot_modifier_exact_source_pipeline` GameTest passed using the actual zombie and simple-dungeon loot tables through the registered Global Loot Modifier.
+- Manual disposable-world verification of an actual mob kill and the chest loot-table command remains pending; physical container inventory population is not implemented.
+
+---
+
 ## 2026-12-31 — Source-aware live loot integration test added
 
 - Added a GameTest that rolls the real vanilla zombie and simple-dungeon loot tables through the registered Global Loot Modifier, checking exact source matching and vanilla loot retention.

@@ -4,7 +4,7 @@ The branch `feature/live-source-loot-tests` adds `m1_item_loot_modifier_exact_so
 
 An opt-in fixture for a manual disposable-world test is under `test-fixtures/live-source-loot-pack`; it must never be copied into production `src/main/resources/data`. Full procedure and limitations: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
 
-**Evidence status:** this test and fixture have been added to the branch; the CI run and manual mob-kill / `/loot give` smoke are pending. The GameTest does not simulate the full entity death dispatch or physical chest BlockEntity population.
+**Evidence status:** GitHub Actions run [#238](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on exact commit `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`: `clean test runGameTestServer build` — `BUILD SUCCESSFUL`; all 26 required GameTests passed, including `m1_item_loot_modifier_exact_source_pipeline`; `runSingleplayer --dry-run` passed and the JAR artifact was uploaded. Manual disposable-world mob-kill / `/loot give` smoke is pending. The GameTest does not simulate the full entity death dispatch or physical chest BlockEntity population.
 
 ---
 

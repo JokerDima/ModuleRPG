@@ -1,3 +1,13 @@
+## 2026-12-31 — Live loot Global Loot Modifier GameTest and CI passed
+
+- Exact tested head: `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`; Draft PR #85.
+- GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on Java 25: `clean test runGameTestServer build` — `BUILD SUCCESSFUL`; all **26/26 required GameTests** passed, including `m1_item_loot_modifier_exact_source_pipeline`; `runSingleplayer --dry-run` passed; mod JAR artifact uploaded.
+- The live-loot test invokes the actual vanilla zombie and simple-dungeon loot tables through the registered Global Loot Modifier. A package-private observer captures vanilla input and modified output during the same `doApply` invocation, avoiding repeat-roll assumptions for the chest table's `random_sequence`.
+- Artifact: `ModuleRPG-test-build-3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`, retained until 2027-01-14.
+- Still pending: manual smoke in a disposable singleplayer world for an actual zombie kill and `/loot give @s loot minecraft:chests/simple_dungeon`; physical chest BlockEntity population remains outside the current adapter.
+
+---
+
 ## 2026-12-31 — Loot integration test corrected for random-sequence tables
 
 - The first live-loot GameTest revision compared separate `minecraft:chests/simple_dungeon` rolls by reusing the numeric seed. CI showed a missing `melon_seeds` item in the comparison. This was an invalid test assumption: the vanilla table declares its own `random_sequence`, so separate invocations are not a stable same-seed equality baseline.

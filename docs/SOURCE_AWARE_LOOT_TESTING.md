@@ -1,6 +1,6 @@
 # Source-aware live loot pipeline / Проверка генерации через реальные loot-источники
 
-**Status / Статус:** implementation and automated coverage added; CI and disposable-world client smoke are pending.  
+**Status / Статус:** implementation added; GitHub Actions CI passed on commit `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d` (26/26 required GameTests, including the live loot test); disposable-world client smoke is pending.  
 **Platform / Платформа:** Minecraft 26.4.1 · NeoForge 26.4.1.5-beta · Java 25.
 
 ## Purpose / Назначение
@@ -10,6 +10,8 @@ This test slice verifies the registered ModuleRPG Global Loot Modifier through t
 Этот этап проверяет зарегистрированный Global Loot Modifier ModuleRPG через штатный метод `LootTable.getRandomItems(LootParams, seed)` и точные ID источников. Используются настоящие ванильные таблицы зомби и простого подземелья, живые существа в GameTest и соответствующие наборы параметров лута. Вызов `getRandomItemsRaw` не используется.
 
 ## Automated GameTest / Автоматический тест
+
+<badge>26/26 required GameTests passed</badge> The workflow also completed `clean test runGameTestServer build`, `runSingleplayer --dry-run`, and uploaded the mod JAR artifact. This validates the registered Global Loot Modifier path in GameTest, not a manual mob-kill/world smoke.
 
 The GameTest temporarily swaps the per-server source-rule snapshot on the server thread and restores the original snapshot in a `finally` block. No rules are added to production resources and no default drop probabilities are enabled.
 
@@ -22,7 +24,7 @@ Deterministic test rules:
 | `minecraft:zombie` entity type | Iron Sword | 43 | Mythic |
 | `minecraft:chests/simple_dungeon` loot table | Diamond Helmet | 27 | Rare |
 
-The test:
+The test (CI passed on 2026-12-31, workflow run [#238](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088)):
 - enables two temporary exact-source rules for a real zombie entity context and the real simple-dungeon chest loot table;
 - calls each actual vanilla table once through `LootTable.getRandomItems(LootParams, seed)`, which invokes the registered Global Loot Modifier;
 - uses a package-private GameTest observer inside that same `doApply` invocation to capture the vanilla list immediately before the ModuleRPG rule and the resulting list immediately after it;

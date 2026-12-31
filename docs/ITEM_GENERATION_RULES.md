@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. User-confirmed client checks cover iron swords, boots, pickaxe, shovel and axe, including full-inventory Shift-click behavior. A real-table Global Loot Modifier GameTest and isolated disposable-world fixture have been added; CI and the manual mob/chest smoke are pending. Container population outside loot-table output, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. User-confirmed client checks cover iron swords, boots, pickaxe, shovel and axe, including full-inventory Shift-click behavior. A real-table Global Loot Modifier GameTest and isolated disposable-world fixture have been added; CI passed on commit `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d` (26/26 required GameTests, including the live loot test). The disposable-world mob/chest smoke remains pending. Container population outside loot-table output, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 

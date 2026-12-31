@@ -1,3 +1,9 @@
+## 2026-12-31 — Live loot pipeline automated verification passed
+
+On exact branch head `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`, GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed: `clean test runGameTestServer build`, 26/26 required GameTests including `m1_item_loot_modifier_exact_source_pipeline`, `runSingleplayer --dry-run` and JAR upload. The automated test confirms exact source handling through the real registered Global Loot Modifier and vanilla loot preservation within one invocation. Manual disposable-world zombie-kill/chest-table verification remains pending; physical chest BlockEntity population remains outside current implementation.
+
+---
+
 ## 2026-12-31 — Live loot pipeline integration coverage added
 
 The separate `feature/live-source-loot-tests` branch now adds an automated test for the registered Global Loot Modifier through the real vanilla zombie and simple-dungeon LootTable APIs. It uses a temporary rule snapshot, an observer that compares the original and modified lists during the same modifier invocation (necessary because the simple-dungeon table has its own `random_sequence`), and exact-source negative controls; no production drop rules are enabled. A manual-only test datapack and bilingual instructions are added. CI and disposable-world client verification are pending. This slice does not yet integrate physical chest inventory population, nor does the automated GameTest invoke the full mob death event handler.
