@@ -1,12 +1,12 @@
-## 2026-12-31 — Formula datapack catalog implementation started
+## 2026-12-31 — PR #71 merged: Formula datapack catalog
 
-- Created `feature/formula-datapack-catalog` from main `d000c19`.
+- Implemented on `feature/formula-datapack-catalog` from main `d000c19`; merged to main as `396631354a55f1756de7f232450d085b17320a15`.
 - Added strict resource loader for `data/<namespace>/formulas/**/*.json`, resource-ID/definition-ID consistency, per-resource diagnostics and bounded preparation input.
 - Added typed input schema registration. The core schema remains empty until actual game-input IDs and types are designed; the loader does not invent player/item/combat contracts.
 - Added immutable per-server compiled formula snapshots with monotonic revisions and candidate-build LKG retention.
 - Added JVM catalog tests and a GameTest for initial publication, revision advancement and failed candidate retention.
 - Wired the reload listener and lifecycle hooks into ModuleRPG. Strict validation also rejects unknown nested constant-value fields.
-- Verification status at this checkpoint: CI and local Gradle run for this feature branch are pending; no manual datapack reload is claimed.
+- CI passed on final PR head `740bf3857fb9a688c59efee01928c3f861d9370e` (PR run `52938273592`, push run `52938267001`) and post-merge main commit `396631354a55f1756de7f232450d085b17320a15` (run `52938627810`). `clean test runGameTestServer build` passed; all 15 required GameTests passed, including `m1_formula_catalog_snapshot_lkg`; `runSingleplayer --dry-run` passed and the JAR artifact uploaded. Manual datapack reload smoke remains pending.
 
 ---
 

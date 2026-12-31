@@ -599,18 +599,17 @@ A clean stop/restart is not crash-injection evidence. GameTest alone cannot esta
 Эта ручная проверка не заменяет unit tests/GameTests и не является проверкой RPG combat/gameplay: Item Profiles/Definitions пока не влияют на vanilla attributes, а Formula Engine, generated items, combat, loot и progression отсутствуют. CI workflow выполняет unit tests, GameTests и сборку JAR, но не запускает интерактивный Minecraft client.
 
 
-## Formula Engine datapack catalog — feature-branch verification
+## Formula Engine datapack catalog — post-merge verification
 
-Implementation branch: `feature/formula-datapack-catalog`; initial implementation commit: `854961e7dc437de01f835bdefe434ae25571a636`; lifecycle/schema-hardening commit: `7ef89fe7f8ed052d1dfdcc61c126e70d332acd41`.
+Implementation branch: `feature/formula-datapack-catalog`; final tested PR head: `740bf3857fb9a688c59efee01928c3f861d9370e`; merged main commit: `396631354a55f1756de7f232450d085b17320a15`; PR: [#71](https://github.com/JokerDima/ModuleRPG/pull/71).
 
-New coverage includes pure JVM catalog loading (typed input binding, per-resource compile failure isolation, strict field allowlists including nested constant values, resource-ID matching, deterministic diagnostics and immutable results) plus a GameTest for initial per-server publication, revision increments and exact LKG retention on candidate construction failure.
+Automated CI:
+- PR workflow run `52938273592` and push workflow run `52938267001` completed successfully on final PR head `740bf385`.
+- Post-merge main workflow run `52938627810` completed successfully on `396631354a55f1756de7f232450d085b17320a15`.
+- `clean test runGameTestServer build` — `BUILD SUCCESSFUL`.
+- All 15 required GameTests passed; the new `m1_formula_catalog_snapshot_lkg` passed.
+- `runSingleplayer --dry-run` — `BUILD SUCCESSFUL`; mod JAR artifact uploaded.
 
-Required automated gate on the final PR head:
+The GameTest checks initial empty catalog publication, successful revision advancement and exact retention of the previous snapshot when candidate construction fails. Loader JVM tests cover typed input binding, invalid-resource isolation, strict field allowlists (including constant values), resource-ID matching, deterministic diagnostics and immutable results.
 
-```powershell
-.\gradlew.bat --no-daemon clean test runGameTestServer build
-.\gradlew.bat --no-daemon runSingleplayer --dry-run
-```
-
-The feature branch's Gradle and CI results are pending. The user's earlier successful local run on main `d000c19` is not verification of this branch. No manual datapack reload smoke has been run for this new listener.
-
+Manual datapack reload smoke has **not** yet been run in the user's Minecraft installation. Use the constant scalar fixture in [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) to verify discovery and reload publication. The user's separate local baseline on parent main `d000c19` is additional evidence for that earlier commit, not a local run on PR #71.

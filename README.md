@@ -2,7 +2,7 @@
 
 **ModuleRPG** — расширяемая Action-RPG-платформа для Minecraft. Проект строится как настраиваемое ядро для модпаков, а не как закрытая монолитная RPG.
 
-> **Текущее состояние (2026-12-31):** `main` находится на `d000c19cc4a965c0ba4c2ea57920f81ee14e8c45`. Разработчик подтвердил локальный `clean test runGameTestServer build` на этом commit: `BUILD SUCCESSFUL`, все 14 обязательных GameTests прошли. В main уже входят isolated singleplayer test profile, каталог 98 vanilla item archetypes и первый pure Formula Engine compile/evaluate core. Это не означает, что M1 завершён: Formula Engine пока не подключён к combat/Stat Resolver, Item Update Pipeline и D-092 identity enforcement остаются отдельными задачами. Ветка `feature/formula-datapack-catalog` добавляет серверную загрузку формул из datapack и revisioned snapshots; её CI и итоговая проверка ещё ожидаются. В этой ветке не объявляются игровые input IDs или gameplay formulas.
+> **Текущее состояние (2026-12-31):** `main` находится на `396631354a55f1756de7f232450d085b17320a15`. PR #71 добавил первый Formula datapack catalog: строгую ограниченную загрузку `data/<namespace>/formulas/**/*.json`, типизированную компиляцию и per-server immutable revisioned snapshots с LKG при ошибке сборки кандидата. CI на финальном PR head и post-merge CI прошли: `clean test runGameTestServer build`, 15/15 required GameTests, `runSingleplayer --dry-run` и JAR artifact. Игровые input IDs и формулы по умолчанию не объявлены; формулы ещё не связаны с combat/Stat Resolver. Ручной datapack reload smoke пока не выполнен. Полный M1, Item Update Pipeline и D-092 identity enforcement остаются отдельными задачами.
 
 ## Тестовый запуск в одиночной игре
 

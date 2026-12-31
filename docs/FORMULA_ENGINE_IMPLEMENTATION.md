@@ -1,6 +1,6 @@
 # Formula Engine — initial runtime core
 
-**Status:** pure compile/evaluate core and the first datapack catalog/snapshot slice are implemented on `feature/formula-datapack-catalog`; full M1 remains open and this branch's verification is pending.  
+**Status:** pure compile/evaluate core and the first datapack catalog/snapshot slice are merged in main (PR #71, merge `396631354a55f1756de7f232450d085b17320a15`); CI passed. Full M1 remains open; manual datapack reload smoke is still pending.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Scope of this slice
@@ -101,6 +101,42 @@ Formula inputs are declared by stable namespaced ID and `FormulaValueType` throu
 After successful resource preparation and server start/reload, the compiled catalog is published as an immutable, monotonically revisioned snapshot scoped to the owning `MinecraftServer`. A failed snapshot candidate does not increment the revision or replace the previous snapshot. Server shutdown clears its store entry. Per-resource decode/compile diagnostics do not invalidate valid sibling formulas.
 
 The loader currently covers only the core formula graph schema and typed input references. It does not yet resolve references between formulas, build a cross-formula dependency graph, provide semantic recommendations, execute scenario suites or connect formulas to gameplay.
+
+
+### Manual datapack smoke test
+
+This check exercises resource discovery, strict decoding, constant formula compilation and snapshot publication without needing any gameplay input.
+
+Add the following file to an enabled datapack:
+
+`data/modulerpg/formulas/debug/probe.json`
+
+```json
+{
+  "id": "modulerpg:debug/probe",
+  "output_type": "scalar",
+  "root": "modulerpg:root",
+  "nodes": [
+    {
+      "id": "modulerpg:root",
+      "type": "constant",
+      "value": {
+        "value_type": "scalar",
+        "value": 2.5
+      }
+    }
+  ]
+}
+```
+
+Run `/reload`. The server log should include:
+
+- `Prepared formula catalog with 1 compiled formulas and 0 diagnostics`
+- `Published formula snapshot revision <N> with 1 formulas and 0 diagnostics`
+
+Remove the file (or disable its datapack) and run `/reload` again. The prepared/published catalog should then contain zero formulas. Record the server log and the exact ModuleRPG commit used.
+
+This is a loader/publication smoke test only. The constant formula is not referenced by gameplay and has no player-facing effect. It does not validate formulas with runtime inputs, cross-formula references, failed full-reload recovery or combat integration. No manual result is claimed until this procedure is run in the target Minecraft installation.
 
 ## Verification
 
