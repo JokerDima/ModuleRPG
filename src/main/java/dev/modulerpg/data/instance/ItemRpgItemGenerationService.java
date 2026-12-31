@@ -223,14 +223,19 @@ public final class ItemRpgItemGenerationService {
 
     public enum SkipReason {
         NOT_ELIGIBLE_GEAR,
-        ALREADY_HAS_INSTANCE_DATA
+        ALREADY_HAS_INSTANCE_DATA,
+        NO_SOURCE_RULE,
+        CHANCE_NOT_MET
     }
 
     public enum Reason {
         INVALID_SERVER_LEVEL,
         NOT_SERVER_THREAD,
+        INVALID_SOURCE_CONTEXT,
         EMPTY_OUTPUT,
         DEFINITION_CATALOG_UNAVAILABLE,
+        UNREGISTERED_CANDIDATE,
+        INELIGIBLE_CANDIDATE,
         NOT_ELIGIBLE_GEAR,
         UNREGISTERED_ITEM,
         UNRESOLVED_DEFINITION,
