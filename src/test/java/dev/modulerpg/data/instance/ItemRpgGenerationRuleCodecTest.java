@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 final class ItemRpgGenerationRuleCodecTest {
     private static final Identifier RESOURCE_ID =
-            Identifier.fromNamespaceAndPath("modulerpg", "item_generation_rules/zombie");
+            Identifier.fromNamespaceAndPath("modulerpg", "item_generation_rules/zombie.json");
     private static final Identifier RULE_ID =
             Identifier.fromNamespaceAndPath("modulerpg", "zombie");
     private static final Identifier ZOMBIE_ID =
@@ -113,7 +113,7 @@ final class ItemRpgGenerationRuleCodecTest {
 
     @Test
     void twoRulesCannotSilentlyOverrideTheSameSourceSelector() {
-        Identifier secondResource = Identifier.fromNamespaceAndPath("othermod", "item_generation_rules/another");
+        Identifier secondResource = Identifier.fromNamespaceAndPath("othermod", "item_generation_rules/another.json");
         JsonObject first = validRuleJson(RULE_ID);
         JsonObject second = validRuleJson(
                 Identifier.fromNamespaceAndPath("othermod", "another")
