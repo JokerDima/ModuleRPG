@@ -4,7 +4,7 @@
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25  
 **Pinned NeoForge source:** 827c61cfc12318b2618280233699b9c28a8983be  
 **Current main at branch creation:** 5e0a76e798334cc7967e1359e884fc16dc21feec  
-**Status:** IOUtilities and five of seven sequential save-lifecycle source classes directly reviewed; `PlayerDataStorage.java` and `EntityStorage.java` remain in the current handoff; experiment design only; no runtime code or tests added; no backend selected.
+**Status:** IOUtilities and six of seven sequential save-lifecycle source classes directly reviewed; only `EntityStorage.java` remains to reconcile in the current handoff; experiment design only; no runtime code or tests added; no backend selected.
 
 ## 1. Purpose and decision boundary
 
@@ -26,7 +26,7 @@ Do not infer universal power-loss durability from force(true) plus rename. Files
 
 ## 3. Vanilla source evidence boundary
 
-The user supplied the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage. Those methods have now been directly reviewed. SavedDataStorage, MinecraftServer, ChunkMap, PlayerDataStorage and EntityStorage method bodies remain pending. Mojira MC-314624 is a lead to investigate, not proof of reproduction on the target build.
+The user supplied the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage. The current sequential handoff has directly reviewed `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage`; `EntityStorage` is the remaining file to reconcile in this seven-file pass (its body was also reviewed in an earlier handoff). The generated source archive has not been attached or fingerprinted. Mojira MC-314624 is a lead to investigate, while the empty-dirty bypass is confirmed in the pasted `SavedDataStorage` source; exact-runtime behavior remains untested.
 
 Required archives:
 1. ModuleRPG-MC2641-save-sources.zip: MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage, PlayerDataStorage, EntityStorage.
@@ -39,7 +39,7 @@ After direct source review, answer:
 - Does save-all flush await all outstanding SavedData writes, including writes scheduled before the flush call?
 - What does ChunkMap.saveAllChunks(true) await, and are write failures propagated?
 - What does IOWorker.synchronize(true) await and flush? Does its RegionFileStorage.flush cover external .mcc files (the supplied code indicates it forces cached .mca channels only)?
-- Does PlayerDataStorage.save expose failure to its caller or only log it?
+- PlayerDataStorage.save is now source-confirmed to catch `Exception`, log a generic warning and return `void`; test how this interacts with disk failures and event-hook exceptions, and inspect `NbtIo.writeCompressed` / `Util.safeReplaceFile` for durability guarantees.
 - Is there a common durable completion barrier across player data, chunk/entity storage and server SavedData?
 
 These are questions, not established results.
@@ -111,16 +111,19 @@ The oversized-chunk sequence is a concrete source-level crash-window hypothesis:
 
 The specialized `RecreatingSimpleRegionStorage.close()` closes its write worker and deletes its write folder; its relevance to normal world persistence remains unknown until call sites are traced.
 
-## 9. Remaining source files before harness design
+## 9. Remaining source files before harness design — updated 2026-12-31
 
-Please supply these exact files from the same source JAR:
+The current sequential seven-file handoff has directly reviewed files 1–6:
 - `net/minecraft/server/MinecraftServer.java`
 - `net/minecraft/server/level/ChunkMap.java`
+- `net/minecraft/server/level/ServerLevel.java`
+- `net/minecraft/server/players/PlayerList.java`
 - `net/minecraft/world/level/storage/SavedDataStorage.java`
 - `net/minecraft/world/level/storage/PlayerDataStorage.java`
-- `net/minecraft/world/level/chunk/storage/EntityStorage.java`
 
-The first three determine the server flush/save call graph and the pending SavedData future behavior. The last two establish player/entity write completion and failure handling. After these are reviewed, select the smallest deterministic delayed-write test seam. No production hooks should be added before that review.
+The remaining input in this pass is `net/minecraft/world/level/chunk/storage/EntityStorage.java`. Its method body was also directly reviewed in an earlier handoff; the final pass is to reconcile its async write/flush/close behavior with `PersistentEntitySectionManager` and the current source batch.
+
+After that, review the ancillary `ServerGamePacketListenerImpl.disconnectForShutdown()` callback chain, plus `Util.safeReplaceFile` and `NbtIo.writeCompressed` internals. The source bodies have been pasted in chat; the generated source JAR archive remains unattached/unfingerprinted. Keep production hooks out until the complete call graph establishes a deterministic test seam.
 
 ## 9. Directly reviewed save-orchestration findings — 2026-12-30
 
@@ -137,9 +140,10 @@ The MC-314624 mechanism is now confirmed at source level in the supplied SavedDa
 
 ### Updated evidence boundary
 
-- Directly reviewed from user-supplied source: ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile, RegionFileStorage, ServerLevel, PlayerList, EntityStorage, PlayerDataStorage and SavedDataStorage, plus NeoForge IOUtilities.
+- Directly reviewed from user-supplied source: ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile, RegionFileStorage, MinecraftServer, ChunkMap, ServerLevel, PlayerList, SavedDataStorage and PlayerDataStorage, plus NeoForge IOUtilities. EntityStorage was also directly reviewed in an earlier paste and remains the final class to reconcile in the current seven-file sequence.
 - The sources were pasted in chat; they have not been independently re-extracted and compared against the generated source JAR in this session.
-- ChunkMap full method bodies and exact all-writes barrier/error semantics remain to be inspected.
+- The current seven-file handoff has six of seven files reviewed. ChunkMap's full method bodies have been reviewed; the owner-wide barrier is still not established.
+- PlayerDataStorage.save() catches/logs `Exception`, returns no status, and contains no explicit file-force call in the supplied method body. Exact durability still depends in part on `NbtIo.writeCompressed` and `Util.safeReplaceFile` internals.
 - No Gradle build, unit test, GameTest, delayed-write test, abrupt process termination test or runtime crash-recovery test was run as part of this source review.
 - No persistence backend selected; Option A remains unproven, and SQLite remains an allowed fallback rather than a selected design.
 
@@ -215,9 +219,9 @@ Newly confirmed:
 
 Priority tests: trace shutdown disconnect callback, hold/fail each player data owner, verify logout event and leave-stat ordering, exercise null connection, and include all player persistence participants in cross-owner recovery testing.
 
-The next sequential inputs are `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`.
+The next sequential inputs after `PlayerList.java` were `SavedDataStorage.java`, `PlayerDataStorage.java` and `EntityStorage.java`; the current handoff has now reviewed all except `EntityStorage.java`.
 
-**Evidence boundary:** direct review of pasted `PlayerList.java`; no source JAR hash/archive attached. Related `PlayerDataStorage` findings from an earlier paste still need same-sequence reconciliation. No build, hook, runtime test or backend selection.
+**Evidence boundary:** direct review of pasted `PlayerList.java`; no source JAR hash/archive attached. `PlayerDataStorage.java` is now directly reconciled in section 15 of this plan / section 18 of the audit; its save method swallows exceptions and exposes no result. No build, hook, runtime test or backend selection.
 
 ## 14. SavedDataStorage source handoff — direct review 2026-12-31
 
@@ -235,6 +239,24 @@ These findings apply separately to server-scoped and dimension-scoped SavedDataS
 
 Priority tests: hold pending write and cleanup futures across empty-dirty `saveAndJoin()`/`close()`; inject writer `IOException`; inject codec failure partway through collection; test exceptional predecessor behavior; run independently for server and dimension storage.
 
-The remaining sequential source files are `PlayerDataStorage.java` and `EntityStorage.java`.
+The remaining sequential source file is `EntityStorage.java`.
 
 **Evidence boundary:** direct review of the pasted source body. The source JAR archive/hash was not supplied. No build, hook, runtime test or backend selection.
+
+## 15. PlayerDataStorage source handoff — direct review 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.PlayerDataStorage` class body as file 6 in the sequential source handoff. See section 18 of [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md).
+
+Newly confirmed:
+- `save()` performs player serialization, compressed temp-file write and `Util.safeReplaceFile(real, tmp, old)` synchronously in the calling thread, then posts `firePlayerSavingEvent()`.
+- The entire operation is wrapped in `catch (Exception ignored)`. Failure is reduced to a generic warning without the exception object; no status/future is returned. `PlayerList.save()` therefore continues to stats and advancements without knowing whether player NBT replacement succeeded.
+- The method body contains no explicit `FileChannel.force()` / `FileDescriptor.sync()`; internal durability of `NbtIo.writeCompressed` and `Util.safeReplaceFile` remains to be verified separately.
+- There is no `finally` cleanup for its temp file in `save()`; a temp orphan is possible if an exception occurs after creation and before successful replacement, unless the helper cleans it.
+- The saving event runs after the replacement call and is inside the same catch. An event listener exception can therefore produce a generic save warning after the file was already replaced.
+- Load first tries `<uuid>.dat`; if unavailable/unreadable it copies the existing primary aside as `_corrupted_<timestamp>.dat`, then tries `<uuid>.dat_old` and applies player datafixing.
+
+Priority tests: fault each save stage and confirm the player save caller sees no error; inspect temp/primary/old files; test crash before replacement; inspect `NbtIo.writeCompressed` and `Util.safeReplaceFile`; fault the post-replace save event; validate `.dat_old` fallback from a corrupt primary.
+
+The remaining file in the sequential handoff is `EntityStorage.java`.
+
+**Evidence boundary:** direct review of the pasted source body; source JAR archive/hash not supplied. No build, hook, runtime test or backend selection.

@@ -673,3 +673,14 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Applied the findings to both server-scoped and per-dimension SavedData owners; NeoForge atomic per-file output does not create a future join or cross-owner transaction.
 - Updated the save lifecycle audit, experiment plan, development log and index. Source body was pasted in chat; source JAR archive/hash was not supplied.
 - No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.
+
+## 2026-12-31 — PlayerDataStorage player-file persistence source reviewed
+
+- Received and directly reviewed the complete user-pasted `net.minecraft.world.level.storage.PlayerDataStorage` class body as file 6 of the sequential source handoff.
+- Confirmed synchronous player NBT save order: build output; create UUID-named temp `.dat`; compressed NBT write; `Util.safeReplaceFile(real .dat, temp, .dat_old)`; then fire the NeoForge player-saving event.
+- Confirmed the entire sequence catches and swallows `Exception`, logging only a generic warning without the exception object. The method returns `void`, so PlayerList cannot observe player-file save failure and continues with stats/advancement saves.
+- Confirmed no explicit force/sync call or worker future in the supplied `save()` body. Durability internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile` remain unverified.
+- Recorded temp-file orphan risk (no `finally` cleanup in this method, subject to helper cleanup), and that a post-replacement event exception is caught and logged as a save failure after replacement may already have occurred.
+- Confirmed load fallback: if primary `.dat` cannot be read, copy it to a timestamped `_corrupted_` file, then try `.dat_old` and apply datafixing.
+- Reconciled earlier PlayerList/audit wording and updated the save lifecycle audit, experiment plan, development log and index. The generated source JAR itself was not attached or fingerprinted.
+- No production/test code, hook or backend changed; no build, GameTest, delayed-write, forced-termination or recovery test was run.

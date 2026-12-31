@@ -57,7 +57,7 @@ This is enough to establish that the chunk path contains asynchronous stages. It
 
 The exact NeoForge patch `patches/net/minecraft/server/players/PlayerList.java.patch` shows the player-save call path remains based on `this.playerIo.save(player)`; NeoForge only adds a guard for an early-disconnected player in the shown save method. Player data is therefore another distinct persistence owner, not part of the server SavedData file.
 
-The exact ordering and completion contract of the vanilla player write implementation still needs inspection against the resolved Minecraft 26.4.1 runtime sources. This audit does not infer it from older Minecraft versions.
+The directly supplied `PlayerDataStorage.java` body is now reviewed in section 18. Its `save()` method performs synchronous temp-file serialization and replacement calls, but catches `Exception` and only logs a warning; it returns no result to `PlayerList`. The method has no explicit `FileChannel.force()` call, and the internals of `NbtIo.writeCompressed` / `Util.safeReplaceFile` have not been independently reviewed here. Therefore method return is not proof of durable player-file persistence.
 
 ### 2.5 Server-level SavedData scope
 
@@ -105,9 +105,11 @@ A GameTest can verify serialization and in-process state-machine behavior, but a
 
 ## 6. Limits and follow-up source work
 
-The audit is intentionally conservative. The exact vanilla implementation bodies for `MinecraftServer.saveEverything/saveAllChunks`, `PlayerDataStorage.save`, `EntityStorage` and the full `SavedDataStorage.scheduleSave/saveAndJoin` call graph still need to be inspected from the resolved Minecraft 26.4.1 sources/runtime artifact. Public Javadocs confirm member existence, not method-body ordering. The NeoForge source patch proves only NeoForge modifications and their placement.
+The direct source review now covers `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage` in the current seven-file sequential handoff. `EntityStorage` was also inspected in an earlier pasted-source handoff and remains the final class to reconcile in the current seven-file pass. The source bodies were pasted in chat; the generated source JAR archive has not been attached or independently fingerprinted.
 
-Until that remaining source inspection and the runtime experiment are complete, do not claim a durable cross-owner barrier and do not select A as production-safe.
+Source review establishes control flow and exception handling, not runtime timing, crash windows or filesystem durability. In particular, the internals of `NbtIo.writeCompressed` and `Util.safeReplaceFile`, the `EntityStorage`/manager completion path, player stats/advancement writer contracts, and the shutdown disconnect callback still need verification. Exact-runtime delayed-write, injected-I/O-failure and abrupt-process-termination tests remain mandatory.
+
+Until those source checks and runtime experiments are complete, do not claim a durable cross-owner barrier and do not select Option A as production-safe.
 
 ## 7. Source references
 
@@ -126,22 +128,23 @@ The official NeoForm tag `v26.4.1-1` resolves to commit `fd68c702096a2a8bfc168a2
 
 ModuleRPG's ModDevGradle `2.0.151` exposes `createMinecraftArtifacts`, whose configured source output is under `build/moddev/artifacts`; the expected NeoForge source archive suffix is `-sources.jar`. The NeoFormRuntime cache defaults to `%USERPROFILE%\.gradle\caches\neoformruntime`.
 
-The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). The generated local archive has not yet been received or inspected. Therefore no vanilla method-body conclusions are added at this stage.
+The exact extraction instructions and seven required class paths are recorded in [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md). Six of the seven requested class bodies have now been pasted and directly reviewed in the current sequence; `EntityStorage.java` is the remaining handoff file. The generated local archive itself has not been received, attached or independently fingerprinted, so these are direct reviews of the pasted bodies rather than archive verification.
 
 
-## 9. Evidence provenance correction — 2026-12-30
+## 9. Evidence provenance correction — updated 2026-12-31
 
-The user pasted the complete NeoForge IOUtilities.java source; that implementation was directly reviewed. The user initially pasted console output confirming local extraction. Subsequently, the user pasted the complete source bodies for ServerChunkCache, IOWorker, RecreatingSimpleRegionStorage, RegionFile and RegionFileStorage, enabling direct review of those exact supplied methods. The files were pasted in chat rather than attached as archives; conclusions below are therefore directly reviewed from user-supplied source, but not independently re-extracted from the source JAR in this session.
+The user pasted the complete NeoForge `IOUtilities.java` body and the vanilla storage/orchestration class bodies in chat. Direct method-body review has now been completed for `ServerChunkCache`, `IOWorker`, `RecreatingSimpleRegionStorage`, `RegionFile`, `RegionFileStorage`, `MinecraftServer`, `ChunkMap`, `ServerLevel`, `PlayerList`, `SavedDataStorage` and `PlayerDataStorage`. `EntityStorage` was directly reviewed in an earlier handoff and is the remaining class to reconcile in the current seven-file sequence.
 
-SavedDataStorage, MinecraftServer, ChunkMap, PlayerDataStorage and EntityStorage method bodies remain pending direct review. Do not promote claims about those methods to confirmed findings.
+The generated source archive was not attached and its hash was not independently checked. Findings are therefore direct review of user-pasted source bodies, not independent source-JAR verification.
 
-The supplied IOUtilities.atomicWrite implementation is directly confirmed to: create a temporary sibling file; write through a FileChannel-backed stream; call channel.force(true); close the channel; attempt ATOMIC_MOVE; fall back to REPLACE_EXISTING if atomic move is unsupported; and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
+The supplied `IOUtilities.atomicWrite` implementation is directly confirmed to create a temporary sibling file, write through a `FileChannel`-backed stream, call `channel.force(true)`, close the channel, attempt `ATOMIC_MOVE`, fall back to `REPLACE_EXISTING` if atomic move is unsupported, and attempt temporary-file cleanup before rethrowing errors. The supplied method contains no explicit parent-directory fsync. It protects one file replacement, not a multi-owner transaction. Its temp cleanup deletes abandoned temp files rather than replaying them. Do not infer universal power-loss durability from this sequence.
 
-Evidence table:
-- IOUtilities.atomicWrite: directly reviewed from user-pasted source.
-- Vanilla SavedDataStorage/MC-314624 behavior: provisional; archive not attached.
-- Vanilla server save order and ChunkMap/IOWorker/RegionFile behavior: provisional; archive not attached.
-- PlayerDataStorage error propagation: provisional; archive not attached.
+Current source evidence status:
+- `IOUtilities.atomicWrite`: directly reviewed from user-pasted NeoForge source.
+- `SavedDataStorage`: directly reviewed; empty-dirty future bypass, swallowed write `IOException`, pre-write dirty clearing and close behavior established at source level.
+- `MinecraftServer`, `ChunkMap`, `ServerLevel`: directly reviewed in the current sequential handoff.
+- `PlayerList` and `PlayerDataStorage`: directly reviewed; player NBT, stats and advancements remain independent persistence participants; player-file exceptions are swallowed by `PlayerDataStorage.save()`.
+- `EntityStorage`: directly reviewed in an earlier handoff; final reconciliation in the current seven-file sequence remains.
 - Cross-owner durable barrier: not demonstrated.
 - Option A crash safety: not demonstrated; no backend selected.
 
@@ -221,15 +224,11 @@ Its `close()` calls `super.close()`, closes its separate write worker, then dele
 
 ## 12. Remaining source review and next experiment gate
 
-The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16) and `SavedDataStorage.java` (section 17). Continue with the remaining two classes:
-1. `PlayerDataStorage.java`: reconcile player file write, replacement, durability, temporary-file cleanup and error propagation.
-2. `EntityStorage.java`: reconcile asynchronous entity writes, flush/close and their interaction with `PersistentEntitySectionManager`.
+The user has supplied and the review has directly covered `MinecraftServer.java` (section 13), `ChunkMap.java` (section 14), `ServerLevel.java` (section 15), `PlayerList.java` (section 16), `SavedDataStorage.java` (section 17) and `PlayerDataStorage.java` (section 18). `EntityStorage.java` is the seventh and final file in the current sequential handoff; its body was also reviewed in an earlier source handoff and needs reconciliation here.
 
-The directly supplied `SavedDataStorage.java` body confirms at source level that an empty dirty-tag map bypasses `pendingWriteFuture`, that `close()` delegates to this same path, that temporary-file cleanup is chained onto the same future, and that write `IOException` is logged and swallowed after dirty flags have been cleared. Exact runtime timing and crash-recovery effects remain to be tested.
+After the seven classes, inspect `ServerGamePacketListenerImpl.disconnectForShutdown` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger the ordinary player removal/save path. Trace POI internals and call sites for `RecreatingSimpleRegionStorage` as needed. Verify `Util.safeReplaceFile` and the exact `NbtIo.writeCompressed` implementation to complete the player-file durability analysis. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
 
-Earlier source bodies for several classes were also reviewed in prior handoffs. The current review is reconciling them with the same seven-file sequence. Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted.
-
-After the seven classes, inspect `ServerGamePacketListenerImpl.disconnectForShutdown` / disconnect callbacks because `PlayerList.removeAllForShutdown()` may trigger the ordinary player removal/save path. Trace POI internals and call sites for `RecreatingSimpleRegionStorage` as needed. The oversized `.mcc` path remains a separate crash-test case. Do not add production hooks until a deterministic source-grounded test seam is selected.
+Source bodies are pasted in chat; the generated source JAR itself has not been attached or independently fingerprinted. Exact runtime timing, injected failure and crash-recovery behavior remain untested.
 
 ## 13. Direct review of `MinecraftServer.java` supplied by the user — 2026-12-31
 
@@ -467,7 +466,7 @@ The user supplied the complete `net.minecraft.server.players.PlayerList` class b
 2. `stats.save()` if a stats counter is loaded for that UUID;
 3. `advancements.save()` if a PlayerAdvancements object is loaded for that UUID.
 
-The method returns `void`, creates no aggregate future and has no shared commit or result object for those three owners. The underlying player NBT call is a synchronous method invocation, but the previously reviewed `PlayerDataStorage` body catches and logs write exceptions rather than returning a success result; the exact file body is still to be reconciled in this sequence. The stats and advancement implementations are separate writers whose error/flush contracts are not established by this class.
+The method returns `void`, creates no aggregate future and has no shared commit or result object for those three owners. The underlying player NBT call is a synchronous method invocation, but `PlayerDataStorage.save()` catches and logs `Exception` rather than returning a success result (see section 18). The stats and advancement implementations are separate writers whose error/flush contracts are not established by this class.
 
 ### 16.2 Ordinary player removal and save order
 
@@ -572,5 +571,70 @@ NeoForge's `IOUtilities.writeNbtCompressed` still provides an individual-file te
 4. Inject a failure in a later SavedData codec during `collectDirtyTagsToSave()` and inspect whether an earlier object's dirty flag was already cleared although no write batch was submitted.
 5. Cause a pending future to complete exceptionally and observe that empty-dirty save may hide the exception, whereas cleanup/save tasks appended with `thenRunAsync` / `thenCompose` do not execute after the failed predecessor.
 6. Run the tests independently against server-scoped and per-dimension SavedDataStorage instances; their independent owners do not share one global future.
+
+No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
+
+## 18. Direct review of `PlayerDataStorage.java` supplied by the user — 2026-12-31
+
+The user supplied the complete `net.minecraft.world.level.storage.PlayerDataStorage` class body in chat as file 6 of the seven-file sequential source handoff. This is a direct review of the pasted body; the generated source JAR itself was not attached or fingerprinted.
+
+### 18.1 Save path and file layout
+
+`save(Player)` runs synchronously in the caller's thread and performs these operations in order:
+
+1. Creates a scoped `ProblemReporter` and a `TagValueOutput` using the player's registry access.
+2. Calls `player.saveWithoutId(output)`.
+3. Creates a unique temporary file in the player data directory, with a UUID-based prefix and `.dat` suffix.
+4. Builds the `CompoundTag` and writes it with `NbtIo.writeCompressed(dataToStore, tmpFile)`.
+5. Calls `Util.safeReplaceFile(realFile, tmpFile, oldFile)`, where the destination is `<uuid>.dat` and the backup is `<uuid>.dat_old`.
+6. Calls `EventHooks.firePlayerSavingEvent(...)` after the replacement call returns.
+
+This is a synchronous call chain from `PlayerList.save()`; this method does not create or return a `CompletableFuture`. However, synchronous method return is not the same as a durability acknowledgement.
+
+### 18.2 Failure handling and acknowledgement
+
+The entire save sequence, including output creation, player serialization, temp-file creation, compressed writing, replacement and the post-replacement NeoForge event, is inside `catch (Exception ignored)`. On any caught exception the method emits only `LOGGER.warn("Failed to save player data for {}", player.getPlainTextName())`; the exception object is not included in the log call and is not rethrown. The method returns `void` in either case.
+
+`PlayerList.save()` therefore cannot distinguish a successful replacement from a failed player-data save. Because `PlayerDataStorage.save()` catches the exception internally, `PlayerList.save()` continues to the stats and advancements saves as though the player NBT call returned normally. The `PlayerList.saveAll()` loop has no aggregate result or per-player acknowledgement.
+
+The saving event occurs after `safeReplaceFile()`. It is not a durability signal. Since it is inside the same `try`, an exception thrown by an event listener would also be caught and logged as a player-save failure even though the file replacement call may already have completed.
+
+### 18.3 Durability and temporary-file handling limits
+
+The shown `save()` method contains no explicit `FileChannel.force()`, `FileDescriptor.sync()` or equivalent durability call, and it does not wait on a worker future. It delegates the final replacement to `Util.safeReplaceFile()` and serialization to `NbtIo.writeCompressed()`. Their internal implementations and filesystem guarantees were not supplied in this source body, so this audit does not claim that they never force data; rather, this method alone does not establish that guarantee.
+
+The temp file is created before `output.buildResult()` and before compressed writing. `save()` has no `finally` block that deletes the temp path on failure. If an exception occurs after creation but before the temp file is moved/replaced, an orphan temp file is possible unless `Util.safeReplaceFile()` or another cleanup mechanism removes it. That helper's exact failure cleanup behavior remains to be inspected.
+
+The constructor calls `playerDir.mkdirs()` but ignores its boolean result. If the directory is absent or not creatable, later temp creation/write fails inside `save()` and is reduced to the generic warning.
+
+### 18.4 Load fallback and corrupted-file backup
+
+`load(nameAndId)` first tries `<uuid>.dat`. If that load returns empty (missing file or a read/decompression exception), it calls `backup()` to copy an existing primary file to `<uuid>_corrupted_<timestamp>.dat`. It then attempts `<uuid>.dat_old` and applies `DataFixTypes.PLAYER.updateToCurrentVersion(...)` to whichever tag is selected.
+
+The fallback improves recoverability when the primary file cannot be read, but this class does not validate logical freshness or completeness of the backup. The corrupted primary is copied, not repaired in place. If both primary and `.dat_old` are unreadable/missing, `load()` returns empty. The backup-copy method catches and logs its own failures.
+
+### 18.5 Scope and evidence table
+
+| Claim | Status |
+|---|---|
+| Player save serializes to a temp file before replacing `<uuid>.dat` | Directly reviewed |
+| Previous player file is passed as `<uuid>.dat_old` to `Util.safeReplaceFile` | Directly reviewed |
+| Save call is synchronous and returns no future/result | Directly reviewed |
+| Any caught `Exception` in the save sequence is logged and swallowed | Directly reviewed |
+| `PlayerList.saveAll()` can observe player-file save failure | No; `PlayerDataStorage.save()` returns `void` and swallows the exception |
+| Player save method explicitly calls a file force/sync API | Not present in supplied method body |
+| `Util.safeReplaceFile` and `NbtIo.writeCompressed` provide a specific durable-write guarantee | Not established by this class body |
+| Temporary file is always deleted on failure | Not established; no `finally` cleanup in this method |
+| Saving event runs after the replace call | Directly reviewed |
+| Load attempts `.dat_old` after primary load fails and copies corrupt primary aside | Directly reviewed |
+
+### 18.6 Experiment implications
+
+1. Inject failure at each stage: `saveWithoutId`, `buildResult`, temp creation, compressed write, safe replacement and the saving event. Record on-disk primary/old/temp files and the exact warning; verify `PlayerList.save()` continues to stats/advancements and gives no failure acknowledgement.
+2. Hold or fault the compressed writer and replacement call; compare method return with actual file contents. Test process termination between temp-file write and replacement.
+3. Inspect the target-version implementations of `NbtIo.writeCompressed` and `Util.safeReplaceFile` to establish whether file data is explicitly forced, whether moves are atomic/fallback, and who cleans abandoned temp files.
+4. Trigger a failing `firePlayerSavingEvent` listener after successful replacement to distinguish a post-write hook exception from a disk-write failure.
+5. Corrupt or remove the primary `.dat` while retaining a valid `.dat_old`; verify the corrupted-file copy, backup selection and datafix path. Also test both files missing/corrupt.
+6. Include player NBT, stats and advancements as separate persistence owners in the two-owner recovery tests. A normal return from `PlayerDataStorage.save()` is not proof that the NBT file reached durable storage.
 
 No production code, runtime hook or test source was changed or added. No build, GameTest, delayed-write test, crash injection or recovery test was run for this review. No persistence backend has been selected.
