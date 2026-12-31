@@ -14,6 +14,23 @@
 
 Версии проекта сохранены без изменений. ModDevGradle генерирует отдельный запуск `runSingleplayer`, а его game directory находится в `run/singleplayer`; существующие конфигурации client/client2/server/GameTestServer не переиспользуют этот каталог.
 
+## Получение ветки с тестовым запуском
+
+Если репозиторий ещё не клонирован:
+
+```powershell
+git clone --branch test/singleplayer-smoke-build https://github.com/JokerDima/ModuleRPG.git
+Set-Location .\u005cModuleRPG
+```
+
+Если репозиторий уже существует локально:
+
+```powershell
+git fetch origin
+git switch test/singleplayer-smoke-build
+git pull --ff-only
+```
+
 ## Сборка и автоматические проверки (PowerShell)
 
 Открой PowerShell в корне клонированного репозитория и проверь Java:
