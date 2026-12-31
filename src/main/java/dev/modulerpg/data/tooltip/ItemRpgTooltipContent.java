@@ -3,6 +3,7 @@ package dev.modulerpg.data.tooltip;
 import dev.modulerpg.data.archetype.ItemRpgItemEligibility;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceState;
+import dev.modulerpg.data.instance.ItemRpgOrdinaryRarity;
 import dev.modulerpg.data.profile.ItemRpgDataMaps;
 import dev.modulerpg.data.profile.ItemRpgProfile;
 import java.math.BigDecimal;
@@ -48,6 +49,7 @@ public final class ItemRpgTooltipContent {
         lines.add(stack.getHoverName());
         addProfileValues(lines, stack);
         addItemLevel(lines, stack);
+        addRarity(lines, stack);
         addDurability(lines, stack);
         return List.copyOf(lines);
     }
@@ -102,6 +104,25 @@ public final class ItemRpgTooltipContent {
                     state.itemLevel()
             ).withStyle(ChatFormatting.GOLD));
         }
+    }
+
+    private static void addRarity(List<Component> lines, ItemStack stack) {
+        if (!stack.has(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())) {
+            return;
+        }
+        ItemRpgOrdinaryRarity rarity = stack.get(ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get())
+                .ordinaryRarity();
+        ChatFormatting color = switch (rarity) {
+            case COMMON -> ChatFormatting.GRAY;
+            case UNCOMMON -> ChatFormatting.GREEN;
+            case RARE -> ChatFormatting.BLUE;
+            case MYTHIC -> ChatFormatting.DARK_PURPLE;
+            case LEGENDARY -> ChatFormatting.GOLD;
+        };
+        lines.add(Component.translatable(
+                "tooltip.modulerpg.rarity",
+                Component.translatable("tooltip.modulerpg.rarity.value." + rarity.serializedName())
+        ).withStyle(color));
     }
 
     private static void addDurability(List<Component> lines, ItemStack stack) {
