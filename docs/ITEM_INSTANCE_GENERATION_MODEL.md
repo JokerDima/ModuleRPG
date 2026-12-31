@@ -24,6 +24,17 @@
 
 Definition описывает, что допустимо создать. Instance хранит, что именно было создано. Resolver вычисляет производные результаты из сохранённых фактов и применимых правил.
 
+### 2.1. Creation policy by acquisition source
+
+The creation policy is source-aware and uses one common RPG Item Instance factory:
+
+- **Crafted eligible gear:** every crafted output that passes the central gear-eligibility policy becomes a new RPG Item Instance. Its baseline is Item Level 1, ordinary rarity Common, with no affix and no suffix. It receives its own identity and obeys the count-one invariant.
+- **Other acquisition/generation sources:** the craft baseline does not apply. The active generator configuration and source context determine whether an item is generated as RPG gear, which eligible base item is selected, and which level/rarity/modifier conditions apply. These rules are configured per generation source; they are not inferred from the fact that an item was picked up or moved.
+- **Eligibility is still authoritative:** ammunition, projectiles, throwable consumables, ordinary consumables and utility items cannot be individualized as RPG gear merely because a recipe or source produced them.
+
+This policy defines the source defaults, not a complete runtime hook list. Exact recipe/event coverage and configured non-craft sources must be verified against the target NeoForge version before implementation.
+
+
 ## 3. ItemStack identity
 
 Каждый RPG Item Instance должен иметь:
