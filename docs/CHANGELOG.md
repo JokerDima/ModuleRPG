@@ -1,3 +1,14 @@
+## 2026-12-31 — PR #82 crafting and tooltip client verification
+
+- Confirmed in the integrated client that normal iron-sword and iron-boots crafting creates level-1 Common RPG gear; the iron sword displays its configured profile inputs and vanilla durability.
+- Confirmed Shift-click crafting for five iron swords and five iron boots; every output receives an RPG tooltip and level 1.
+- Confirmed crafted arrows remain vanilla/stackable and Ctrl/Alt tooltip mode switching works.
+- Updated the RU hint from `Alt — Minecraft` to `Alt — Прочее` and the EN hint to `Alt — Other`.
+- Full-inventory Shift-click, helmet/pickaxe Shift-click, manual UUID uniqueness and actual non-craft loot generation remain open. No default loot probabilities are enabled.
+- See [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md) for exact evidence boundaries.
+
+---
+
 ## 2026-12-31 — Windows integrated singleplayer smoke verified
 
 - Developer-confirmed Windows run: Java 25.0.5.0.3 LTS; `clean test runGameTestServer build` completed successfully; all 15 required GameTests passed.

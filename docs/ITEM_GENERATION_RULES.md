@@ -1,6 +1,6 @@
 # Source-specific RPG item generation rules
 
-**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid normal pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click verification is pending. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
+**Status:** rule codec, strict loader, immutable catalog, server-side generation service, crafting-grid pickup and pre-transfer shift-click integration are implemented; a Global Loot Modifier handles exact loot-table/entity-drop sources. Real-client shift-click crafting of iron swords and iron boots is confirmed; full-inventory behavior and other gear types remain unverified. Container, smithing and smelting adapters are not yet connected. No built-in non-craft probabilities are enabled.
 
 ## Purpose
 
@@ -91,6 +91,19 @@ Every generated RPG item receives:
 - count=1 and max stack size=1.
 
 The selected item, level and rarity are persisted in the ItemStack's current Item Instance State. Reloading resources or reading a tooltip does not reroll the item.
+
+## Manual client smoke — 2026-12-31
+
+The user confirmed the following integrated-client checks on the source-aware branch:
+
+- Single-click crafting of an iron sword created a level-1 Common RPG instance. The displayed profile inputs were base damage 6.0 and attack speed 1.6; durability was 250/250.
+- Three iron swords crafted in separate operations each received Item Level 1.
+- Shift-click crafting produced five iron swords with RPG tooltips and Item Level 1.
+- Iron boots crafted with both normal pickup (one item) and Shift-click (five items) received RPG tooltips and Item Level 1.
+- Crafted arrows remained ordinary stackable items without an RPG tooltip.
+- Ctrl and Alt switched the tooltip modes as intended.
+
+This is developer-provided manual evidence, not an automated assertion. A full-inventory Shift-click rejection, Shift-click tests for helmet/pickaxe, manual UUID uniqueness inspection, and non-craft loot generation remain unverified. The exact test record is [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
 
 ## Current implementation boundary
 

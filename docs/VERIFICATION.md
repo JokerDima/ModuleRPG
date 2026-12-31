@@ -1,3 +1,13 @@
+# Source-aware item generation — latest manual evidence (2026-12-31)
+
+The user confirmed normal and Shift-click crafting for iron swords and iron boots in the integrated client, with level-1 RPG tooltips; arrows remain vanilla, and Ctrl/Alt tooltip switching works. The iron sword shows base damage 6.0, attack speed 1.6 and durability 250/250.
+
+Open manual checks: no-free-slot Shift-click behavior, helmet/pickaxe Shift-click, direct UUID uniqueness inspection and configured non-craft loot generation. Full details: [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+
+Automated validation on the previous source branch head is recorded in PR #82; this manual evidence does not imply a new CI run on the next documentation/localization commit.
+
+---
+
 # Актуальная проверка — Windows singleplayer smoke и main после PR #71 (2026-12-31)
 
 **Текущий GitHub main на момент фиксации:** `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b` (PR #71 уже merged). Ниже отдельно разделены пользовательское локальное свидетельство и GitHub Actions evidence.

@@ -1,6 +1,6 @@
 # ModuleRPG item tooltip
 
-**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior in the real client; the latest hint wording still needs a quick visual check.  
+**Status:** summary/detail modes, persisted ordinary rarity colors and the one-line Ctrl/Alt hint are implemented. The user has confirmed Ctrl/Alt behavior in the real client. The revised RU/EN wording is committed; its final visual confirmation requires the rebuilt client.  
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Eligibility
@@ -37,7 +37,7 @@ The concise view currently shows facts that exist in the stack or item profile:
 
 The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
 
-Both modes end with one muted line: `Ctrl — подроб. · Alt — Minecraft` (localized in RU/EN).
+Both modes end with one muted line: `Ctrl — подроб. · Alt — Прочее` in RU and `Ctrl — details · Alt — Other` in EN.
 
 ## Target summary order
 
