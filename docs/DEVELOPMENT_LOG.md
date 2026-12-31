@@ -707,3 +707,23 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - The empty-dirty pending-future branch remains source-confirmed but still needs a deterministic hold point for an actual runtime test. No crash-injection/restart test or backend selection has occurred.
 - GitHub Actions run `52947551213` passed on commit `555e5ceba231326b658972e92bba6c4fed91d088`: `clean test runGameTestServer build`, `runSingleplayer --dry-run` and JAR upload all succeeded; GameTestServer reported all 17 required tests passed, including both new SavedDataStorage cases. The expected `Could not save data` error was logged by the deliberate failure test.
 - The empty-dirty pending-future branch remains only source-confirmed; no dynamic hold of a prior pending write, crash injection or restart-recovery test has been completed.
+
+
+## 2026-12-31 — ModuleRPG item hover tooltip implementation started
+
+- Created branch `feature/item-hover-tooltip` from current main.
+- Added a common `ItemTooltipEvent` handler and a pure tooltip-content builder. The handler appends ModuleRPG lines while retaining all existing vanilla lines.
+- The item is considered ModuleRPG-related when its registered type has an `ITEM_ARCHETYPE` or `ITEM_PROFILE` Data Map, or its stack carries `ITEM_INSTANCE_STATE`.
+- Enabled optional non-mandatory client synchronization for the archetype/profile Data Maps; without this, a client-side tooltip cannot rely on the server's data-map contents.
+- Added RU/EN translations for built-in families, roles and capabilities, plus profile and instance-state labels.
+- Added target-version GameTests for vanilla fallback, mapped type/profile tooltip content and per-stack Item Instance State. Added a client-only observer for received Data Maps and the actual client ItemStack tooltip path.
+- Automated checks and live visual hover verification are pending; no tooltip UI claim is marked verified yet.
+
+
+## 2026-12-31 — ModuleRPG item hover tooltip automated checks passed
+
+- GitHub Actions PR run `52949338165` passed on PR head `072beaa3e5a07d061ef86946be807903cd02a267`.
+- Java 25, `clean test`, `runGameTestServer`, `build`, `runSingleplayer --dry-run` and JAR upload all completed successfully.
+- GameTestServer reported all 19 required tests passed, including `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state`.
+- The first push workflow attempt failed before configuration because Maven Central returned HTTP 429 while downloading Gson; the PR-triggered run succeeded. This transient dependency-fetch failure is not a source-code failure.
+- The client-only Data Map sync observer is compiled but not executed by the server-only GameTestServer workflow. Real-client visual hover, tooltip wrapping and RU/EN review remain open; PR #76 stays draft pending that user-side check.

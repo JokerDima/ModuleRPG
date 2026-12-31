@@ -27,6 +27,7 @@
 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) | Делегированные полномочия, границы совместных решений, тестовая ответственность и условия самостоятельного merge |
 | [M1_DESIGN_WORKSPACE.md](M1_DESIGN_WORKSPACE.md) | Рабочий маршрут проектирования M1 Identity и Persistence |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
+| [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) | ModuleRPG item hover tooltip, vanilla fallback, Data Map sync and verification boundaries |
 | [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) | Implemented Formula Engine compile/evaluate slice and remaining M1 work |
 | [FORMULA_ENGINE.md](FORMULA_ENGINE.md) | Agreed Formula Engine/Builder architecture, type safety and authoring rules |
 | [ITEM_ARCHETYPE_CATALOG.md](ITEM_ARCHETYPE_CATALOG.md) | Typed roles/capabilities and data-driven item registry classification |
@@ -92,3 +93,8 @@ PR #71 слит в main (`396631354a55f1756de7f232450d085b17320a15`). CI про�
 ## Save lifecycle investigation — current findings
 
 The direct source review includes all seven supplied save-lifecycle classes. The first target-version `SavedDataStorage` characterization GameTests now pass in CI: a real file round-trip and a deterministic write-failure case recording dirty clearing and swallowed `IOException` behavior. All 17 required GameTests passed on the checked commit; the empty-dirty pending-future branch is source-confirmed but not yet dynamically reproduced. Player NBT save exceptions, entity serialization omission and empty-entity marker retry risk remain recorded. Chunk, entity, POI, player NBT, stats, advancements and SavedData are independent participants; no cross-owner durable barrier or crash-safe backend has been demonstrated. No production persistence backend has been selected. See [ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md](ITEM_UPDATE_SAVE_LIFECYCLE_AUDIT_2026-12-30.md) and [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
+
+
+## ModuleRPG item hover tooltip
+
+The first additive hover-tooltip slice is implemented on `feature/item-hover-tooltip`; PR #76 has passing Java 25 CI and 19/19 required GameTests. Vanilla tooltip content is preserved; ModuleRPG details are appended only when the stack has an archetype, profile or Item Instance State. The archetype/profile Data Maps are optionally synced to clients so their tooltips can be generated locally. Real-client visual hover and RU/EN wrapping review remain pending. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) for field ownership and verification boundaries.

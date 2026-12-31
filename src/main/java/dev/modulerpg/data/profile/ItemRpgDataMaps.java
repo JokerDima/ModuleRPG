@@ -16,13 +16,13 @@ public final class ItemRpgDataMaps {
             Identifier.fromNamespaceAndPath(ModuleRPG.MODID, "item_profile"),
             Registries.ITEM,
             ItemRpgProfile.CODEC
-    ).build();
+    ).synced(ItemRpgProfile.CODEC, false).build();
 
     public static final DataMapType<Item, ItemRpgItemArchetype> ITEM_ARCHETYPE = DataMapType.builder(
             Identifier.fromNamespaceAndPath(ModuleRPG.MODID, "item_archetype"),
             Registries.ITEM,
             ItemRpgItemArchetype.CODEC
-    ).build();
+    ).synced(ItemRpgItemArchetype.CODEC, false).build();
 
     private ItemRpgDataMaps() {}
 
