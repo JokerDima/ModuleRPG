@@ -4,6 +4,9 @@ import dev.modulerpg.data.archetype.ItemRpgItemEligibility;
 import dev.modulerpg.data.definition.ItemDefinitionCatalog;
 import dev.modulerpg.data.definition.ItemRpgDefinitionResolver;
 import dev.modulerpg.data.definition.RpgDefinitionId;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
+import java.util.function.ToDoubleFunction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -75,6 +78,104 @@ public final class ItemRpgItemGenerationService {
         }
 
         return new Prepared(prepared, definitionId);
+    }
+
+    /**
+     * Prepares one RPG item using an exact configured non-craft source rule.
+     * The caller supplies the source level (for example mob level or target-player
+     * level); the rule supplies the item pool, chance, level offset and rarity weights.
+     */
+    public static Result prepareFromSource(
+            ServerLevel level,
+            ItemRpgGenerationSourceContext context,
+            ItemRpgGenerationRuleCatalog ruleCatalog,
+            ItemDefinitionCatalog definitionCatalog,
+            RandomSource random
+    ) {
+        if (level == null) {
+            return new Rejected(Reason.INVALID_SERVER_LEVEL);
+        }
+        if (!level.getServer().isSameThread()) {
+            return new Rejected(Reason.NOT_SERVER_THREAD);
+        }
+        if (context == null || ruleCatalog == null || definitionCatalog == null || random == null) {
+            return new Rejected(Reason.INVALID_SOURCE_CONTEXT);
+        }
+
+        ItemRpgGenerationRule rule = ruleCatalog.find(context.sourceKind(), context.sourceId()).orElse(null);
+        if (rule == null) {
+            return new Skipped(SkipReason.NO_SOURCE_RULE);
+        }
+        if (random.nextDouble() >= rule.chance()) {
+            return new Skipped(SkipReason.CHANCE_NOT_MET);
+        }
+
+        ItemRpgGenerationRule.Candidate candidate = chooseWeighted(
+                rule.candidates(),
+                ItemRpgGenerationRule.Candidate::weight,
+                random
+        );
+        var item = BuiltInRegistries.ITEM.getOptional(candidate.item().value()).orElse(null);
+        if (item == null) {
+            return new Rejected(Reason.UNREGISTERED_CANDIDATE);
+        }
+
+        ItemStack baseStack = new ItemStack(item);
+        if (!ItemRpgItemEligibility.isEligible(baseStack)) {
+            return new Rejected(Reason.INELIGIBLE_CANDIDATE);
+        }
+
+        ItemRpgDefinitionResolver.Result resolution =
+                ItemRpgDefinitionResolver.resolve(baseStack, definitionCatalog);
+        if (resolution instanceof ItemRpgDefinitionResolver.Rejected rejected) {
+            return new Rejected(mapResolutionReason(rejected.reason()));
+        }
+        RpgDefinitionId definitionId =
+                ((ItemRpgDefinitionResolver.Resolved) resolution).definitionId();
+
+        ItemRpgGenerationRule.ItemLevelPolicy levelPolicy = rule.itemLevel();
+        int offsetWidth = (int) ((long) levelPolicy.sourceLevelOffsetMax()
+                - levelPolicy.sourceLevelOffsetMin() + 1L);
+        int offset = levelPolicy.sourceLevelOffsetMin() + random.nextInt(offsetWidth);
+        long sourceAdjustedLevel = (long) context.sourceLevel() + offset;
+        int itemLevel = (int) Math.max(
+                levelPolicy.minimumItemLevel(),
+                Math.min(levelPolicy.maximumItemLevel(), sourceAdjustedLevel)
+        );
+
+        ItemRpgOrdinaryRarity rarity = chooseWeighted(
+                rule.rarityWeights(),
+                ItemRpgGenerationRule.RarityWeight::weight,
+                random
+        ).rarity();
+
+        ItemRpgInstanceFactory.Result factoryResult = ItemRpgInstanceFactory.prepareNewInstance(
+                level,
+                baseStack,
+                definitionId,
+                ItemRpgInstanceState.atLevel(itemLevel, rarity)
+        );
+        if (factoryResult instanceof ItemRpgInstanceFactory.Rejected rejected) {
+            return new Rejected(Reason.INSTANCE_FACTORY_REJECTED, rejected.reason());
+        }
+        ItemStack generated = ((ItemRpgInstanceFactory.Created) factoryResult).instance();
+        return new Prepared(List.of(generated), definitionId);
+    }
+
+    private static <T> T chooseWeighted(
+            List<T> values,
+            ToDoubleFunction<T> weightFunction,
+            RandomSource random
+    ) {
+        double total = values.stream().mapToDouble(weightFunction).sum();
+        double selected = random.nextDouble() * total;
+        for (T value : values) {
+            selected -= weightFunction.applyAsDouble(value);
+            if (selected < 0.0) {
+                return value;
+            }
+        }
+        return values.getLast();
     }
 
     private static Reason mapResolutionReason(ItemRpgDefinitionResolver.Reason reason) {
