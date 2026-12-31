@@ -1,6 +1,6 @@
 # ModuleRPG item hover tooltip
 
-**Status:** implementation and automated verification pending in PR.
+**Status:** implementation merged to the PR branch; Java 25 CI passed on code commit `b44b37574e1005e7938e7e142ab21d17c80f9c5a` and final PR head `072beaa3e5a07d061ef86946be807903cd02a267`; real-client visual verification pending.
 **Target:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java 25.
 
 ## Behaviour
@@ -46,3 +46,8 @@ A manual hover check is still required in the user's client for visual placement
 - Nether Star with the existing level-42 debug component: instance-state line.
 
 The automated client observer does not replace a visual review of tooltip wrapping, screen-edge placement or interaction with other tooltip-modifying mods.
+
+
+## Automated verification record
+
+GitHub Actions PR run `52949338165` passed on PR head `072beaa3e5a07d061ef86946be807903cd02a267` (31 December 2026). Java 25 setup, `clean test runGameTestServer build`, `runSingleplayer --dry-run` and JAR upload all succeeded. GameTestServer reported all 19 required tests passed; both `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state` are explicitly PASSED. The client-only observer is compiled in the build but is not executed by the server-only GameTestServer workflow. Manual real-client hover and wrapping checks remain open.

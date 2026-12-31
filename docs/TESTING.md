@@ -615,7 +615,7 @@ The GameTest checks initial empty catalog publication, successful revision advan
 Manual datapack reload smoke has **not** yet been run in the user's Minecraft installation. Use the constant scalar fixture in [FORMULA_ENGINE_IMPLEMENTATION.md](FORMULA_ENGINE_IMPLEMENTATION.md) to verify discovery and reload publication. The user's separate local baseline on parent main `d000c19` is additional evidence for that earlier commit, not a local run on PR #71.
 
 
-## ModuleRPG item hover tooltip — PR verification pending
+## ModuleRPG item hover tooltip — server GameTests and CI passed
 
 The tooltip implementation is additive: unclassified vanilla items get no ModuleRPG section, while an archetype/profile Data Map or Item Instance State component activates the localized ModuleRPG section. The original vanilla tooltip remains intact.
 
@@ -626,4 +626,6 @@ Automated coverage added:
 
 `ITEM_ARCHETYPE` and `ITEM_PROFILE` are now marked synced with `mandatory=false`; supporting clients receive the values used by the local tooltip, while vanilla/non-supporting clients are not made mandatory.
 
-The current profile values are display-only and do not alter vanilla combat attributes. The M0 item-level value remains provisional. A live visual hover check for tooltip layout and RU/EN rendering is still required after the branch builds.
+The current profile values are display-only and do not alter vanilla combat attributes. The M0 item-level value remains provisional.
+
+**CI evidence:** GitHub Actions PR run `52949338165` passed on final PR head `072beaa3e5a07d061ef86946be807903cd02a267`. Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run` and JAR upload passed. GameTestServer reported 19/19 required tests passed, including both new tooltip GameTests. The client-only observer compiled but was not executed by this server-only workflow. Manual visual hover checks for item placement, wrapping and RU/EN remain pending.

@@ -718,3 +718,12 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - Added RU/EN translations for built-in families, roles and capabilities, plus profile and instance-state labels.
 - Added target-version GameTests for vanilla fallback, mapped type/profile tooltip content and per-stack Item Instance State. Added a client-only observer for received Data Maps and the actual client ItemStack tooltip path.
 - Automated checks and live visual hover verification are pending; no tooltip UI claim is marked verified yet.
+
+
+## 2026-12-31 — ModuleRPG item hover tooltip automated checks passed
+
+- GitHub Actions PR run `52949338165` passed on PR head `072beaa3e5a07d061ef86946be807903cd02a267`.
+- Java 25, `clean test`, `runGameTestServer`, `build`, `runSingleplayer --dry-run` and JAR upload all completed successfully.
+- GameTestServer reported all 19 required tests passed, including `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state`.
+- The first push workflow attempt failed before configuration because Maven Central returned HTTP 429 while downloading Gson; the PR-triggered run succeeded. This transient dependency-fetch failure is not a source-code failure.
+- The client-only Data Map sync observer is compiled but not executed by the server-only GameTestServer workflow. Real-client visual hover, tooltip wrapping and RU/EN review remain open; PR #76 stays draft pending that user-side check.

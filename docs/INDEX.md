@@ -97,4 +97,4 @@ The direct source review includes all seven supplied save-lifecycle classes. The
 
 ## ModuleRPG item hover tooltip
 
-The first additive hover-tooltip slice is under implementation in `feature/item-hover-tooltip`. Vanilla tooltip content is preserved; ModuleRPG details are appended only when the stack has an archetype, profile or Item Instance State. The archetype/profile Data Maps are optionally synced to clients so their tooltips can be generated locally. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) for field ownership and manual/client verification boundaries.
+The first additive hover-tooltip slice is implemented on `feature/item-hover-tooltip`; PR #76 has passing Java 25 CI and 19/19 required GameTests. Vanilla tooltip content is preserved; ModuleRPG details are appended only when the stack has an archetype, profile or Item Instance State. The archetype/profile Data Maps are optionally synced to clients so their tooltips can be generated locally. Real-client visual hover and RU/EN wrapping review remain pending. See [ITEM_HOVER_TOOLTIP.md](ITEM_HOVER_TOOLTIP.md) for field ownership and verification boundaries.
