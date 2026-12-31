@@ -1,7 +1,7 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Runtime source baseline (2026-12-31):** code after PR #71 and before documentation-only PR #73 is `8047fd1837b7b1a9b65cf52eb7146cc0eb81dc9b`; PR #73 does not change runtime source. Post-merge CI passed `clean test runGameTestServer build`, all 15 required GameTests, `runSingleplayer --dry-run` and JAR artifact upload. Developer-provided Windows run additionally confirmed successful local `clean test runGameTestServer build`, 15/15 required GameTests and the integrated singleplayer Item Instance State smoke path (component delivery, inventory move, chest mutation 42→43, and rejection of `STALE_STATE` / `INVALID_MENU_SLOT`). The local console capture did not include `git rev-parse HEAD`, so that manual run is not tied to an exact local SHA. Formula datapack manual reload smoke remains unverified.
+**Runtime source baseline (2026-12-31):** current main after PR #77 is `617e0603358ecb7b0ac7cfcfce807a099bd785e7`. PR #76 adds the diagnostic hover tooltip; PR #77 adds the first UUIDv7 Item Instance identity/factory foundation. PR #77 head CI passed Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload and 21/21 required GameTests. Post-merge CI run 52957092901 also passed on the exact merge commit. The developer's earlier Windows integrated singleplayer smoke verified the M0 Item Instance State test surface; it does not verify the new UUIDv7 components or full M1 identity lifecycle. Formula datapack manual reload smoke remains unverified.
 
 ## Принципы планирования
 
@@ -423,3 +423,14 @@ No runtime code, test hook or crash experiment has been implemented. No backend 
 - This verifies the current M0 development test surface; it does not close M1 identity, persistence, crash consistency or RPG gameplay.
 - **Next technical gate:** resolve the open M1 Identity/Persistence contract questions and run the target-version delayed-write/flush experiment. Only then implement the smallest Option A journal/receipt prototype with deterministic crash injection. Accept Option A only if the durability/recovery contract is demonstrated; otherwise compare retained redo journal and SQLite canonical storage as already documented. No persistence backend is selected now.
 - This is a roadmap/evidence update only; it does not authorize or implement gameplay mechanics or change runtime code.
+
+
+## Current technical checkpoint after PR #77 — 2026-12-31
+
+- Current main: `617e0603358ecb7b0ac7cfcfce807a099bd785e7`.
+- PR #76 merged the additive item hover tooltip. It preserves vanilla lines and displays the diagnostic ModuleRPG section for mapped/state-bearing stacks.
+- PR #77 merged the first identity runtime slice: persistent/network-synchronized UUIDv7 and Definition ID components, server-thread-checked count-one factory, per-stack maximum of one, explicit new-ID clone semantics, and UUID/ItemStack serialization tests.
+- CI passed on the PR head `c0a2479d72c175af87ef25b7aa2a77054e057ab2`: 21/21 required GameTests, unit tests/build, `runSingleplayer --dry-run`, and JAR upload. Post-merge main CI run 52957092901 also passed on merge commit `617e0603358ecb7b0ac7cfcfce807a099bd785e7`.
+- **Identity is not complete.** The world-scoped ACTIVE/RETIRED registry, active claimant tracking, duplicate detection/conflict behavior, item retirement and full transfer/reconciliation hooks remain open. No crash-safe transaction across ItemStack owner stores and world-owned registry/journal has been demonstrated.
+- The factory requires a Definition from the active validated catalog but does not choose loot, generate variable stats, rarity or affixes, or publish the created item into player/container storage. No Stat Resolver or combat consumer exists; Q-021 (the meaning of profile base_damage/attack_speed relative to vanilla attributes and the combat pipeline) remains open.
+- **Next technical gate:** complete the target-version save-lifecycle/delayed-write experiment and close the registry/claim ownership contract. Do not treat the first identity slice as a finished item generation system.
