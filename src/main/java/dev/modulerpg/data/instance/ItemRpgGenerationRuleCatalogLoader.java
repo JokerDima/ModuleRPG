@@ -166,11 +166,6 @@ public final class ItemRpgGenerationRuleCatalogLoader {
             List<ItemRpgGenerationRuleLoadResult.Diagnostic> diagnostics
     ) {
         boolean hasRequired = object.keySet().containsAll(required);
-        boolean hasOnlyAllowed = required.containsAll(object.keySet())
-                || java.util.Collections.disjoint(
-                        object.keySet().stream().filter(key -> !required.contains(key)).toList(),
-                        optional
-                ) == false;
         boolean unknown = object.keySet().stream()
                 .anyMatch(key -> !required.contains(key) && !optional.contains(key));
         boolean valid = hasRequired && !unknown;
