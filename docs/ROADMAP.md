@@ -53,7 +53,7 @@
 - [ ] Общая Generated / Overrides / Review folder layout и workflow за пределами world Item Profile Overrides.
 - [ ] Приоритеты источников и field-level merge.
 - [ ] Загрузчик данных, schema validation и отчёты.
-- [x] Первый Item Archetype Catalog: 98 vanilla 26.4.1 item IDs, typed multi-role/capability classification and per-server immutable snapshot (initial slice; verification follows this branch's CI).
+- [x] Первый Item Archetype Catalog: 98 vanilla 26.4.1 item IDs, typed multi-role/capability classification and per-server immutable snapshot (CI 14/14 GameTests and Windows singleplayer startup confirmed).
 - [ ] General Scanner/Classifier for arbitrary modded items, entities and enchantments.
 - [ ] Ручные overrides и review-list.
 - [ ] Команды inspect/validate/rebuild.
