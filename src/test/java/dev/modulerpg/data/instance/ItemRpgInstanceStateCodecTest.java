@@ -10,15 +10,16 @@ import org.junit.jupiter.api.Test;
 
 class ItemRpgInstanceStateCodecTest {
     @Test
-    void validStateDecodesAndRoundTrips() {
-        JsonObject input = stateJson(1, 7);
+    void currentStateDecodesAndRoundTripsRarity() {
+        JsonObject input = stateJson(2, 7, "rare");
 
         ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(JsonOps.INSTANCE, input)
                 .result()
                 .orElseThrow();
 
-        assertEquals(1, decoded.schemaVersion());
+        assertEquals(2, decoded.schemaVersion());
         assertEquals(7, decoded.itemLevel());
+        assertEquals(ItemRpgOrdinaryRarity.RARE, decoded.ordinaryRarity());
 
         JsonObject encoded = ItemRpgInstanceState.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
                 .result()
@@ -29,28 +30,51 @@ class ItemRpgInstanceStateCodecTest {
     }
 
     @Test
-    void requiredFieldsCannotBeOmitted() {
-        JsonObject missingVersion = new JsonObject();
-        missingVersion.addProperty("item_level", 7);
+    void legacySchemaMigratesLevelAndDefaultsRarityToCommon() {
+        JsonObject input = stateJson(1, 43, null);
 
-        JsonObject missingLevel = new JsonObject();
-        missingLevel.addProperty("schema_version", 1);
+        ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(JsonOps.INSTANCE, input)
+                .result()
+                .orElseThrow();
 
-        assertDecodeFails(missingVersion);
-        assertDecodeFails(missingLevel);
+        assertEquals(ItemRpgInstanceState.CURRENT_SCHEMA_VERSION, decoded.schemaVersion());
+        assertEquals(43, decoded.itemLevel());
+        assertEquals(ItemRpgOrdinaryRarity.COMMON, decoded.ordinaryRarity());
+
+        JsonObject encoded = ItemRpgInstanceState.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
+                .result()
+                .orElseThrow()
+                .getAsJsonObject();
+        assertEquals(2, encoded.get("schema_version").getAsInt());
+        assertEquals("common", encoded.get("ordinary_rarity").getAsString());
     }
 
     @Test
-    void unsupportedSchemaVersionsAreRejected() {
-        assertDecodeFails(stateJson(0, 7));
-        assertDecodeFails(stateJson(2, 7));
+    void requiredFieldsCannotBeOmitted() {
+        JsonObject missingVersion = new JsonObject();
+        missingVersion.addProperty("item_level", 7);
+        JsonObject missingLevel = new JsonObject();
+        missingLevel.addProperty("schema_version", 2);
+        JsonObject missingCurrentRarity = stateJson(2, 7, null);
+
+        assertDecodeFails(missingVersion);
+        assertDecodeFails(missingLevel);
+        assertDecodeFails(missingCurrentRarity);
+    }
+
+    @Test
+    void unsupportedSchemaVersionsAndInvalidRarityAreRejected() {
+        assertDecodeFails(stateJson(0, 7, null));
+        assertDecodeFails(stateJson(3, 7, "common"));
+        assertDecodeFails(stateJson(2, 7, "transcendent"));
+        assertDecodeFails(stateJson(1, 7, "rare"));
     }
 
     @Test
     void maximumIntegerItemLevelIsAccepted() {
         ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(
                 JsonOps.INSTANCE,
-                stateJson(1, Integer.MAX_VALUE)
+                stateJson(2, Integer.MAX_VALUE, "common")
         ).result().orElseThrow();
 
         assertEquals(Integer.MAX_VALUE, decoded.itemLevel());
@@ -58,43 +82,33 @@ class ItemRpgInstanceStateCodecTest {
 
     @Test
     void integralNumericValuesAreAcceptedAndEncodedAsIntegers() {
-        JsonObject input = new JsonObject();
-        input.addProperty("schema_version", 1.0);
+        JsonObject input = stateJson(2, 7, "common");
+        input.addProperty("schema_version", 2.0);
         input.addProperty("item_level", 7.0);
 
         ItemRpgInstanceState decoded = ItemRpgInstanceState.CODEC.parse(JsonOps.INSTANCE, input)
                 .result()
                 .orElseThrow();
 
-        assertEquals(7, decoded.itemLevel());
-
         JsonObject encoded = ItemRpgInstanceState.CODEC.encodeStart(JsonOps.INSTANCE, decoded)
                 .result()
                 .orElseThrow()
                 .getAsJsonObject();
 
-        assertTrue(encoded.get("schema_version").getAsJsonPrimitive().isNumber());
-        assertEquals("1", encoded.get("schema_version").getAsJsonPrimitive().getAsString());
+        assertEquals("2", encoded.get("schema_version").getAsJsonPrimitive().getAsString());
         assertEquals("7", encoded.get("item_level").getAsJsonPrimitive().getAsString());
     }
 
     @Test
     void wrongFieldTypesAndFractionalValuesAreRejected() {
-        JsonObject wrongVersionType = new JsonObject();
-        wrongVersionType.addProperty("schema_version", "1");
-        wrongVersionType.addProperty("item_level", 7);
-
-        JsonObject wrongLevelType = new JsonObject();
-        wrongLevelType.addProperty("schema_version", 1);
+        JsonObject wrongVersionType = stateJson(2, 7, "common");
+        wrongVersionType.addProperty("schema_version", "2");
+        JsonObject wrongLevelType = stateJson(2, 7, "common");
         wrongLevelType.addProperty("item_level", "7");
-
-        JsonObject fractionalLevel = new JsonObject();
-        fractionalLevel.addProperty("schema_version", 1);
+        JsonObject fractionalLevel = stateJson(2, 7, "common");
         fractionalLevel.addProperty("item_level", 7.5);
-
-        JsonObject fractionalVersion = new JsonObject();
-        fractionalVersion.addProperty("schema_version", 1.5);
-        fractionalVersion.addProperty("item_level", 7);
+        JsonObject fractionalVersion = stateJson(2, 7, "common");
+        fractionalVersion.addProperty("schema_version", 2.5);
 
         assertDecodeFails(wrongVersionType);
         assertDecodeFails(wrongLevelType);
@@ -104,14 +118,24 @@ class ItemRpgInstanceStateCodecTest {
 
     @Test
     void itemLevelMustBePositive() {
-        assertDecodeFails(stateJson(1, 0));
-        assertDecodeFails(stateJson(1, -1));
+        assertDecodeFails(stateJson(1, 0, null));
+        assertDecodeFails(stateJson(2, -1, "common"));
     }
 
     @Test
     void directConstructionEnforcesTheCodecInvariants() {
-        assertThrows(IllegalArgumentException.class, () -> new ItemRpgInstanceState(2, 7));
-        assertThrows(IllegalArgumentException.class, () -> new ItemRpgInstanceState(1, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ItemRpgInstanceState(1, 7, ItemRpgOrdinaryRarity.COMMON));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ItemRpgInstanceState(2, 0, ItemRpgOrdinaryRarity.COMMON));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ItemRpgInstanceState(2, 7, null));
+    }
+
+    @Test
+    void craftedBaselineIsLevelOneCommon() {
+        assertEquals(ItemRpgInstanceState.atLevel(1, ItemRpgOrdinaryRarity.COMMON),
+                ItemRpgInstanceState.craftedBaseline());
     }
 
     private static void assertDecodeFails(JsonObject input) {
@@ -121,10 +145,13 @@ class ItemRpgInstanceStateCodecTest {
         );
     }
 
-    private static JsonObject stateJson(int schemaVersion, int itemLevel) {
+    private static JsonObject stateJson(int schemaVersion, int itemLevel, String rarity) {
         JsonObject json = new JsonObject();
         json.addProperty("schema_version", schemaVersion);
         json.addProperty("item_level", itemLevel);
+        if (rarity != null) {
+            json.addProperty("ordinary_rarity", rarity);
+        }
         return json;
     }
 }
