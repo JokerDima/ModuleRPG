@@ -7,6 +7,7 @@ import dev.modulerpg.data.definition.RegistryObjectId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -35,9 +36,9 @@ public record ItemRpgGenerationRule(
                     : DataResult.error(() -> "weight must be finite and positive"));
 
     private static final Codec<List<Candidate>> CANDIDATES = Candidate.CODEC.listOf()
-            .validate(values -> distinct(values.stream().map(Candidate::item).toList(), "candidate items"));
+            .validate(values -> distinctBy(values, Candidate::item, "candidate items"));
     private static final Codec<List<RarityWeight>> RARITY_WEIGHTS = RarityWeight.CODEC.listOf()
-            .validate(values -> distinct(values.stream().map(RarityWeight::rarity).toList(), "rarity weights"));
+            .validate(values -> distinctBy(values, RarityWeight::rarity, "rarity weights"));
 
     public static final Codec<ItemRpgGenerationRule> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
@@ -140,11 +141,15 @@ public record ItemRpgGenerationRule(
         }
     }
 
-    private static <T> DataResult<List<T>> distinct(List<T> values, String label) {
+    private static <T, K> DataResult<List<T>> distinctBy(
+            List<T> values,
+            Function<T, K> keyFunction,
+            String label
+    ) {
         if (values.isEmpty()) {
             return DataResult.error(() -> label + " must not be empty");
         }
-        if (new HashSet<>(values).size() != values.size()) {
+        if (new HashSet<>(values.stream().map(keyFunction).toList()).size() != values.size()) {
             return DataResult.error(() -> label + " must not contain duplicates");
         }
         return DataResult.success(List.copyOf(values));
