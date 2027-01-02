@@ -84,7 +84,6 @@
   "tooltip.modulerpg.detail.header": "Detailed information",
   "tooltip.modulerpg.detail.item_id": "Base item: %s",
   "tooltip.modulerpg.detail.definition_id": "Definition: %s",
-  "tooltip.modulerpg.detail.instance_id": "Instance ID: %s",
   "tooltip.modulerpg.detail.archetype_source": "Source: item classification (Data Map)",
   "tooltip.modulerpg.detail.armor_source": "Source: wearable armor slot (vanilla EQUIPPABLE component)",
   "tooltip.modulerpg.detail.profile_source": "Source: item profile (Data Map)",
@@ -118,5 +117,7 @@
   "debug.modulerpg.item_state.component_absent": "Component: absent",
   "debug.modulerpg.item_state.component_present": "Component: present",
   "debug.modulerpg.item_state.schema_level": "Schema: v%s  Level: %s",
-  "debug.modulerpg.item_state.count_hide": "Count: %s  |  F6: hide HUD"
+  "debug.modulerpg.item_state.count_hide": "Count: %s  |  F6: hide HUD",
+  "debug.modulerpg.item_state.instance_uuid": "Instance UUIDv7: %s",
+  "debug.modulerpg.item_state.instance_uuid_absent": "Instance UUIDv7: absent"
 }

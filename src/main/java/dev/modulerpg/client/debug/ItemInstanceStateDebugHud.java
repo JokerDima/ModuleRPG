@@ -60,7 +60,7 @@ public final class ItemInstanceStateDebugHud {
         int top = 6;
         int width = 320;
         int lineHeight = 11;
-        int height = 70;
+        int height = stack.isEmpty() ? 58 : 82;
         gui.fill(GuiPipeline.DEFAULT, left, top, left + width, top + height, 0xB010141A);
 
         draw(gui, Component.translatable("debug.modulerpg.item_state.title").getString(), left + 6, top + 5, 0xFF80D8FF);
@@ -88,10 +88,22 @@ public final class ItemInstanceStateDebugHud {
                     ).getString(), left + 6, top + 19 + lineHeight * 2, 0xFFFFFFFF);
         }
 
+        var instanceIdComponent = ItemRpgInstanceComponents.ITEM_INSTANCE_ID.get();
+        if (stack.has(instanceIdComponent)) {
+            draw(gui, Component.translatable(
+                            "debug.modulerpg.item_state.instance_uuid",
+                            stack.get(instanceIdComponent).toString()
+                    ).getString(), left + 6, top + 19 + lineHeight * 3, 0xFFFFFFFF);
+        } else {
+            draw(gui, Component.translatable(
+                            "debug.modulerpg.item_state.instance_uuid_absent"
+                    ).getString(), left + 6, top + 19 + lineHeight * 3, 0xFFFFC36B);
+        }
+
         draw(gui, Component.translatable(
                         "debug.modulerpg.item_state.count_hide",
                         stack.getCount()
-                ).getString(), left + 6, top + 19 + lineHeight * 3, 0xFFAAAAAA);
+                ).getString(), left + 6, top + 19 + lineHeight * 4, 0xFFAAAAAA);
     }
 
     private static void draw(GuiGraphicsExtractor gui, String text, int x, int y, int color) {

@@ -84,7 +84,6 @@
   "tooltip.modulerpg.detail.header": "Подробная информация",
   "tooltip.modulerpg.detail.item_id": "Базовый предмет: %s",
   "tooltip.modulerpg.detail.definition_id": "Определение: %s",
-  "tooltip.modulerpg.detail.instance_id": "ID экземпляра: %s",
   "tooltip.modulerpg.detail.archetype_source": "Источник: классификация предмета (Data Map)",
   "tooltip.modulerpg.detail.armor_source": "Источник: слот брони (ванильный компонент EQUIPPABLE)",
   "tooltip.modulerpg.detail.profile_source": "Источник: профиль предмета (Data Map)",
@@ -118,5 +117,7 @@
   "debug.modulerpg.item_state.component_absent": "Компонент: отсутствует",
   "debug.modulerpg.item_state.component_present": "Компонент: присутствует",
   "debug.modulerpg.item_state.schema_level": "Схема: v%s  Уровень: %s",
-  "debug.modulerpg.item_state.count_hide": "Количество: %s  |  F6: скрыть панель"
+  "debug.modulerpg.item_state.count_hide": "Количество: %s  |  F6: скрыть панель",
+  "debug.modulerpg.item_state.instance_uuid": "UUIDv7 экземпляра: %s",
+  "debug.modulerpg.item_state.instance_uuid_absent": "UUIDv7 экземпляра: отсутствует"
 }
