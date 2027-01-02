@@ -214,3 +214,51 @@ Do not yet wire a registry into gameplay. First perform a focused source audit o
 5. Use that matrix to finalize the minimal registry API and tests.
 
 This audit is the immediate next step after this design document. It prevents selecting a persistence or claimant model that cannot correctly represent the actual item lifecycle.
+
+
+## 11. Initial source audit — exact PR #85 feature head
+
+The first code-backed audit was performed against `feature/live-source-loot-tests` at baseline `3374bfa454be5f872255bd184351c20165033ace`. This is a focused audit of the identity/generation/persistence classes listed below, not yet a complete audit of every vanilla/NeoForge lifecycle hook.
+
+### Existing identity implementation
+
+| Area | Exact source | Observed behavior | Lifecycle gap |
+|---|---|---|---|
+| Data Components | `data/instance/ItemRpgInstanceComponents.java` | `ITEM_INSTANCE_ID` is persistent and network-synchronized; Definition and Item Instance State are also registered. | No registry record or lifecycle state is attached. |
+| UUIDv7 value | `data/instance/ItemRpgInstanceId.java` | Validates IETF-variant UUID version 7; creates timestamp-based UUIDv7 with SecureRandom; canonical string codec. | UUID generation is per call; global/world uniqueness is not tracked. |
+| Factory | `data/instance/ItemRpgInstanceFactory.java` | `prepareNewInstance` creates a detached count-one stack; `prepareIntentionalClone` copies data but replaces UUID; source is not mutated. | Factory explicitly does not commit registry claims; callers must commit prepared stacks. |
+| Crafting | `data/instance/ItemRpgCraftingEventHandler.java` | Converts crafting output, sets identity/Definition/state and max stack 1; extra outputs are inserted or dropped. | No ACTIVE registration, rollback protocol or retirement. |
+| Generation | `data/instance/ItemRpgItemGenerationService.java` | Crafting and exact-source generation both use the same factory; no default non-craft rules. | Generated instances are prepared; lifecycle registry is not involved. |
+| Loot | `data/instance/ItemRpgSourceLootModifier.java` | Appends prepared RPG instances to actual loot-table output on the server thread. | Loot insertion does not register world identity claims. |
+| Existing lifecycle tests | `data/instance/ItemRpgInstanceStatePlayerLifecycleGameTests.java` | Exercises a state-bearing vanilla stack through player drop and pickup. | The fixture uses provisional Item Instance State, not the UUID/Definition components; it does not prove UUID continuity or registry claims. |
+| Identity GameTest | `data/instance/ItemRpgInstanceIdentityGameTests.java` | Verifies distinct UUIDs, normal defensive `ItemStack.copy()` preserves identity, explicit clone gets a new UUID, and ItemStack codec round-trip preserves it. | It does not insert items into live world holders or exercise a registry. |
+| Inventory transaction | `data/instance/ItemRpgInstanceStateInventoryTransactionService.java` | Has a planned slot transaction and rollback for a narrow synchronous Container API contract. | This transaction changes Item Instance State; it is not a general identity-transfer transaction. |
+
+### Important confirmed implementation details
+
+- Normal `ItemStack.copy()` deliberately preserves the UUID. That is required for defensive/transfer copies, but means raw copying is not an identity-safe physical duplication API.
+- An explicit clone API already exists and assigns a new UUID. It is currently a preparation function; a full registry-aware clone commit does not exist.
+- The factory prepares detached stacks and its own documentation explicitly excludes world registry claims, duplicate claimant detection and retirement.
+- The crafting handler directly applies the prepared identity to the output and may insert/drop additional individualized outputs. These commit points must be included in the future transaction design.
+- The loot modifier appends prepared instances to generated loot. A future registry must register these items before they become externally observable, or define a safe staged-claim protocol.
+
+### Persistence API characterization already in the branch
+
+`dev/modulerpg/persistence/SavedDataStorageCharacterizationGameTests.java` provides two relevant tests:
+
+1. `m1_saved_data_storage_round_trip` creates a real `SavedDataStorage`, writes a namespaced `SavedDataType`, then reloads and verifies the value.
+2. `m1_saved_data_storage_write_failure_contract` deliberately blocks the data directory with a regular file. It records that the current target implementation clears the dirty flag when collecting the save snapshot, while the asynchronous write failure is logged/swallowed and the future join does not report the IOException to the caller.
+
+**Design consequence:** using vanilla `SavedData` may be a viable storage location, but it does not by itself establish durable identity commits or surfaced write failure. Before relying on it for identity lifecycle, the prototype must define dirty-state recovery, save failure visibility, and what happens if an identity transition is acknowledged before the world data is durably written. Do not claim crash-safe exactly-once behavior from a successful in-memory SavedData round-trip test.
+
+### Revised immediate audit tasks
+
+The next source-audit pass must now focus on exact live-holder transitions:
+- crafting output and quick-move mixin commit path;
+- loot output insertion and entity death dispatch;
+- player inventory/equipment transfers and drop/pickup;
+- container/menu transfer, hopper and automation paths;
+- ItemEntity merge/despawn/pickup and final removal;
+- vanilla/NeoForge clone paths (creative clone, pick-block, commands, structure/template loading and third-party integrations).
+
+For each path, record whether ModuleRPG has a direct hook, whether vanilla preserves ItemStack components, whether two transient copies can coexist, and where a logical transaction can be observed. Unknown/uncovered paths must remain explicitly unsupported rather than being silently assumed safe.
