@@ -727,3 +727,17 @@ The complete NeoForge IOUtilities.java source was pasted by the user and directl
 The user confirmed successful local extraction of two vanilla source ZIPs, but did not attach the ZIPs. Their contents have therefore not been independently reviewed in this session. Previously stated vanilla method-body details remain provisional pending attachment and line-by-line inspection. See [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
 
 No runtime harness, delayed-write experiment, abrupt process termination test or crash-recovery verification has been run. No persistence backend has been selected. Existing clean restart evidence is not evidence of cross-owner crash consistency.
+
+
+## Item Instance fresh-identity smoke — 2027-01-02
+
+**User-confirmed integrated development-client result:** `/modulerpg identityprobe` completed successfully in the `runSingleplayer` client. The command created two same-definition Iron Sword RPG instances at Item Level 1, Common rarity, in two free inventory slots and printed their UUIDs:
+
+| Slot | Item | Level | Rarity | Instance UUID |
+|---:|---|---:|---|---|
+| 0 | Iron Sword | 1 | Common | `01a2d674-cfb0-7442-9407-16cfa312d36b` |
+| 1 | Iron Sword | 1 | Common | `01a2d674-cfb0-76c5-86a9-d6af82df3200` |
+
+Both values are distinct UUIDv7 identifiers. The command reported success only after validating UUIDv7, identity uniqueness, `count=1` and `maxStackSize=1` for both items. This confirms fresh instance creation and individual non-stackability in the live client. The manual command does not test the separate lifecycle rules for ordinary copy identity preservation, intentional clone re-identification, save/reload or world-scoped duplicate ownership; those remain separate test scopes. No runtime source was changed for this evidence.
+
+The detailed branch-stack context and remaining merge gate are recorded in [REPOSITORY_AUDIT_2027-01-02.md](REPOSITORY_AUDIT_2027-01-02.md).
