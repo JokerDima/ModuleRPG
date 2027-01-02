@@ -27,6 +27,14 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class ItemRpgInstanceIdentityRegistry extends SavedData {
     public static final int CURRENT_SCHEMA_VERSION = 1;
 
+    private static final Codec<Map<String, LifecycleState>> ENTRIES_CODEC =
+            Codec.unboundedMap(Codec.STRING, LifecycleState.CODEC)
+                    .flatXmap(
+                            ItemRpgInstanceIdentityRegistry::validateEntries,
+                            DataResult::success
+                    );
+
+
     public static final SavedDataType<ItemRpgInstanceIdentityRegistry> TYPE =
             new SavedDataType<>(
                     Identifier.fromNamespaceAndPath(ModuleRPG.MODID, "item_instance_identity_registry"),
@@ -39,13 +47,6 @@ public final class ItemRpgInstanceIdentityRegistry extends SavedData {
                                     .forGetter(ItemRpgInstanceIdentityRegistry::entriesForCodec)
                     ).apply(instance, ItemRpgInstanceIdentityRegistry::new))
             );
-
-    private static final Codec<Map<String, LifecycleState>> ENTRIES_CODEC =
-            Codec.unboundedMap(Codec.STRING, LifecycleState.CODEC)
-                    .flatXmap(
-                            ItemRpgInstanceIdentityRegistry::validateEntries,
-                            DataResult::success
-                    );
 
     private final int schemaVersion;
     private final Map<String, LifecycleState> entries;
