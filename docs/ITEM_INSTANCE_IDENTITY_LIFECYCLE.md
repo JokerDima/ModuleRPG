@@ -293,9 +293,9 @@ The repository tree and mod bootstrap were also checked:
 **Audit result:** the current code proves per-stack UUID creation and serialization, but identity lifecycle enforcement is not yet present. The highest-risk next task is not adding the registry data class; it is defining authoritative hooks/transaction boundaries for each supported live-holder path. The current crafting quick-move mixin demonstrates why preparation and commit must be treated as separate phases.
 
 
-## 11. Runtime implementation slice 1 — registry ledger
+## 12. Runtime implementation slice 1 — registry ledger
 
-**Status:** Implemented on the M1 design branch; awaiting CI verification.
+**Status:** Implemented on the M1 design branch; local Gradle/CI verification pending.
 
 Added:
 - `data/instance/ItemRpgInstanceIdentityRegistry.java`
