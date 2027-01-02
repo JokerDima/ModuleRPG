@@ -59,3 +59,9 @@ Both UUIDs encode version 7 and are distinct. The command only publishes the ite
 The user clarified that Instance UUIDs must remain absent from the player-facing detailed tooltip and should instead be available through the development-only F6 HUD. The tooltip builder already follows this rule; the obsolete `tooltip.modulerpg.detail.instance_id` translation key has now been removed from both language files.
 
 The F6 overlay is extended to display the local main-hand `ITEM_INSTANCE_ID` value as canonical UUIDv7 text, or an explicit absent state. This is read-only and uses the existing client-synchronized Data Component; no server request, network payload, storage schema or gameplay behavior is added. Russian and English labels are paired. GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user confirmed that the UUID row is visible in F6 and that the two identityprobe swords show different values. Persistence across a full save/exit/restart/reopen cycle remains unverified.
+
+## F6 UUID persistence follow-up — 2027-01-02
+
+- After visually confirming that F6 displayed the UUID row and that the two identityprobe swords had distinct UUIDv7 values in the same session, the user fully closed and reopened the client and reopened the same world.
+- The user confirmed that the UUID for the same observed held item remained unchanged after reopening. This is manual evidence of clean-restart persistence for that player-held stack.
+- The report does not independently confirm post-restart inspection of both swords. It does not cover crash recovery, backup/restore, migration, cross-owner consistency or a world-scoped identity registry.
