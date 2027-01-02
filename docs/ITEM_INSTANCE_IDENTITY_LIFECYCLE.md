@@ -1,6 +1,6 @@
 # RPG Item Instance Identity Lifecycle — M1 Design
 
-**Status:** Design proposal; not an implementation specification yet.  
+**Status:** M1 registry ledger prototype implemented; local Gradle/GameTest validation passed on 2027-01-02. Creation-path registration and broader lifecycle enforcement remain incomplete. GitHub Actions status was not checked.  
 **Baseline commit:** `3374bfa454be5f872255bd184351c20165033ace` (PR #85 feature head, 2027-01-02).  
 **Scope:** world-scoped identity lifecycle for eligible RPG Item Instances.
 
@@ -484,3 +484,100 @@ Recommended next implementation sequence:
 8. Keep the duplicate resolution policy and crash-safe claims explicitly out of scope until separately decided and tested.
 
 The next review should begin from the actual current files and target-version APIs. The observations above describe the source snapshots inspected on 2027-01-02; update this section whenever code or test behavior changes.
+
+
+## 14. M1.1 source inspection — factory, generation preparation and output holders
+
+**Recorded:** 2027-01-02  
+**Branch:** `feature/world-item-identity-registry-design`  
+**Scope:** exact source snapshots supplied from the local working tree after section 13 was recorded. This section supplements the earlier crafting handoff; it does not claim that registry integration has been implemented.
+
+### 14.1 Factory contract — `data/instance/ItemRpgInstanceFactory.java`
+
+The factory is explicitly a preparation API. It creates detached ItemStacks; callers are responsible for committing the item and any source remainder before exposing the result.
+
+`prepareNewInstance(level, source, definition)`:
+- Rejects a null definition, empty source, or mismatch between the registered item ID and the definition's declared item.
+- Delegates to the overload that accepts an explicit Definition ID and initial Item Instance State.
+- The explicit overload validates server level/thread, source, Definition ID and initial state.
+- Rejects a source that already has both identity components, a partial identity, a legacy Item Instance State without identity, a count above max stack size, or an ineligible item.
+- Creates a one-count copy, assigns a fresh UUIDv7, Definition ID, initial state and max stack size 1.
+- If the source count exceeds one, returns a separate remainder copy with one unit removed. The original source is not mutated.
+
+`prepareIntentionalClone(level, source)`:
+- Validates server context and non-empty source.
+- Requires both identity components, count 1, max stack size 1 and eligible gear.
+- Copies the stack, replaces the UUID with a fresh UUIDv7 (retrying if it equals the source UUID), preserves the other data, and leaves the source unchanged.
+- Returns source and clone IDs with the detached clone.
+
+`isValidIndividualizedStack(stack)` currently checks:
+- non-null and non-empty;
+- count exactly 1;
+- max stack size exactly 1;
+- presence of Instance UUID and Definition ID components;
+- item eligibility.
+
+It does **not** check registry state or whether the UUID has already been claimed. It also does not independently require the Item Instance State component in this predicate.
+
+### 14.2 Generation service contract — `data/instance/ItemRpgItemGenerationService.java`
+
+The service separates preparation from commit:
+- `prepareCrafted` validates server context, output and eligibility; skips already individualized stacks; resolves the explicit Item Definition; and prepares one detached count-one instance per output unit.
+- Each crafted instance uses `ItemRpgInstanceState.craftedBaseline()` (Level 1, Common, no affix/suffix under the current baseline contract).
+- The input crafting output is not mutated.
+- `prepareFromSource` requires an exact configured source rule, valid catalogs and random source. It uses `fixed_source_level` when present; otherwise it uses the context level and skips when the effective source level is below 1.
+- Source generation applies the configured chance, weighted candidate selection, level offset/clamping and rarity weights, then prepares one detached instance through the same factory.
+- Missing exact source rules, unavailable source level and unmet chance are skipped; invalid candidates or unresolved definitions are rejected.
+- `Prepared` defensively copies the list and validates every returned stack with `isValidIndividualizedStack`.
+
+**Important boundary:** neither preparation method registers UUIDs. A successful `Prepared` result is not proof of an inventory insertion, world spawn or durable registry claim.
+
+### 14.3 Current crafting GameTest coverage — `ItemRpgItemGenerationGameTests.java`
+
+The supplied test class currently covers preparation behavior:
+- `m1_item_crafting_generates_baseline_rpg_gear`: two units of an Iron Sword output produce two count-one stacks with distinct UUIDs, the explicit Iron Sword Definition ID and crafted baseline state; source stack remains unchanged; a later crafting operation receives a fresh UUID.
+- `m1_item_crafting_excludes_non_gear_and_resolves_armor`: arrows and apples are skipped; Diamond Helmet resolves its explicit Definition and Common rarity.
+- `m1_item_source_policy_generates_configured_item`: validates loot modifier codec shape, exact zombie source rule, configured Iron Sword candidate, fixed level 43 and Mythic rarity; an unconfigured skeleton source is skipped; a rule without fixed level is skipped when source level is unavailable.
+- `m1_item_crafting_does_not_reroll_existing_instances`: already individualized gear is skipped rather than assigned another UUID.
+
+These tests call `ItemRpgItemGenerationService.prepareCrafted` / `prepareFromSource`. They do not invoke `ItemRpgCraftingEventHandler`, a real `CraftingMenu` click or shift-click, inventory commit, drop commit or identity registry registration.
+
+### 14.4 Inventory insertion and drop API evidence in the ModuleRPG source tree
+
+The supplied repository search found these production call sites:
+- `ItemRpgCraftingEventHandler.java`: `player.getInventory().add(extra)`, followed by `player.drop(extra, false, Prediction.SERVER_ONLY)` if the stack remains non-empty.
+- `CraftingMenuQuickMoveMixin.java`: `serverPlayer.getInventory().add(remaining)`, followed by `serverPlayer.drop(remaining, false, Prediction.SERVER_ONLY)` if a remainder remains.
+
+The existing state-only lifecycle GameTest also demonstrates this API shape:
+- `ItemEntity dropped = player.drop(toDrop, true, Prediction.SERVER_ONLY)`;
+- it asserts that the returned ItemEntity is non-null and its stack is non-empty.
+
+The source-tree search for `ItemEntity`, `addFreshEntity` and `spawnAtLocation` found only that state-only lifecycle GameTest; no other direct spawn/ItemEntity production call sites were found in the searched `src/main/java` tree.
+
+**Useful API observation:** `Player.drop` returns an `ItemEntity` in the existing test usage, so a non-null returned entity with a non-empty stack can be used as evidence that the drop operation produced an entity. Confirm the exact target-version semantics and failure cases before making this the shared commit helper's contract.
+
+**Inventory insertion caution:** `Inventory.add(stack)` is currently used as a mutating operation; the callers inspect whether the argument remains non-empty. Do not register an extra instance solely because `add` was called. Confirm that the stack was fully consumed by inventory insertion, or that its remaining stack was successfully transferred to a spawned ItemEntity. A partial insertion must not lose track of the remainder.
+
+### 14.5 M1.1 integration requirements refined by this inspection
+
+1. Keep factory and generation service preparation-only. Do not put registry registration inside `prepareNewInstance`, `prepareIntentionalClone`, `prepareCrafted` or `prepareFromSource`.
+2. Introduce a narrowly scoped server-side commit helper only after confirming the exact target API semantics. It should accept a fully prepared/validated stack and register its UUID only after the stack has a real committed holder.
+3. For the primary ordinary-crafting output, first prove that the event's `getCrafting()` stack is the live cursor/output stack at the event dispatch point. Existing preparation tests do not establish this.
+4. For shift-click crafting, use the mixin's expected-UUID return check as the candidate main-output commit boundary, then verify the stack is actually present in the player inventory before registering if the target API allows a stronger check.
+5. For each additional output, register separately after confirmed full inventory insertion or confirmed successful drop. If inventory insertion partially succeeds, handle the remainder explicitly; do not mark a detached or lost remainder as committed.
+6. Treat `ALREADY_ACTIVE` and `RETIRED_ID` as invariant violations for a newly generated UUID; never silently accept either as a normal successful creation.
+7. Add integration GameTests for ordinary click, shift-click, insufficient inventory capacity, rollback, extra outputs and ACTIVE registry state. The existing four generation tests remain preparation tests and should stay distinct from commit-path tests.
+8. Keep source-loot registration separate until the actual loot consumer's holder/spawn boundary is identified. Appending to `generatedLoot` is still preparation of a loot result, not evidence that the item has been inserted into a container or spawned in the world.
+9. Do not implement retirement on transfer, unload or temporary ItemStack copy. Final-removal semantics remain a separate later milestone.
+
+### 14.6 Outstanding source/API checks
+
+Before writing the commit helper or changing handlers, inspect the target NeoForge/Minecraft 26.4.1.5-beta mapped source or compiled signatures for:
+- `Inventory.add(ItemStack)`: return type, partial-insertion behavior and mutation contract;
+- `Player.drop(ItemStack, boolean, Prediction)`: return type, null/failure behavior, and whether the passed stack is consumed only on successful spawn;
+- `ResultSlot.onTake(Player, ItemStack)` and the exact `PlayerEvent.ItemCraftedEvent` dispatch order for ordinary click and quick-move;
+- `CraftingMenu.quickMoveStack` return semantics and whether the returned stack is a copy of the actual committed stack.
+
+Do not infer these contracts solely from method names or the current call sites. Once confirmed, record the exact target-version behavior and add tests for the relevant success/failure cases.
+
+**Checkpoint conclusion:** the factory/generation layer is correctly shaped as detached preparation, but no production creation path currently registers its UUID in the world ledger. The next code change should be based on verified holder-commit semantics, not a speculative registration call immediately after preparation.
