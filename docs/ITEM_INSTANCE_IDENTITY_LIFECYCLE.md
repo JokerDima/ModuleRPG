@@ -678,3 +678,119 @@ Additional requirements:
 - This source audit does not establish crash-safe exactly-once persistence, duplicate claimant resolution, or complete coverage of containers, hoppers, loot consumers, pickup, merge and final destruction.
 
 **Checkpoint conclusion:** the exact target-version APIs now identify usable holder-verification signals for the inspected crafting, inventory and player-drop paths. Registry registration remains unimplemented; the next code change should use these verified postconditions and add tests around the real holder transitions.
+
+## 16. M1.2 exact-version API audit — ItemEntity pickup, merge and removal
+
+**Recorded:** 2027-01-02  
+**Branch:** `feature/world-item-identity-registry-design`  
+**Target:** local Minecraft merged sources and NeoForge `26.4.1.5-beta` source JAR.  
+**Scope:** server-side `ItemEntity.playerTouch()`, NeoForge pickup events, ItemEntity merge and removal behavior. This is source documentation only; no gameplay code or registry integration was changed.
+
+### 16.1 Pickup event contract
+
+NeoForge `ItemEntityPickupEvent` has a shared base carrying the colliding `Player` and `ItemEntity`.
+
+- `Pre` is fired on the logical server before inventory insertion.
+- `Pre.setCanPickup(TriState)` can explicitly permit or deny pickup. `DEFAULT` leaves the normal pickup-delay and target-owner rules in effect.
+- `TriState.TRUE` bypasses the normal pickup-delay and target-owner checks; `TriState.FALSE` stops processing.
+- `Post` is fired only if some amount was accepted by the inventory insertion path.
+- `Post.getOriginalStack()` returns a copy of the pre-insertion stack.
+- `Post.getCurrentStack()` returns the live remaining stack held by the ItemEntity.
+- The event documentation permits modifying the stored stack through `getItemEntity().getItem()`, but explicitly warns event handlers not to call `ItemEntity.setItem()` during the event because that has undefined behavior.
+
+Both pickup events are server-side lifecycle notifications, not client-side authority.
+
+### 16.2 Exact `ItemEntity.playerTouch(Player)` order
+
+The inspected target implementation performs the following operations on the logical server:
+
+1. Reads the live ItemEntity stack, item type and original count.
+2. Fires `EventHooks.fireItemPickupPre(this, player)` and obtains the event's `TriState`.
+3. Returns immediately when pickup is explicitly denied.
+4. Copies the original ItemStack for the Post event.
+5. Applies either the explicit-allow override or the normal pickup-delay/target-owner conditions, then calls `player.getInventory().add(itemStack)`.
+6. When that insertion call returns true, fires `ItemEntityPickupEvent.Post`.
+7. Computes the actual moved count as `originalCopy.getCount() - itemStack.getCount()`.
+8. Calls `player.take(this, orgCount)`.
+9. If the ItemEntity's live stack is empty, discards the ItemEntity and then restores the moved count on the now-detached stack reference.
+10. Awards the pickup statistic and calls `player.onItemPickup(this)`.
+
+The Post event is therefore after the inventory insertion attempt and before `player.take()` and the full-stack discard step. It fires when at least part of the stack was picked up; it does not mean the entire entity stack was transferred.
+
+The source also confirms that `Inventory.add` is a mutating operation. Its boolean result is not a general all-items-inserted guarantee. The actual moved count is computed from the before/after stack counts.
+
+### 16.3 Identity consequences for RPG Item Instances
+
+Eligible RPG Item Instances are individualized as `count=1` and `maxStackSize=1`.
+
+- On a complete successful pickup, the destination inventory receives the existing stack data and UUID; the ItemEntity is then discarded because its remaining stack is empty.
+- On a partial pickup of a general stack, the ItemEntity remains with its remainder and Post still fires. This must not be interpreted as a new RPG instance being created.
+- For an individualized count-one RPG item, pickup should be all-or-nothing in ordinary survival inventory handling, but any commit-sensitive code must verify the expected UUID in an actual inventory slot rather than trust the boolean return or event alone.
+- Pickup is a holder transfer. It must not mint a new UUID, call `registerNew` for an already active UUID, or retire the UUID when the source ItemEntity is discarded.
+- A pickup handler must not infer the final transfer result solely from `ItemEntityPickupEvent.Post.getOriginalStack()`; that accessor returns a copy of the original stack, while `getCurrentStack()` is the live remaining entity stack.
+- Any future transfer consistency check should compare the expected UUID in the destination inventory with the source entity's pre-pickup identity and account for partial insertion.
+
+### 16.4 ItemEntity merging
+
+The inspected `ItemEntity` implementation periodically calls `mergeWithNeighbours()` on the server when the entity is considered mergeable.
+
+The merge eligibility predicate requires:
+- the entity to be alive;
+- no infinite pickup delay;
+- no infinite age;
+- age below the vanilla lifetime threshold;
+- the stack count to be strictly less than its maximum stack size.
+
+The stack-pair merge check also rejects a merge when the combined count would exceed the destination stack's maximum, and otherwise requires `ItemStack.isSameItemSameComponents(...)`.
+
+For an individualized RPG stack with `count=1` and `maxStackSize=1`, the entity fails the first mergeability condition because `count < maxStackSize` is false. Two such RPG ItemEntities therefore do not merge through this vanilla path, even if their item and components compare equal.
+
+When a general stack merge does occur, vanilla creates/sets the destination stack with the summed count, shrinks the source stack and discards the source ItemEntity when its stack becomes empty. That is a stack consolidation operation, not evidence that an RPG identity should be retired or newly registered. The individualized RPG invariant currently prevents this path for valid RPG instances.
+
+### 16.5 ItemEntity removal paths observed
+
+The inspected source contains several removal paths:
+
+- Empty stack during `tick()`: `discard()`.
+- Lifespan expiration after the NeoForge item-expiry hook: `discard()` if the item is still expired.
+- Empty stack after player pickup: `discard()`.
+- Fully consumed source ItemEntity during merge: `discard()`.
+- Lethal damage: calls `Item.onDestroyed(itemEntity, damageSource)`, then `discard()`.
+- Empty or missing stack during entity data load: `discard()`.
+
+These paths do not share one item-instance lifecycle callback in the inspected `ItemEntity` implementation. In particular, ordinary `discard()` is not sufficient proof that an identity has been permanently destroyed: it also occurs on successful pickup and merge-source consolidation.
+
+The lethal-damage path has an explicit item destruction callback before discard. Expiration and empty-stack removal do not call that same callback in the inspected method.
+
+**Retirement remains unresolved:** do not wire registry retirement directly to generic ItemEntity discard/removal. A future retirement design must distinguish successful transfer, merge consolidation, actual destruction, expiration, administrative removal and other causes, and must prove no other live holder remains before retiring an identity.
+
+### 16.6 Player pickup notification
+
+The inspected `ServerPlayer.take(Entity, int)` override delegates to `super.take(entity, orgCount)` and then calls `containerMenu.broadcastChanges()`.
+
+The `Player.java` source search did not locate the superclass implementation of `take`; its inherited implementation is therefore not characterized in this checkpoint. The server override establishes that menu synchronization occurs after the superclass pickup notification, but no additional identity/registry behavior is inferred from this call.
+
+### 16.7 Updated lifecycle matrix
+
+| Transition | Exact observed behavior | Identity effect required by ModuleRPG | Registry integration |
+|---|---|---|---|
+| ItemEntity → player inventory, full pickup | Inventory insertion; Post event; `player.take`; source entity discarded | Preserve UUID; no new registration or retirement | Not integrated |
+| ItemEntity → player inventory, partial pickup | Remainder remains in ItemEntity; Post event still fires | Preserve identity of the actual transferred item; do not treat Post as full pickup | Not integrated |
+| ItemEntity → ItemEntity merge | Source stack shrinks; empty source entity discarded | Valid individualized RPG items are ineligible for this merge path | Not integrated |
+| ItemEntity expiration | Expiry hook, then discard if still expired | Retirement policy unresolved; generic discard must not retire | Not integrated |
+| ItemEntity destroyed by damage | Item destruction callback, then discard | Candidate final-destruction signal, but holder/registry policy still required | Not integrated |
+| ItemEntity has empty stack | Discard | Usually follows transfer/consumption; not sufficient alone to retire | Not integrated |
+
+### 16.8 Remaining audit requirements
+
+Before registry lifecycle implementation, continue checking:
+- the inherited `Player/LivingEntity.take` implementation and any relevant pickup side effects;
+- container and menu transfers involving ItemEntity or individualized stacks;
+- hopper/automation insertion and extraction;
+- entity unload/reload and ItemStack persistence in ItemEntity;
+- all paths that destroy or consume an RPG instance outside ItemEntity damage;
+- whether any mod hooks can change an individualized stack's count or max stack size during pickup.
+
+Add integration tests for full pickup, rejected Pre pickup, explicit forced pickup, partial pickup behavior, and identity preservation across ItemEntity save/load. Tests must inspect the actual destination inventory UUID and retained entity UUID/state, not only event payloads.
+
+**Checkpoint conclusion:** the exact target API confirms that pickup is a server-side inventory transfer with explicit Pre/Post events. Full pickup discards the source entity after insertion; this is not identity retirement. Vanilla ItemEntity merging is naturally excluded for valid individualized RPG stacks. Generic ItemEntity discard remains an unsafe retirement hook.
