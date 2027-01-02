@@ -8,7 +8,7 @@
 - PR #82 head 99e5745...: runs #231, #232 — success.
 - PR #85 runtime/test head 3cfe3b2...: run #238 — success; clean test runGameTestServer build, 26/26 required GameTests including exact-source loot pipeline, runSingleplayer --dry-run, JAR artifact.
 - PR #85 documentation head cc7af77...: run #240 — success.
-- The new localization JUnit test and identityprobe changes in this audit update do not yet have a CI result at the time this note is authored.
+- Commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 passed GitHub Actions run #241: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded. Artifact: ModuleRPG-test-build-351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (expires 2027-01-16). The remaining acceptance step is manual execution of identityprobe.
 
 ## User-confirmed integrated-client evidence
 

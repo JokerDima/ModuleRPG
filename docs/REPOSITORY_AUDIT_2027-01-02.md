@@ -30,7 +30,7 @@
 ## Remaining risks / boundaries
 
 - PR #79 is not mergeable at this checkpoint (dirty); resolve the branch conflict against current main and rerun checks on the rebased final head before merge.
-- The new /modulerpg identityprobe requires a fresh test build and direct user execution; until then manual UUID inspection remains pending. Automated UUID tests are already present.
+- CI run #241 passed on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (unit tests, 26/26 required GameTests, build, runSingleplayer registration and JAR upload). Direct user execution of /modulerpg identityprobe remains pending. Automated UUID tests are already present.
 - No physical chest BlockEntity inventory adapter is implemented or tested. The chest test covers loot-table output through /loot give.
 - Source rules still require explicit fixed_source_level; player/mob RPG-level resolvers do not exist. No production default drop chances were added.
 - Smithing/smelting generation and arbitrary container population are not connected.

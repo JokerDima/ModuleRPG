@@ -5,7 +5,7 @@
 - User-confirmed RU tooltip smoke: gearprobe gave an Iron Sword and Diamond Helmet at level 43/Common; Ctrl and Alt modes behaved as intended; syncprobe Nether Star remained vanilla-only. English-client visual verification remains separate and deferred.
 - Added an opt-in identityprobe for two same-definition Iron Sword instances; it checks UUIDv7, distinct IDs and count-one/max-stack-one invariants before placing them into free slots and displaying both IDs. Manual test awaits fresh build and user execution.
 - Localized dev-command feedback and F6 debug HUD output in RU/EN. syncprobe now chooses a free slot instead of overwriting fixed slot 35.
-- Added JUnit LocalizationFilesTest for language JSON structure, duplicate keys, exact key parity and placeholder parity. CI result for this new test is pending.
+- Added JUnit LocalizationFilesTest for language JSON structure, duplicate keys, exact key parity and placeholder parity. GitHub Actions run #241 passed on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded.
 - Reconciled stale loot/tooltip/localization/audit/verification documentation and added REPOSITORY_AUDIT_2027-01-02.md.
 
 ---

@@ -4,7 +4,7 @@
 **Main runtime baseline:** current main at the audit checkpoint is 41533e10acba2d175a4ef2181190b3f90c184d90. PR #79/#82/#85 remain unmerged; their code and checks are branch evidence, not main capabilities.
 
 
-**Актуальный branch-stack checkpoint (2027-01-02):** открыты Draft PR #79 → main, #82 → #79 и #85 → #82. На их heads есть успешные CI прогоны; пользователь подтвердил RU tooltip mode и live zombie/loot-table smoke. PR #79 имеет GitHub mergeable_state=dirty, конфликт с актуальным main необходимо устранить до merge. Новый /modulerpg identityprobe и JUnit-проверка RU/EN language files добавлены в downstream branch и ожидают CI/ручной проверки. Английский клиентский визуальный тест отложен отдельно.
+**Актуальный branch-stack checkpoint (2027-01-02):** открыты Draft PR #79 → main, #82 → #79 и #85 → #82. На их heads есть успешные CI прогоны; пользователь подтвердил RU tooltip mode и live zombie/loot-table smoke. PR #79 имеет GitHub mergeable_state=dirty, конфликт с актуальным main необходимо устранить до merge. Новый /modulerpg identityprobe и JUnit-проверка RU/EN language files добавлены в downstream branch; CI run #241 прошёл (unit tests, 26/26 required GameTests, build, runSingleplayer registration и JAR artifact). Ручной запуск identityprobe ещё ожидается. Английский клиентский визуальный тест отложен отдельно.
 
 ## Принципы планирования
 

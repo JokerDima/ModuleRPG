@@ -63,3 +63,6 @@ The language-file contract above is now enforced by LocalizationFilesTest. A com
 The JUnit suite LocalizationFilesTest loads both shipped language resources and checks strict JSON object syntax, string-valued entries, duplicate-key rejection, exact RU/EN key-set parity and placeholder parity for every key. At the branch checkpoint that introduced the test, each language file contains 120 keys. The test runs under clean test and the repository CI test build. The opt-in gearprobe, syncprobe and identityprobe command feedback and the F6 item-state debug HUD are localized through paired RU/EN keys.
 
 Russian wording remains the design/acceptance priority. English-client visual validation is deliberately a separate later check. This test does not claim a repository-wide static scan of every legacy hardcoded Java string; a general source-lint rule remains a follow-up.
+
+
+**CI evidence:** LocalizationFilesTest passed as part of GitHub Actions run #241 on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2. The run completed unit tests, all 26 required GameTests, build, runSingleplayer task registration and JAR upload successfully.
