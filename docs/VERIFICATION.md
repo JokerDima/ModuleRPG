@@ -8,7 +8,7 @@
 - PR #82 head 99e5745...: runs #231, #232 — success.
 - PR #85 runtime/test head 3cfe3b2...: run #238 — success; clean test runGameTestServer build, 26/26 required GameTests including exact-source loot pipeline, runSingleplayer --dry-run, JAR artifact.
 - PR #85 documentation head cc7af77...: run #240 — success.
-- Commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 passed GitHub Actions run #241: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded. Artifact: ModuleRPG-test-build-351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (expires 2027-01-16). The remaining acceptance step is manual execution of identityprobe.
+- Commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 passed GitHub Actions run #241: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded. Artifact: ModuleRPG-test-build-351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (expires 2027-01-16). Manual `/modulerpg identityprobe` execution is now confirmed: two Level 1 Common Iron Swords received distinct UUIDv7 values, and the command validated count=1/maxStackSize=1 for both. The next client check is UUID persistence through F6 after a full restart.
 
 ## User-confirmed integrated-client evidence
 
@@ -19,7 +19,7 @@
 
 ## Next manual step
 
-After CI produces a fresh build, run /modulerpg identityprobe in the existing singleplayer test world. It creates two same-definition iron swords in free slots and prints each slot and UUID. Verify the IDs differ and each stack is count 1 / max stack size 1. The automated identity GameTest already checks same-base UUID uniqueness; this command adds a direct real-client observation.
+After CI passes for the F6 UUID diagnostic change and the branch is pulled/rebuilt, hold one of the two existing identityprobe swords in the main hand and press F6. Confirm the overlay's `Instance UUIDv7` row matches that sword's recorded UUID. Save and fully exit the world/client, restart, reopen the same world, and compare the same sword again. Repeat for the second sword. The HUD reads only the local client ItemStack; it does not query the server.
 
 ## Boundaries
 
@@ -34,7 +34,7 @@ After CI produces a fresh build, run /modulerpg identityprobe in the existing si
 
 The user confirmed normal and Shift-click crafting for iron swords and iron boots in the integrated client, with level-1 RPG tooltips; arrows remain vanilla, and Ctrl/Alt tooltip switching works. The iron sword shows base damage 6.0, attack speed 1.6 and durability 250/250.
 
-Open manual checks: no-free-slot Shift-click behavior, helmet/pickaxe Shift-click, direct UUID uniqueness inspection and configured non-craft loot generation. Full details: [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+That earlier checklist was superseded by subsequent user-confirmed integrated-client tests on 2027-01-02: inventory-full Shift-click behavior, helmet/tool crafting, direct UUID uniqueness and configured non-craft loot generation. The remaining identity check is save/reload comparison using the F6 UUID row.
 
 Automated validation on the previous source branch head is recorded in PR #82; this manual evidence does not imply a new CI run on the next documentation/localization commit.
 
@@ -741,3 +741,10 @@ No runtime harness, delayed-write experiment, abrupt process termination test or
 Both values are distinct UUIDv7 identifiers. The command reported success only after validating UUIDv7, identity uniqueness, `count=1` and `maxStackSize=1` for both items. This confirms fresh instance creation and individual non-stackability in the live client. The manual command does not test the separate lifecycle rules for ordinary copy identity preservation, intentional clone re-identification, save/reload or world-scoped duplicate ownership; those remain separate test scopes. No runtime source was changed for this evidence.
 
 The detailed branch-stack context and remaining merge gate are recorded in [REPOSITORY_AUDIT_2027-01-02.md](REPOSITORY_AUDIT_2027-01-02.md).
+
+
+## F6 Instance UUIDv7 display — implementation added 2027-01-02
+
+The opt-in F6 client HUD now reads `ITEM_INSTANCE_ID` from the main-hand ItemStack and renders the canonical UUIDv7, or an explicit absent state. The display is local/read-only and adds no networking or persistence behavior. The player-facing summary and detailed tooltips continue to omit internal identifiers; the obsolete tooltip UUID translation key was removed.
+
+**Not yet verified:** fresh feature-branch CI, visual display in the rebuilt integrated client, and whether both recorded UUIDs remain identical after a full save/exit/restart/reopen cycle. Do not treat the earlier `identityprobe` success as save/reload evidence.

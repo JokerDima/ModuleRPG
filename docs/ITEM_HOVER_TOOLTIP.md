@@ -35,7 +35,7 @@ The concise view currently shows facts that exist in the stack or item profile:
 - ordinary RPG rarity when instance state exists;
 - vanilla durability (remaining / maximum).
 
-The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
+The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden. The development-only F6 HUD is the diagnostic surface for inspecting the local client's Instance UUIDv7; it is not part of either player-facing tooltip mode.
 
 Both modes end with one muted line: `Ctrl — подроб. · Alt — Прочее` in RU and `Ctrl — details · Alt — Other` in EN.
 

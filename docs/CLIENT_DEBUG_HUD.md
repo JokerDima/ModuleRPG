@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The HUD displays the Item Instance State currently observed by the local client for the item in the player's main hand. It is intended for manual synchronization checks: keep the HUD visible while the server changes an item, then observe whether the client-side ItemStack component changes.
+The HUD displays the local client's current view of the main-hand ItemStack. It is intended for manual synchronization and persistence diagnostics: observe the item while the server changes it, or compare the displayed Instance UUIDv7 before and after a world restart.
 
 The HUD is deliberately read-only. It does not send packets, mutate ItemStacks, query the server, or claim that a displayed value is server-confirmed.
 
@@ -18,8 +18,9 @@ The existing Gradle `client` and `client2` development runs already set this pro
 
 - Press **F6** to show or hide the overlay.
 - Hold an item in the main hand.
-- The overlay displays the registry ID, stack count, component presence, schema version and item level.
-- Empty hand and missing component are shown explicitly.
+- The overlay displays the item registry ID, stack count, Item Instance State presence, schema version, item level and Instance UUIDv7.
+- When the held item has no `ITEM_INSTANCE_ID`, the HUD explicitly shows that the UUID is absent.
+- The UUID is read from the existing client-side `ITEM_INSTANCE_ID` Data Component; it is not added to the player-facing tooltip.
 
 ## Reading the result
 
@@ -35,7 +36,7 @@ The implementation is contained in:
 
 - `src/main/java/dev/modulerpg/client/debug/ItemInstanceStateDebugHud.java`
 
-It uses the existing Item Instance State component and client input/render events only. It adds no payload, server handler, persistent data, config entry, dependency or platform change. To remove the prototype, delete this class and its documentation/index entry. No server-side or item-state code needs to be changed.
+It reads the existing `ITEM_INSTANCE_STATE` and `ITEM_INSTANCE_ID` Data Components through client input/render events only. It adds no payload, server handler, persistent data, config entry, dependency or platform change. To remove the prototype, delete this class and its documentation/index entry. No server-side or item-state code needs to be changed.
 
 ## Verification status
 
@@ -49,3 +50,12 @@ Developer-confirmed on PR #47 head `2918747d4374af4b00d09ec39b14c9908cd27c64` be
 The datapack reload test intentionally logs `Expected GameTest collection failure` to verify last-known-good retention; the test itself passed. The runClient test summary also reported PASSED for client component receive and the observer test case, but it should not be described as a new live two-client session. A separate real two-client shared-chest smoke was confirmed in PR #42.
 
 These are local developer-run checks, not CI. GitHub status checks and workflow runs were absent for merge commit `80cdfb5163eb974e18783d211d59dd69179f6de4`.
+
+
+## UUIDv7 diagnostic extension — 2027-01-02
+
+The development HUD now shows the canonical Instance UUIDv7 for the item in the main hand, or an explicit absent state when the component is missing. This is the intended place to inspect an item's identity during manual save/reload verification. The UUID remains intentionally excluded from both player-facing tooltip modes.
+
+The value is the local client's ItemStack view. It is not a server query or server-confirmed response. A persistence smoke should compare the same item before and after a full world/client restart; a changed or missing UUID must be reported with the item and client log context.
+
+**Verification status for this extension:** code and RU/EN keys are added on the feature branch; fresh CI and manual F6 visual/restart checks are pending. Historical PR #47 HUD verification does not cover this extension.
