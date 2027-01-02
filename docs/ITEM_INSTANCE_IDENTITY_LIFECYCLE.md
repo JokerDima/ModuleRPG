@@ -581,3 +581,100 @@ Before writing the commit helper or changing handlers, inspect the target NeoFor
 Do not infer these contracts solely from method names or the current call sites. Once confirmed, record the exact target-version behavior and add tests for the relevant success/failure cases.
 
 **Checkpoint conclusion:** the factory/generation layer is correctly shaped as detached preparation, but no production creation path currently registers its UUID in the world ledger. The next code change should be based on verified holder-commit semantics, not a speculative registration call immediately after preparation.
+
+## 15. M1.2 exact-version API audit — crafting, inventory and drop commit boundaries
+
+**Recorded:** 2027-01-02  
+**Branch:** `feature/world-item-identity-registry-design`  
+**Target:** Minecraft merged sources and NeoForge `26.4.1.5-beta` source JARs present in the local Gradle cache.  
+**Scope:** source-level confirmation of inventory insertion, crafting event order and dropped-entity insertion. This is documentation only; no gameplay code or registry integration was changed.
+
+### 15.1 Inventory insertion — `Inventory.add(ItemStack)`
+
+The exact target-version `Inventory.add(ItemStack)` delegates to `add(-1, itemStack)` and mutates the supplied stack while inserting it.
+
+- The inventory insertion path can move only part of a stack; the input stack's count is updated to the remaining count.
+- The boolean return indicates that the count decreased / some insertion occurred. It must not be treated as proof that the entire input stack was inserted.
+- The insertion implementation creates destination stacks in inventory slots and grows them as items are added.
+- The creative/infinite-materials branch can set the input count to zero and return true without the normal insertion proof.
+
+For an individualized RPG item (`count=1`, `maxStackSize=1`), callers should still verify that the expected UUID is present in an actual player inventory slot after `add`. Do not register an instance merely because `Inventory.add` returned true or because the supplied stack became empty.
+
+### 15.2 Ordinary crafting — `AbstractContainerMenu.doClick()` and `ResultSlot.onTake()`
+
+The exact ordinary `PICKUP` path in `AbstractContainerMenu.doClick()` is:
+
+1. Obtain the result slot's stack.
+2. Call `slot.tryRemove(...)`.
+3. Put the returned `itemsTaken` stack into the player's carried slot via `setCarried(itemsTaken)`.
+4. Call `slot.onTake(player, itemsTaken)`.
+
+For the crafting result, `ResultSlot.onTake()` calls `checkTakeAchievements(carried)` before consuming/replacing the crafting-grid inputs. When `removeCount > 0`, `checkTakeAchievements()` calls `EventHooks.firePlayerCraftingEvent(player, carried, craftSlots)`.
+
+`EventHooks.firePlayerCraftingEvent()` synchronously posts `PlayerEvent.ItemCraftedEvent`. The event stores the supplied stack reference directly; `getCrafting()` returns that same reference.
+
+**Confirmed:** at ordinary crafting event dispatch, the output stack has already been assigned to the player's carried slot, and the event payload is the same object as that carried stack.
+
+**Important timing qualification:** the event is dispatched inside `ResultSlot.onTake()`, before that method finishes processing crafting ingredients and remaining items, and before the enclosing `AbstractContainerMenu.doClick()` returns. The event is therefore the correct place to individualize the live output, but it is not the most conservative point for final registry registration. For a completed-click registration hook, run after the enclosing menu click returns and verify that the carried stack still contains the expected UUID.
+
+### 15.3 Shift-click crafting — `CraftingMenu.quickMoveStack()`
+
+The exact quick-move path has different event payload semantics:
+
+- `CraftingMenu.quickMoveStack()` creates `clicked` as a copy of the result stack before transferring items.
+- It attempts the inventory transfer with `moveItemStackTo(...)`.
+- After the transfer attempt it calls `slot.onQuickCraft(stack, clicked)`.
+- `Slot.onQuickCraft(picked, original)` calculates the moved count and invokes the result slot's protected `onQuickCraft(original, count)`.
+- `ResultSlot.onQuickCraft()` calls `checkTakeAchievements(picked)`, which dispatches the crafting event with that original copied stack.
+
+**Confirmed:** for shift-click, `ItemCraftedEvent.getCrafting()` is the copied pre-transfer stack, not the actual destination inventory stack. The event occurs after the transfer attempt, but its payload is not evidence that the UUID is held by the inventory.
+
+The `quickMoveStack()` method returns its `clicked` copy, not the actual stack object stored in the destination inventory. Consequently, the return value and the event payload are insufficient as sole commit evidence.
+
+For the main output, the quick-move RETURN hook must verify the expected UUID in a real player inventory slot before registering it. This matches the existing mixin's expected-UUID transaction design, but registry registration and actual menu-path GameTests remain unimplemented.
+
+### 15.4 Player drop — event acceptance versus level insertion
+
+The exact target-version call chain is:
+
+- `Player.drop(...)` delegates to `CommonHooks.onPlayerTossEvent(...)`.
+- `CommonHooks.onPlayerTossEvent()` temporarily captures drops while calling `dropWithoutEvent(...)`.
+- If no `ItemEntity` was produced, the method returns `null`.
+- It posts `ItemTossEvent`; if the event is canceled, it returns `null`.
+- On the logical server, it calls `player.level().addFreshEntity(event.getEntity())`.
+- It then returns `event.getEntity()`.
+
+The hook does **not** inspect the boolean result of `addFreshEntity()`. Thus, a non-null result from `Player.drop()` establishes that an item entity was created and the toss event was not canceled, but does not alone prove that the level accepted the entity.
+
+The exact server insertion implementation provides a stronger signal:
+
+- `ServerLevel.addFreshEntity(entity)` returns `addEntity(entity)`.
+- `ServerLevel.addEntity(entity)` returns false if the entity is already removed.
+- Otherwise it calls `entityManager.addNewEntity(entity)`.
+- On successful insertion it calls `entity.onAddedToLevel()` and returns true; on rejection it returns false.
+- NeoForge's `Entity.isAddedToLevel()` returns the entity's corresponding state flag. `onAddedToLevel()` sets it true and `onRemovedFromLevel()` resets it false.
+
+**Confirmed world-insertion witness:** immediately after the server-side `Player.drop()` call, require a non-null returned `ItemEntity` and `isAddedToLevel() == true`; also verify that its current item stack still carries the UUID being committed. A canceled toss returns null, and a rejected level insertion leaves the returned entity without the added-to-level flag.
+
+`Entity.spawnAtLocation()` also calls `addFreshEntity()` without checking its boolean result when drops are not being captured, and returns the created entity. When `captureDrops` is active, it stores the entity in the capture collection instead of adding it to the level. Therefore, a non-null result from `spawnAtLocation()` is not a general proof of world insertion either; check the added-to-level state at the actual commit boundary.
+
+### 15.5 Resulting registration boundaries and remaining work
+
+| Path | Candidate holder-commit verification | Registry status |
+|---|---|---|
+| Ordinary crafting output | After the enclosing menu click returns, verify the expected UUID is still on the player's carried stack. The crafting event itself is the individualization point, not the conservative final-registration point. | Not integrated |
+| Shift-click main output | At the quick-move RETURN path, verify the expected UUID in an actual player inventory slot. Do not rely only on the returned copied stack. | Not integrated |
+| Extra output inserted into inventory | Verify the expected UUID in an actual inventory slot after insertion. Handle any uninserted remainder separately. | Not integrated |
+| Extra output dropped into world | Require non-null `ItemEntity`, `isAddedToLevel()`, and matching UUID on the entity's current item stack. | Not integrated |
+| Source-generated loot | Still requires identifying the actual consumer boundary (inventory/container insertion or world entity insertion); appending to `generatedLoot` is not that commit. | Not integrated |
+
+Additional requirements:
+
+- Keep `ItemRpgInstanceFactory` and `ItemRpgItemGenerationService` preparation-only.
+- Register each independently created UUID only after its own holder commit is confirmed.
+- Never interpret a copied event payload, a detached prepared stack, a successful partial inventory insertion, or a non-null but unadded ItemEntity as a committed identity.
+- Do not retire identities on transfer, unload, temporary stack copies or ordinary drop/pickup transitions.
+- Add integration GameTests for ordinary click, shift-click, inventory insertion, canceled toss and rejected entity insertion before claiming runtime lifecycle coverage.
+- This source audit does not establish crash-safe exactly-once persistence, duplicate claimant resolution, or complete coverage of containers, hoppers, loot consumers, pickup, merge and final destruction.
+
+**Checkpoint conclusion:** the exact target-version APIs now identify usable holder-verification signals for the inspected crafting, inventory and player-drop paths. Registry registration remains unimplemented; the next code change should use these verified postconditions and add tests around the real holder transitions.
