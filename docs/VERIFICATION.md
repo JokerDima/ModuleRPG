@@ -17,9 +17,12 @@
 - Loot: actual zombie kill added level-43 Mythic Iron Sword while retaining rotten flesh; simple-dungeon loot-table output added level-27 Rare Diamond Helmet while retaining the reported vanilla loot; abandoned-mineshaft table remained vanilla-only. The fixture datapack was disabled and /reload returned source-rule count to zero.
 - Game log also showed m0_item_instance_state_client_receives_server_component and m0_item_instance_state_client_observes_inventory_slot_move as PASSED. The UBO resize line is informational; runSingleplayer remaining executing while the graphical client is open is expected Gradle lifecycle behavior.
 
-## Next manual step
+## F6 UUID diagnostic — manual verification completed
 
-After CI passes for the F6 UUID diagnostic change and the branch is pulled/rebuilt, hold one of the two existing identityprobe swords in the main hand and press F6. Confirm the overlay's `Instance UUIDv7` row matches that sword's recorded UUID. Save and fully exit the world/client, restart, reopen the same world, and compare the same sword again. Repeat for the second sword. The HUD reads only the local client ItemStack; it does not query the server.
+- The user visually confirmed the F6 `Instance UUIDv7` row and distinct UUID values for the two identityprobe swords in the same session.
+- The user then fully closed and reopened the client, reopened the same world, and confirmed that the UUID of the same observed held item remained unchanged.
+- This confirms clean save/close/relaunch/reopen persistence for the observed player-held stack. The report does not establish that both swords were individually rechecked after restart, and it is not evidence for crash recovery, backup/restore, migration or a world-scoped identity registry.
+- F6 reads the local client ItemStack's existing `ITEM_INSTANCE_ID`; it does not query the server.
 
 ## Boundaries
 
