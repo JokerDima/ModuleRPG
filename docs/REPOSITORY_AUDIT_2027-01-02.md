@@ -16,7 +16,7 @@
 - PR #82 exact head 99e5745...: GitHub Actions runs #231 and #232 passed. User-confirmed crafting checks cover swords, boots, pickaxe, shovel and axe, Shift-click inventory-full behavior and vanilla arrows.
 - PR #85 runtime/test commit 3cfe3b2...: run #238 passed clean test runGameTestServer build, 26/26 required GameTests including exact-source live loot, runSingleplayer --dry-run and artifact upload. Documentation head cc7af77... passed run #240.
 - On 2027-01-02 the user completed live loot tests: actual zombie kill produced an additional Iron Sword Level 43 Mythic while rotten flesh remained; simple-dungeon loot-table output produced Diamond Helmet Level 27 Rare and retained vanilla items; abandoned-mineshaft loot remained vanilla-only; disabling the fixture datapack and reloading returned the source-rule catalog to zero rules/zero diagnostics.
-- Automated identity GameTest already creates two same-base iron swords and asserts distinct UUIDs, count-one/max-stack-one semantics, normal copy identity preservation and intentional clone re-identification. Direct client inspection of generated UUID strings had not yet been performed at the audit checkpoint.
+- Automated identity GameTest creates two same-base iron swords and asserts distinct UUIDs, count-one/max-stack-one semantics, normal copy identity preservation and intentional clone re-identification. The user then ran `/modulerpg identityprobe` in the integrated development client on 2027-01-02: two Level 1 Common Iron Swords were created in slots 0 and 1 with distinct UUIDv7 values (`01a2d674-cfb0-7442-9407-16cfa312d36b` and `01a2d674-cfb0-76c5-86a9-d6af82df3200`). The command's success message confirms its UUID-version, uniqueness, count=1 and max-stack=1 assertions all passed.
 - Both language resources were parsed and compared: exact key parity and placeholder parity held. Duplicate-key rejection and repeatable CI enforcement were not present; LocalizationFilesTest is added in this branch to enforce JSON/string shape, duplicates, RU/EN key parity and placeholder parity.
 
 ## Findings and corrective work in this update
@@ -30,7 +30,7 @@
 ## Remaining risks / boundaries
 
 - PR #79 is not mergeable at this checkpoint (dirty); resolve the branch conflict against current main and rerun checks on the rebased final head before merge.
-- CI run #241 passed on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (unit tests, 26/26 required GameTests, build, runSingleplayer registration and JAR upload). Direct user execution of /modulerpg identityprobe remains pending. Automated UUID tests are already present.
+- CI run #241 passed on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (unit tests, 26/26 required GameTests, build, runSingleplayer registration and JAR upload); documentation-head CI run #242 also passed. Direct user execution of `/modulerpg identityprobe` is now confirmed successful, in addition to the automated UUID tests.
 - No physical chest BlockEntity inventory adapter is implemented or tested. The chest test covers loot-table output through /loot give.
 - Source rules still require explicit fixed_source_level; player/mob RPG-level resolvers do not exist. No production default drop chances were added.
 - Smithing/smelting generation and arbitrary container population are not connected.
@@ -39,4 +39,16 @@
 
 ## Audit conclusion
 
-The tested runtime slices are ahead of the project documentation. The immediate documentation/localization gaps are being closed in this branch. The next concrete user test after CI is /modulerpg identityprobe; the PR stack is not ready to merge until PR #79's dirty merge state is resolved and all final-head checks are green.
+The tested runtime slices are ahead of the project documentation. The direct identity smoke now passes alongside crafting, tooltip and live-loot checks. Remaining identity work is lifecycle-level (ordinary copies must preserve identity while intentional clones receive a new identity, including save/reload behavior); the command above verifies fresh creation and non-stackability, not the full lifecycle registry. The PR stack is still not ready to merge until PR #79's dirty merge state is resolved and final-head checks are green.
+
+
+## Manual identity smoke — 2027-01-02
+
+The user executed `/modulerpg identityprobe` in the integrated `runSingleplayer` development client after loading the test world. The command returned its success message and placed two new Iron Sword RPG instances into empty slots 0 and 1:
+
+| Slot | Item | Item Level | Rarity | Instance UUID |
+|---:|---|---:|---|---|
+| 0 | Iron Sword | 1 | Common | `01a2d674-cfb0-7442-9407-16cfa312d36b` |
+| 1 | Iron Sword | 1 | Common | `01a2d674-cfb0-76c5-86a9-d6af82df3200` |
+
+Both UUIDs encode version 7 and are distinct. The command only publishes the items after checking both instances; its success message confirms each item has count 1 and maximum stack size 1. This is user-confirmed runtime evidence for fresh-instance identity and non-stackability. It does not test identity preservation through ordinary copies, intentional clone re-identification, save/reload, or global duplicate-claim resolution; those remain separate lifecycle concerns. No code change was made for this manual test.
