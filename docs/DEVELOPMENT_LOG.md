@@ -1,3 +1,15 @@
+## 2027-01-02 — Branch-stack audit, live loot acceptance and next identity probe
+
+- Audited the #79 → #82 → #85 stack, relevant runtime/test changes, language resources, fixture and CI evidence. Current main at audit time: 41533e10acba2d175a4ef2181190b3f90c184d90; all three PRs remain Draft and unmerged.
+- User-confirmed live loot smoke: actual zombie kill added Iron Sword L43 Mythic with rotten flesh retained; simple-dungeon loot-table output added Diamond Helmet L27 Rare while vanilla items remained; abandoned-mineshaft output remained vanilla-only; disabling the fixture datapack/reloading published zero source rules and zero diagnostics. Physical chest BlockEntity population is not covered.
+- User-confirmed RU tooltip smoke: gearprobe gave an Iron Sword and Diamond Helmet at level 43/Common; Ctrl and Alt modes behaved as intended; syncprobe Nether Star remained vanilla-only. English-client visual verification remains separate and deferred.
+- Added an opt-in identityprobe for two same-definition Iron Sword instances; it checks UUIDv7, distinct IDs and count-one/max-stack-one invariants before placing them into free slots and displaying both IDs. Manual test awaits fresh build and user execution.
+- Localized dev-command feedback and F6 debug HUD output in RU/EN. syncprobe now chooses a free slot instead of overwriting fixed slot 35.
+- Added JUnit LocalizationFilesTest for language JSON structure, duplicate keys, exact key parity and placeholder parity. CI result for this new test is pending.
+- Reconciled stale loot/tooltip/localization/audit/verification documentation and added REPOSITORY_AUDIT_2027-01-02.md.
+
+---
+
 ## 2026-12-31 — Live loot Global Loot Modifier GameTest and CI passed
 
 - Exact tested head: `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`; Draft PR #85.

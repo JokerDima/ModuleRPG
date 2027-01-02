@@ -5,6 +5,7 @@ import dev.modulerpg.ModuleRPG;
 import dev.modulerpg.data.instance.ItemRpgInstanceComponents;
 import dev.modulerpg.data.instance.ItemRpgInstanceState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,30 +63,35 @@ public final class ItemInstanceStateDebugHud {
         int height = 70;
         gui.fill(GuiPipeline.DEFAULT, left, top, left + width, top + height, 0xB010141A);
 
-        draw(gui, "ModuleRPG / Item State Debug", left + 6, top + 5, 0xFF80D8FF);
+        draw(gui, Component.translatable("debug.modulerpg.item_state.title").getString(), left + 6, top + 5, 0xFF80D8FF);
 
         if (stack.isEmpty()) {
-            draw(gui, "Main hand: EMPTY", left + 6, top + 19, 0xFFFFFFFF);
-            draw(gui, "Component: unavailable", left + 6, top + 19 + lineHeight, 0xFFFFC36B);
-            draw(gui, "F6: hide HUD", left + 6, top + 19 + lineHeight * 2, 0xFFAAAAAA);
+            draw(gui, Component.translatable("debug.modulerpg.item_state.main_hand_empty").getString(), left + 6, top + 19, 0xFFFFFFFF);
+            draw(gui, Component.translatable("debug.modulerpg.item_state.component_unavailable").getString(), left + 6, top + 19 + lineHeight, 0xFFFFC36B);
+            draw(gui, Component.translatable("debug.modulerpg.item_state.hide").getString(), left + 6, top + 19 + lineHeight * 2, 0xFFAAAAAA);
             return;
         }
 
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        draw(gui, "Item: " + itemId, left + 6, top + 19, 0xFFFFFFFF);
+        draw(gui, Component.translatable("debug.modulerpg.item_state.item_id", itemId).getString(), left + 6, top + 19, 0xFFFFFFFF);
 
         var componentType = ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get();
         if (!stack.has(componentType)) {
-            draw(gui, "Component: ABSENT", left + 6, top + 19 + lineHeight, 0xFFFFC36B);
+            draw(gui, Component.translatable("debug.modulerpg.item_state.component_absent").getString(), left + 6, top + 19 + lineHeight, 0xFFFFC36B);
         } else {
             ItemRpgInstanceState state = stack.get(componentType);
-            draw(gui, "Component: PRESENT", left + 6, top + 19 + lineHeight, 0xFF80E090);
-            draw(gui, "Schema: v" + state.schemaVersion() + "  Level: " + state.itemLevel(),
-                    left + 6, top + 19 + lineHeight * 2, 0xFFFFFFFF);
+            draw(gui, Component.translatable("debug.modulerpg.item_state.component_present").getString(), left + 6, top + 19 + lineHeight, 0xFF80E090);
+            draw(gui, Component.translatable(
+                            "debug.modulerpg.item_state.schema_level",
+                            state.schemaVersion(),
+                            state.itemLevel()
+                    ).getString(), left + 6, top + 19 + lineHeight * 2, 0xFFFFFFFF);
         }
 
-        draw(gui, "Count: " + stack.getCount() + "  |  F6: hide HUD",
-                left + 6, top + 19 + lineHeight * 3, 0xFFAAAAAA);
+        draw(gui, Component.translatable(
+                        "debug.modulerpg.item_state.count_hide",
+                        stack.getCount()
+                ).getString(), left + 6, top + 19 + lineHeight * 3, 0xFFAAAAAA);
     }
 
     private static void draw(GuiGraphicsExtractor gui, String text, int x, int y, int color) {

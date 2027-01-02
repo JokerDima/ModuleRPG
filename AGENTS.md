@@ -98,3 +98,6 @@
 - Schema migration/unknown-schema recovery, Definitions/Profiles/Instances loader, source precedence/merge, Generated/Overrides/Review, Scanner/Classifier, Formula Engine и RPG gameplay systems ещё не реализованы. Актуальная база main и evidence boundaries находятся в `docs/REPOSITORY_AUDIT_2026-12-29.md` и `docs/AUDIT.md`.
 
 Любое изменение платформенных версий требует отдельного обоснования и согласования.
+
+
+**Актуализация 2027-01-02:** по запросу пользователя выполнен ранний branch-stack audit PR #79/#82/#85; результаты и границы записаны в docs/REPOSITORY_AUDIT_2027-01-02.md. Это не переносит дату последнего полного аудита default main: текущие PR остаются Draft, PR #79 отмечен GitHub как dirty, а feature branches не входят в main до merge. Следующий полный audit main выполнить после разрешения конфликтов и слияния/закрытия текущей цепочки либо по отдельному запросу пользователя.

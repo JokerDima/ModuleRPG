@@ -1,6 +1,6 @@
 # Source-aware live loot pipeline / Проверка генерации через реальные loot-источники
 
-**Status / Статус:** implementation added; GitHub Actions CI passed on commit `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d` (26/26 required GameTests, including the live loot test); disposable-world client smoke is pending.  
+**Status / Статус:** automated GameTest and GitHub Actions CI passed; integrated singleplayer live-source smoke was manually confirmed on 2027-01-02. Physical chest BlockEntity population remains outside this test slice.  
 **Platform / Платформа:** Minecraft 26.4.1 · NeoForge 26.4.1.5-beta · Java 25.
 
 ## Purpose / Назначение
@@ -77,3 +77,19 @@ This GameTest exercises the real registered modifier and loot-table invocation, 
 The chest check invokes the exact vanilla chest loot table. It is not a test of opening a physical chest inventory; the separate container adapter is not implemented yet.
 
 Проверка сундука вызывает точную ванильную loot table. Она не является проверкой открытия физического сундука и заполнения его инвентаря: отдельный container adapter пока не реализован.
+
+
+## Manual integrated-singleplayer result — 2027-01-02
+
+The user installed the isolated fixture in a disposable world. After /reload, ModuleRPG published two source-specific rules with zero diagnostics. Observations:
+
+| Scenario | Result |
+|---|---|
+| Actual zombie kill | Additional Iron Sword, Item Level 43, Mythic; vanilla rotten flesh remained. |
+| /loot give @s loot minecraft:chests/simple_dungeon | Additional Diamond Helmet, Item Level 27, Rare; reported vanilla bones, gold ingots, name tags, bread, pumpkin seeds and iron ingots remained. |
+| /loot give @s loot minecraft:chests/abandoned_mineshaft | Vanilla beetroot seeds, melon seeds, torches and rails only; no RPG gear was added. |
+| Disable fixture datapack and /reload | ModuleRPG reported zero source-specific rules and zero diagnostics. |
+
+The client visibly rendered Mythic purple and Rare blue. These are user observations, not automated color assertions. The test world remained open during the later tooltip probe; the datapack itself had already been disabled and reloaded. The fixture is not production resource data; no production drop chance was enabled.
+
+**Boundary:** zombie path was tested by killing a real in-world zombie. The chest path used the real loot table through /loot give; filling an already-placed physical chest BlockEntity was not tested and is not implemented by this adapter.

@@ -4,6 +4,9 @@
 
 ## С чего начать
 
+> Актуальный аудит: [REPOSITORY_AUDIT_2027-01-02.md](REPOSITORY_AUDIT_2027-01-02.md) — цепочка PR #79/#82/#85, CI evidence, пользовательские smoke-проверки и оставшиеся ограничения.
+
+
 1. [README](../README.md) — коротко о проекте и текущем статусе.
 2. [RPG_SYSTEMS_MASTER_DESIGN.md](RPG_SYSTEMS_MASTER_DESIGN.md) — единая сводная архитектура.
 3. [AGENTS.md](../AGENTS.md) — рабочие правила для агентов и разработчиков.

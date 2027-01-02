@@ -1,3 +1,35 @@
+# Текущая проверка — 2027-01-02 (branch-stack checkpoint)
+
+**main на момент аудита:** 41533e10acba2d175a4ef2181190b3f90c184d90. PR #79 → main, #82 → #79, #85 → #82 остаются открытыми Draft; эти проверки относятся к feature heads и не означают merge в main.
+
+## CI evidence
+
+- PR #79 head 65495c4...: runs #132, #133, #136 — success.
+- PR #82 head 99e5745...: runs #231, #232 — success.
+- PR #85 runtime/test head 3cfe3b2...: run #238 — success; clean test runGameTestServer build, 26/26 required GameTests including exact-source loot pipeline, runSingleplayer --dry-run, JAR artifact.
+- PR #85 documentation head cc7af77...: run #240 — success.
+- The new localization JUnit test and identityprobe changes in this audit update do not yet have a CI result at the time this note is authored.
+
+## User-confirmed integrated-client evidence
+
+- Crafting: iron sword/boots and iron pickaxe/shovel/axe become RPG gear at level 1; repeated/Shift-click crafting and inventory-full stop behavior were confirmed; arrows remain vanilla.
+- Tooltip: /modulerpg gearprobe produced level-43 Common Iron Sword and Diamond Helmet; Ctrl shows current detailed view, Alt the vanilla view. /modulerpg syncprobe produced a Nether Star with no RPG tooltip. Russian text is accepted; English-client visuals are reserved for a later pass.
+- Loot: actual zombie kill added level-43 Mythic Iron Sword while retaining rotten flesh; simple-dungeon loot-table output added level-27 Rare Diamond Helmet while retaining the reported vanilla loot; abandoned-mineshaft table remained vanilla-only. The fixture datapack was disabled and /reload returned source-rule count to zero.
+- Game log also showed m0_item_instance_state_client_receives_server_component and m0_item_instance_state_client_observes_inventory_slot_move as PASSED. The UBO resize line is informational; runSingleplayer remaining executing while the graphical client is open is expected Gradle lifecycle behavior.
+
+## Next manual step
+
+After CI produces a fresh build, run /modulerpg identityprobe in the existing singleplayer test world. It creates two same-definition iron swords in free slots and prints each slot and UUID. Verify the IDs differ and each stack is count 1 / max stack size 1. The automated identity GameTest already checks same-base UUID uniqueness; this command adds a direct real-client observation.
+
+## Boundaries
+
+- The chest smoke used /loot give; no physical chest BlockEntity population has been proven.
+- Entity/loot source rules still require explicit fixed_source_level; no character/mob RPG-level resolver exists.
+- English-client visual smoke is deliberately postponed.
+- Full world-scoped identity registry/claimant reconciliation and crash-consistent cross-owner persistence remain unimplemented.
+
+---
+
 # Source-aware item generation — latest manual evidence (2026-12-31)
 
 The user confirmed normal and Shift-click crafting for iron swords and iron boots in the integrated client, with level-1 RPG tooltips; arrows remain vanilla, and Ctrl/Alt tooltip switching works. The iron sword shows base damage 6.0, attack speed 1.6 and durability 250/250.
