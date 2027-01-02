@@ -295,7 +295,7 @@ The repository tree and mod bootstrap were also checked:
 
 ## 12. Runtime implementation slice 1 — registry ledger
 
-**Status:** Implemented on the M1 design branch; local Gradle/CI verification pending.
+**Status:** Registry ledger implementation is present on the M1 design branch. Local Gradle validation passed on 2027-01-02; GitHub Actions status was not checked. Gameplay registration and lifecycle integration remain incomplete.
 
 Added:
 - `data/instance/ItemRpgInstanceIdentityRegistry.java`
@@ -324,3 +324,163 @@ This is the persistent ledger/API slice, not yet full gameplay enforcement:
 - The existing SavedDataStorage characterization still applies: successful codec/storage round-trip does not prove a write was durably committed, and the known asynchronous write-failure behavior remains unresolved.
 
 Do not describe the runtime as globally duplicate-proof or crash-safe at this stage. The next implementation slice must identify and integrate authoritative creation commit points (crafting and loot first), then add UUID-aware drop/pickup tests before attempting broader transfer and retirement hooks.
+
+
+## 13. M1.1 implementation handoff — creation commit points and local verification
+
+**Recorded:** 2027-01-02  
+**Branch:** `feature/world-item-identity-registry-design`  
+**PR:** [#86](https://github.com/JokerDima/ModuleRPG/pull/86)  
+**Purpose:** preserve the exact state and findings needed to continue registry integration without repeating the source inspection.
+
+### 13.1 Registry API — inspected implementation
+
+Source: `data/instance/ItemRpgInstanceIdentityRegistry.java`.
+
+- `ItemRpgInstanceIdentityRegistry` extends `SavedData`.
+- `TYPE` uses identifier `modulerpg:item_instance_identity_registry` and the target `SavedDataType` codec.
+- `get(MinecraftServer)` null-checks the server, enforces `server.isSameThread()`, and obtains the save-scoped instance from `server.getDataStorage().computeIfAbsent(TYPE)`. This is one server-save ledger shared across dimensions.
+- Schema version is currently `1`. The codec accepts only that exact schema version.
+- Entries are a `LinkedHashMap<String, LifecycleState>`, serialized as canonical UUIDv7 strings with `active` or `retired` values.
+- Entry decoding validates every key through `ItemRpgInstanceId.parse` and checks canonical string equality. Invalid UUID text, non-v7 UUIDs, noncanonical keys, unknown states and unsupported schema versions fail codec decoding.
+- `registerNew(id)` returns `REGISTERED`, `ALREADY_ACTIVE` or `RETIRED_ID`. A successful new registration sets the SavedData dirty flag.
+- `retire(id)` returns `UNKNOWN_ID`, `ALREADY_RETIRED` or `RETIRED`. Only ACTIVE → RETIRED changes data and marks it dirty.
+- Retired entries are retained as permanent tombstones. There is no compaction or UUID reuse.
+- `stateOf(id)` and `size()` are read helpers.
+
+**Thread-confinement detail:** the class documentation says all access and mutation is server-thread-only, but the inspected code enforces the thread check in the static `get(server)` accessor only. The instance methods themselves do not independently verify the thread. Callers must currently obtain and use the registry on the server thread. Decide whether to add explicit instance-level guards before exposing the API more broadly.
+
+### 13.2 UUIDv7 value contract — inspected implementation
+
+Source: `data/instance/ItemRpgInstanceId.java`.
+
+- `ItemRpgInstanceId` is a record wrapping `java.util.UUID`.
+- Construction rejects anything except UUID version 7 with the IETF variant.
+- `create()` uses the current Unix epoch millisecond timestamp and `SecureRandom`; the timestamp occupies the high 48 bits and the remaining random bits are not made monotonic within a millisecond.
+- `parse(String)` requires canonical UUID text and validates UUIDv7.
+- The string `Codec` and network `StreamCodec` both use the canonical string representation.
+- This provides UUIDv7 format validation and probabilistic uniqueness; it does not itself enforce world-wide uniqueness. That responsibility belongs to successful registry registration at a real creation commit point.
+
+### 13.3 Ordinary crafting event path — inspected implementation
+
+Source: `data/instance/ItemRpgCraftingEventHandler.java`.
+
+Registration is wired from `ModuleRPG.java` through:
+
+```java
+NeoForge.EVENT_BUS.addListener(ItemRpgCraftingEventHandler::onItemCrafted);
+```
+
+The handler:
+1. Accepts only a `ServerPlayer` on a `ServerLevel`, on the authoritative server thread.
+2. Returns if the crafting event's output stack is null or empty.
+3. Calls `ItemRpgItemGenerationService.prepareCrafted(...)` using the active Item Definition catalog.
+4. Leaves skipped items unchanged. A rejected eligible item is logged and left vanilla.
+5. For a prepared result, applies the first prepared instance's UUID, Definition ID and crafted baseline Item Instance State to the event output stack, sets maximum stack size to 1 and count to 1.
+6. Inserts each additional prepared instance into the player's inventory; any remainder is dropped into the world.
+7. Emits a debug log with the item, instance count and Definition ID.
+
+**Registry gap:** this handler currently does not call `ItemRpgInstanceIdentityRegistry.registerNew`. The primary output and any extra outputs can become observable without ACTIVE ledger entries.
+
+**Commit-boundary requirement:** registration must happen only once the output is actually committed to the cursor/player inventory or successfully spawned as a dropped item. Do not register detached prepared stacks merely because the factory returned them. For additional outputs, `Inventory.add` may consume the supplied stack or leave a remainder; the remainder/drop path must be checked for successful world insertion before treating it as committed.
+
+**Event-timing verification still required:** the source inspection establishes what the handler mutates, but the current GameTests do not prove the event payload is the live cursor stack on an ordinary click. Add an integration test or inspect the exact target-version `ResultSlot.onTake` / event dispatch call chain before relying on that assumption.
+
+### 13.4 Shift-click crafting path — inspected implementation
+
+Source: `mixin/CraftingMenuQuickMoveMixin.java`.  
+Mixin configuration: `src/main/resources/modulerpg.mixins.json` is required and lists `CraftingMenuQuickMoveMixin`.
+
+The mixin:
+- Injects at the HEAD of `CraftingMenu.quickMoveStack`.
+- Handles only result slot index `0`, server-side player execution and the authoritative server thread.
+- Calls `prepareCrafted` before vanilla transfers the result.
+- Counts empty slots across the 36 player-inventory slots. If fewer empty slots exist than prepared instances, it cancels the quick-move rather than allowing a plain/stackable output to be inserted.
+- Saves the original result, remembers the prepared first UUID, stores extra prepared instances, and replaces the result slot with the individualized first stack.
+- At RETURN, considers the main output committed only if the returned moved stack is nonempty and carries the expected UUID.
+- On a successful main transfer, inserts/drops extra instances and logs the number of instances.
+- If the expected output was not moved, restores the original result stack if the result slot still contains the temporary prepared UUID.
+- Clears pending mixin state in a `finally` block in the RETURN injection.
+
+**Registry gap:** the mixin does not register the main or extra UUIDs. The correct main-output registration point is after the RETURN-path commit check succeeds. Extra outputs need individual registration only after each one is confirmed inserted or successfully dropped.
+
+**Test gap:** existing generation GameTests exercise `prepareCrafted`, not a real `CraftingMenu.quickMoveStack` call. Existing tests therefore do not prove ordinary-click or shift-click commit behavior, rollback, full-inventory handling or registry registration.
+
+### 13.5 Source-aware loot path — inspected implementation
+
+Source: `data/instance/ItemRpgSourceLootModifier.java`.
+
+- Runs on the server thread and resolves exact configured entity-drop or loot-table rules.
+- Uses source level `0` (unavailable); rules need `fixed_source_level` until a real RPG level resolver exists.
+- Calls `ItemRpgItemGenerationService.prepareFromSource(...)`.
+- On `Prepared`, appends the detached prepared instances to `generatedLoot`.
+- It does not currently register UUIDs in the identity registry.
+- Its package-private GameTest observer captures before/after loot lists for modifier-invocation tests; the observer is not a registry hook.
+
+**Registry gap:** source-generated loot also becomes part of the loot result without an ACTIVE registry claim. The integration design must identify the authoritative point at which the generated loot is committed to its consumer/world holder. Do not confuse modifier preparation/append with proof that the resulting item was physically spawned or inserted into a container.
+
+### 13.6 Localization and diagnostics
+
+No new player-facing text is required merely to register an identity. Any new user-visible error, warning UI or F6 diagnostic must use paired translation keys in both `ru_ru.json` and `en_us.json`; Russian is the primary language. Internal UUIDs remain in F6 diagnostics, not the detailed player tooltip.
+
+Prefer structured log context for registry outcomes. A fresh factory-generated UUID is expected to return `REGISTERED`; `ALREADY_ACTIVE` or `RETIRED_ID` at a creation commit point indicates an invariant violation and must not be silently treated as success. Avoid logging UUIDs at ordinary INFO level; use an appropriate diagnostic level and keep player-facing text localized.
+
+### 13.7 Local verification — 2027-01-02
+
+The following command was run from the project root on the M1 design branch:
+
+```powershell
+.\gradlew.bat clean test runGameTestServer build
+```
+
+**Result: BUILD SUCCESSFUL.** The latest reported run completed in 30 seconds; 7 tasks executed and 3 were up-to-date/from cache.
+
+GameTest output:
+- 27 named tests discovered; 28 tests including the framework test ran.
+- `28 GAME TESTS COMPLETE`.
+- `All 28 required tests passed :)`.
+- `m1_item_identity_registry_lifecycle` passed.
+- `m1_item_identity_registry_codec_round_trip` passed.
+- Existing M0/M1 tests also passed.
+
+The run emitted ERROR-level log entries from deliberate negative-path fixtures:
+- expected GameTest collection failure in the LKG lifecycle test;
+- malformed `item_profile_overrides.json` for LKG fallback coverage;
+- `NoSuchFileException` from the deliberately invalid SavedData write-failure fixture.
+
+These were expected test stimuli; the corresponding tests passed and the overall Gradle build succeeded. Do not report them as suite failures.
+
+Test summary path from the latest run:
+`run/logs/tests/modulerpg_tests/summary_20270102135221.md`.
+
+A separate command was also run:
+
+```powershell
+.\gradlew.bat runSingleplayer --dry-run
+```
+
+It returned BUILD SUCCESSFUL. This verifies Gradle task configuration only; it does not launch the game or prove GUI/runtime behavior.
+
+**CI status:** GitHub Actions was not checked as part of this verification. Do not claim CI success from these local results.
+
+### 13.8 Current implementation boundary and next work
+
+At this checkpoint:
+- UUIDv7 creation/validation and ItemStack component serialization are implemented.
+- The world-save-scoped ACTIVE/RETIRED registry ledger and its codec/lifecycle GameTests are implemented.
+- The registry is not yet connected to crafting, quick-move crafting or source-aware loot commit paths.
+- No UUID-aware player drop/pickup, equipment, container/hopper, ItemEntity merge/despawn/final-removal or general clone lifecycle integration has been demonstrated.
+- Duplicate claimant resolution, crash-safe durability, recovery and migration remain unresolved.
+- Local automated tests pass, but actual ordinary-click and shift-click crafting have not yet been manually or automatically verified after registry integration.
+
+Recommended next implementation sequence:
+1. Add one narrowly scoped server-side registration/commit helper that validates the candidate stack's UUIDv7 and required RPG-instance invariants, obtains the registry on the server thread, and handles all three `RegistrationResult` outcomes explicitly.
+2. Wire ordinary crafting registration at a verified live-output commit point.
+3. Wire shift-click registration only after the mixin's expected-UUID commit check succeeds.
+4. Register every extra output separately, only after inventory insertion or dropped-entity creation is confirmed.
+5. Add GameTests that exercise the actual ordinary and quick-move crafting paths and assert both the live stack UUID and registry ACTIVE state; include rollback/full-inventory cases.
+6. Integrate source loot only after its authoritative consumer/spawn commit boundary is identified and tested.
+7. Then add UUID-aware drop/pickup and other holder lifecycle coverage. Do not implement retirement on unload, movement or transfer.
+8. Keep the duplicate resolution policy and crash-safe claims explicitly out of scope until separately decided and tested.
+
+The next review should begin from the actual current files and target-version APIs. The observations above describe the source snapshots inspected on 2027-01-02; update this section whenever code or test behavior changes.
