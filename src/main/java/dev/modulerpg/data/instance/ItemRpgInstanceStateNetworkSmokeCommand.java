@@ -28,7 +28,6 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 public final class ItemRpgInstanceStateNetworkSmokeCommand {
     private static final String ENABLE_PROPERTY = "modulerpg.enableNetworkSmokeTests";
-    private static final int SOURCE_SLOT = 35;
     private static final int INITIAL_LEVEL = 41;
     private static final int EXPECTED_LEVEL = 42;
 
@@ -60,36 +59,120 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
 
+                            int[] emptySlots = findEmptySlots(player, 1);
+                            if (emptySlots == null) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.syncprobe.no_empty_slot"
+                                ));
+                                return 0;
+                            }
+                            int sourceSlot = emptySlots[0];
                             ItemStack probe = new ItemStack(Items.NETHER_STAR);
                             probe.set(
                                     ItemRpgInstanceComponents.ITEM_INSTANCE_STATE.get(),
                                     ItemRpgInstanceState.atLevel(INITIAL_LEVEL)
                             );
-                            player.getInventory().setItem(SOURCE_SLOT, probe);
+                            player.getInventory().setItem(sourceSlot, probe);
 
                             ItemRpgInstanceStateInventoryTransactionResult result =
                                     ItemRpgInstanceStateServerService.adjustPlayerInventoryItemLevel(
                                             player,
-                                            SOURCE_SLOT,
+                                            sourceSlot,
                                             1
                                     );
 
                             if (result instanceof ItemRpgInstanceStateInventoryTransactionResult.Applied applied
                                     && applied.newState().itemLevel() == EXPECTED_LEVEL) {
                                 context.getSource().sendSuccess(
-                                        () -> Component.literal(
-                                                "ModuleRPG sync probe created: Nether Star level 42 in inventory slot 35. "
-                                                        + "This is a non-gear control item and should keep the vanilla tooltip."
+                                        () -> Component.translatable(
+                                                "command.modulerpg.syncprobe.success",
+                                                applied.newState().itemLevel(),
+                                                sourceSlot
                                         ),
                                         true
                                 );
                                 return 1;
                             }
 
-                            context.getSource().sendFailure(Component.literal(
-                                    "ModuleRPG sync probe failed: " + result
+                            context.getSource().sendFailure(Component.translatable(
+                                    "command.modulerpg.syncprobe.failed"
                             ));
                             return 0;
+                        }))
+                .then(Commands.literal("identityprobe")
+                        .requires(Commands.hasPermission(
+                                new PermissionCheck.Require(
+                                        new Permission.HasCommandLevel(PermissionLevel.byId(2))
+                                )
+                        ))
+                        .executes(context -> {
+                            ServerPlayer player = context.getSource().getPlayerOrException();
+                            if (!(player.level() instanceof ServerLevel level)) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.identityprobe.server_only"
+                                ));
+                                return 0;
+                            }
+
+                            int[] emptySlots = findEmptySlots(player, 2);
+                            if (emptySlots == null) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.identityprobe.needs_two_slots"
+                                ));
+                                return 0;
+                            }
+
+                            ItemRpgInstanceFactory.Result firstResult =
+                                    ItemRpgInstanceFactory.prepareNewInstance(
+                                            level,
+                                            new ItemStack(Items.IRON_SWORD),
+                                            TOOLTIP_SWORD_DEFINITION
+                                    );
+                            ItemRpgInstanceFactory.Result secondResult =
+                                    ItemRpgInstanceFactory.prepareNewInstance(
+                                            level,
+                                            new ItemStack(Items.IRON_SWORD),
+                                            TOOLTIP_SWORD_DEFINITION
+                                    );
+                            if (!(firstResult instanceof ItemRpgInstanceFactory.Created first)
+                                    || !(secondResult instanceof ItemRpgInstanceFactory.Created second)) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.identityprobe.creation_failed"
+                                ));
+                                return 0;
+                            }
+
+                            boolean validInstances = ItemRpgInstanceFactory.isValidIndividualizedStack(first.instance())
+                                    && ItemRpgInstanceFactory.isValidIndividualizedStack(second.instance())
+                                    && first.instanceId().value().version() == 7
+                                    && second.instanceId().value().version() == 7
+                                    && !first.instanceId().equals(second.instanceId());
+                            if (!validInstances) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.identityprobe.validation_failed"
+                                ));
+                                return 0;
+                            }
+
+                            var inventory = player.getInventory();
+                            inventory.setItem(emptySlots[0], first.instance());
+                            inventory.setItem(emptySlots[1], second.instance());
+                            inventory.setChanged();
+                            player.containerMenu.broadcastChanges();
+
+                            String firstId = first.instanceId().value().toString();
+                            String secondId = second.instanceId().value().toString();
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable(
+                                            "command.modulerpg.identityprobe.success",
+                                            emptySlots[0],
+                                            firstId,
+                                            emptySlots[1],
+                                            secondId
+                                    ),
+                                    true
+                            );
+                            return 1;
                         }))
                 .then(Commands.literal("gearprobe")
                         .requires(Commands.hasPermission(
@@ -100,32 +183,22 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             if (!(player.level() instanceof ServerLevel level)) {
-                                context.getSource().sendFailure(Component.literal(
-                                        "ModuleRPG gear probe requires a server-side player."
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.gearprobe.server_only"
                                 ));
                                 return 0;
                             }
 
-                            var inventory = player.getInventory();
-                            int swordSlot = -1;
-                            int helmetSlot = -1;
-                            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-                                if (!inventory.getItem(slot).isEmpty()) {
-                                    continue;
-                                }
-                                if (swordSlot < 0) {
-                                    swordSlot = slot;
-                                } else {
-                                    helmetSlot = slot;
-                                    break;
-                                }
-                            }
-                            if (swordSlot < 0 || helmetSlot < 0) {
-                                context.getSource().sendFailure(Component.literal(
-                                        "ModuleRPG gear probe needs two empty inventory slots."
+                            int[] emptySlots = findEmptySlots(player, 2);
+                            if (emptySlots == null) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.gearprobe.needs_two_slots"
                                 ));
                                 return 0;
                             }
+                            var inventory = player.getInventory();
+                            int swordSlot = emptySlots[0];
+                            int helmetSlot = emptySlots[1];
 
                             ItemRpgInstanceFactory.Result swordResult =
                                     ItemRpgInstanceFactory.prepareNewInstance(
@@ -142,9 +215,8 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
 
                             if (!(swordResult instanceof ItemRpgInstanceFactory.Created sword)
                                     || !(helmetResult instanceof ItemRpgInstanceFactory.Created helmet)) {
-                                context.getSource().sendFailure(Component.literal(
-                                        "ModuleRPG gear probe could not prepare both RPG items: sword="
-                                                + swordResult + ", helmet=" + helmetResult
+                                context.getSource().sendFailure(Component.translatable(
+                                        "command.modulerpg.gearprobe.creation_failed"
                                 ));
                                 return 0;
                             }
@@ -165,10 +237,12 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
                             int finalSwordSlot = swordSlot;
                             int finalHelmetSlot = helmetSlot;
                             context.getSource().sendSuccess(
-                                    () -> Component.literal(
-                                            "ModuleRPG tooltip gear created: Iron Sword (level 43) in slot "
-                                                    + finalSwordSlot + " and Diamond Helmet (level 43) in slot "
-                                                    + finalHelmetSlot + ". No modifier = ModuleRPG, Ctrl = details, Alt = vanilla."
+                                    () -> Component.translatable(
+                                            "command.modulerpg.gearprobe.success",
+                                            43,
+                                            finalSwordSlot,
+                                            43,
+                                            finalHelmetSlot
                                     ),
                                     true
                             );
@@ -176,5 +250,21 @@ public final class ItemRpgInstanceStateNetworkSmokeCommand {
                         }));
 
         event.getDispatcher().register(root);
+    }
+
+    private static int[] findEmptySlots(ServerPlayer player, int required) {
+        int[] slots = new int[required];
+        int found = 0;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (!inventory.getItem(slot).isEmpty()) {
+                continue;
+            }
+            slots[found++] = slot;
+            if (found == required) {
+                return slots;
+            }
+        }
+        return null;
     }
 }

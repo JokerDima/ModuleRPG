@@ -1,3 +1,54 @@
+## 2027-01-02 — F6 UUIDv7 diagnostics for Item Instance identity
+
+- Kept UUIDs out of player-facing summary/detail tooltips; the detailed tooltip builder already omits internal identifiers. Removed the now-unused detailed-tooltip UUID translation key from both language files.
+- Extended the opt-in, read-only F6 HUD to display the main-hand item's canonical Instance UUIDv7, or an explicit absent state. It reads the existing client-side Data Component and does not add packets, server handlers or persistent fields.
+- Added matching Russian and English translation keys. Localization resource count changes from 120 to 121 keys per language (one obsolete tooltip key removed, two F6 keys added).
+- The earlier `/modulerpg identityprobe` was subsequently executed successfully in the integrated client: the two same-definition swords received distinct UUIDv7 values and passed count-one/max-stack-one validation. Their exact UUIDs and the manual evidence are recorded in `docs/REPOSITORY_AUDIT_2027-01-02.md`; save/reload verification is still pending.
+- GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user confirmed that F6 visibly renders the UUIDv7 row and that the two identityprobe swords show different UUIDs. Save/exit/restart/reopen persistence comparison is still pending.
+
+---
+
+## 2027-01-02 — Branch-stack audit, live loot acceptance and next identity probe
+
+- Audited the #79 → #82 → #85 stack, relevant runtime/test changes, language resources, fixture and CI evidence. Current main at audit time: 41533e10acba2d175a4ef2181190b3f90c184d90; all three PRs remain Draft and unmerged.
+- User-confirmed live loot smoke: actual zombie kill added Iron Sword L43 Mythic with rotten flesh retained; simple-dungeon loot-table output added Diamond Helmet L27 Rare while vanilla items remained; abandoned-mineshaft output remained vanilla-only; disabling the fixture datapack/reloading published zero source rules and zero diagnostics. Physical chest BlockEntity population is not covered.
+- User-confirmed RU tooltip smoke: gearprobe gave an Iron Sword and Diamond Helmet at level 43/Common; Ctrl and Alt modes behaved as intended; syncprobe Nether Star remained vanilla-only. English-client visual verification remains separate and deferred.
+- Added an opt-in identityprobe for two same-definition Iron Sword instances; it checks UUIDv7, distinct IDs and count-one/max-stack-one invariants before placing them into free slots and displaying both IDs. Manual test awaits fresh build and user execution.
+- Localized dev-command feedback and F6 debug HUD output in RU/EN. syncprobe now chooses a free slot instead of overwriting fixed slot 35.
+- Added JUnit LocalizationFilesTest for language JSON structure, duplicate keys, exact key parity and placeholder parity. GitHub Actions run #241 passed on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded.
+- Reconciled stale loot/tooltip/localization/audit/verification documentation and added REPOSITORY_AUDIT_2027-01-02.md.
+
+---
+
+## 2026-12-31 — Live loot Global Loot Modifier GameTest and CI passed
+
+- Exact tested head: `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`; Draft PR #85.
+- GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on Java 25: `clean test runGameTestServer build` — `BUILD SUCCESSFUL`; all **26/26 required GameTests** passed, including `m1_item_loot_modifier_exact_source_pipeline`; `runSingleplayer --dry-run` passed; mod JAR artifact uploaded.
+- The live-loot test invokes the actual vanilla zombie and simple-dungeon loot tables through the registered Global Loot Modifier. A package-private observer captures vanilla input and modified output during the same `doApply` invocation, avoiding repeat-roll assumptions for the chest table's `random_sequence`.
+- Artifact: `ModuleRPG-test-build-3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`, retained until 2027-01-14.
+- Still pending: manual smoke in a disposable singleplayer world for an actual zombie kill and `/loot give @s loot minecraft:chests/simple_dungeon`; physical chest BlockEntity population remains outside the current adapter.
+
+---
+
+## 2026-12-31 — Loot integration test corrected for random-sequence tables
+
+- The first live-loot GameTest revision compared separate `minecraft:chests/simple_dungeon` rolls by reusing the numeric seed. CI showed a missing `melon_seeds` item in the comparison. This was an invalid test assumption: the vanilla table declares its own `random_sequence`, so separate invocations are not a stable same-seed equality baseline.
+- The current implementation captures the original vanilla list and the post-generation list inside the same registered Global Loot Modifier invocation via a package-private GameTest observer. It compares all original item counts and verifies exactly one appended RPG stack without re-rolling the chest table.
+- The observer and temporary rule snapshot are always restored in `finally`. No production loot rules or chances were added.
+- The new corrected GameTest commit is awaiting CI.
+
+---
+
+## 2026-12-31 — Live source-aware loot pipeline test slice
+
+- Added `m1_item_loot_modifier_exact_source_pipeline`, which calls the actual vanilla zombie and simple-dungeon loot tables through `LootTable.getRandomItems(LootParams, seed)`, invoking the registered Global Loot Modifier.
+- The GameTest temporarily installs deterministic source rules for zombie and simple-dungeon sources, compares same-seed vanilla output before/after, checks the explicit Definition, Item Level, rarity, new identity and count-one invariant, then restores the original server rule snapshot in `finally`.
+- Added a disposable-world-only datapack fixture under `test-fixtures/live-source-loot-pack`; it is not part of production resources and enables guaranteed test drops only when explicitly installed.
+- Added [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md) with RU-first instructions, English equivalent, exact commands and evidence boundaries.
+- CI for this commit and the manual disposable-world mob/chest smoke are pending. The automated test exercises loot-table generation but does not yet test physical chest inventory population or the full entity-death event dispatch.
+
+---
+
 ## 2026-12-31 — PR #82 expanded integrated-client verification and D-129 localization rule
 
 - User confirmed the updated Russian tooltip hint is visible as intended: `Ctrl — подроб. · Alt — Прочее`.
@@ -761,3 +812,9 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - GameTestServer reported all 19 required tests passed, including `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state`.
 - The first push workflow attempt failed before configuration because Maven Central returned HTTP 429 while downloading Gson; the PR-triggered run succeeded. This transient dependency-fetch failure is not a source-code failure.
 - The client-only Data Map sync observer is compiled but not executed by the server-only GameTestServer workflow. Real-client visual hover, tooltip wrapping and RU/EN review remain open; PR #76 stays draft pending that user-side check.
+
+## 2027-01-02 — F6 UUID persistence smoke confirmed
+
+- User confirmed that, after fully closing and reopening the client and reopening the same world, the UUID displayed by F6 for the same observed held item remained unchanged.
+- Together with the prior visual check of distinct UUIDs for the two identityprobe swords, this confirms both in-session distinction and clean-restart persistence for the observed player-held stack.
+- Scope remains limited to the reported item and clean restart; no crash-recovery, backup/restore, migration, cross-owner or world-scoped identity-registry guarantee is claimed.

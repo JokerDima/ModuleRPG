@@ -1,0 +1,25 @@
+{
+  "id": "modulerpg_test:simple_dungeon_chest",
+  "source_kind": "loot_table",
+  "source_id": "minecraft:chests/simple_dungeon",
+  "chance": 1.0,
+  "candidates": [
+    {
+      "item": "minecraft:diamond_helmet",
+      "weight": 1.0
+    }
+  ],
+  "item_level": {
+    "minimum": 1,
+    "maximum": 99,
+    "source_level_offset_min": 0,
+    "source_level_offset_max": 0,
+    "fixed_source_level": 27
+  },
+  "rarity_weights": [
+    {
+      "rarity": "rare",
+      "weight": 1.0
+    }
+  ]
+}

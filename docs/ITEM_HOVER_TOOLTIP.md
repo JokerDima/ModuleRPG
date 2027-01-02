@@ -35,7 +35,7 @@ The concise view currently shows facts that exist in the stack or item profile:
 - ordinary RPG rarity when instance state exists;
 - vanilla durability (remaining / maximum).
 
-The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden.
+The detailed view shows the same values plus the detailed-information heading and a note that profile values are source values, not calculated final stats. Internal registry IDs, Definition IDs, Instance UUIDs, archetype classification, capabilities and data-source diagnostics are intentionally hidden. The development-only F6 HUD is the diagnostic surface for inspecting the local client's Instance UUIDv7; it is not part of either player-facing tooltip mode.
 
 Both modes end with one muted line: `Ctrl — подроб. · Alt — Прочее` in RU and `Ctrl — details · Alt — Other` in EN.
 
@@ -74,4 +74,5 @@ An ordinary iron sword without RPG components and arrows are further vanilla-onl
 - GameTests: ordinary mapped items do not activate RPG presentation; individualized eligible gear receives summary/detail data; legacy state and injected identity on ammunition are ignored; the gear allowlist accepts weapons/tools/shields/player armor and rejects arrows, snowballs and ordinary consumables.
 - Real-client observer: synchronized Data Maps, ordinary sword fallback, identified RPG sword default summary, detailed profile values and vanilla apple fallback.
 - GitHub Actions run `52960651925` passed on PR head `45f0360f13523788e369870d09766bda9285df64`: Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload; GameTestServer reported 21/21 required tests passed.
-- The user confirmed the default summary, Ctrl details, Alt vanilla view, RPG gear probe and vanilla-only Nether Star control on the integrated client. The newly added one-line controls hint is awaiting visual confirmation.
+- On 2027-01-02 the user confirmed /modulerpg gearprobe: Iron Sword and Diamond Helmet were created as level-43 Common RPG gear; Ctrl showed the current detail view; Alt restored the vanilla Minecraft tooltip. The user accepted the Russian wording. /modulerpg syncprobe produced a Nether Star with no RPG tooltip, confirming the non-gear fallback.
+- The hint Ctrl — подроб. · Alt — Прочее and the three modes are accepted on the Russian client. The English-client visual smoke is deliberately deferred to a separate localization pass.

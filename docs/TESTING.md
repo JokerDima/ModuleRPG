@@ -1,3 +1,13 @@
+# Source-aware live loot pipeline — new integration test (2026-12-31)
+
+The branch `feature/live-source-loot-tests` adds `m1_item_loot_modifier_exact_source_pipeline`. It retrieves the vanilla zombie and simple-dungeon loot tables from the active server registries and calls the non-raw `LootTable.getRandomItems(LootParams, seed)` API, which executes Global Loot Modifiers. A package-private observer captures the vanilla input list and modified output list during the same Global Loot Modifier invocation; this avoids an invalid same-seed comparison for the simple-dungeon table, which declares its own `random_sequence`. The test verifies preservation of vanilla item counts, exactly one appended RPG stack, generated UUID/Definition/level/rarity/count/max-stack, and negative controls for unrelated skeleton/chest-table sources. The temporary server rule snapshot and observer are restored in `finally` blocks.
+
+An opt-in fixture for a manual disposable-world test is under `test-fixtures/live-source-loot-pack`; it must never be copied into production `src/main/resources/data`. Full procedure and limitations: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+
+**Evidence status:** GitHub Actions run [#238](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on exact commit `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`: `clean test runGameTestServer build` — `BUILD SUCCESSFUL`; all 26 required GameTests passed, including `m1_item_loot_modifier_exact_source_pipeline`; `runSingleplayer --dry-run` passed and the JAR artifact was uploaded. Manual disposable-world mob-kill / `/loot give` smoke is pending. The GameTest does not simulate the full entity death dispatch or physical chest BlockEntity population.
+
+---
+
 # Свежий локальный baseline — 2026-12-30
 
 На ветке PR #60 разработчик подтвердил на exact commit `f645df8986a5fc8330f14ccef89050c946d47d12`:

@@ -1,0 +1,25 @@
+{
+  "id": "modulerpg_test:zombie_drop",
+  "source_kind": "entity_drop",
+  "source_id": "minecraft:zombie",
+  "chance": 1.0,
+  "candidates": [
+    {
+      "item": "minecraft:iron_sword",
+      "weight": 1.0
+    }
+  ],
+  "item_level": {
+    "minimum": 1,
+    "maximum": 99,
+    "source_level_offset_min": 0,
+    "source_level_offset_max": 0,
+    "fixed_source_level": 43
+  },
+  "rarity_weights": [
+    {
+      "rarity": "mythic",
+      "weight": 1.0
+    }
+  ]
+}

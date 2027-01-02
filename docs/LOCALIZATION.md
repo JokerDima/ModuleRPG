@@ -55,4 +55,14 @@ The project should enforce:
 5. Tests/CI coverage for the above checks.
 6. Review of new user-visible strings in Russian first, then an equivalent English rendering.
 
-A full legacy-key parity / hardcoded-string audit and automated CI enforcement are planned follow-up work; this policy does not claim that the existing repository already passes those checks.
+The language-file contract above is now enforced by LocalizationFilesTest. A complete repository-wide static scan for legacy hardcoded player-facing Java strings remains a follow-up; no global source-lint rule is claimed yet.
+
+
+## Automated validation (implemented 2027-01-02)
+
+The JUnit suite LocalizationFilesTest loads both shipped language resources and checks strict JSON object syntax, string-valued entries, duplicate-key rejection, exact RU/EN key-set parity and placeholder parity for every key. At the branch checkpoint that introduced the test, each language file contained 120 keys. The F6 UUID diagnostic extension removes one obsolete tooltip UUID key and adds two paired diagnostic keys, bringing the current branch resources to 121 keys per language. The test runs under clean test and the repository CI test build. The opt-in gearprobe, syncprobe and identityprobe command feedback and the F6 item-state debug HUD are localized through paired RU/EN keys.
+
+Russian wording remains the design/acceptance priority. English-client visual validation is deliberately a separate later check. This test does not claim a repository-wide static scan of every legacy hardcoded Java string; a general source-lint rule remains a follow-up.
+
+
+**CI evidence:** LocalizationFilesTest passed as part of GitHub Actions run #241 on commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2. The run completed unit tests, all 26 required GameTests, build, runSingleplayer task registration and JAR upload successfully.

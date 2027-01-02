@@ -1,7 +1,10 @@
 # ModuleRPG — Roadmap
 
 **Платформа:** Minecraft 26.4.1 / NeoForge 26.4.1.5-beta / Java toolchain 25.  
-**Runtime source baseline (2026-12-31):** current main after PR #77 is `617e0603358ecb7b0ac7cfcfce807a099bd785e7`. PR #76 adds the diagnostic hover tooltip; PR #77 adds the first UUIDv7 Item Instance identity/factory foundation. PR #77 head CI passed Java 25, `clean test runGameTestServer build`, `runSingleplayer --dry-run`, JAR upload and 21/21 required GameTests. Post-merge CI run 52957092901 also passed on the exact merge commit. The developer's earlier Windows integrated singleplayer smoke verified the M0 Item Instance State test surface; it does not verify the new UUIDv7 components or full M1 identity lifecycle. Formula datapack manual reload smoke remains unverified.
+**Main runtime baseline:** current main at the audit checkpoint is 41533e10acba2d175a4ef2181190b3f90c184d90. PR #79/#82/#85 remain unmerged; their code and checks are branch evidence, not main capabilities.
+
+
+**Актуальный branch-stack checkpoint (2027-01-02):** открыты Draft PR #79 → main, #82 → #79 и #85 → #82. На их heads есть успешные CI прогоны; пользователь подтвердил RU tooltip mode и live zombie/loot-table smoke. PR #79 имеет GitHub mergeable_state=dirty, конфликт с актуальным main необходимо устранить до merge. Новый /modulerpg identityprobe и JUnit-проверка RU/EN language files добавлены в downstream branch; CI run #241 прошёл (unit tests, 26/26 required GameTests, build, runSingleplayer registration и JAR artifact). Ручной запуск identityprobe ещё ожидается. Английский клиентский визуальный тест отложен отдельно.
 
 ## Принципы планирования
 

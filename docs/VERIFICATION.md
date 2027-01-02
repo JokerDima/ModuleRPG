@@ -1,8 +1,43 @@
+# Текущая проверка — 2027-01-02 (branch-stack checkpoint)
+
+**main на момент аудита:** 41533e10acba2d175a4ef2181190b3f90c184d90. PR #79 → main, #82 → #79, #85 → #82 остаются открытыми Draft; эти проверки относятся к feature heads и не означают merge в main.
+
+## CI evidence
+
+- PR #79 head 65495c4...: runs #132, #133, #136 — success.
+- PR #82 head 99e5745...: runs #231, #232 — success.
+- PR #85 runtime/test head 3cfe3b2...: run #238 — success; clean test runGameTestServer build, 26/26 required GameTests including exact-source loot pipeline, runSingleplayer --dry-run, JAR artifact.
+- PR #85 documentation head cc7af77...: run #240 — success.
+- Commit 351e242cdaf3c3bf581f45b578fc7632eb9bffd2 passed GitHub Actions run #241: all 26 required GameTests, unit tests, build, runSingleplayer task registration and JAR upload succeeded. Artifact: ModuleRPG-test-build-351e242cdaf3c3bf581f45b578fc7632eb9bffd2 (expires 2027-01-16). Manual `/modulerpg identityprobe` execution is now confirmed: two Level 1 Common Iron Swords received distinct UUIDv7 values, and the command validated count=1/maxStackSize=1 for both. The next client check is UUID persistence through F6 after a full restart.
+
+## User-confirmed integrated-client evidence
+
+- Crafting: iron sword/boots and iron pickaxe/shovel/axe become RPG gear at level 1; repeated/Shift-click crafting and inventory-full stop behavior were confirmed; arrows remain vanilla.
+- Tooltip: /modulerpg gearprobe produced level-43 Common Iron Sword and Diamond Helmet; Ctrl shows current detailed view, Alt the vanilla view. /modulerpg syncprobe produced a Nether Star with no RPG tooltip. Russian text is accepted; English-client visuals are reserved for a later pass.
+- Loot: actual zombie kill added level-43 Mythic Iron Sword while retaining rotten flesh; simple-dungeon loot-table output added level-27 Rare Diamond Helmet while retaining the reported vanilla loot; abandoned-mineshaft table remained vanilla-only. The fixture datapack was disabled and /reload returned source-rule count to zero.
+- Game log also showed m0_item_instance_state_client_receives_server_component and m0_item_instance_state_client_observes_inventory_slot_move as PASSED. The UBO resize line is informational; runSingleplayer remaining executing while the graphical client is open is expected Gradle lifecycle behavior.
+
+## F6 UUID diagnostic — manual verification completed
+
+- The user visually confirmed the F6 `Instance UUIDv7` row and distinct UUID values for the two identityprobe swords in the same session.
+- The user then fully closed and reopened the client, reopened the same world, and confirmed that the UUID of the same observed held item remained unchanged.
+- This confirms clean save/close/relaunch/reopen persistence for the observed player-held stack. The report does not establish that both swords were individually rechecked after restart, and it is not evidence for crash recovery, backup/restore, migration or a world-scoped identity registry.
+- F6 reads the local client ItemStack's existing `ITEM_INSTANCE_ID`; it does not query the server.
+
+## Boundaries
+
+- The chest smoke used /loot give; no physical chest BlockEntity population has been proven.
+- Entity/loot source rules still require explicit fixed_source_level; no character/mob RPG-level resolver exists.
+- English-client visual smoke is deliberately postponed.
+- Full world-scoped identity registry/claimant reconciliation and crash-consistent cross-owner persistence remain unimplemented.
+
+---
+
 # Source-aware item generation — latest manual evidence (2026-12-31)
 
 The user confirmed normal and Shift-click crafting for iron swords and iron boots in the integrated client, with level-1 RPG tooltips; arrows remain vanilla, and Ctrl/Alt tooltip switching works. The iron sword shows base damage 6.0, attack speed 1.6 and durability 250/250.
 
-Open manual checks: no-free-slot Shift-click behavior, helmet/pickaxe Shift-click, direct UUID uniqueness inspection and configured non-craft loot generation. Full details: [SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md](SOURCE_AWARE_GENERATION_MANUAL_VERIFICATION_2026-12-31.md).
+That earlier checklist was superseded by subsequent user-confirmed integrated-client tests on 2027-01-02: inventory-full Shift-click behavior, helmet/tool crafting, direct UUID uniqueness and configured non-craft loot generation. The remaining identity check is save/reload comparison using the F6 UUID row.
 
 Automated validation on the previous source branch head is recorded in PR #82; this manual evidence does not imply a new CI run on the next documentation/localization commit.
 
@@ -695,3 +730,24 @@ The complete NeoForge IOUtilities.java source was pasted by the user and directl
 The user confirmed successful local extraction of two vanilla source ZIPs, but did not attach the ZIPs. Their contents have therefore not been independently reviewed in this session. Previously stated vanilla method-body details remain provisional pending attachment and line-by-line inspection. See [ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md](ITEM_UPDATE_EXPERIMENT_PLAN_2026-12-30.md).
 
 No runtime harness, delayed-write experiment, abrupt process termination test or crash-recovery verification has been run. No persistence backend has been selected. Existing clean restart evidence is not evidence of cross-owner crash consistency.
+
+
+## Item Instance fresh-identity smoke — 2027-01-02
+
+**User-confirmed integrated development-client result:** `/modulerpg identityprobe` completed successfully in the `runSingleplayer` client. The command created two same-definition Iron Sword RPG instances at Item Level 1, Common rarity, in two free inventory slots and printed their UUIDs:
+
+| Slot | Item | Level | Rarity | Instance UUID |
+|---:|---|---:|---|---|
+| 0 | Iron Sword | 1 | Common | `01a2d674-cfb0-7442-9407-16cfa312d36b` |
+| 1 | Iron Sword | 1 | Common | `01a2d674-cfb0-76c5-86a9-d6af82df3200` |
+
+Both values are distinct UUIDv7 identifiers. The command reported success only after validating UUIDv7, identity uniqueness, `count=1` and `maxStackSize=1` for both items. This confirms fresh instance creation and individual non-stackability in the live client. The manual command does not test the separate lifecycle rules for ordinary copy identity preservation, intentional clone re-identification, save/reload or world-scoped duplicate ownership; those remain separate test scopes. No runtime source was changed for this evidence.
+
+The detailed branch-stack context and remaining merge gate are recorded in [REPOSITORY_AUDIT_2027-01-02.md](REPOSITORY_AUDIT_2027-01-02.md).
+
+
+## F6 Instance UUIDv7 display — implementation added 2027-01-02
+
+The opt-in F6 client HUD now reads `ITEM_INSTANCE_ID` from the main-hand ItemStack and renders the canonical UUIDv7, or an explicit absent state. The display is local/read-only and adds no networking or persistence behavior. The player-facing summary and detailed tooltips continue to omit internal identifiers; the obsolete tooltip UUID translation key was removed.
+
+**Verification update — 2027-01-02:** GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user confirmed in the integrated client that F6 displays the UUIDv7 row and that the two identityprobe swords show different UUID values. This closes the visual display and live uniqueness checks. Still pending: compare each same sword's UUID before and after a full save/exit/restart/reopen cycle. Do not treat the identityprobe creation result as save/reload evidence.

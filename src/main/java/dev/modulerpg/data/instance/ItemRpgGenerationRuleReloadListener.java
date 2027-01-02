@@ -47,6 +47,21 @@ public final class ItemRpgGenerationRuleReloadListener
         return resources.getListener(KEY).result;
     }
 
+    /**
+     * Temporarily replaces this server-resource generation's source-rule snapshot for a
+     * same-package GameTest. The caller must restore the returned snapshot in a finally block.
+     * This hook is package-private and is not part of the production configuration API.
+     */
+    static ItemRpgGenerationRuleLoadResult swapResultForGameTest(
+            ReloadableServerResources resources,
+            ItemRpgGenerationRuleLoadResult replacement
+    ) {
+        ItemRpgGenerationRuleReloadListener listener = resources.getListener(KEY);
+        ItemRpgGenerationRuleLoadResult previous = listener.result;
+        listener.result = java.util.Objects.requireNonNull(replacement, "replacement");
+        return previous;
+    }
+
     @Override
     protected ItemRpgGenerationRuleLoadResult prepare(
             ResourceManager resourceManager,

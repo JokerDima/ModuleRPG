@@ -1,3 +1,13 @@
+## Follow-up verification — 2027-01-02
+
+This file preserves the original 2026-12-31 crafting observations. Subsequent checks are recorded separately:
+
+- Live source-aware mob/loot-table smoke passed: an actual zombie kill added Iron Sword Level 43 Mythic without removing rotten flesh; minecraft:chests/simple_dungeon added Diamond Helmet Level 27 Rare while retaining the reported vanilla loot; minecraft:chests/abandoned_mineshaft remained vanilla-only. The fixture datapack was disabled and /reload published zero source rules and zero diagnostics. Details: [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+- Russian real-client tooltip check passed with /modulerpg gearprobe: Iron Sword and Diamond Helmet Level 43 Common, Ctrl detailed view, Alt vanilla view. /modulerpg syncprobe produced a Nether Star without an RPG tooltip. English-client visual validation is intentionally deferred.
+- Automated ItemRpgInstanceIdentityGameTests.creationAndClone checks two same-base Iron Sword instances have different UUIDs. The user also executed `/modulerpg identityprobe` successfully in the integrated development client: two Level 1 Common Iron Swords received distinct UUIDv7 values (`01a2d674-cfb0-7442-9407-16cfa312d36b` and `01a2d674-cfb0-76c5-86a9-d6af82df3200`); the command validated count=1/maxStackSize=1 for both. This verifies fresh identity creation, not save/reload persistence.
+
+---
+
 # Source-aware item generation — manual verification
 
 **Date:** 2026-12-31  

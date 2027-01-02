@@ -1,3 +1,38 @@
+## 2027-01-02 — F6 Instance UUIDv7 diagnostic verified
+
+- F6 now displays the main-hand ItemStack's existing Instance UUIDv7, or an explicit absent state; player-facing summary/detail tooltips continue to hide internal identifiers.
+- Added paired RU/EN diagnostics and removed the obsolete tooltip UUID translation key.
+- GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user visually confirmed that F6 shows UUIDv7 values and that the two identityprobe swords have different values.
+- Save/exit/restart/reopen persistence comparison remains pending; fresh documentation head `03489118c3d7e2764574c17fd09d05575da87ce3` is documentation-only and has no separate CI result yet.
+
+---
+
+## 2027-01-02 — Show Item Instance UUIDv7 in F6 diagnostics
+
+- Extended the opt-in F6 client HUD with the UUIDv7 from the main-hand ItemStack's existing `ITEM_INSTANCE_ID` component and an explicit absent state.
+- Kept internal IDs out of the player-facing detailed tooltip; removed its obsolete UUID translation entry.
+- Added paired RU/EN labels. No packet, server mutation, save format or gameplay rule changed.
+- CI and manual integrated-client visual/save-reload verification are pending.
+
+---
+
+## 2026-12-31 — Live loot pipeline automated verification passed
+
+- GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on exact head `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`: Java 25, `clean test runGameTestServer build`, 26/26 required GameTests, `runSingleplayer --dry-run`, and JAR artifact upload.
+- The new `m1_item_loot_modifier_exact_source_pipeline` GameTest passed using the actual zombie and simple-dungeon loot tables through the registered Global Loot Modifier.
+- Manual disposable-world verification of an actual mob kill and the chest loot-table command remains pending; physical container inventory population is not implemented.
+
+---
+
+## 2026-12-31 — Source-aware live loot integration test added
+
+- Added a GameTest that rolls the real vanilla zombie and simple-dungeon loot tables through the registered Global Loot Modifier, checking exact source matching and vanilla loot retention.
+- Added an isolated datapack fixture for a disposable-world smoke test. No production non-craft rule or default drop probability is enabled.
+- Added RU-first and EN-equivalent instructions in [SOURCE_AWARE_LOOT_TESTING.md](SOURCE_AWARE_LOOT_TESTING.md).
+- CI and manual singleplayer loot tests are pending; physical chest-container population remains outside this integration.
+
+---
+
 ## 2026-12-31 — Source-aware crafting follow-up and bilingual UI rule
 
 - Confirmed in the integrated client that Shift-click crafting stops when the player inventory is full; ingredients remain available and generated boots retain RPG data when dropped.
