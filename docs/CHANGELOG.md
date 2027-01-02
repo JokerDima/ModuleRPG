@@ -1,3 +1,12 @@
+## 2027-01-02 — Show Item Instance UUIDv7 in F6 diagnostics
+
+- Extended the opt-in F6 client HUD with the UUIDv7 from the main-hand ItemStack's existing `ITEM_INSTANCE_ID` component and an explicit absent state.
+- Kept internal IDs out of the player-facing detailed tooltip; removed its obsolete UUID translation entry.
+- Added paired RU/EN labels. No packet, server mutation, save format or gameplay rule changed.
+- CI and manual integrated-client visual/save-reload verification are pending.
+
+---
+
 ## 2026-12-31 — Live loot pipeline automated verification passed
 
 - GitHub Actions run [52990572088](https://github.com/JokerDima/ModuleRPG/actions/runs/52990572088) passed on exact head `3cfe3b28f1a83d225cb3adad64ffa0550b0b869d`: Java 25, `clean test runGameTestServer build`, 26/26 required GameTests, `runSingleplayer --dry-run`, and JAR artifact upload.

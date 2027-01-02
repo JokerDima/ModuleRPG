@@ -52,3 +52,10 @@ The user executed `/modulerpg identityprobe` in the integrated `runSingleplayer`
 | 1 | Iron Sword | 1 | Common | `01a2d674-cfb0-76c5-86a9-d6af82df3200` |
 
 Both UUIDs encode version 7 and are distinct. The command only publishes the items after checking both instances; its success message confirms each item has count 1 and maximum stack size 1. This is user-confirmed runtime evidence for fresh-instance identity and non-stackability. It does not test identity preservation through ordinary copies, intentional clone re-identification, save/reload, or global duplicate-claim resolution; those remain separate lifecycle concerns. No code change was made for this manual test.
+
+
+## F6 identity diagnostics follow-up — 2027-01-02
+
+The user clarified that Instance UUIDs must remain absent from the player-facing detailed tooltip and should instead be available through the development-only F6 HUD. The tooltip builder already follows this rule; the obsolete `tooltip.modulerpg.detail.instance_id` translation key has now been removed from both language files.
+
+The F6 overlay is extended to display the local main-hand `ITEM_INSTANCE_ID` value as canonical UUIDv7 text, or an explicit absent state. This is read-only and uses the existing client-synchronized Data Component; no server request, network payload, storage schema or gameplay behavior is added. Russian and English labels are paired. Fresh CI and manual visual/save-reload verification are pending.

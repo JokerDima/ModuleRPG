@@ -1,3 +1,12 @@
+## 2027-01-02 — F6 UUIDv7 diagnostics for Item Instance identity
+
+- Kept UUIDs out of player-facing summary/detail tooltips; the detailed tooltip builder already omits internal identifiers. Removed the now-unused detailed-tooltip UUID translation key from both language files.
+- Extended the opt-in, read-only F6 HUD to display the main-hand item's canonical Instance UUIDv7, or an explicit absent state. It reads the existing client-side Data Component and does not add packets, server handlers or persistent fields.
+- Added matching Russian and English translation keys. Localization resource count changes from 120 to 121 keys per language (one obsolete tooltip key removed, two F6 keys added).
+- Fresh GitHub Actions validation and integrated-client visual/save-reload verification are pending.
+
+---
+
 ## 2027-01-02 — Branch-stack audit, live loot acceptance and next identity probe
 
 - Audited the #79 → #82 → #85 stack, relevant runtime/test changes, language resources, fixture and CI evidence. Current main at audit time: 41533e10acba2d175a4ef2181190b3f90c184d90; all three PRs remain Draft and unmerged.
