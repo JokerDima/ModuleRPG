@@ -50,7 +50,7 @@ public final class ItemRpgInstanceIdentityRegistry extends SavedData {
     private final int schemaVersion;
     private final Map<String, LifecycleState> entries;
 
-    private ItemRpgInstanceIdentityRegistry() {
+    ItemRpgInstanceIdentityRegistry() {
         this(CURRENT_SCHEMA_VERSION, Map.of());
     }
 
