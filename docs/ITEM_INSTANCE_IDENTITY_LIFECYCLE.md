@@ -262,3 +262,32 @@ The next source-audit pass must now focus on exact live-holder transitions:
 - vanilla/NeoForge clone paths (creative clone, pick-block, commands, structure/template loading and third-party integrations).
 
 For each path, record whether ModuleRPG has a direct hook, whether vanilla preserves ItemStack components, whether two transient copies can coexist, and where a logical transaction can be observed. Unknown/uncovered paths must remain explicitly unsupported rather than being silently assumed safe.
+
+
+### Additional lifecycle hook audit
+
+The repository tree and mod bootstrap were also checked:
+
+- `ModuleRPG.java` registers the crafting event handler, the source loot modifier, reload/snapshot lifecycles and the existing Item Instance State network/debug infrastructure. It does not currently register a ModuleRPG UUID registry lifecycle, player drop/pickup identity handler, container transfer identity handler, ItemEntity retirement handler or clone handler.
+- The only current ModuleRPG mixin source is `mixin/CraftingMenuQuickMoveMixin.java`. It handles crafting result quick-move by preparing individualized detached stacks at method entry, replacing the result slot, and checking the returned moved stack at method return. If the expected identity was not moved, it restores the original result. Extra prepared outputs are then inserted or dropped. This is a narrow crafting commit path, not a general inventory transfer transaction.
+- The existing `ItemRpgInstanceStatePlayerLifecycleGameTests` tests `Player.drop` and pickup with an Item Instance State-bearing diamond stack. It does not attach `ITEM_INSTANCE_ID` or `ITEM_DEFINITION_ID`; therefore it cannot be counted as an identity lifecycle test.
+- The identity factory GameTest covers codec round-trip and copy/explicit-clone semantics on detached stacks. It does not exercise the clone inside a live inventory or world holder.
+- The source tree audit did not find dedicated ModuleRPG hooks for hopper/automation transfer, arbitrary container transfer, equipment movement, ItemEntity despawn/merge/removal or creative/pick-block/structure clone paths. This is a repository-scope finding, not proof that vanilla never copies or transforms ItemStacks on those paths.
+
+### Lifecycle coverage matrix — current evidence
+
+| Path | Current ModuleRPG coverage | Identity continuity proven? |
+|---|---|---|
+| New item factory | Factory + identity GameTest | Creation only; no registry claim |
+| Normal ItemStack defensive copy | Identity GameTest | Component value is preserved on detached copy |
+| Explicit clone API | Factory + identity GameTest | Fresh UUID on detached clone; no live commit |
+| Normal crafting result | Crafting event handler | Component is attached; no registry |
+| Shift-click crafting | CraftingMenuQuickMoveMixin | Narrow prepared-result commit and rollback; no registry |
+| Source-aware loot output | Global Loot Modifier + GameTest/manual smoke | Fresh component attached to generated output; no registry |
+| Player drop/pickup | State-only lifecycle GameTest | No; UUID/Definition components are not part of the fixture |
+| Player/container ordinary transfer | Existing state transaction tests only | No identity transfer contract |
+| Equipment, hopper/automation, ItemEntity merge/despawn/final removal | No dedicated ModuleRPG identity hook/test found in this pass | No |
+| Creative/pick-block/command/structure clone | No dedicated ModuleRPG identity hook/test found in this pass | No |
+| World registry save/load | SavedDataStorage characterization only | No registry exists; only storage API behavior characterized |
+
+**Audit result:** the current code proves per-stack UUID creation and serialization, but identity lifecycle enforcement is not yet present. The highest-risk next task is not adding the registry data class; it is defining authoritative hooks/transaction boundaries for each supported live-holder path. The current crafting quick-move mixin demonstrates why preparation and commit must be treated as separate phases.
