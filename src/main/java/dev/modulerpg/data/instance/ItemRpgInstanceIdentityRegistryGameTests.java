@@ -82,7 +82,7 @@ final class ItemRpgInstanceIdentityRegistryGameTests {
     )
     static void codecRoundTrip(DynamicTest test) {
         test.onGameTest(helper -> {
-            ItemRpgInstanceIdentityRegistry original = new ItemRpgInstanceIdentityRegistry();
+            ItemRpgInstanceIdentityRegistry original = ItemRpgInstanceIdentityRegistry.createForTesting();
             ItemRpgInstanceId active = ItemRpgInstanceId.create();
             ItemRpgInstanceId retired = ItemRpgInstanceId.create();
 
