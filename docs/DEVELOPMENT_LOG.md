@@ -4,7 +4,7 @@
 - Extended the opt-in, read-only F6 HUD to display the main-hand item's canonical Instance UUIDv7, or an explicit absent state. It reads the existing client-side Data Component and does not add packets, server handlers or persistent fields.
 - Added matching Russian and English translation keys. Localization resource count changes from 120 to 121 keys per language (one obsolete tooltip key removed, two F6 keys added).
 - The earlier `/modulerpg identityprobe` was subsequently executed successfully in the integrated client: the two same-definition swords received distinct UUIDv7 values and passed count-one/max-stack-one validation. Their exact UUIDs and the manual evidence are recorded in `docs/REPOSITORY_AUDIT_2027-01-02.md`; save/reload verification is still pending.
-- Fresh GitHub Actions validation and integrated-client F6 visual/save-reload verification are pending.
+- GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user confirmed that F6 visibly renders the UUIDv7 row and that the two identityprobe swords show different UUIDs. Save/exit/restart/reopen persistence comparison is still pending.
 
 ---
 

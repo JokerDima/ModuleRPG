@@ -58,4 +58,4 @@ The development HUD now shows the canonical Instance UUIDv7 for the item in the 
 
 The value is the local client's ItemStack view. It is not a server query or server-confirmed response. A persistence smoke should compare the same item before and after a full world/client restart; a changed or missing UUID must be reported with the item and client log context.
 
-**Verification status for this extension:** code and RU/EN keys are added on the feature branch; fresh CI and manual F6 visual/restart checks are pending. Historical PR #47 HUD verification does not cover this extension.
+**Verification status for this extension (2027-01-02):** GitHub Actions run #53301468451 passed on branch head `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user visually confirmed that F6 displays the UUID row and that the two identityprobe swords show different values. Save/exit/restart/reopen persistence comparison remains pending. Historical PR #47 HUD verification does not cover this extension.
