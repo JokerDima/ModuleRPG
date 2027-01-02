@@ -1,0 +1,216 @@
+# RPG Item Instance Identity Lifecycle — M1 Design
+
+**Status:** Design proposal; not an implementation specification yet.  
+**Baseline commit:** `3374bfa454be5f872255bd184351c20165033ace` (PR #85 feature head, 2027-01-02).  
+**Scope:** world-scoped identity lifecycle for eligible RPG Item Instances.
+
+This document separates user-confirmed product invariants from engineering proposals and unresolved decisions. A proposal in this document must not be treated as an implemented behavior or a final product decision.
+
+## 1. Verified baseline
+
+The following behavior is already implemented and manually/automatically verified on the stacked feature branch:
+
+- Eligible RPG gear receives an Item Instance identity represented by a UUIDv7 component.
+- Two newly created same-definition Iron Swords received distinct UUIDv7 values:
+  - `01a2d674-cfb0-7442-9407-16cfa312d36b`
+  - `01a2d674-cfb0-76c5-86a9-d6af82df3200`
+- The identity probe validates `count=1` and `maxStackSize=1` before publishing its test items.
+- The development-only F6 HUD displays the main-hand item's UUIDv7 or an explicit absent state. The player-facing detailed tooltip intentionally does not expose internal UUIDs.
+- The user confirmed that the same observed held item's UUID remained unchanged after fully closing the client, reopening it, and loading the same world.
+
+Evidence boundaries:
+- The restart check confirms clean save/close/relaunch/reopen persistence for the observed player-held stack only.
+- It does not prove crash recovery, backup/restore behavior, schema migration, duplicate-claim resolution, or a world-scoped registry.
+- The two probe swords were confirmed distinct in the original session; the user did not separately report rechecking both after restart.
+
+## 2. Confirmed invariants and existing contracts
+
+1. Only eligible RPG gear may own an RPG Item Instance identity. Ammunition, projectiles, consumables, storage/navigation and utility items remain outside the identity system.
+2. One RPG Item Instance represents exactly one physical item: `count=1`, maximum stack size 1.
+3. Two independently created instances must receive distinct UUIDv7 values, even when their base item and generated properties are equal.
+4. Ordinary movement of an existing item must preserve its identity. Moving between inventory slots, equipment, containers, dropped ItemEntity state and player ownership must not create a new RPG instance.
+5. An intentional clone is a new physical instance and must receive a fresh UUIDv7; copying all RPG state verbatim must not silently create a second claimant to the original identity.
+6. Destroying the last live representation of an item must not make its identity reusable.
+7. The server is authoritative for gameplay and identity lifecycle. Client HUD/debug output is observational only.
+8. Internal UUIDs remain diagnostic data, not player-facing tooltip content.
+9. User-facing strings and diagnostics require paired RU/EN localization; Russian is the primary review language.
+
+Items 4–6 describe required lifecycle semantics for design. They are not yet fully enforced by runtime code.
+
+## 3. Problem statement
+
+The current UUID component establishes per-instance identity at creation, but a UUID stored on an ItemStack does not by itself establish global uniqueness over time.
+
+Minecraft operations can move, serialize, deserialize, split, copy, transfer, drop, pick up, equip, or destroy ItemStacks. A reliable system must distinguish:
+- the same item moving between holders;
+- temporary in-memory copies created by API or menu processing;
+- a deliberate new item created from an existing item;
+- two simultaneously existing physical items that carry the same UUID;
+- stale records left by a crash or incomplete lifecycle transition.
+
+A check that merely rejects a UUID already present in a registry is insufficient: normal transfer may temporarily expose both a source and destination representation during one transaction.
+
+## 4. Proposed architecture (baseline for prototype, not final)
+
+### 4.1 Server/world scope
+
+**Proposal:** maintain one authoritative identity registry per Minecraft world, persisted through a versioned world-scoped SavedData record associated with the Overworld.
+
+Rationale:
+- Integrated and dedicated servers use the same authoritative server-side lifecycle.
+- The registry belongs to the world save, not to a client, player profile, or global process singleton.
+- Dimension changes do not create a new identity namespace.
+- Independent worlds remain isolated.
+
+Open validation: verify the exact NeoForge 26.4.1.5-beta SavedData lifecycle, dirty marking, save timing and GameTest support before choosing the concrete API.
+
+### 4.2 Registry record model
+
+**Proposed minimum states:**
+
+| State | Meaning | Reuse allowed? |
+|---|---|---|
+| `ACTIVE` | Identity is allocated to a live RPG Item Instance | No |
+| `RETIRED` | Identity is permanently closed; no live instance may legitimately claim it | No |
+
+Do not add an `UNKNOWN`, `PENDING`, or `QUARANTINED` state until a concrete recovery/duplicate-resolution policy requires it.
+
+**Proposed record fields (subject to prototype):**
+- UUIDv7 identity;
+- lifecycle state;
+- registry schema/version metadata;
+- optional diagnostic timestamps or transition sequence;
+- optional claimant metadata only if a reliable, non-fragile claimant model can be established.
+
+Avoid treating a player UUID, inventory slot, dimension/position, container slot, or ItemEntity runtime ID as permanent item ownership. These are transient location/holder data and can change during legitimate movement.
+
+### 4.3 Claimant and location tracking
+
+**Open design constraint:** a single UUID-to-current-slot pointer is not a safe ownership model. Items move, containers unload, entities despawn, and inventories can be serialized independently.
+
+A claimant index may be useful for diagnostics, but it must not be the sole source of truth unless every lifecycle edge is covered and transitions are transactional.
+
+The first prototype should test whether the registry needs:
+- only UUID state (ACTIVE/RETIRED) plus transactional lifecycle hooks; or
+- UUID state plus a set of temporary/permanent claimant tokens; or
+- a stronger ownership ledger with explicit holder categories.
+
+No location-based claimant format is approved yet.
+
+### 4.4 Lifecycle operations
+
+Define explicit server-side operations before wiring every Minecraft event:
+
+| Operation | Identity effect | Required invariant |
+|---|---|---|
+| Create new RPG item | Allocate fresh UUID; mark ACTIVE | Never reuse an existing UUID |
+| Move / transfer | Preserve UUID | No retirement or reallocation |
+| Equip / unequip | Preserve UUID | Equipment is another holder |
+| Drop / pickup | Preserve UUID | ItemEntity transition is not a clone |
+| Container insert / extract | Preserve UUID | Slot changes do not affect identity |
+| Intentional clone | Allocate fresh UUID for clone | Original remains unchanged |
+| Destroy / consume / final removal | Retire UUID | Retired identity is never reactivated |
+| Load / deserialize | Reconcile existing identity | Loading alone must not mint a new identity |
+| Duplicate detected | Quarantine or reject only under an explicit policy | Never silently overwrite or arbitrarily mutate a legitimate source |
+
+Important distinction: a transient Java ItemStack copy used internally by vanilla/NeoForge is not automatically a second physical item. The implementation must identify authoritative lifecycle boundaries rather than count every object reference.
+
+### 4.5 Transaction and persistence model
+
+**Proposal:** identity transitions should be expressed as server-side operations with explicit preconditions and postconditions. A transfer should preserve the identity atomically from the logical perspective; it must not execute as “retire source, then create destination” or “create destination, then reject source” without rollback/recovery semantics.
+
+Persistence must account for:
+- save/reload of player inventory;
+- save/reload of containers;
+- dropped ItemEntities;
+- dimension changes;
+- orderly shutdown;
+- abrupt process termination;
+- backup/restore and world copy;
+- data migration from worlds created before registry introduction.
+
+The first milestone should not claim crash-safe exactly-once semantics until fault-injection tests prove the chosen persistence protocol.
+
+## 5. Duplicate policy — unresolved
+
+A duplicate means two independently live physical items claim the same UUID. It is not merely two Java references or two serialized observations during one valid transfer.
+
+Before implementing automatic repair, decide:
+1. Which representation wins when two claimants are genuinely live?
+2. Is the losing item rejected, quarantined, converted to a non-RPG item, or assigned a new identity?
+3. What happens when the original claimant is unloaded and cannot be inspected?
+4. How are diagnostics exposed to server operators without leaking UUIDs into normal player tooltips?
+5. What is the policy for creative-mode duplication, commands, structure/template cloning, backups, and administrators intentionally copying worlds?
+
+**Safe initial recommendation:** detect and report ambiguous duplicate claims in development/test builds; do not silently choose a winner or destroy/re-identify an item in production until the product policy is approved.
+
+## 6. Proposed implementation sequence
+
+### M1.1 — Contract and API prototype
+- Inspect the existing identity component, item creation/clone paths, player/container/drop/pickup lifecycle hooks and exact NeoForge APIs.
+- Write a lifecycle matrix of all known acquisition, transfer, copy and destruction paths.
+- Build a minimal world-scoped registry prototype with versioned serialization.
+- Prove save/load and dirty-state behavior in GameTests.
+
+### M1.2 — Creation and transfer integration
+- Register newly created RPG instances as ACTIVE.
+- Preserve identity across crafting output, inventory movement, equipment, drop/pickup and container transfer.
+- Add tests that exercise actual server lifecycle APIs, not only direct component assignment.
+
+### M1.3 — Intentional cloning and retirement
+- Identify all intentional clone paths.
+- Ensure clone creates a fresh identity and does not mutate the source.
+- Define and test final destruction/retirement semantics.
+
+### M1.4 — Duplicate detection and recovery policy
+- Add deterministic duplicate detection.
+- Implement only the user-approved resolution policy.
+- Add restart, crash/fault-injection and migration coverage.
+
+## 7. Acceptance criteria
+
+The registry is not complete until tests establish all of the following:
+
+- New eligible items receive unique UUIDv7 identities and ACTIVE records.
+- Ineligible items never receive registry records.
+- Ordinary movement through each supported holder preserves UUID and does not create false duplicate reports.
+- Intentional cloning produces a distinct UUID while preserving the original item's identity and state.
+- Final destruction retires the identity; retired UUIDs are never reused.
+- Player, container and dropped-item save/load preserve identities and registry consistency.
+- Dimension changes preserve identity.
+- Genuine duplicate claims are detected deterministically and resolved only according to an approved policy.
+- Malformed or older registry data follows an explicit migration/failure policy without silently resetting identity history.
+- RU/EN diagnostics and tests are localized consistently.
+- Automated tests cover normal paths and failure boundaries; manual smoke is supplementary.
+
+## 8. Explicitly out of scope for this design checkpoint
+
+- Global cross-world identity or anti-duplication between independent world saves.
+- Secure one-time transfer between separate worlds/servers.
+- Player RPG Character ID or account-level ownership.
+- Production loot probabilities, source-level resolvers, smithing/smelting adapters, or physical chest population.
+- Stat Resolver, affix/suffix generation and combat effects.
+- A claim that crash-safe identity consistency already exists.
+
+## 9. Decisions required before runtime implementation
+
+| ID | Question | Suggested default |
+|---|---|---|
+| ID-Q1 | Is identity uniqueness scoped to one world save? | Yes; cross-world copies are independent unless a future transfer feature says otherwise. |
+| ID-Q2 | Is a world SavedData registry the preferred store? | Prototype it; verify target NeoForge lifecycle and persistence guarantees first. |
+| ID-Q3 | Should duplicate detection initially be diagnostic-only? | Yes, until resolution behavior is approved. |
+| ID-Q4 | What should happen to the duplicate claimant? | Leave open; do not silently destroy or re-identify. |
+| ID-Q5 | When is an identity retired? | Only when the authoritative server lifecycle proves final removal, not on ordinary transfer or unload. |
+| ID-Q6 | Should registry records be retained indefinitely? | Prefer permanent tombstones initially; evaluate save growth and compaction without permitting UUID reuse. |
+| ID-Q7 | Which clone mechanisms count as intentional physical duplication? | Enumerate vanilla/NeoForge and ModuleRPG paths before finalizing. |
+
+## 10. Next concrete engineering task
+
+Do not yet wire a registry into gameplay. First perform a focused source audit on the exact feature head:
+1. Locate UUID component creation, validation and clone/copy code.
+2. Enumerate every existing server-side creation, transfer, drop, pickup, container and destruction path already handled by ModuleRPG.
+3. Verify target-version APIs for world SavedData and relevant lifecycle hooks.
+4. Produce a code-backed lifecycle matrix with exact classes/methods and missing edges.
+5. Use that matrix to finalize the minimal registry API and tests.
+
+This audit is the immediate next step after this design document. It prevents selecting a persistence or claimant model that cannot correctly represent the actual item lifecycle.
