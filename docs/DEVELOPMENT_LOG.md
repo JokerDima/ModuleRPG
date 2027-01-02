@@ -3,7 +3,8 @@
 - Kept UUIDs out of player-facing summary/detail tooltips; the detailed tooltip builder already omits internal identifiers. Removed the now-unused detailed-tooltip UUID translation key from both language files.
 - Extended the opt-in, read-only F6 HUD to display the main-hand item's canonical Instance UUIDv7, or an explicit absent state. It reads the existing client-side Data Component and does not add packets, server handlers or persistent fields.
 - Added matching Russian and English translation keys. Localization resource count changes from 120 to 121 keys per language (one obsolete tooltip key removed, two F6 keys added).
-- Fresh GitHub Actions validation and integrated-client visual/save-reload verification are pending.
+- The earlier `/modulerpg identityprobe` was subsequently executed successfully in the integrated client: the two same-definition swords received distinct UUIDv7 values and passed count-one/max-stack-one validation. Their exact UUIDs and the manual evidence are recorded in `docs/REPOSITORY_AUDIT_2027-01-02.md`; save/reload verification is still pending.
+- Fresh GitHub Actions validation and integrated-client F6 visual/save-reload verification are pending.
 
 ---
 
