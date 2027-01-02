@@ -3,6 +3,7 @@ package dev.modulerpg.data.instance;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.modulerpg.ModuleRPG;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
