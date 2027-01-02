@@ -1,3 +1,12 @@
+## 2027-01-02 — F6 Instance UUIDv7 diagnostic verified
+
+- F6 now displays the main-hand ItemStack's existing Instance UUIDv7, or an explicit absent state; player-facing summary/detail tooltips continue to hide internal identifiers.
+- Added paired RU/EN diagnostics and removed the obsolete tooltip UUID translation key.
+- GitHub Actions run #53301468451 passed on commit `34755d0dd75806bfad41de7d3558b676c8c8f3bb`. The user visually confirmed that F6 shows UUIDv7 values and that the two identityprobe swords have different values.
+- Save/exit/restart/reopen persistence comparison remains pending; fresh documentation head `03489118c3d7e2764574c17fd09d05575da87ce3` is documentation-only and has no separate CI result yet.
+
+---
+
 ## 2027-01-02 — Show Item Instance UUIDv7 in F6 diagnostics
 
 - Extended the opt-in F6 client HUD with the UUIDv7 from the main-hand ItemStack's existing `ITEM_INSTANCE_ID` component and an explicit absent state.
