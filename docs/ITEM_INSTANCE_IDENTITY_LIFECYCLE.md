@@ -291,3 +291,36 @@ The repository tree and mod bootstrap were also checked:
 | World registry save/load | SavedDataStorage characterization only | No registry exists; only storage API behavior characterized |
 
 **Audit result:** the current code proves per-stack UUID creation and serialization, but identity lifecycle enforcement is not yet present. The highest-risk next task is not adding the registry data class; it is defining authoritative hooks/transaction boundaries for each supported live-holder path. The current crafting quick-move mixin demonstrates why preparation and commit must be treated as separate phases.
+
+
+## 11. Runtime implementation slice 1 — registry ledger
+
+**Status:** Implemented on the M1 design branch; awaiting CI verification.
+
+Added:
+- `data/instance/ItemRpgInstanceIdentityRegistry.java`
+- `data/instance/ItemRpgInstanceIdentityRegistryGameTests.java`
+
+Current behavior:
+- The registry is stored through `MinecraftServer.getDataStorage()`, giving one ledger for the current world save shared across dimensions.
+- The data format is schema-versioned (`schema_version = 1`) and stores canonical UUIDv7 strings with `active` or `retired` states.
+- Access is guarded to the authoritative server thread.
+- `registerNew(id)` records a previously unseen identity as ACTIVE; an existing ACTIVE identity returns `ALREADY_ACTIVE`; a RETIRED identity returns `RETIRED_ID`.
+- `retire(id)` changes ACTIVE to RETIRED; unknown IDs are not implicitly created; repeated retirement is reported separately.
+- Codec validation rejects malformed/non-canonical/non-v7 UUID keys, unknown states and unsupported schema versions.
+- Tombstones are retained; there is no UUID reuse or compaction behavior.
+
+GameTests added:
+- `m1_item_identity_registry_lifecycle`: registration, duplicate claim, retirement, permanent non-reactivation and unknown-ID behavior.
+- `m1_item_identity_registry_codec_round_trip`: ACTIVE/RETIRED serialization round trip and entry count.
+
+### Deliberate current limitations
+
+This is the persistent ledger/API slice, not yet full gameplay enforcement:
+- Factory preparation does not register IDs, because it produces detached stacks before the caller's commit point.
+- Crafting and loot output paths are not yet wired to registry registration.
+- Transfers, equipment, containers, hoppers, ItemEntity pickup/removal and clone entry points are not yet hooked.
+- No automatic duplicate claimant resolution exists.
+- The existing SavedDataStorage characterization still applies: successful codec/storage round-trip does not prove a write was durably committed, and the known asynchronous write-failure behavior remains unresolved.
+
+Do not describe the runtime as globally duplicate-proof or crash-safe at this stage. The next implementation slice must identify and integrate authoritative creation commit points (crafting and loot first), then add UUID-aware drop/pickup tests before attempting broader transfer and retirement hooks.
