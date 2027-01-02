@@ -812,3 +812,9 @@ See [NEOFORM_EXACT_SOURCE_ACQUISITION.md](NEOFORM_EXACT_SOURCE_ACQUISITION.md).
 - GameTestServer reported all 19 required tests passed, including `m0_item_hover_tooltip_classification_and_profile` and `m0_item_hover_tooltip_instance_state`.
 - The first push workflow attempt failed before configuration because Maven Central returned HTTP 429 while downloading Gson; the PR-triggered run succeeded. This transient dependency-fetch failure is not a source-code failure.
 - The client-only Data Map sync observer is compiled but not executed by the server-only GameTestServer workflow. Real-client visual hover, tooltip wrapping and RU/EN review remain open; PR #76 stays draft pending that user-side check.
+
+## 2027-01-02 — F6 UUID persistence smoke confirmed
+
+- User confirmed that, after fully closing and reopening the client and reopening the same world, the UUID displayed by F6 for the same observed held item remained unchanged.
+- Together with the prior visual check of distinct UUIDs for the two identityprobe swords, this confirms both in-session distinction and clean-restart persistence for the observed player-held stack.
+- Scope remains limited to the reported item and clean restart; no crash-recovery, backup/restore, migration, cross-owner or world-scoped identity-registry guarantee is claimed.
